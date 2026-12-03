@@ -209,6 +209,17 @@ test('carte : légende et tiroir', () => {
   assert.doesNotThrow(() => a.run(`RENDU.carte('', {aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117'})`));
 });
 
+test('carte : propriétés exportées pour les deux indicateurs', () => {
+  const a = app();
+  const p = a.json(`proprietesExport('14117', etatCarte({aplats:'part_znieff2', cercles:'population'}))`);
+  assert.equal(p.aplats_valeur, a.run(`val('part_znieff2', '14117')`));
+  assert.equal(p.cercles_valeur, a.run(`val('population', '14117')`));
+  assert.equal(p.commune, 'Cabourg'); assert.equal(p.aplats_unite, '%');
+  const q = a.json(`proprietesExport('14117', etatCarte({aplats:'part_znieff2'}))`);
+  assert.equal(q.cercles, ''); assert.equal(q.cercles_valeur, null); assert.equal(q.cercles_statut, '');
+  assert.equal(a.run(`nomExport(etatCarte({ind:'nb_icpe'}), 'png')`), 'carte_aucun_nb_icpe.png');
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

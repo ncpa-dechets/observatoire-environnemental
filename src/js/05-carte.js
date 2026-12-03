@@ -352,20 +352,99 @@ function dessineCarte(){
   selectionCarte();
 }
 
-/* ---------- exports (provisoires, refaits à la tâche 8) ---------- */
+/* ---------- exports ---------- */
+function nomExport(e, ext){ return `carte_${e.aplats || 'aucun'}_${e.cercles || 'aucun'}.${ext}` }
+
+function proprietesExport(code, e){
+  const p = {code_insee:code, commune:D.communes[code]};
+  [['aplats', e.aplats, e.an_a], ['cercles', e.cercles, e.an_c]].forEach(([k, ind, a])=>{
+    Object.assign(p, {[k]:ind || '', [k + '_libelle']:ind ? IND[ind].l : '', [k + '_annee']:ind ? a : null,
+      [k + '_valeur']:ind ? val(ind, code, a) : null, [k + '_unite']:ind ? IND[ind].u : '',
+      [k + '_statut']:ind ? statut(ind, code, a) : ''});
+  });
+  p.source = [...new Set([e.aplats, e.cercles].filter(Boolean).map(i=>SOURCE[IND[i].src]?.p || ''))].join(' ; ');
+  return p;
+}
+
+function exporterGeojson(){
+  if(!ETAT.aplats && !ETAT.cercles) return;
+  const fc = {type:'FeatureCollection', features:GEO_COMMUNES.features.map(f=>({type:'Feature', geometry:f.geometry,
+    properties:proprietesExport(f.properties.code_insee, ETAT)}))};
+  telecharger(nomExport(ETAT, 'geojson'), JSON.stringify(fc), 'application/geo+json');
+}
+
+/* PNG : bandeau-titre, carte, légende dessinée par-dessus en bas à gauche, pied avec les sources */
 function exporterPng(){
   if(!CARTE_PRETE) return;
-  try{
-    LMAP.triggerRepaint();
-    LMAP.once('render', ()=>telecharger(`carte_${ETAT.aplats || 'aucun'}_${ETAT.cercles || 'aucun'}.png`, LMAP.getCanvas().toDataURL('image/png')));
-  }catch(e){ alert('Export impossible : le fond de carte ne l\'autorise pas (' + e.message + ').') }
+  LMAP.once('render', ()=>{
+    try{
+      const carte = LMAP.getCanvas(), k = carte.width / carte.clientWidth || 1;
+      const titres = [[ETAT.aplats, ETAT.an_a, 'Aplats'], [ETAT.cercles, ETAT.an_c, 'Cercles']].filter(t=>t[0])
+        .map(([i, a, lib])=>`${lib} : ${IND[i].l} (${a})`);
+      const tete = (30 + 20 * titres.length) * k, pied = 26 * k, W = carte.width, H = carte.height + tete + pied;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const x = c.getContext('2d');
+      const police = (t, g = false)=>{ x.font = `${g ? '600 ' : ''}${t * k}px Calibri, "Segoe UI", Carlito, sans-serif` };
+      x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+      x.fillStyle = '#B91E27'; x.fillRect(0, 0, W, 4 * k);
+      x.fillStyle = '#1B211F'; police(16, true);
+      titres.forEach((t, i)=>x.fillText(t, 14 * k, (24 + 20 * i) * k));
+      x.fillStyle = '#5F6B6D'; police(12); x.fillText("Normandie-Cabourg-Pays d'Auge · 38 communes", 14 * k, tete - 10 * k);
+      x.drawImage(carte, 0, tete);
+      dessinerLegende(x, 12 * k, tete + carte.height - 12 * k, k);
+      const sources = [...new Set([ETAT.aplats, ETAT.cercles].filter(Boolean).map(i=>SOURCE[IND[i].src]?.p || ''))].join(' ; ');
+      x.fillStyle = '#5F6B6D'; police(11);
+      x.fillText(`Sources : ${sources} · fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k);
+      telecharger(nomExport(ETAT, 'png'), c.toDataURL('image/png'));
+    }catch(err){ alert('Export impossible : le fond de carte ne l\'autorise pas (' + err.message + ').') }
+  });
+  LMAP.triggerRepaint();
 }
-function exporterGeojson(){
-  const ind = ETAT.aplats || ETAT.cercles, a = ETAT.aplats ? ETAT.an_a : ETAT.an_c;
-  if(!ind) return;
-  const fc = {type:'FeatureCollection', features:GEO_COMMUNES.features.map(f=>({type:'Feature', geometry:f.geometry,
-    properties:{code_insee:f.properties.code_insee, commune:D.communes[f.properties.code_insee], indicateur:ind,
-      libelle:IND[ind].l, annee:a, valeur:val(ind, f.properties.code_insee, a), unite:IND[ind].u,
-      statut:statut(ind, f.properties.code_insee, a), source:SOURCE[IND[ind].src]?.p || ''}}))};
-  telecharger(`communes_${ind}_${a}.geojson`, JSON.stringify(fc), 'application/geo+json');
+
+/* même contenu que htmlLegende(), dessiné en 2D ; (x0, bas) = coin inférieur gauche du cadre */
+function dessinerLegende(x, x0, bas, k){
+  const lignes = [];      /* {type, ...} mesurées d'abord pour dimensionner le cadre */
+  if(ETAT.cercles){
+    const vs = valeursLegende(vmaxInd(ETAT.cercles), IND[ETAT.cercles].d === 0);
+    lignes.push({t:'titre', s:`${IND[ETAT.cercles].c}${unite(ETAT.cercles) ? ' (' + unite(ETAT.cercles) + ')' : ''}, ${ETAT.an_c}`});
+    if(vs.length) lignes.push({t:'cercles', vs, h:2 * rayon(ETAT.cercles, vs[0]) + 6});
+    lignes.push({t:'texte', s:`NCPA : ${fmtU(ETAT.cercles, val(ETAT.cercles, NCPA, ETAT.an_c))}`});
+  }
+  if(ETAT.aplats){
+    lignes.push({t:'titre', s:`${IND[ETAT.aplats].c}${unite(ETAT.aplats) ? ' (' + unite(ETAT.aplats) + ')' : ''}, ${ETAT.an_a}`});
+    classesInd(ETAT.aplats, ETAT.an_a, ETAT.decoupage).forEach(c=>lignes.push({t:'classe', c:c.couleur, s:c.zero ? '0' : (c.lib || intervalle(ETAT.aplats, c))}));
+    if(valeursCommunes(ETAT.aplats, ETAT.an_a).some(v=>v[1] == null)) lignes.push({t:'classe', c:'hachures', s:'Donnée absente'});
+    lignes.push({t:'texte', s:`NCPA : ${fmtU(ETAT.aplats, val(ETAT.aplats, NCPA, ETAT.an_a))}`});
+  }
+  if(!lignes.length) return;
+  const haut = l=>(l.t === 'cercles' ? l.h : 17) * k;
+  x.font = `${12 * k}px Calibri, "Segoe UI", sans-serif`;
+  const larg = Math.max(160 * k, ...lignes.map(l=>x.measureText(l.s || '').width + 34 * k));
+  const H = lignes.reduce((s, l)=>s + haut(l), 0) + 16 * k;
+  let y = bas - H;
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = '#E2DED5'; x.lineWidth = k;
+  x.fillRect(x0, y, larg, H); x.strokeRect(x0, y, larg, H);
+  y += 8 * k;
+  lignes.forEach(l=>{
+    const h = haut(l);
+    if(l.t === 'cercles'){
+      const R = rayon(ETAT.cercles, l.vs[0]) * k, cx = x0 + 10 * k + R;
+      l.vs.forEach(v=>{ const r = rayon(ETAT.cercles, v) * k, cy = y + h - 3 * k - r;
+        x.beginPath(); x.arc(cx, cy, r, 0, 2 * Math.PI); x.fillStyle = 'rgba(42,111,127,.55)'; x.fill(); x.strokeStyle = '#fff'; x.stroke();
+        x.fillStyle = '#5F6B6D'; x.font = `${11 * k}px Calibri, sans-serif`; x.fillText(fmt(v), cx + R + 6 * k, cy - r + 4 * k) });
+    } else if(l.t === 'classe'){
+      if(l.c === 'hachures'){
+        const bx = x0 + 10 * k, by = y + 3 * k;
+        x.save(); x.beginPath(); x.rect(bx, by, 18 * k, 11 * k); x.clip();
+        x.fillStyle = ABSENT; x.fillRect(bx, by, 18 * k, 11 * k); x.strokeStyle = '#B9B4A8';
+        for(let i = -11; i < 18; i += 4){ x.beginPath(); x.moveTo(bx + i * k, by + 11 * k); x.lineTo(bx + (i + 11) * k, by); x.stroke() }
+        x.restore();
+      } else { x.fillStyle = l.c; x.fillRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k) }
+      x.fillStyle = '#1B211F'; x.font = `${12 * k}px Calibri, sans-serif`; x.fillText(l.s, x0 + 34 * k, y + 13 * k);
+    } else {
+      x.fillStyle = l.t === 'titre' ? '#1B211F' : '#5F6B6D';
+      x.font = `${l.t === 'titre' ? '600 ' : ''}${12 * k}px Calibri, sans-serif`; x.fillText(l.s, x0 + 10 * k, y + 13 * k);
+    }
+    y += h;
+  });
 }
