@@ -94,6 +94,19 @@ test('PCAET : codes uniques, indicateurs liés connus, 25 indicateurs p. 92', ()
   assert.equal(DATA.p92.length, 25);
 });
 
+test('sémiologie : représentation cohérente avec la règle d\'agrégation', () => {
+  for(const [id, i] of Object.entries(DATA.indicateurs)){
+    assert.ok(['cercles','aplats'].includes(i.rep), `${id} : rep ${i.rep}`);
+    if(['somme','distinct'].includes(i.agr)) assert.equal(i.rep, 'cercles', id);
+    if(['union','ratio'].includes(i.agr)) assert.equal(i.rep, 'aplats', id);
+  }
+  assert.equal(DATA.indicateurs.radon.rep, 'aplats');
+  assert.equal(DATA.indicateurs.nb_risques.rep, 'cercles');
+  const r = DATA.indicateurs.rythme_enaf_vs_ref;
+  assert.deepEqual([r.dec, r.seuils, r.pal], ['seuils', [25,50,100,200], 'divergente']);
+  assert.equal(r.libSeuils.length, 5);
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

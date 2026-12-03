@@ -59,7 +59,11 @@ def donnees() -> dict:
                         "Bruit", "Risques"],
         "indicateurs": {i: {"l": r.libelle, "c": r.court, "t": r.theme_id, "comp": r.composante,
                             "act": r.id_action_pcaet, "u": r.unite, "d": int(r.decimales), "agr": r.agregation,
-                            "src": r.code_source, "calc": r.calcul, "lect": r.lecture}
+                            "src": r.code_source, "calc": r.calcul, "lect": r.lecture,
+                            "rep": r.representation, "dec": r.decoupage,
+                            "seuils": [float(x) for x in r.seuils.split("|") if x],
+                            "libSeuils": [x for x in r.libelles_seuils.split("|") if x],
+                            "pal": r.palette, "parent": r.parent}
                         for i, r in defs.iterrows() if i in valeurs},
         "valeurs": valeurs,
         "statuts": statuts,

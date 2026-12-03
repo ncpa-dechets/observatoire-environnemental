@@ -13,6 +13,58 @@ from commun import CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, definitions, l
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
 
 
+def representation_attendue(ind: str, agregation: str) -> str | None:
+    """Absolu → cercles, relatif → aplats ; None quand la règle laisse le choix (agrégation « max »)."""
+    if agregation in ("somme", "distinct"):
+        return "cercles"
+    if agregation in ("union", "ratio"):
+        return "aplats"
+    return None
+
+
+def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
+    """Représentation, découpage et parenté déclarés dans indicateurs_def.csv ; somme des détails = parent."""
+    erreurs = []
+    for ind, r in defs.iterrows():
+        if r.representation not in ("cercles", "aplats"):
+            erreurs.append(f"{ind} : représentation « {r.representation} » inconnue")
+            continue
+        attendue = representation_attendue(ind, r.agregation)
+        if attendue and r.representation != attendue:
+            erreurs.append(f"{ind} : agrégation {r.agregation} → {attendue}, pas {r.representation}")
+        if r.decoupage not in ("", "jenks", "quantiles", "seuils"):
+            erreurs.append(f"{ind} : découpage « {r.decoupage} » inconnu")
+        if r.decoupage == "seuils":
+            try:
+                s = [float(x) for x in r.seuils.split("|")]
+            except ValueError:
+                s = []
+            if not s or any(b <= a for a, b in zip(s, s[1:])):
+                erreurs.append(f"{ind} : seuils absents ou non croissants « {r.seuils} »")
+            elif r.libelles_seuils and len(r.libelles_seuils.split("|")) != len(s) + 1:
+                erreurs.append(f"{ind} : {len(s) + 1} libellés de seuils attendus")
+        if r.palette not in ("", "sequentielle", "divergente"):
+            erreurs.append(f"{ind} : palette « {r.palette} » inconnue")
+        if r.parent:
+            if r.parent not in defs.index:
+                erreurs.append(f"{ind} : parent inconnu {r.parent}")
+            elif defs.loc[r.parent, "representation"] != r.representation:
+                erreurs.append(f"{ind} : représentation différente de son parent {r.parent}")
+
+    for parent, enfants in defs[defs.parent != ""].groupby("parent").groups.items():
+        p = d[d.indicateur == parent].set_index(["code_insee", "annee"])
+        e = d[d.indicateur.isin(enfants)]
+        somme = e.groupby(["code_insee", "annee"]).v.sum()
+        partiel = e[e.statut != ""].groupby(["code_insee", "annee"]).size()
+        for cle, r in p.iterrows():
+            if pd.isna(r.v) or r.statut or cle in partiel.index:
+                continue
+            s = somme.get(cle, 0.0)
+            if abs(s - r.v) > max(1, abs(r.v)) * TOLERANCE:
+                erreurs.append(f"{parent} {cle} : {r.v} ≠ somme des détails {s}")
+    return erreurs
+
+
 def main() -> int:
     erreurs, alertes = [], []
     defs = definitions()
@@ -62,6 +114,8 @@ def main() -> int:
                     erreurs.append(f"{ind} {annee} : NCPA {vn} hors de l'intervalle des communes")
             if regle == "somme" and ind in ("population", "superficie_ha") and com.v.notna().sum() != 38:
                 erreurs.append(f"{ind} {annee} : {com.v.notna().sum()} communes sur 38")
+
+    erreurs += controle_semiologie(defs, d)
 
     j = lire_csv(PROCESSED / "journal_sources.csv")
     sources = set(lire_csv(CONFIG / "sources.csv").code_source)
