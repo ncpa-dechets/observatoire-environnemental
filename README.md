@@ -4,19 +4,24 @@ Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCP
 Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
 pour NCPA, et les restitue dans une page unique :
 
-- **Synthèse** : chiffres clés par thème, consommation d'espaces face à la trajectoire ZAN, couverture du plan ;
-- **Carte** : choroplèthe d'un indicateur, zonages du patrimoine naturel et installations classées,
-  fond Positron ou orthophoto IGN, exports PNG et GeoJSON ;
-- **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détail par commune et évolution,
-  export CSV au format long ;
-- **Fiche commune** : tous les indicateurs face à NCPA et à la médiane des communes, imprimable ;
+- **Synthèse** : chiffres clés par thème avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
+  consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
+- **Carte** (plein écran) : un indicateur relatif en aplats et un indicateur absolu en cercles proportionnels,
+  superposables ; zonages du patrimoine naturel et installations classées ; fond Positron ou orthophoto IGN ;
+  un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
+- **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
+  sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
+- **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,
+  tous les indicateurs face à NCPA et à la médiane des communes, imprimable ;
 - **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
   25 indicateurs de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
 
-Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe`, `#commune/14117`…).
+Chaque page a une adresse propre (`#carte?aplats=part_natura2000&cercles=nb_icpe&couches=natura2000,icpe&com=14117`,
+`#commune/14117`…). Les anciens liens `#carte?ind=…&annee=…` restent valides : l'indicateur va en aplats ou en cercles
+selon sa nature.
 
-Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 1,5 Mo) : MapLibre, données et
+Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 1,6 Mo) : MapLibre, données et
 couches sont embarqués, seuls les fonds de carte demandent internet.
 
 ## Couverture de la v0
@@ -25,8 +30,8 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 |---|---|---|
 | Biodiversité | parts du territoire en ZNIEFF I, ZNIEFF II, Natura 2000, protection forte ; nombre de sites | PatriNat / INPN, WFS Géoplateforme |
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
-| Énergie | consommations d'électricité et de gaz 2011–2025, par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
-| Occupation du sol | consommation d'ENAF annuelle 2011–2024, référence ZAN, rythme depuis 2021, habitat, activité | Cerema |
+| Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
+| Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -36,7 +41,7 @@ data/
   config/        Paramètres versionnés
     communes_ncpa.csv          38 communes (codes INSEE actuels)
     themes.csv                 17 thèmes du plan × composantes PCAET
-    indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, règle d'agrégation)
+    indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, agrégation, représentation)
     pcaet_actions.csv          actions du PCAET reliées à une donnée
     pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92
     sources.csv                producteurs, jeux, licences
@@ -79,10 +84,32 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
 ## Ajouter un indicateur ou une source
 
 1. Déclarer l'indicateur dans `data/config/indicateurs_def.csv` (et la source dans `sources.csv` si elle est nouvelle).
+   Les six dernières colonnes règlent sa représentation :
+
+   | Colonne | Valeurs | Rôle |
+   |---|---|---|
+   | `representation` | `aplats` ou `cercles` | `cercles` pour les valeurs absolues (agrégation `somme`, `distinct`), `aplats` pour les relatives (`union`, `ratio`, classes) ; contrôlé par `check_data.py` |
+   | `decoupage` | vide (Jenks), `quantiles`, `seuils` | méthode de classes par défaut des aplats |
+   | `seuils` | ex. `25\|50\|100\|200` | bornes de référence, croissantes (avec `decoupage=seuils`) |
+   | `libelles_seuils` | un libellé par classe (n + 1), séparés par `\|` | légende des classes de référence |
+   | `palette` | vide (séquentielle) ou `divergente` | divergente quand une cible sépare « dans la trajectoire » et « au-delà » |
+   | `parent` | identifiant d'un indicateur | détail d'un total (secteur, destination) : même représentation, somme des détails = parent |
 2. Écrire un script `NN_<source>.py` qui produit des lignes `{code_insee, indicateur, annee, valeur, statut}` et appelle
    `ecrire_indicateurs()` puis `journal()` (voir `03_georisques.py`, le plus simple).
 3. Relier l'indicateur à une action dans `pcaet_actions.csv` (colonne `indicateurs`).
 4. `check_data.py`, `build_site.py` : l'indicateur apparaît partout (carte, tableau, fiche, PCAET).
+
+## Sémiologie
+
+- **Valeurs absolues → cercles proportionnels**, surface proportionnelle à la valeur, posés sur le point intérieur de
+  la commune (pôle d'inaccessibilité, jamais hors de la commune) ; échelle fixe toutes années confondues pour que
+  l'évolution se lise ; taille fixe à l'écran.
+- **Valeurs relatives → aplats** : classes de Jenks par défaut, quantiles au choix, seuils de référence quand une cible
+  existe (rythme de consommation d'ENAF face à la trajectoire ZAN, palette divergente). Le zéro forme une classe à part,
+  la donnée absente est hachurée : absence ≠ zéro.
+- **Graphiques en SVG maison**, sans bibliothèque : barres empilées (secteurs, destinations), courbes des tuiles,
+  barres sur 100 %, profil d'une commune, classement en sucettes. Palettes catégorielles fixes, contrôlées pour les
+  daltonismes ; le gris est réservé à « non affecté » et « inconnue ».
 
 ## Principes
 

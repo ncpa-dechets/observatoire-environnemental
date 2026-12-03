@@ -17,13 +17,14 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Zonages INPN, risques Géorisques, énergie Agence ORE / ODRÉ, consommation d'espaces Cerema
 - [x] Page HTML v0 : synthèse, carte, indicateurs filtrables par composante, fiche commune, suivi PCAET, sources
 - [x] GeoPackage local pour QGIS (`sorties/observatoire.gpkg`)
-- [ ] OCS GE (Calvados, 2 millésimes + différentiel) : surfaces imperméabilisées, prairies et terres agricoles artificialisées (5 indicateurs de la p. 92)
+- [x] Refonte cartographique : carte plein écran, aplats et cercles proportionnels superposables, découpages (Jenks, quantiles, seuils), tiroir d'analyse, graphiques de la synthèse, de la fiche et des indicateurs ; énergie par secteur et ENAF par destination
+- [ ] **Chantier 2** — OCS GE (Calvados, 2 millésimes + différentiel) : surfaces imperméabilisées, prairies et terres agricoles artificialisées (5 indicateurs de la p. 92)
 - [ ] Zones humides (DREAL Normandie)
 
 ## Phase 2 — Février–mars 2027 : élargissement
 
-- [ ] Eau : Hub'Eau (qualité, eau potable, prélèvements BNPE), eaux de baignade, VigiEau
-- [ ] Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
+- [ ] **Chantier 3** — Eau : Hub'Eau (qualité, eau potable, prélèvements BNPE), eaux de baignade, VigiEau
+- [ ] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [ ] Climat : DRIAS / TRACC ; air : Atmo Normandie, ORECAN
 - [ ] Haies (BD Haie), mobilité (IRVE, covoiturage, aménagements cyclables), RGE (HAB3.2)
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
