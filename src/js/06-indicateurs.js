@@ -1,7 +1,8 @@
 /* ==========================================================================
    06. INDICATEURS — tableau filtrable, détail par commune et évolution, export long
    ========================================================================== */
-const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:''};
+/* ouverts : indicateurs parents dont les détails (secteurs, destinations) sont dépliés */
+const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:'', ouverts:new Set()};
 
 function indicateursFiltres(){
   const q = FILTRE.texte.trim().toLowerCase();
@@ -24,25 +25,41 @@ function optionsFiltres(){
   $('f-theme').value = FILTRE.theme; $('f-comp').value = FILTRE.comp; $('f-action').value = FILTRE.action; $('f-texte').value = FILTRE.texte;
 }
 
-function tableIndicateurs(){
-  const ids = indicateursFiltres();
-  $('f-compte').textContent = `${ids.length} indicateur${ids.length > 1 ? 's' : ''}`;
-  let h = '', cour = '';
-  ids.forEach(i=>{
-    const d = IND[i], a = derniere(i), vals = valeursCommunes(i, a).map(x=>x[1]).filter(v=>v!=null);
-    if(d.t !== cour){ cour = d.t; h += `<tr class="groupe"><td colspan="7">${esc(THEME[d.t].l)}</td></tr>` }
-    h += `<tr class="cliquable${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}">
-      <td><b>${esc(d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
+function ligneIndicateur(i, nbEnfants, enfant){
+  const d = IND[i], a = derniere(i), vals = valeursCommunes(i, a).map(x=>x[1]).filter(v=>v!=null);
+  const ouvert = FILTRE.ouverts.has(i);
+  const pli = nbEnfants ? `<button type="button" class="deplier" data-deplier="${i}" aria-expanded="${ouvert}" title="${ouvert ? 'Replier' : 'Déplier'} les ${nbEnfants} détails">${ouvert ? '▾' : '▸'}</button>` : '';
+  return `<tr class="cliquable${enfant ? ' enfant' : ''}${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}">
+      <td>${pli}<b>${esc(enfant ? d.c : d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
       <td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
       <td class="n">${a}</td>
       <td class="n">${vals.length ? fmtInd(i, Math.min(...vals)) : '—'}</td>
       <td class="n">${fmtInd(i, mediane(vals))}</td>
       <td class="n">${vals.length ? fmtInd(i, Math.max(...vals)) : '—'}</td>
-      <td class="petit">${d.comp ? `<span class="puce-comp">${esc(d.comp)}</span>` : ''}${d.act ? `<span class="code">${esc(d.act)}</span>` : ''}</td></tr>`;
+      <td class="petit">${d.comp && !enfant ? `<span class="puce-comp">${esc(d.comp)}</span>` : ''}${d.act ? `<span class="code">${esc(d.act)}</span>` : ''}</td></tr>`;
+}
+
+function tableIndicateurs(){
+  const ids = indicateursFiltres(), dans = new Set(ids);
+  if(IND[FILTRE.sel]?.parent) FILTRE.ouverts.add(IND[FILTRE.sel].parent);
+  $('f-compte').textContent = `${ids.length} indicateur${ids.length > 1 ? 's' : ''}`;
+  /* un détail se range sous son parent ; il reste à plat si le filtre a écarté le parent */
+  let h = '', cour = '';
+  ids.filter(i=>!dans.has(IND[i].parent)).forEach(i=>{
+    const d = IND[i], fils = enfants(i).filter(x=>dans.has(x));
+    if(d.t !== cour){ cour = d.t; h += `<tr class="groupe"><td colspan="7">${esc(THEME[d.t].l)}</td></tr>` }
+    h += ligneIndicateur(i, fils.length, false);
+    if(FILTRE.ouverts.has(i)) fils.forEach(x=>{ h += ligneIndicateur(x, 0, true) });
   });
   $('t-ind-corps').innerHTML = h || '<tr><td colspan="7" class="muted">Aucun indicateur ne correspond.</td></tr>';
   $('t-ind').querySelectorAll('tr.cliquable').forEach(tr=>tr.addEventListener('click', ()=>{
     FILTRE.sel = tr.dataset.ind; memoriserFiltres(); tableIndicateurs();
+  }));
+  $('t-ind').querySelectorAll('[data-deplier]').forEach(b=>b.addEventListener('click', e=>{
+    e.stopPropagation();
+    const i = b.dataset.deplier;
+    FILTRE.ouverts.has(i) ? FILTRE.ouverts.delete(i) : FILTRE.ouverts.add(i);
+    tableIndicateurs();
   }));
   if(!ids.includes(FILTRE.sel)) FILTRE.sel = ids[0] || '';
   detailIndicateur(FILTRE.sel);
@@ -59,11 +76,12 @@ function detailIndicateur(i){
     <p class="petit muted" style="margin:0 0 8px">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.p)}</a>` : esc(s.p || '')} · collecté le ${esc(s.collecte || '—')}
       ${actions.length ? ' · Actions PCAET : ' + actions.map(x=>`<b>${x.code}</b>`).join(', ') : ''}</p>
     <div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" id="det-carte" type="button">Voir sur la carte</button></div>
-    ${an.length > 1 ? `<h3>Évolution NCPA</h3><div class="graph" id="det-serie"></div>` : ''}
+    ${an.length > 1 || enfants(i).length ? `<h3>Évolution NCPA${enfants(i).length ? ', détail' : ''}</h3><div class="graph" id="det-serie"></div>` : ''}
     <h3>Par commune, ${a}</h3><div id="det-rang"></div>`;
   $('det-carte').addEventListener('click', ()=>aller('carte', '', {ind:i}));
-  if(an.length > 1) histogramme($('det-serie'), i, an.map(x=>({x, y:val(i, NCPA, x), s:statut(i, NCPA, x)})));
-  classement($('det-rang'), i, a);
+  if(enfants(i).length) empileParent($('det-serie'), i);
+  else if(an.length > 1) histogramme($('det-serie'), i, an.map(x=>({x, y:val(i, NCPA, x), s:statut(i, NCPA, x)})));
+  classement($('det-rang'), i, a, '', {limite: 12});
 }
 
 function memoriserFiltres(){

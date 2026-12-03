@@ -101,6 +101,20 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
   });
 }
 
+/* séries empilables d'un indicateur décomposé (secteurs, destinations), palette fixe par famille */
+const PAL_ENFANTS = {conso_elec_gaz_mwh: PAL_SECTEURS, conso_enaf_ha: PAL_DESTINATIONS};
+function seriesEnfants(ind){
+  const pal = PAL_ENFANTS[ind] || PAL_SECTEURS;
+  return enfants(ind).map((id, i)=>({id, lib: IND[id].c, couleur: pal[i % pal.length]}));
+}
+/* barres empilées d'un parent sur toutes ses années ; repères ZAN pour la consommation d'ENAF */
+function empileParent(conteneur, ind, code = NCPA){
+  const ref = ind === 'conso_enaf_ha' ? val('conso_enaf_2011_2020_ha', code, 2020) : null;
+  barresEmpilees(conteneur, {annees: annees(enfants(ind)[0]), series: seriesEnfants(ind), code, unite: IND[ind].u,
+    refs: ref != null ? [{v: ref/10, l:'Moyenne 2011–2020', couleur:'#5F6B6D', tiret:true},
+                         {v: ref/20, l:'Moitié (trajectoire ZAN)', couleur:'#B91E27', tiret:true}] : []});
+}
+
 /* courbe d'évolution miniature (tuiles) ; '' si moins de deux années renseignées */
 function courbe(ind, code = NCPA){
   const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
@@ -136,8 +150,12 @@ function profil(conteneur, code, ids){
     svg += `<text x="0" y="${yy + 4}" font-size="12" fill="#1B211F">${esc(IND[ind].c)}</text><line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
     if(!vs.length) return;
     const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
-    const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0], hi = Math.max(...vs.filter(v=>v <= lim), lo);
-    const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : .5) * L;
+    /* bord droit plafonné à Q3 + 3 × écart interquartile ; sans dispersion sous ce plafond (communes presque
+       toutes à 0), on revient au maximum pour ne pas poser la valeur commune au milieu de l'axe */
+    const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0];
+    let hi = Math.max(...vs.filter(v=>v <= lim), lo);
+    if(hi <= lo) hi = vs[vs.length - 1];
+    const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : 0) * L;
     const marque = (v, couleur, r, titre)=>v > hi
       ? `<polygon points="${G + L},${yy - r} ${G + L + r * 1.6},${yy} ${G + L},${yy + r}" fill="${couleur}"><title>${titre}</title></polygon>`
       : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="${r}" fill="${couleur}"${r < 6 ? ' fill-opacity=".55"' : ' stroke="#fff" stroke-width="1.5"'}><title>${titre}</title></circle>`;

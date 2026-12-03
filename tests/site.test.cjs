@@ -245,6 +245,37 @@ test('graphiques : composants SVG', () => {
   assert.equal(a.run(`PAL_SECTEURS.length + PAL_DESTINATIONS.length`), 10);
 });
 
+test('pages : graphiques de la synthèse, de la fiche commune et des indicateurs', () => {
+  const a = app();
+  a.run(`RENDU.synthese('', {})`);
+  ['graph-energie', 'graph-enaf', 'graph-biodiv'].forEach(id => assert.match(a.node(id).innerHTML, /<svg|class="barre100"/, id));
+  assert.match(a.node('graph-energie').innerHTML, /<svg/);
+  assert.match(a.node('graph-enaf').innerHTML, /<svg/);
+  const tuile = a.node('synthese-tuiles').innerHTML.split('<div class="tuile"').find(t => t.includes('data-ind="conso_elec_mwh"'));
+  assert.match(tuile, /<polyline/);
+  assert.match(tuile, /depuis 2011/);
+  a.run(`RENDU.commune('14117', {})`);
+  assert.match(a.node('fiche-profil').innerHTML, /<svg/);
+  assert.match(a.node('fiche-energie').innerHTML, /<svg/);
+  assert.match(a.node('fiche-enaf').innerHTML, /<svg/);
+  assert.doesNotMatch(a.node('fiche-contenu').innerHTML, /class="position"/);
+  a.run(`RENDU.indicateurs('', {ind: 'conso_enaf_ha'})`);
+  const corps = a.node('t-ind-corps').innerHTML;
+  assert.match(corps, /data-ind="conso_enaf_ha"[^]*?▸/);
+  assert.doesNotMatch(corps, /conso_enaf_an_habitat_ha/);
+  assert.match(a.node('detail-ind').innerHTML, /id="det-serie"/);
+  assert.match(a.node('det-serie').innerHTML, /Habitat/);   /* nœud distinct dans le DOM simulé */
+});
+
+test('profil : une valeur nulle sans dispersion reste au bord gauche', () => {
+  const a = app();
+  a.run(`var p = document.createElement('div'); profil(p, '14117', ['part_natura2000'])`);
+  assert.equal(a.run(`val('part_natura2000', '14117')`), 0);
+  const rouge = a.run('p.innerHTML').match(/<circle cx="([\d.]+)"[^>]*fill="#B91E27"/);
+  assert.ok(rouge, 'marque de la commune');
+  assert.equal(+rouge[1], 170);
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

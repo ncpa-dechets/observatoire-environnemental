@@ -16,7 +16,23 @@ function tuile(ind){
   return `<div class="tuile" role="link" tabindex="0" data-ind="${ind}" title="Voir sur la carte">
     <span class="lib">${esc(IND[ind].l)}</span>
     <span class="val">${nombre}${u && nombre !== '—' ? `<small>${esc(u)}</small>` : ''}</span>
+    ${evolution(ind)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span></div>`;
+}
+/* courbe NCPA et variation depuis la première année ; en points pour les parts (une part de part se lit mal) */
+function evolution(ind){
+  const c = courbe(ind), v = variation(ind);
+  if(!c || !v) return c;
+  const pts = IND[ind].u === '%', ecart = pts ? val(ind, NCPA, v.fin) - val(ind, NCPA, v.debut) : v.pct;
+  const signe = ecart > 0 ? '+' : ecart < 0 ? '−' : '';
+  return c + `<span class="evol">${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${pts ? 'pt' : '%'} depuis ${v.debut}</span>`;
+}
+/* électricité et gaz de NCPA : par secteur (défaut) ou par énergie */
+function grapheEnergie(vue){
+  if(vue === 'energie') barresEmpilees($('graph-energie'), {annees: annees('conso_elec_mwh'), unite: 'MWh',
+    series: [{id:'conso_elec_mwh', lib:'Électricité', couleur:PAL_ENERGIE[0]}, {id:'conso_gaz_mwh', lib:'Gaz', couleur:PAL_ENERGIE[1]}]});
+  else empileParent($('graph-energie'), 'conso_elec_gaz_mwh');
+  document.querySelectorAll('#energie-vue button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.vue === (vue || 'secteur'))));
 }
 
 RENDU.synthese = function(){
@@ -31,11 +47,13 @@ RENDU.synthese = function(){
     el.addEventListener('keydown', e=>{ if(e.key === 'Enter') go() });
   });
 
-  /* consommation d'ENAF annuelle, avec les repères de la trajectoire ZAN */
-  const ind = 'conso_enaf_ha', ref = val('conso_enaf_2011_2020_ha', NCPA, 2020);
-  histogramme($('graph-enaf'), ind, annees(ind).map(a=>({x:a, y:val(ind, NCPA, a)})),
-    ref != null ? [{v: ref/10, l:'Moyenne 2011–2020', couleur:'#5F6B6D', tiret:true},
-                   {v: ref/20, l:'Moitié (trajectoire ZAN)', couleur:'#B91E27', tiret:true}] : []);
+  grapheEnergie('secteur');
+  document.querySelectorAll('#energie-vue button').forEach(b=>{
+    if(!b.dataset.pret){ b.dataset.pret = 1; b.addEventListener('click', ()=>grapheEnergie(b.dataset.vue)) }
+  });
+  /* consommation d'ENAF annuelle par destination, avec les repères de la trajectoire ZAN */
+  empileParent($('graph-enaf'), 'conso_enaf_ha');
+  barres100($('graph-biodiv'), CHIFFRES_CLES.find(x=>x[0] === 'biodiversite')[1].map(ind=>({lib: IND[ind].c, ind})));
 
   /* couverture : thèmes, composantes, PCAET */
   const parComp = {};

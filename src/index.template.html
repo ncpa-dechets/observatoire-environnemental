@@ -183,6 +183,16 @@ i.zero{background:#FBFAF7}
 .barre100 .fond span{position:absolute;top:0;bottom:0;left:0;background:var(--vert-fonce);border-radius:3px}
 .barre100 b{text-align:right}
 .courbe{display:block;margin:2px 0}
+.tuile .evol{font-size:11.5px;color:var(--ardoise)}
+.bloc-tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.bascule{display:inline-flex;border:1px solid var(--trait);border-radius:7px;overflow:hidden}
+.bascule button{font-size:12px;border:0;background:var(--craie);color:var(--ardoise);padding:4px 10px;cursor:pointer}
+.bascule button+button{border-left:1px solid var(--trait)}
+.bascule button[aria-pressed="true"]{background:var(--vert-clair);color:var(--encre);font-weight:600}
+.deplier{border:0;background:none;cursor:pointer;color:var(--ardoise);font-size:12px;padding:0 6px 0 0;width:18px}
+tr.enfant td:first-child{padding-left:30px}
+tr.enfant b{font-weight:500}
+#det-rang svg{display:block;width:100%;max-width:600px;height:auto}
 
 /* barre empilée de disponibilité */
 .empile{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;background:var(--craie)}
@@ -202,8 +212,6 @@ i.zero{background:#FBFAF7}
 .mini-carte svg{width:100%;height:auto;display:block}
 .mini-carte path{fill:#E9E7E0;stroke:#fff;stroke-width:.6}
 .mini-carte path.sel{fill:var(--rouge)}
-.position{display:inline-block;width:60px;height:8px;background:#ECE9E2;border-radius:4px;position:relative;vertical-align:middle}
-.position b{position:absolute;top:-2px;width:4px;height:12px;border-radius:2px;background:var(--rouge)}
 
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 .ok{border-left:4px solid var(--vert);background:var(--vert-clair);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
@@ -223,6 +231,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .page{display:none!important}.page.on{display:block!important}
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
   .table-defile{max-height:none;overflow:visible}
+  .graph svg{max-height:9cm}
+  #fiche-contenu{break-inside:auto}
 }
 </style>
 </head>
@@ -260,10 +270,21 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   <div id="synthese-tuiles"></div>
   <div class="grille g2" style="margin-top:18px">
     <div class="carte-bloc">
+      <div class="bloc-tete"><h2>Consommation d'électricité et de gaz</h2>
+        <div class="bascule" role="group" aria-label="Décomposition" id="energie-vue">
+          <button type="button" data-vue="secteur" aria-pressed="true">par secteur</button><button type="button" data-vue="energie" aria-pressed="false">par énergie</button></div></div>
+      <p class="petit muted" style="margin:-4px 0 8px">Consommation annuelle de NCPA (Agence ORE), hors fioul, bois et carburants.</p>
+      <div class="graph" id="graph-energie"></div>
+    </div>
+    <div class="carte-bloc">
       <h2>Consommation d'espaces naturels, agricoles et forestiers</h2>
-      <p class="petit muted" style="margin:-4px 0 8px">Hectares consommés chaque année sur NCPA (Cerema). Repères : moyenne
+      <p class="petit muted" style="margin:-4px 0 8px">Hectares consommés chaque année sur NCPA, par destination (Cerema). Repères : moyenne
         2011–2020 et moitié de cette moyenne, rythme visé par la trajectoire ZAN sur 2021–2030.</p>
       <div class="graph" id="graph-enaf"></div>
+    </div>
+    <div class="carte-bloc">
+      <h2>Espaces naturels inventoriés et protégés</h2>
+      <div id="graph-biodiv"></div>
     </div>
     <div class="carte-bloc">
       <h2>Ce que couvre l'esquisse</h2>
@@ -324,7 +345,17 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     </div>
   </div>
   <div class="fiche-tete">
-    <div class="carte-bloc" id="fiche-contenu"></div>
+    <div class="pile">
+      <div class="carte-bloc">
+        <h2>Profil parmi les 38 communes</h2>
+        <p class="petit muted" style="margin:-4px 0 8px">Une ligne par indicateur relatif, dernière année : chaque point est une
+          commune, de la plus faible valeur (à gauche) à la plus forte (à droite).</p>
+        <div class="graph" id="fiche-profil"></div>
+      </div>
+      <div class="carte-bloc"><h2>Électricité et gaz par secteur</h2><div class="graph" id="fiche-energie"></div></div>
+      <div class="carte-bloc"><h2>Espaces naturels, agricoles et forestiers consommés, par destination</h2><div class="graph" id="fiche-enaf"></div></div>
+      <div class="carte-bloc" id="fiche-contenu"></div>
+    </div>
     <div class="pile">
       <div class="carte-bloc mini-carte" id="fiche-carte"></div>
       <div class="carte-bloc" id="fiche-resume"></div>
