@@ -14,7 +14,8 @@ import os
 import subprocess
 import sys
 
-from commun import CONFIG, COUCHES, PROCESSED, RACINE, SIREN_NCPA, SOURCES, communes, definitions, lire_csv
+from commun import (CONFIG, COUCHES, PROCESSED, RACINE, SIREN_NCPA, SOURCES, communes, contours_2154, definitions,
+                    lire_csv)
 
 SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
@@ -86,6 +87,30 @@ def couches() -> dict:
     return out
 
 
+def centres() -> dict:
+    """Point intérieur de chaque commune (pôle d'inaccessibilité du plus grand polygone, Lambert 93), en WGS 84.
+
+    Les cercles proportionnels y sont posés : contrairement au centroïde, il ne sort jamais d'une commune
+    concave ou littorale.
+    """
+    import geopandas as gpd
+    from shapely.ops import polylabel
+
+    g = contours_2154()
+    def interieur(geom):
+        parties = getattr(geom, "geoms", [geom])
+        poly = max((p for p in parties if p.geom_type == "Polygon"), key=lambda p: p.area)
+        return polylabel(poly, tolerance=10)
+    pts = gpd.GeoSeries([interieur(x) for x in g.geometry], crs=g.crs)
+    if not all(p.within(x) for p, x in zip(pts, g.geometry)):
+        raise SystemExit("Point intérieur hors de sa commune")
+    pts = pts.to_crs("EPSG:4326")
+    return {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "properties": {"code_insee": c},
+         "geometry": {"type": "Point", "coordinates": [round(p.x, 5), round(p.y, 5)]}}
+        for c, p in zip(g.code_insee, pts)]}
+
+
 def info_construction() -> dict:
     sha = os.environ.get("GITHUB_SHA")
     if not sha:
@@ -122,6 +147,7 @@ def main() -> int:
         f"const DATA = {js(donnees())};\n"
         f"const GEO_COMMUNES = {js(geo)};\n"
         f"const COUCHES = {js(couches())};\n"
+        f"const GEO_CENTRES = {js(centres())};\n"
         f"const BUILD = {js(build)};\n"
         "</script>\n"
         f"<script>\n{app}\n</script>"

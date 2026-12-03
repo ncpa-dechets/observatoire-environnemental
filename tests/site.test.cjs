@@ -11,6 +11,7 @@ const root = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace(/\r\n/g, '\n');
 const extrait = nom => JSON.parse(html.match(new RegExp(`const ${nom} = (.*);\\n`))[1]);
 const DATA = extrait('DATA'), GEO = extrait('GEO_COMMUNES'), COUCHES = extrait('COUCHES'), BUILD = extrait('BUILD');
+const CENTRES = extrait('GEO_CENTRES');
 const modules = fs.readdirSync(path.join(root, 'src/js')).filter(f => f.endsWith('.js')).sort()
   .map(f => fs.readFileSync(path.join(root, 'src/js', f), 'utf8'));
 
@@ -28,7 +29,7 @@ function app(){
     createElement: () => new Element(), body: new Element()};
   const ctx = vm.createContext({console, document, Intl, URL, Blob, URLSearchParams, setTimeout, clearTimeout});
   vm.runInContext(`const DATA=${JSON.stringify(DATA)};const GEO_COMMUNES=${JSON.stringify(GEO)};` +
-    `const COUCHES=${JSON.stringify(COUCHES)};const BUILD=${JSON.stringify(BUILD)};`, ctx);
+    `const COUCHES=${JSON.stringify(COUCHES)};const BUILD=${JSON.stringify(BUILD)};const GEO_CENTRES=${JSON.stringify(CENTRES)};`, ctx);
   vm.runInContext(modules.join('\n'), ctx);
   /* json : ramène une valeur du contexte isolé dans le contexte des tests (comparaisons deepEqual) */
   return {run: code => vm.runInContext(code, ctx), json: code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, ctx)), node};
@@ -148,6 +149,28 @@ test('découpage : sans dispersion', () => {
   assert.equal(z.length, 1); assert.ok(z[0].zero);
   assert.equal(a.run(`classes([7,7,7]).length`), 1);
   assert.equal(a.run(`classes([null,null]).length`), 0);
+});
+
+test('cercles : points intérieurs dans leur commune', () => {
+  assert.equal(CENTRES.features.length, 38);
+  const dedans = (pt, poly) => { let c = false; for(const r of poly) for(let i = 0, j = r.length-1; i < r.length; j = i++){
+    const [xi, yi] = r[i], [xj, yj] = r[j]; if((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj-xi)*(pt[1]-yi)/(yj-yi)+xi) c = !c } return c };
+  for(const f of CENTRES.features){
+    const g = GEO.features.find(x => x.properties.code_insee === f.properties.code_insee).geometry;
+    const polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
+    assert.ok(polys.some(p => dedans(f.geometry.coordinates, p)), f.properties.code_insee);
+  }
+});
+
+test('cercles : surface proportionnelle, échelle toutes années', () => {
+  const a = app();
+  const vmax = a.run(`vmaxInd('conso_enaf_ha')`);
+  assert.equal(vmax, a.run(`Math.max(...annees('conso_enaf_ha').flatMap(y => valeursCommunes('conso_enaf_ha', y).map(x => x[1] ?? 0)))`));
+  assert.ok(Math.abs(a.run(`rayon('conso_enaf_ha', ${vmax} / 4)`) - 15) < 1e-9);
+  assert.equal(a.run(`rayon('conso_enaf_ha', 0)`), 0);
+  assert.equal(a.run(`rayon('conso_enaf_ha', null)`), 0);
+  assert.deepEqual(a.json(`valeursLegende(5122)`), [5000, 2000, 500]);
+  assert.deepEqual(a.json(`valeursLegende(0)`), []);
 });
 
 test('couches embarquées : zonages et ICPE présents', () => {
