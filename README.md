@@ -6,8 +6,8 @@ pour NCPA, et les restitue dans une page unique :
 
 - **Synthèse** : chiffres clés par thème avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
-- **Carte** (plein écran) : un indicateur relatif en aplats et un indicateur absolu en cercles proportionnels,
-  superposables ; zonages du patrimoine naturel et installations classées ; fond Positron ou orthophoto IGN ;
+- **Carte** (plein écran) : un seul choix d'indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
+  proportionnels) ; zonages du patrimoine naturel et installations classées ; fond Positron ou orthophoto IGN ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
@@ -17,9 +17,9 @@ pour NCPA, et les restitue dans une page unique :
   25 indicateurs de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
 
-Chaque page a une adresse propre (`#carte?aplats=part_natura2000&cercles=nb_icpe&couches=natura2000,icpe&com=14117`,
-`#commune/14117`…). Les anciens liens `#carte?ind=…&annee=…` restent valides : l'indicateur va en aplats ou en cercles
-selon sa nature.
+Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe&com=14117`,
+`#commune/14117`…). Les liens à deux emplacements (`aplats=…&cercles=…`) restent lus : le premier indicateur valide
+l'emporte.
 
 Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 1,6 Mo) : MapLibre, données et
 couches sont embarqués, seuls les fonds de carte demandent internet.

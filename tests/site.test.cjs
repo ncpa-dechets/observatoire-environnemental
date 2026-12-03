@@ -178,15 +178,24 @@ test('cercles : surface proportionnelle, échelle toutes années', () => {
 
 test('carte : adresse et compatibilité des anciens liens', () => {
   const a = app();
-  const e1 = a.json(`(() => { const e = etatCarte({ind:'nb_icpe', annee:'2026'}); return [e.aplats, e.cercles, e.an_c] })()`);
-  assert.deepEqual(e1, ['', 'nb_icpe', 2026]);
-  const e2 = a.json(`(() => { const e = etatCarte({ind:'part_znieff1', couches:'natura2000,icpe'}); return [e.aplats, e.cercles, [...e.couches].sort()] })()`);
-  assert.deepEqual(e2, ['part_znieff1', '', ['icpe','natura2000']]);
-  assert.equal(a.run(`etatCarte({aplats:'population'}).aplats`), 'part_znieff1');   // stock refusé en aplats
-  assert.equal(a.run(`etatCarte({cercles:'conso_elec_mwh', an_c:'1990'}).an_c`), 2025);
-  assert.equal(a.run(`etatCarte({aplats:'part_znieff1', decoupage:'seuils'}).decoupage`), 'defaut');
-  const p = a.json(`paramsCarte(etatCarte({aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117', panneau:'replie'}))`);
-  assert.deepEqual(p, {aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117', panneau:'replie'});
+  // un seul indicateur, dessiné selon sa nature
+  const e1 = a.json(`(() => { const e = etatCarte({ind:'nb_icpe', annee:'2026'}); return [e.ind, e.rep, e.aplats, e.cercles, e.an_c] })()`);
+  assert.deepEqual(e1, ['nb_icpe', 'cercles', '', 'nb_icpe', 2026]);
+  const e2 = a.json(`(() => { const e = etatCarte({ind:'part_znieff1', couches:'natura2000,icpe'}); return [e.rep, e.aplats, e.cercles, [...e.couches].sort()] })()`);
+  assert.deepEqual(e2, ['aplats', 'part_znieff1', '', ['icpe','natura2000']]);
+  // arrivée : population en cercles, aucune couche
+  const d = a.json(`(() => { const e = etatCarte({}); return [e.ind, e.rep, [...e.couches]] })()`);
+  assert.deepEqual(d, ['population', 'cercles', []]);
+  assert.deepEqual(a.json(`paramsCarte(etatCarte({}))`), {});
+  // liens à deux emplacements : le premier indicateur valide l'emporte
+  assert.equal(a.run(`etatCarte({aplats:'rythme_enaf_vs_ref', cercles:'population'}).ind`), 'rythme_enaf_vs_ref');
+  assert.equal(a.run(`etatCarte({aplats:'aucun', cercles:'nb_icpe'}).ind`), 'nb_icpe');
+  assert.equal(a.run(`etatCarte({cercles:'conso_elec_mwh', an_c:'1990'}).annee`), 2025);
+  assert.equal(a.run(`etatCarte({ind:'part_znieff1', decoupage:'seuils'}).decoupage`), 'defaut');
+  assert.equal(a.run(`etatCarte({ind:'population', decoupage:'jenks'}).decoupage`), 'defaut');   // pas de classes en cercles
+  const p = a.json(`paramsCarte(etatCarte({ind:'rythme_enaf_vs_ref', com:'14117', panneau:'replie'}))`);
+  assert.deepEqual(p, {ind:'rythme_enaf_vs_ref', com:'14117', panneau:'replie'});
+  assert.ok(a.run(`idsCarte().includes('population') && idsCarte().includes('part_znieff1')`));
   assert.ok(a.run(`idsPour('aplats').every(i => IND[i].rep === 'aplats')`));
   assert.ok(a.run(`idsPour('cercles').indexOf('conso_residentiel_mwh') === idsPour('cercles').indexOf('conso_elec_gaz_mwh') + 1`));
   assert.deepEqual(a.json(`enfants('conso_enaf_ha')`), ['habitat','activite','mixte','infra','inconnu'].map(s => `conso_enaf_an_${s}_ha`));
@@ -194,30 +203,29 @@ test('carte : adresse et compatibilité des anciens liens', () => {
 
 test('carte : légende et tiroir', () => {
   const a = app();
-  const L = a.run(`htmlLegende(etatCarte({aplats:'part_natura2000', cercles:'population'}))`);
-  assert.match(L, /Population/); assert.match(L, /Natura 2000/); assert.match(L, /<span class="classe-zero">0<\/span>/);
-  assert.ok(L.indexOf('Population') < L.indexOf('Natura 2000'));
+  const L = a.run(`htmlLegende(etatCarte({ind:'part_natura2000'}))`);
+  assert.match(L, /Natura 2000/); assert.match(L, /<span class="classe-zero">0<\/span>/);
+  assert.doesNotMatch(L, /Population/);
   assert.doesNotMatch(a.run(`htmlLegende(etatCarte({ind:'nb_icpe'}))`), /ZNIEFF|Donnée absente/);  // pas de bloc aplats
-  const T = a.run(`htmlTiroir('14117', etatCarte({aplats:'part_znieff2', cercles:'population'}), [])`);
-  assert.match(T, /Cabourg/); assert.match(T, /#commune\/14117/); assert.match(T, /\d+ \/ 38/);
+  const T = a.run(`htmlTiroir('14117', etatCarte({ind:'part_znieff2'}), [])`);
+  assert.match(T, /Cabourg/); assert.match(T, /#commune\/14117/); assert.match(T, /<b>\d+<\/b> \/ 38/);
+  assert.match(T, /Médiane des communes/);
+  assert.match(a.run(`htmlTiroir('14117', etatCarte({ind:'conso_elec_mwh'}), [])`), /Évolution 2011–2025[^]*<polyline/);
   // commune sans valeur : aucune exception, tiret
   const code = a.run(`CODES.find(c => val('conso_gaz_mwh', c) == null) || ''`);
-  if(code) assert.match(a.run(`htmlTiroir('${code}', etatCarte({cercles:'conso_gaz_mwh'}), [])`), /—/);
+  if(code) assert.match(a.run(`htmlTiroir('${code}', etatCarte({ind:'conso_gaz_mwh'}), [])`), /—/);
   // partiel signalé
   const p = a.run(`CODES.find(c => statut('conso_elec_mwh', c)) || ''`);
-  if(p) assert.match(a.run(`htmlTiroir('${p}', etatCarte({cercles:'conso_elec_mwh'}), [])`), /partiel/);
-  assert.doesNotThrow(() => a.run(`RENDU.carte('', {aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117'})`));
+  if(p) assert.match(a.run(`htmlTiroir('${p}', etatCarte({ind:'conso_elec_mwh'}), [])`), /partiel/);
+  assert.doesNotThrow(() => a.run(`RENDU.carte('', {ind:'rythme_enaf_vs_ref', com:'14117'})`));
 });
 
-test('carte : propriétés exportées pour les deux indicateurs', () => {
+test('carte : propriétés exportées', () => {
   const a = app();
-  const p = a.json(`proprietesExport('14117', etatCarte({aplats:'part_znieff2', cercles:'population'}))`);
-  assert.equal(p.aplats_valeur, a.run(`val('part_znieff2', '14117')`));
-  assert.equal(p.cercles_valeur, a.run(`val('population', '14117')`));
-  assert.equal(p.commune, 'Cabourg'); assert.equal(p.aplats_unite, '%');
-  const q = a.json(`proprietesExport('14117', etatCarte({aplats:'part_znieff2'}))`);
-  assert.equal(q.cercles, ''); assert.equal(q.cercles_valeur, null); assert.equal(q.cercles_statut, '');
-  assert.equal(a.run(`nomExport(etatCarte({ind:'nb_icpe'}), 'png')`), 'carte_aucun_nb_icpe.png');
+  const p = a.json(`proprietesExport('14117', etatCarte({ind:'part_znieff2'}))`);
+  assert.equal(p.valeur, a.run(`val('part_znieff2', '14117')`));
+  assert.equal(p.commune, 'Cabourg'); assert.equal(p.unite, '%'); assert.equal(p.indicateur, 'part_znieff2');
+  assert.equal(a.run(`nomExport(etatCarte({ind:'nb_icpe', annee:'2026'}), 'png')`), 'carte_nb_icpe_2026.png');
 });
 
 test('graphiques : composants SVG', () => {
@@ -242,6 +250,8 @@ test('graphiques : composants SVG', () => {
   assert.equal((a.run('c.innerHTML').match(/<circle/g) || []).length, 12);
   a.run(`var t = document.createElement('div'); classement(t, 'conso_elec_gaz_mwh_hab', 2025, '14117', {centre: true})`);
   assert.equal((a.run('t.innerHTML').match(/<circle/g) || []).length, 7);
+  a.run(`var k = document.createElement('div'); classement(k, 'population', derniere('population'), '14117', {centre: true, compact: true})`);
+  assert.match(a.run('k.innerHTML'), /viewBox="0 0 348 /);   /* taille réelle du tiroir : texte non réduit */
   assert.equal(a.run(`PAL_SECTEURS.length + PAL_DESTINATIONS.length`), 10);
 });
 
@@ -278,15 +288,15 @@ test('profil : une valeur nulle sans dispersion reste au bord gauche', () => {
 
 test('revue : le tiroir suit les réglages de la carte', () => {
   const a = app();
-  a.run(`RENDU.carte('', {aplats: 'part_znieff1', com: '14117'})`);
+  a.run(`RENDU.carte('', {ind: 'part_znieff1', com: '14117'})`);
   assert.match(a.node('carte-tiroir').innerHTML, /ZNIEFF de type I</);
-  a.run(`reglerCarte({aplats: 'part_znieff2'})`);
+  a.run(`reglerCarte({ind: 'part_znieff2'})`);
   assert.match(a.node('carte-tiroir').innerHTML, /ZNIEFF de type II/);
 });
 
 test('revue : Échap hors de la page carte ne touche pas au tiroir', () => {
   const a = app();
-  a.run(`RENDU.carte('', {aplats: 'part_znieff1', com: '14117'})`);
+  a.run(`RENDU.carte('', {ind: 'part_znieff1', com: '14117'})`);
   a.run(`echapCarte({key: 'Escape'})`);           /* le contexte de test est sur la synthèse */
   assert.equal(a.run('ETAT.com'), '14117');
 });
@@ -303,7 +313,7 @@ test('revue : la classe 0 garde une teinte à elle', () => {
 
 test('revue : légende exportée, valeur partielle et communes sans donnée', () => {
   const a = app();
-  a.run(`RENDU.carte('', {aplats: 'aucun', cercles: 'conso_gaz_mwh'})`);
+  a.run(`RENDU.carte('', {ind: 'conso_gaz_mwh'})`);
   const t = a.json(`lignesLegende(ETAT).map(l => l.s || '').join(' | ')`);
   assert.match(t, /communes? sans donnée/);
   assert.match(t, /partiel/);

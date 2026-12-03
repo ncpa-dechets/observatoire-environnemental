@@ -1,10 +1,24 @@
 # Construit le fichier HTML autonome et le publie sur GitHub Pages.
-# Lancement manuel uniquement tant que la publication n'est pas validée :
-# onglet Actions → « Publication du site » → Run workflow.
-# Une fois validée, ajouter le déclencheur « push » et « workflow_run » (voir observatoire-epci).
+# À chaque push sur main qui touche le site ou les données (pas la seule documentation),
+# après une mise à jour des données réussie, ou à la main (Actions → Run workflow).
 name: Publication du site
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "data/**"
+      - "scripts/**"
+      - "vendor/**"
+      - "tests/**"
+      - ".github/workflows/publication.yml"
+  # Un commit fait par GitHub Actions ne déclenche pas d'autre workflow :
+  # on enchaîne donc explicitement après la mise à jour des données.
+  workflow_run:
+    workflows: ["Mise à jour des données"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -18,9 +32,12 @@ concurrency:
 
 jobs:
   construire:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main             # dernier état, y compris un commit de données tout juste poussé
 
       - uses: actions/setup-python@v5
         with:

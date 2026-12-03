@@ -1,6 +1,6 @@
 /* ==========================================================================
    05. CARTE — MapLibre GL, plein écran
-   Deux indicateurs superposables : un relatif en aplats, un absolu en cercles proportionnels.
+   Un indicateur à la fois, dessiné selon sa nature : relatif en aplats, absolu en cercles proportionnels.
    Fond : OpenFreeMap Positron par défaut, orthophoto IGN en bascule.
    Hors connexion, le fond se replie sur un aplat neutre : communes et couches,
    embarquées dans le fichier, restent affichées.
@@ -14,29 +14,34 @@ const TUILES_IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERS
   + '&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 
 /* ---------- état de la carte ↔ adresse (fonctions pures) ----------
-   #carte?aplats=…&an_a=…&cercles=…&an_c=…&decoupage=…&fond=…&couches=…&com=…&panneau=replie
-   Ancien format accepté : ind=X&annee=A range X selon sa représentation, l'autre emplacement à « aucun ». */
-const CARTE_DEFAUT = {aplats:'part_znieff1', couches:['znieff1']};
+   #carte?ind=…&annee=…&decoupage=…&fond=…&couches=…&com=…&panneau=replie
+   Les liens à deux emplacements (aplats=…&cercles=…) restent lus : le premier indicateur valide l'emporte.
+   L'état garde aplats / cercles (l'un des deux vide) pour le dessin, la légende et les exports. */
+const CARTE_DEFAUT = {ind:'population', couches:[]};
 const DECOUPAGES = ['defaut', 'jenks', 'quantiles', 'seuils'];
 
 /* indicateurs d'une représentation, chaque parent suivi de ses détails */
 function idsPour(rep){
   return IDS.filter(i=>!IND[i].parent).flatMap(i=>[i, ...enfants(i)]).filter(i=>IND[i].rep === rep);
 }
+/* indicateurs cartographiables, toutes représentations, dans l'ordre des thèmes */
+function idsCarte(){
+  return IDS.filter(i=>!IND[i].parent).flatMap(i=>[i, ...enfants(i)]).filter(i=>annees(i).length > 0);
+}
 
 function etatCarte(p = {}){
-  const valide = (id, rep)=>IND[id] && IND[id].rep === rep && annees(id).length > 0;
-  const annee = (id, a)=>id && annees(id).includes(+a) ? +a : (id ? derniere(id) : null);
-  let aplats = CARTE_DEFAUT.aplats, cercles = '', an_a = p.an_a, an_c = p.an_c;
-  if(p.ind && IND[p.ind]){
-    if(IND[p.ind].rep === 'aplats'){ aplats = p.ind; an_a = p.annee } else { aplats = ''; cercles = p.ind; an_c = p.annee }
-  }
-  if(p.aplats === 'aucun') aplats = '';
-  else if(p.aplats && valide(p.aplats, 'aplats')) aplats = p.aplats;
-  if(p.cercles && valide(p.cercles, 'cercles')) cercles = p.cercles;
+  const ok = id=>!!(id && IND[id] && annees(id).length > 0);
+  let ind = CARTE_DEFAUT.ind, an = p.annee;
+  if(ok(p.ind)) ind = p.ind;
+  else if(p.aplats !== 'aucun' && ok(p.aplats)){ ind = p.aplats; an = p.an_a }
+  else if(ok(p.cercles)){ ind = p.cercles; an = p.an_c }
+  const annee = annees(ind).includes(+an) ? +an : derniere(ind);
+  const rep = IND[ind].rep === 'aplats' ? 'aplats' : 'cercles';
   let decoupage = DECOUPAGES.includes(p.decoupage) ? p.decoupage : 'defaut';
-  if(decoupage === 'seuils' && !(aplats && IND[aplats].seuils.length)) decoupage = 'defaut';
-  return {aplats, an_a:annee(aplats, an_a), cercles, an_c:annee(cercles, an_c), decoupage,
+  if(rep !== 'aplats' || (decoupage === 'seuils' && !IND[ind].seuils.length)) decoupage = 'defaut';
+  return {ind, annee, rep,
+    aplats: rep === 'aplats' ? ind : '', an_a: rep === 'aplats' ? annee : null,
+    cercles: rep === 'cercles' ? ind : '', an_c: rep === 'cercles' ? annee : null, decoupage,
     fond: p.fond === 'ortho' ? 'ortho' : 'plan',
     couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(k=>COUCHES[k])),
     com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
@@ -44,10 +49,8 @@ function etatCarte(p = {}){
 
 function paramsCarte(e){
   const p = {};
-  if(e.aplats !== CARTE_DEFAUT.aplats) p.aplats = e.aplats || 'aucun';
-  if(e.aplats && e.an_a !== derniere(e.aplats)) p.an_a = e.an_a;
-  if(e.cercles) p.cercles = e.cercles;
-  if(e.cercles && e.an_c !== derniere(e.cercles)) p.an_c = e.an_c;
+  if(e.ind !== CARTE_DEFAUT.ind) p.ind = e.ind;
+  if(e.annee !== derniere(e.ind)) p.annee = e.annee;
   if(e.decoupage !== 'defaut') p.decoupage = e.decoupage;
   if(e.fond !== 'plan') p.fond = e.fond;
   const c = [...e.couches];
@@ -96,27 +99,50 @@ function htmlLegende(e){
   return h;
 }
 
+/* tiroir d'une commune : grande valeur, repères (rang, NCPA, médiane), évolution, classement lisible */
 function htmlTiroir(code, e, zones = []){
+  const ind = e.ind, a = e.annee;
+  const v = val(ind, code, a), r = rangDe(ind, code, a), u = unite(ind), n = fmtInd(ind, v);
+  const med = mediane(valeursCommunes(ind, a).map(x=>x[1]));
+  const evol = courbeTiroir(ind, code);
   let h = `<div class="tiroir-tete"><div><div class="eyebrow">Commune</div><h2>${esc(D.communes[code] || code)}</h2></div>
-    <button type="button" id="tiroir-fermer" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>`;
-  [['aplats', e.aplats, e.an_a], ['cercles', e.cercles, e.an_c]].forEach(([emp, ind, a])=>{
-    if(!ind) return;
-    const v = val(ind, code, a), r = rangDe(ind, code, a), u = unite(ind), n = fmtInd(ind, v);
-    h += `<div class="tiroir-ind"><div class="eyebrow" style="color:var(--ardoise)">${emp === 'aplats' ? 'Aplats' : 'Cercles'} · ${a}</div>
-      <b>${esc(IND[ind].l)}</b>
+    <button type="button" id="tiroir-fermer" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>
+    <div class="tiroir-ind"><b class="tiroir-lib">${esc(IND[ind].l)}</b>
       <div class="valeur">${n}${u && n !== '—' ? `<small>${esc(u)}</small>` : ''} ${badgeStatut(statut(ind, code, a))}</div>
-      <div class="petit muted">Rang : ${r ? r.rang + ' / ' + r.sur : '—'} · NCPA : ${fmtU(ind, val(ind, NCPA, a))}</div>
-      <div class="tiroir-graph" data-ind="${ind}" data-annee="${a}"></div></div>`;
-  });
+      <div class="petit muted">${metaInd(ind, a)}</div>
+      <table class="tiroir-reperes"><tr><td>Rang parmi les communes</td><td>${r ? `<b>${r.rang}</b> / ${r.sur}` : '—'}</td></tr>
+        <tr><td>NCPA</td><td><b class="rouge">${fmtU(ind, val(ind, NCPA, a))}</b></td></tr>
+        <tr><td>Médiane des communes</td><td>${fmtU(ind, med)}</td></tr></table></div>`;
+  if(evol) h += `<div class="tiroir-bloc"><div class="tiroir-titre">Évolution ${annees(ind)[0]}–${derniere(ind)}</div>${evol}</div>`;
+  h += `<div class="tiroir-bloc"><div class="tiroir-titre">Classement ${a}</div><div class="tiroir-graph" data-ind="${ind}" data-annee="${a}"></div></div>`;
   if(zones.length) h += `<div class="tiroir-zones"><b>Sous le point cliqué</b><ul class="serre">${zones.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
   return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
 }
 
+/* courbe d'évolution de la commune à taille réelle (348 px), valeurs de début et de fin ; '' si moins de deux années */
+function courbeTiroir(ind, code){
+  const pts = annees(ind).map(y=>[y, val(ind, code, y)]).filter(p=>p[1] != null);
+  if(pts.length < 2) return '';
+  /* valeurs de début et de fin en en-tête, hors du tracé ; axe des années dessous */
+  const W = 348, H = 104, g = 6, d = 6, h0 = 26, b0 = 20;
+  const vs = pts.map(p=>p[1]), mn = Math.min(...vs), mx = Math.max(...vs), et = mx - mn || 1;
+  const X = i=>g + i * (W - g - d) / (pts.length - 1), Y = v=>h0 + (1 - (v - mn) / et) * (H - h0 - b0);
+  const xy = pts.map((p, i)=>[X(i), Y(p[1])]), [x0, y0] = xy[0], [xf, yf] = xy[xy.length - 1];
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution : ${esc(IND[ind].c)}">`
+    + `<text x="0" y="13" font-size="12" fill="#5F6B6D">${pts[0][0]} : ${fmtInd(ind, pts[0][1])}</text>`
+    + `<text x="${W}" y="13" font-size="12.5" font-weight="600" fill="#B91E27" text-anchor="end">${pts[pts.length - 1][0]} : ${fmtInd(ind, pts[pts.length - 1][1])}</text>`
+    + `<line x1="${g}" x2="${W - d}" y1="${H - b0 + 4}" y2="${H - b0 + 4}" stroke="#ECE9E2"/>`
+    + `<polyline points="${xy.map(([x, y])=>x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="${COULEUR_CERCLES}" stroke-width="2"/>`
+    + `<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${COULEUR_CERCLES}"/><circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="4" fill="#B91E27"/>`
+    + `<text x="0" y="${H - 2}" font-size="11.5" fill="#5F6B6D">${pts[0][0]}</text>`
+    + `<text x="${W}" y="${H - 2}" font-size="11.5" fill="#5F6B6D" text-anchor="end">${pts[pts.length - 1][0]}</text></svg>`;
+}
+
 /* ---------- panneau ---------- */
-function optionsInd(rep, choisi){
-  const ids = idsPour(rep);
+function optionsInd(choisi){
+  const ids = idsCarte();
   const themes = [...new Set(ids.map(i=>IND[i].t))];
-  return `<option value="">Aucun</option>` + themes.map(t=>`<optgroup label="${esc(THEME[t].l)}">`
+  return themes.map(t=>`<optgroup label="${esc(THEME[t].l)}">`
     + ids.filter(i=>IND[i].t === t).map(i=>`<option value="${i}" ${i === choisi ? 'selected' : ''}>${IND[i].parent ? '— ' : ''}${esc(IND[i].l)}</option>`).join('')
     + '</optgroup>').join('');
 }
@@ -126,19 +152,16 @@ function optionsAnnee(ind, a){
 const LIB_DECOUPAGE = {defaut:'Par défaut', jenks:'Seuils naturels', quantiles:'Quantiles', seuils:'Seuils de référence'};
 
 function panneauCarte(){
-  const e = ETAT, ia = e.aplats && IND[e.aplats];
-  const decoupages = ['defaut', 'jenks', 'quantiles'].concat(ia && ia.seuils.length ? ['seuils'] : []);
-  const lecture = [e.aplats, e.cercles].filter(Boolean).map(i=>`<p style="margin:4px 0"><b>${esc(IND[i].l)}</b> : ${esc(IND[i].calc)}.${IND[i].lect ? ' ' + esc(IND[i].lect) + '.' : ''}
-    <span class="muted">Source : ${esc(SOURCE[IND[i].src]?.p || '')}</span></p>`).join('');
+  const e = ETAT, ia = IND[e.ind];
+  const decoupages = ['defaut', 'jenks', 'quantiles'].concat(ia.seuils.length ? ['seuils'] : []);
+  const lecture = `<p style="margin:4px 0"><b>${esc(ia.l)}</b> : ${esc(ia.calc)}.${ia.lect ? ' ' + esc(ia.lect) + '.' : ''}
+    <span class="muted">Source : ${esc(SOURCE[ia.src]?.p || '')}</span></p>`;
+  /* le découpage en classes ne concerne que les aplats : absent pour les cercles */
+  const decoupage = e.rep === 'aplats' ? `<label class="champ">Découpage<select data-champ="decoupage">${decoupages.map(d=>`<option value="${d}" ${d === e.decoupage ? 'selected' : ''}>${LIB_DECOUPAGE[d]}${d === 'defaut' ? ' (' + LIB_DECOUPAGE[ia.dec || 'jenks'].toLowerCase() + ')' : ''}</option>`).join('')}</select></label>` : '';
   $('carte-panneau-corps').innerHTML = `
-    <div class="groupe-carte"><span class="titre-groupe"><i style="background:linear-gradient(90deg,${SEQ.join(',')})"></i>Aplats · valeur relative</span>
-      <label class="champ">Indicateur<select data-champ="aplats">${optionsInd('aplats', e.aplats)}</select></label>
-      <div class="ligne"><label class="champ">Année<select data-champ="an_a" ${!e.aplats || annees(e.aplats).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.aplats, e.an_a)}</select></label>
-      <label class="champ">Découpage<select data-champ="decoupage" ${e.aplats ? '' : 'disabled'}>${decoupages.map(d=>`<option value="${d}" ${d === e.decoupage ? 'selected' : ''}>${LIB_DECOUPAGE[d]}${d === 'defaut' && ia ? ' (' + LIB_DECOUPAGE[ia.dec || 'jenks'].toLowerCase() + ')' : ''}</option>`).join('')}</select></label></div>
-    </div>
-    <div class="groupe-carte"><span class="titre-groupe"><i style="background:${COULEUR_CERCLES};opacity:.6;border-radius:50%;width:11px;height:11px"></i>Cercles · valeur absolue</span>
-      <label class="champ">Indicateur<select data-champ="cercles">${optionsInd('cercles', e.cercles)}</select></label>
-      <label class="champ">Année<select data-champ="an_c" ${!e.cercles || annees(e.cercles).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.cercles, e.an_c)}</select></label>
+    <div class="groupe-carte">
+      <label class="champ">Indicateur<select data-champ="ind">${optionsInd(e.ind)}</select></label>
+      <div class="ligne"><label class="champ">Année<select data-champ="annee" ${annees(e.ind).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.ind, e.annee)}</select></label>${decoupage}</div>
     </div>
     <label class="champ">Fond de carte<select data-champ="fond"><option value="plan">Plan (OpenFreeMap Positron)</option>
       <option value="ortho" ${e.fond === 'ortho' ? 'selected' : ''}>Orthophotographie IGN</option></select></label>
@@ -161,8 +184,7 @@ function panneauCarte(){
 function reglerCarte(changement){
   const p = {...paramsCarte(ETAT), ...changement};
   Object.keys(changement).forEach(k=>{ if(changement[k] === '' || changement[k] == null) delete p[k] });
-  if('aplats' in changement){ delete p.an_a; if(changement.aplats === '') p.aplats = 'aucun'; if(p.decoupage === 'seuils') delete p.decoupage }
-  if('cercles' in changement) delete p.an_c;
+  if('ind' in changement){ delete p.annee; if(p.decoupage === 'seuils') delete p.decoupage }
   ETAT = etatCarte(p);
   memoriser('carte', '', paramsCarte(ETAT));
   panneauCarte();
@@ -201,11 +223,7 @@ function ouvrirTiroir(code, zones = []){
   const t = $('carte-tiroir');
   t.innerHTML = htmlTiroir(code, ETAT, zones);
   t.hidden = false;
-  (t.querySelectorAll('.tiroir-graph') || []).forEach(g=>{
-    classement(g, g.dataset.ind, +g.dataset.annee, code, {centre:true});
-    const c = courbe(g.dataset.ind, code);
-    if(c) g.insertAdjacentHTML('afterbegin', `<div class="petit muted">Évolution ${annees(g.dataset.ind)[0]}–${derniere(g.dataset.ind)}</div>${c}`);
-  });
+  (t.querySelectorAll('.tiroir-graph') || []).forEach(g=>classement(g, g.dataset.ind, +g.dataset.annee, code, {centre:true, compact:true}));
   const f = $('tiroir-fermer');
   if(f) f.addEventListener('click', fermerTiroir);
   selectionCarte();
@@ -365,21 +383,15 @@ function dessineCarte(){
 }
 
 /* ---------- exports ---------- */
-function nomExport(e, ext){ return `carte_${e.aplats || 'aucun'}_${e.cercles || 'aucun'}.${ext}` }
+function nomExport(e, ext){ return `carte_${e.ind}_${e.annee}.${ext}` }
 
 function proprietesExport(code, e){
-  const p = {code_insee:code, commune:D.communes[code]};
-  [['aplats', e.aplats, e.an_a], ['cercles', e.cercles, e.an_c]].forEach(([k, ind, a])=>{
-    Object.assign(p, {[k]:ind || '', [k + '_libelle']:ind ? IND[ind].l : '', [k + '_annee']:ind ? a : null,
-      [k + '_valeur']:ind ? val(ind, code, a) : null, [k + '_unite']:ind ? IND[ind].u : '',
-      [k + '_statut']:ind ? statut(ind, code, a) : ''});
-  });
-  p.source = [...new Set([e.aplats, e.cercles].filter(Boolean).map(i=>SOURCE[IND[i].src]?.p || ''))].join(' ; ');
-  return p;
+  const ind = e.ind, a = e.annee;
+  return {code_insee:code, commune:D.communes[code], indicateur:ind, libelle:IND[ind].l, annee:a,
+    valeur:val(ind, code, a), unite:IND[ind].u, statut:statut(ind, code, a), source:SOURCE[IND[ind].src]?.p || ''};
 }
 
 function exporterGeojson(){
-  if(!ETAT.aplats && !ETAT.cercles) return;
   const fc = {type:'FeatureCollection', features:GEO_COMMUNES.features.map(f=>({type:'Feature', geometry:f.geometry,
     properties:proprietesExport(f.properties.code_insee, ETAT)}))};
   telecharger(nomExport(ETAT, 'geojson'), JSON.stringify(fc), 'application/geo+json');
@@ -391,8 +403,7 @@ function exporterPng(){
   LMAP.once('render', ()=>{
     try{
       const carte = LMAP.getCanvas(), k = carte.width / carte.clientWidth || 1;
-      const titres = [[ETAT.aplats, ETAT.an_a, 'Aplats'], [ETAT.cercles, ETAT.an_c, 'Cercles']].filter(t=>t[0])
-        .map(([i, a, lib])=>`${lib} : ${IND[i].l} (${a})`);
+      const titres = [`${IND[ETAT.ind].l} (${ETAT.annee})`];
       const tete = (30 + 20 * titres.length) * k, pied = 26 * k, W = carte.width, H = carte.height + tete + pied;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d');
@@ -404,7 +415,7 @@ function exporterPng(){
       x.fillStyle = '#5F6B6D'; police(12); x.fillText("Normandie-Cabourg-Pays d'Auge · 38 communes", 14 * k, tete - 10 * k);
       x.drawImage(carte, 0, tete);
       dessinerLegende(x, 12 * k, tete + carte.height - 12 * k, k);
-      const sources = [...new Set([ETAT.aplats, ETAT.cercles].filter(Boolean).map(i=>SOURCE[IND[i].src]?.p || ''))].join(' ; ');
+      const sources = SOURCE[IND[ETAT.ind].src]?.p || '';
       x.fillStyle = '#5F6B6D'; police(11);
       x.fillText(`Sources : ${sources} · fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k);
       telecharger(nomExport(ETAT, 'png'), c.toDataURL('image/png'));

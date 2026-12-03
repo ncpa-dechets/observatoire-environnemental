@@ -150,15 +150,24 @@ body.panneau-replie .carte-legende{left:12px;max-width:340px}
 .carte-legende .ncpa b{color:var(--encre)}
 i.hachures,.hachures{background:repeating-linear-gradient(135deg,#F2F0EB 0 3px,#B9B4A8 3px 4px)!important}
 i.zero{background:#FBFAF7}
-.carte-tiroir{position:absolute;z-index:4;top:0;right:0;bottom:0;width:350px;background:var(--craie);border-left:1px solid var(--trait);
-  box-shadow:-3px 0 12px rgba(27,33,31,.10);overflow:auto;padding:14px 16px 20px}
+.carte-tiroir{position:absolute;z-index:4;top:0;right:0;bottom:0;width:380px;background:var(--craie);border-left:1px solid var(--trait);
+  box-shadow:-3px 0 12px rgba(27,33,31,.10);overflow:auto;padding:16px 16px 22px}
 .carte-tiroir[hidden]{display:none}
-.tiroir-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
-.tiroir-tete h2{font-size:18px}
+.tiroir-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:8px}
+.tiroir-tete h2{font-size:20px}
 .tiroir-tete button{background:none;border:0;font-size:18px;color:var(--ardoise);cursor:pointer;line-height:1}
-.tiroir-ind{border-top:1px solid var(--trait);padding:10px 0 4px}
-.tiroir-ind .valeur{font-size:22px;font-weight:600;color:var(--encre)}
-.tiroir-ind .valeur small{font-size:12.5px;font-weight:400;color:var(--ardoise);margin-left:3px}
+.tiroir-ind{border-top:1px solid var(--trait);padding:12px 0 6px}
+.tiroir-ind .tiroir-lib{display:block;font-size:14.5px;color:var(--encre)}
+.tiroir-ind .valeur{font-size:30px;font-weight:600;color:var(--encre);line-height:1.2;margin:4px 0 2px}
+.tiroir-ind .valeur small{font-size:14px;font-weight:400;color:var(--ardoise);margin-left:4px}
+.tiroir-reperes{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.tiroir-reperes td{padding:4px 0;border-top:1px solid var(--trait);color:var(--ardoise)}
+.tiroir-reperes td:last-child{text-align:right;color:var(--encre)}
+.tiroir-reperes .rouge{color:var(--rouge)}
+.tiroir-bloc{border-top:1px solid var(--trait);padding:10px 0 4px}
+.tiroir-titre{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ardoise);margin-bottom:6px}
+.carte-tiroir svg{display:block;width:100%;max-width:348px;height:auto;overflow:visible}
+.carte-tiroir .tiroir-graph p{font-size:12.5px}
 .tiroir-zones{border-top:1px solid var(--trait);padding-top:8px;font-size:12.5px}
 .maplibregl-popup-content{font-family:inherit;font-size:13px;border-radius:8px;padding:10px 12px;max-width:280px}
 .lecture{font-size:12.5px;color:var(--ardoise);background:var(--sable);border-left:3px solid var(--vert);padding:7px 10px;border-radius:4px}
@@ -294,7 +303,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 </section>
 
 <!-- ============ CARTE ============ -->
-<!-- plein écran sous l'en-tête : panneau flottant (aplats + cercles), légende flottante, tiroir d'analyse -->
+<!-- plein écran sous l'en-tête : panneau flottant (un indicateur), légende flottante, tiroir d'analyse -->
 <section class="page" id="p-carte">
   <div id="map" role="img" aria-label="Carte des communes de NCPA"></div>
   <div class="carte-flottant carte-panneau" id="carte-panneau">

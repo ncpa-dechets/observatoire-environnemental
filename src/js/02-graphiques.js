@@ -187,15 +187,20 @@ function classement(conteneur, ind, annee, selection, opts = {}){
     debut = Math.max(0, Math.min(lignes.length - 7, (i < 0 ? 0 : i) - 3));
     vues = lignes.slice(debut, debut + 7);
   } else if(opts.limite && opts.limite < lignes.length) vues = lignes.slice(0, opts.limite);
-  const W = 520, G = 150, Dr = 56, L = W - G - Dr, pas = 18, H = vues.length * pas + 8;
+  /* compact : dessiné à la largeur réelle du tiroir de la carte (348 px), texte à taille normale */
+  const k0 = opts.compact;
+  const W = k0 ? 348 : 520, G = k0 ? 156 : 150, Dr = k0 ? 54 : 56, L = W - G - Dr, pas = k0 ? 23 : 18, H = vues.length * pas + 8;
+  const fs = k0 ? 12.5 : 11.5, fv = k0 ? 12 : 11, rc = k0 ? 5 : 4.5;
   const X = v=>G + v / max * L;
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Classement des communes : ${esc(IND[ind].c)}">`;
   vues.forEach(([c, v], k)=>{
     const y = 10 + k * pas, sel = c === selection, st = statut(ind, c, annee);
-    svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="${sel ? '#B91E27' : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}>${debut + k + 1}. ${esc(D.communes[c])}</text>`
-      + `<line x1="${G}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="2"/>`
-      + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="4.5" fill="${sel ? '#B91E27' : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
-      + `<text x="${(X(v) + 8).toFixed(1)}" y="${y + 4}" font-size="11" fill="#5F6B6D">${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
+    let lib = `${debut + k + 1}. ${D.communes[c]}`;
+    if(k0 && lib.length > 22) lib = lib.slice(0, 21) + '…';
+    svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" fill="${sel ? '#B91E27' : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}><title>${esc(D.communes[c])}</title>${esc(lib)}</text>`
+      + `<line x1="${G}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="${k0 ? 2.5 : 2}"/>`
+      + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="${rc}" fill="${sel ? '#B91E27' : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
+      + `<text x="${(X(v) + 8).toFixed(1)}" y="${y + 4}" font-size="${fv}" fill="${sel ? '#B91E27' : '#5F6B6D'}" ${sel ? 'font-weight="700"' : ''}>${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
   });
   if(ref != null) svg += `<line x1="${X(ref).toFixed(1)}" x2="${X(ref).toFixed(1)}" y1="2" y2="${H - 2}" stroke="#1B211F" stroke-opacity=".55" stroke-dasharray="3 3"/>`;
   svg += '</svg>';

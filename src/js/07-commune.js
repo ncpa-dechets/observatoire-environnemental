@@ -34,7 +34,7 @@ RENDU.commune = function(arg){
     Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur 38' : ''}<br>
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
     Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
-    <p style="margin:10px 0 0"><a href="#carte?ind=part_znieff1">Voir la commune sur la carte</a></p>`;
+    <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;
 
   profil($('fiche-profil'), code, idsPour('aplats'));
   empileParent($('fiche-energie'), 'conso_elec_gaz_mwh', code);
