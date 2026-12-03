@@ -1,0 +1,17 @@
+# Produit de construction : régénéré à chaque publication, jamais versionné
+dist/
+
+# Téléchargements bruts (volumineux, re-téléchargeables) et sorties locales (GeoPackage, cartes)
+data/raw/
+sorties/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Fichiers temporaires
+~$*.xlsx
+.DS_Store
+Thumbs.db

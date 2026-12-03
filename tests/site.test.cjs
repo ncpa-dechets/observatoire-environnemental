@@ -1,0 +1,100 @@
+// Tests de régression sur le fichier construit (dist/index.html) : node --test tests/site.test.cjs
+// Les modules sont exécutés dans un DOM simulé : ces tests vérifient les valeurs et le rendu sans erreur,
+// pas la mise en page dans un navigateur.
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(root, 'dist/index.html'), 'utf8').replace(/\r\n/g, '\n');
+const extrait = nom => JSON.parse(html.match(new RegExp(`const ${nom} = (.*);\\n`))[1]);
+const DATA = extrait('DATA'), GEO = extrait('GEO_COMMUNES'), COUCHES = extrait('COUCHES'), BUILD = extrait('BUILD');
+const modules = fs.readdirSync(path.join(root, 'src/js')).filter(f => f.endsWith('.js')).sort()
+  .map(f => fs.readFileSync(path.join(root, 'src/js', f), 'utf8'));
+
+class Element {
+  constructor(){ this.style = {}; this.dataset = {}; this.options = []; this.children = []; this.value = ''; this.textContent = '';
+    this.classList = {toggle(){}, add(){}, remove(){}}; this.markup = '' }
+  set innerHTML(v){ this.markup = v } get innerHTML(){ return this.markup }
+  appendChild(e){ this.children.push(e); return e } remove(){}
+  addEventListener(){} querySelector(){ return null } querySelectorAll(){ return [] } click(){}
+}
+function app(){
+  const nodes = new Map();
+  const node = id => { if(!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id) };
+  const document = {getElementById: node, querySelector: node, querySelectorAll: () => [],
+    createElement: () => new Element(), body: new Element()};
+  const ctx = vm.createContext({console, document, Intl, URL, Blob, URLSearchParams, setTimeout, clearTimeout});
+  vm.runInContext(`const DATA=${JSON.stringify(DATA)};const GEO_COMMUNES=${JSON.stringify(GEO)};` +
+    `const COUCHES=${JSON.stringify(COUCHES)};const BUILD=${JSON.stringify(BUILD)};`, ctx);
+  vm.runInContext(modules.join('\n'), ctx);
+  return {run: code => vm.runInContext(code, ctx), node};
+}
+
+test('référentiel : 38 communes, contours rattachés', () => {
+  assert.equal(Object.keys(DATA.communes).length, 38);
+  const codes = new Set(GEO.features.map(f => f.properties.code_insee));
+  Object.keys(DATA.communes).forEach(c => assert.ok(codes.has(c), `contour absent : ${c}`));
+});
+
+test('chaque indicateur a une valeur NCPA à sa dernière année', () => {
+  const a = app();
+  for(const id of Object.keys(DATA.indicateurs)){
+    const v = a.run(`val(${JSON.stringify(id)}, NCPA)`);
+    assert.ok(v !== null && !Number.isNaN(v), `NCPA sans valeur : ${id}`);
+  }
+});
+
+test('agrégats NCPA : somme pour les effectifs, intervalle des communes pour les parts', () => {
+  const a = app();
+  const somme = a.run(`valeursCommunes('population').reduce((s, x) => s + x[1], 0)`);
+  assert.equal(somme, a.run(`val('population', NCPA)`));
+  for(const id of ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte']){
+    const [min, max, n] = a.run(`(() => { const v = valeursCommunes('${id}').map(x => x[1]); return [Math.min(...v), Math.max(...v), val('${id}', NCPA)] })()`);
+    assert.ok(n >= min && n <= max, `${id} : NCPA ${n} hors [${min}, ${max}]`);
+  }
+  // une part NCPA recalculée sur l'union n'est pas la moyenne simple des parts communales
+  const [moy, ncpa] = a.run(`(() => { const v = valeursCommunes('part_znieff2').map(x => x[1]); return [v.reduce((s, x) => s + x, 0) / v.length, val('part_znieff2', NCPA)] })()`);
+  assert.notEqual(Math.round(moy * 10), Math.round(ncpa * 10));
+});
+
+test('classes de couleur : bornes croissantes, absence en gris', () => {
+  const a = app();
+  const cl = a.run(`classes(valeursCommunes('part_znieff1').map(x => x[1]))`);
+  assert.ok(cl.length >= 2 && cl.length <= 5);
+  for(let i = 1; i < cl.length; i++) assert.ok(cl[i].min >= cl[i-1].max - 1e-9);
+  assert.equal(a.run(`couleurDe(null, classes([1,2,3,4,5,6]))`), a.run('ABSENT'));
+  assert.equal(a.run(`couleurDe(1, classes([1,2,3,4,5,6]))`), a.run('SEQ[0]'));
+});
+
+test('export CSV au format long : colonnes du plan, virgule décimale', () => {
+  const a = app();
+  const lignes = JSON.parse(a.run(`JSON.stringify(lignesLongues(['part_znieff1']))`));
+  assert.deepEqual(lignes[0], ['code_insee','commune','theme','composante','id_action_pcaet','indicateur','annee','valeur','unite','statut','source','date_collecte']);
+  assert.equal(lignes.length, 1 + 39);
+  assert.ok(lignes.slice(1).every(l => !String(l[7]).includes('.')));
+  assert.ok(a.run(`csv([['a','b;c']])`).startsWith('﻿a;"b;c"'));
+});
+
+test('chaque page se rend sans erreur', () => {
+  const a = app();
+  for(const p of ['synthese','carte','indicateurs','commune','pcaet','sources'])
+    assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
+  assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
+  assert.match(a.node('fiche-titre').textContent, /Cabourg/);
+  assert.match(a.node('pcaet-p92').innerHTML, /Surfaces totales artificialisées/);
+});
+
+test('PCAET : codes uniques, indicateurs liés connus, 25 indicateurs p. 92', () => {
+  const codes = DATA.actions.map(x => x.code);
+  assert.equal(new Set(codes).size, codes.length);
+  DATA.actions.forEach(x => x.ind.forEach(i => assert.ok(DATA.indicateurs[i], `${x.code} → ${i}`)));
+  assert.equal(DATA.p92.length, 25);
+});
+
+test('couches embarquées : zonages et ICPE présents', () => {
+  for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
+    assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);
+});

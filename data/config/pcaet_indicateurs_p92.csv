@@ -1,0 +1,26 @@
+libelle;source;dispo;indicateur_lie;remarque
+Surfaces totales artificialisées;OCS GE + consommation d'espaces (Cerema);O;part_conso_enaf;Approché par la consommation d'ENAF en attendant l'OCS GE
+Surfaces totales imperméabilisées;OCS GE;O;;Prévu à l'étape suivante (OCS GE)
+Surfaces de prairies artificialisées;OCS GE;O;;Prévu à l'étape suivante (OCS GE)
+Surfaces de terres agricoles artificialisées;OCS GE + fichiers fonciers;O;;Prévu à l'étape suivante (OCS GE)
+Prairies converties en terres agricoles;OCS GE (différentiel) + RPG;O;;Prévu à l'étape suivante (OCS GE, RPG)
+Évolution du linéaire de haies bocagères;BD Haie (IGN) + OCS GE;O;;Prévu en phase 2
+Installations solaires en secteur ABF;Registre des installations × périmètres des monuments historiques;P;;Le registre agrège les petites installations : croisement à l'adresse impossible
+Chaufferies bois par gamme de puissance;ORECAN;P;;Prévu en phase 2
+Haies plantées par NCPA;NCPA;I;;Gabarit d'import interne
+Surfaces plantées;NCPA;I;;Gabarit d'import interne
+Volumes de compost produits;NCPA, plateformes;I;;Gabarit d'import interne
+Origine du compost;NCPA, plateformes;I;;Gabarit d'import interne
+Intrants des plateformes de compostage;NCPA, plateformes;I;;Gabarit d'import interne
+Plaintes olfactives;NCPA;I;;Gabarit d'import interne
+Rotations des véhicules;NCPA;I;;Gabarit d'import interne
+Kilomètres parcourus par les véhicules;NCPA;I;;Gabarit d'import interne
+Consommation de carburant;NCPA;I;;Gabarit d'import interne
+Bruit aux abords de la plateforme;NCPA;I;;Gabarit d'import interne
+Artisans formés;NCPA, partenaires;I;;Gabarit d'import interne
+Rénovations avec éco-matériaux;NCPA, France Rénov';I;;Gabarit d'import interne
+Humidité du bois-énergie;NCPA, fournisseurs;I;;Gabarit d'import interne
+Digestat de méthanisation;Méthaniseurs;I;;Gabarit d'import interne
+Périmètre de collecte des méthaniseurs;Méthaniseurs;I;;Gabarit d'import interne
+Récupération d'eau de pluie;NCPA, communes;I;;Gabarit d'import interne
+Plaintes de bruit;NCPA, communes;I;;Gabarit d'import interne

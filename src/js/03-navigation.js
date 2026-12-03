@@ -1,0 +1,45 @@
+/* ==========================================================================
+   03. NAVIGATION — une adresse par page, réglages compris
+   #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
+   ========================================================================== */
+const PAGES = ['synthese','carte','indicateurs','commune','pcaet','sources'];
+const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
+
+function lireAdresse(){
+  const h = decodeURIComponent((typeof location !== 'undefined' ? location.hash : '').slice(1));
+  const [chemin, q = ''] = h.split('?');
+  const [p, arg = ''] = chemin.split('/');
+  return {page: PAGES.includes(p) ? p : 'synthese', arg, params: Object.fromEntries(new URLSearchParams(q))};
+}
+function adresse(page, arg = '', params = {}){
+  const q = new URLSearchParams(Object.entries(params).filter(([,v])=>v!=='' && v!=null)).toString();
+  return '#' + page + (arg ? '/' + arg : '') + (q ? '?' + q : '');
+}
+/* navigation vers une autre page */
+function aller(page, arg = '', params = {}){
+  const h = adresse(page, arg, params);
+  if(location.hash === h) afficher(); else location.hash = h;
+}
+/* mise à jour des réglages de la page courante, sans redessiner */
+function memoriser(page, arg = '', params = {}){
+  if(typeof history !== 'undefined' && history.replaceState) history.replaceState(null, '', adresse(page, arg, params));
+}
+function afficher(){
+  const {page, arg, params} = lireAdresse();
+  document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id === 'p-' + page));
+  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on', b.dataset.p === page));
+  if(RENDU[page]) RENDU[page](arg, params);
+  window.scrollTo(0, 0);
+}
+function demarrer(){
+  document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>aller(b.dataset.p)));
+  window.addEventListener('hashchange', afficher);
+  $('copier-lien').addEventListener('click', ()=>{
+    const b = $('copier-lien');
+    (navigator.clipboard ? navigator.clipboard.writeText(location.href) : Promise.reject())
+      .then(()=>{ b.textContent = 'Lien copié'; setTimeout(()=>b.textContent = 'Copier le lien', 1600) })
+      .catch(()=>prompt('Adresse de cette page :', location.href));
+  });
+  $('build-info').textContent = `Version ${BUILD.version} · construite le ${BUILD.date}`;
+  afficher();
+}

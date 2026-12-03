@@ -1,0 +1,130 @@
+"""
+Énergie : consommations d'électricité et de gaz par commune (Agence ORE) et installations de
+production d'électricité (registre national, ODRÉ).
+
+- Une valeur dont une maille est secrétisée est marquée « partiel » (jamais complétée par 0).
+- Une commune sans réseau de gaz n'a pas de valeur de gaz.
+- La couverture renouvelable rapporte la production injectée à la dernière consommation publiée.
+
+Usage : python scripts/04_energie_ore.py   (après 01_referentiel_communes.py)
+"""
+import json
+
+import pandas as pd
+
+from commun import (AUJOURDHUI, PROCESSED, RAW, SEP, SIREN_NCPA, code_actuel, codes, ecrire_indicateurs, get_json,
+                    journal, resume)
+
+ORE = ("https://opendata.agenceore.fr/data-fair/api/v1/datasets/"
+       "consommation-annuelle-d-electricite-et-gaz-par-commune/lines")
+REGISTRE_ID = "registre-national-installation-production-stockage-electricite-agrege-311225"
+REGISTRE = f"https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/{REGISTRE_ID}/records"
+MILLESIME_REGISTRE = 2025       # situation au 31 décembre 2025
+FILIERES_ENR = {"SOLAI", "EOLIE", "HYDLQ", "BIOEN", "MARIN", "GEOTH"}
+
+
+def consommations() -> pd.DataFrame:
+    lignes, params = [], {"code_epci_eq": SIREN_NCPA, "size": 5000,
+                          "select": "annee,code_commune,filiere,code_grand_secteur,conso_totale_mwh,"
+                                    "nombre_de_mailles_secretisees,operateur"}
+    url = ORE
+    while url:
+        r = get_json(url, params)
+        lignes += r["results"]
+        url, params = r.get("next"), None
+    d = pd.DataFrame(lignes)
+    (RAW / "ore").mkdir(parents=True, exist_ok=True)
+    d.to_csv(RAW / "ore" / f"{AUJOURDHUI}.csv", sep=SEP, index=False)
+    d["code_commune"] = d.code_commune.map(code_actuel)       # anciens codes → commune actuelle
+    if d.code_commune.isna().any():
+        raise SystemExit("Agence ORE : communes hors référentiel")
+    d["annee"] = d.annee.astype(int)
+    d["secret"] = d.nombre_de_mailles_secretisees.fillna(0).astype(float) > 0
+    return d
+
+
+def registre() -> pd.DataFrame:
+    lignes, debut = [], 0
+    while True:
+        r = get_json(REGISTRE, {"where": f'codeepci="{SIREN_NCPA}"', "limit": 100, "offset": debut})
+        lignes += r["results"]
+        debut += 100
+        if debut >= r["total_count"]:
+            break
+    (RAW / "odre").mkdir(parents=True, exist_ok=True)
+    (RAW / "odre" / f"{AUJOURDHUI}.json").write_text(json.dumps(lignes, ensure_ascii=False), encoding="utf-8")
+    return pd.DataFrame(lignes)
+
+
+def main():
+    pop = pd.read_csv(PROCESSED / "indicateurs.csv", sep=SEP, dtype={"code_insee": str})
+    pop = pop[pop.indicateur == "population"].set_index("code_insee").valeur.astype(float)
+    tous = codes()
+
+    # ---------- consommations ----------
+    d = consommations()
+    lignes = []
+    for (fil, ind) in (("Electricité", "conso_elec_mwh"), ("Gaz", "conso_gaz_mwh")):
+        s = d[d.filiere == fil]
+        g = s.groupby(["code_commune", "annee"]).agg(v=("conso_totale_mwh", "sum"), secret=("secret", "any"))
+        for (c, a), r in g.iterrows():
+            lignes.append({"code_insee": c, "indicateur": ind, "annee": a, "valeur": r.v,
+                           "statut": "partiel" if r.secret else ""})
+        for a, ga in g.groupby(level="annee"):
+            manque = set(tous) - set(ga.index.get_level_values(0))
+            partiel = ga.secret.any() or (fil == "Electricité" and bool(manque))
+            lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": a, "valeur": ga.v.sum(),
+                           "statut": "partiel" if partiel else ""})
+
+    derniere = int(d.annee.max())
+    dd = d[d.annee == derniere]
+    tot = dd.groupby("code_commune").conso_totale_mwh.sum()
+    res = dd[dd.code_grand_secteur == "RESIDENTIEL"].groupby("code_commune").conso_totale_mwh.sum()
+    sec = dd.groupby("code_commune").secret.any()
+    for c in tous + [SIREN_NCPA]:
+        t = tot.sum() if c == SIREN_NCPA else tot.get(c)
+        r = res.sum() if c == SIREN_NCPA else res.get(c)
+        p = pop.get(c)
+        statut = "partiel" if (sec.any() if c == SIREN_NCPA else sec.get(c, False)) else ""
+        lignes.append({"code_insee": c, "indicateur": "conso_elec_gaz_mwh_hab", "annee": derniere,
+                       "valeur": t / p if t is not None and p else None, "statut": statut})
+        lignes.append({"code_insee": c, "indicateur": "part_conso_residentiel", "annee": derniere,
+                       "valeur": r / t * 100 if t and r is not None else None, "statut": statut})
+    df = ecrire_indicateurs(lignes, "ore")
+    journal("ore", f"2011–{derniere}", len(lignes), ORE)
+    resume(df, "ore")
+
+    # ---------- production ----------
+    reg = registre()
+    enr = reg[reg.codefiliere.isin(FILIERES_ENR)].copy()
+    sans_commune = enr.codeinseecommune.isna().sum()
+    enr["codeinseecommune"] = enr.codeinseecommune.fillna(SIREN_NCPA)   # rattachées au seul total NCPA
+    enr["codeinseecommune"] = enr.codeinseecommune.map(lambda c: c if c == SIREN_NCPA else code_actuel(c))
+    if enr.codeinseecommune.isna().any():
+        raise SystemExit("Registre : communes hors référentiel")
+    pv = enr[enr.codefiliere == "SOLAI"]
+    conso_elec = d[(d.filiere == "Electricité") & (d.annee == derniere)].groupby("code_commune").conso_totale_mwh.sum()
+
+    lignes = []
+    for c in tous + [SIREN_NCPA]:
+        sel = (lambda x: x) if c == SIREN_NCPA else (lambda x, c=c: x[x.codeinseecommune == c])
+        e, p = sel(enr), sel(pv)
+        prod = e.energieannuelleglissanteinjectee.fillna(0).sum() / 1000
+        conso = conso_elec.sum() if c == SIREN_NCPA else conso_elec.get(c)
+        for ind, v in {"puissance_pv_kw": p.puismaxinstallee.fillna(0).sum(),
+                       "nb_installations_pv": p.nbinstallations.fillna(0).sum(),
+                       "puissance_enr_kw": e.puismaxinstallee.fillna(0).sum(),
+                       "prod_enr_mwh": prod,
+                       "taux_couverture_enr": prod / conso * 100 if conso else None}.items():
+            statut = ("dont non localisées" if c == SIREN_NCPA and sans_commune and ind != "taux_couverture_enr"
+                      else "")
+            lignes.append({"code_insee": c, "indicateur": ind, "annee": MILLESIME_REGISTRE, "valeur": v,
+                           "statut": statut})
+    df = ecrire_indicateurs(lignes, "odre")
+    journal("odre", "31/12/2025", len(lignes), REGISTRE,
+            f"{len(enr)} lignes renouvelables, {sans_commune} sans commune (rattachées au total NCPA)")
+    resume(df, "odre")
+
+
+if __name__ == "__main__":
+    main()

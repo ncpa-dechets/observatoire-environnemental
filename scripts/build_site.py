@@ -1,0 +1,135 @@
+"""
+Assemble l'observatoire en UN fichier HTML autonome : dist/index.html.
+
+Entrées : src/index.template.html, src/js/*.js (ordre alphabétique), vendor/ (MapLibre),
+          data/config/*.csv, data/processed/indicateurs.csv, journal_sources.csv, couches/*.geojson,
+          data/sources/communes_simpl.geojson
+Sortie  : dist/index.html (seuls les fonds de carte demandent internet)
+
+Usage : python scripts/build_site.py
+"""
+from datetime import datetime, timezone
+import json
+import os
+import subprocess
+import sys
+
+from commun import CONFIG, COUCHES, PROCESSED, RACINE, SIREN_NCPA, SOURCES, communes, definitions, lire_csv
+
+SRC = RACINE / "src"
+VENDOR = RACINE / "vendor"
+DIST = RACINE / "dist"
+MAPLIBRE = "maplibre-gl-5.6.0"
+ORDRE_COUCHES = ["znieff2", "znieff1", "natura2000", "protection_forte", "icpe"]
+
+
+def num(x: str):
+    return None if x == "" else float(x)
+
+
+def donnees() -> dict:
+    defs = definitions()
+    themes = lire_csv(CONFIG / "themes.csv")
+    v = lire_csv(PROCESSED / "indicateurs.csv")
+
+    valeurs, statuts = {}, {}
+    for r in v.itertuples():
+        valeurs.setdefault(r.indicateur, {}).setdefault(r.code_insee, {})[r.annee] = num(r.valeur)
+        if r.statut:
+            statuts.setdefault(r.indicateur, {}).setdefault(r.code_insee, {})[r.annee] = r.statut
+
+    journal = lire_csv(PROCESSED / "journal_sources.csv").set_index("code_source")
+    sources = []
+    for s in lire_csv(CONFIG / "sources.csv").itertuples():
+        j = journal.loc[s.code_source] if s.code_source in journal.index else None
+        sources.append({"id": s.code_source, "p": s.producteur, "jeu": s.jeu, "acces": s.acces, "url": s.url,
+                        "lic": s.licence, "rythme": s.rythme,
+                        "collecte": j.date_collecte if j is not None else "",
+                        "millesime": j.millesime if j is not None else "",
+                        "n": int(j.nb_lignes) if j is not None else 0,
+                        "rem": j.remarque if j is not None else ""})
+
+    return {
+        "ncpa": SIREN_NCPA,
+        "communes": dict(communes().values),
+        "themes": [{"id": t.id, "l": t.theme, "contenu": t.contenu,
+                    "comp": [c for c in t.composantes.split("|") if c], "v0": t.couvert_v0 == "oui"}
+                   for t in themes.itertuples()],
+        "composantes": ["Climat", "Eaux", "Sols", "Biodiversité", "Paysages", "Patrimoine", "Santé", "Air",
+                        "Bruit", "Risques"],
+        "indicateurs": {i: {"l": r.libelle, "c": r.court, "t": r.theme_id, "comp": r.composante,
+                            "act": r.id_action_pcaet, "u": r.unite, "d": int(r.decimales), "agr": r.agregation,
+                            "src": r.code_source, "calc": r.calcul, "lect": r.lecture}
+                        for i, r in defs.iterrows() if i in valeurs},
+        "valeurs": valeurs,
+        "statuts": statuts,
+        "actions": [{"code": a.code, "axe": int(a.axe), "axe_l": a.axe_libelle, "l": a.libelle,
+                     "phare": a.phare == "oui", "src": a.donnee_source, "dispo": a.dispo,
+                     "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut}
+                    for a in lire_csv(CONFIG / "pcaet_actions.csv").itertuples()],
+        "p92": [{"l": p.libelle, "src": p.source, "dispo": p.dispo, "ind": p.indicateur_lie, "rem": p.remarque}
+                for p in lire_csv(CONFIG / "pcaet_indicateurs_p92.csv").itertuples()],
+        "sources": sources,
+    }
+
+
+def couches() -> dict:
+    out = {}
+    for nom in ORDRE_COUCHES:
+        f = COUCHES / f"{nom}.geojson"
+        if f.exists():
+            out[nom] = json.loads(f.read_text(encoding="utf-8"))
+    return out
+
+
+def info_construction() -> dict:
+    sha = os.environ.get("GITHUB_SHA")
+    if not sha:
+        try:
+            sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=RACINE, capture_output=True,
+                                 text=True, check=True).stdout.strip()
+        except Exception:
+            sha = "local"
+    return {"date": datetime.now(timezone.utc).strftime("%Y-%m-%d"), "version": (sha or "local")[:7]}
+
+
+def js(obj) -> str:
+    # « </ » neutralisé : une chaîne de données ne peut pas refermer la balise <script>
+    return json.dumps(obj, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
+
+def main() -> int:
+    gabarit = (SRC / "index.template.html").read_text(encoding="utf-8")
+    for marqueur in ("<!-- @@VENDOR_CSS@@ -->", "<!-- @@SCRIPTS@@ -->"):
+        if marqueur not in gabarit:
+            print(f"ERREUR : marqueur {marqueur} absent du gabarit")
+            return 1
+
+    geo = json.loads((SOURCES / "communes_simpl.geojson").read_text(encoding="utf-8"))
+    build = info_construction()
+    css_vendor = (VENDOR / f"{MAPLIBRE}.css").read_text(encoding="utf-8")
+    js_vendor = (VENDOR / f"{MAPLIBRE}.js").read_text(encoding="utf-8")
+    modules = sorted((SRC / "js").glob("[0-9]*.js"))
+    app = "\n".join(m.read_text(encoding="utf-8") for m in modules)
+
+    scripts = (
+        f"<script>\n/* MapLibre GL JS 5.6.0 — BSD-3-Clause */\n{js_vendor}\n</script>\n"
+        "<script>\n"
+        f"const DATA = {js(donnees())};\n"
+        f"const GEO_COMMUNES = {js(geo)};\n"
+        f"const COUCHES = {js(couches())};\n"
+        f"const BUILD = {js(build)};\n"
+        "</script>\n"
+        f"<script>\n{app}\n</script>"
+    )
+    html = (gabarit
+            .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS 5.6.0 */\n{css_vendor}\n</style>")
+            .replace("<!-- @@SCRIPTS@@ -->", scripts))
+    DIST.mkdir(exist_ok=True)
+    (DIST / "index.html").write_text(html, encoding="utf-8")
+    print(f"dist/index.html : {len(html.encode()) / 1024:.0f} Ko, {len(modules)} modules, version {build['version']}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

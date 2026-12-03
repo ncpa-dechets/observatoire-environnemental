@@ -1,0 +1,119 @@
+# Observatoire environnemental — Normandie-Cabourg-Pays d'Auge
+
+Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCPA, adossé au PCAET.
+Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
+pour NCPA, et les restitue dans une page unique :
+
+- **Synthèse** : chiffres clés par thème, consommation d'espaces face à la trajectoire ZAN, couverture du plan ;
+- **Carte** : choroplèthe d'un indicateur, zonages du patrimoine naturel et installations classées,
+  fond Positron ou orthophoto IGN, exports PNG et GeoJSON ;
+- **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détail par commune et évolution,
+  export CSV au format long ;
+- **Fiche commune** : tous les indicateurs face à NCPA et à la médiane des communes, imprimable ;
+- **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
+  25 indicateurs de la page 92 ;
+- **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
+
+Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe`, `#commune/14117`…).
+
+Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 1,5 Mo) : MapLibre, données et
+couches sont embarqués, seuls les fonds de carte demandent internet.
+
+## Couverture de la v0
+
+| Thème | Indicateurs | Source |
+|---|---|---|
+| Biodiversité | parts du territoire en ZNIEFF I, ZNIEFF II, Natura 2000, protection forte ; nombre de sites | PatriNat / INPN, WFS Géoplateforme |
+| Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
+| Énergie | consommations d'électricité et de gaz 2011–2025, par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
+| Occupation du sol | consommation d'ENAF annuelle 2011–2024, référence ZAN, rythme depuis 2021, habitat, activité | Cerema |
+| Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
+
+## Organisation du dépôt
+
+```
+data/
+  config/        Paramètres versionnés
+    communes_ncpa.csv          38 communes (codes INSEE actuels)
+    themes.csv                 17 thèmes du plan × composantes PCAET
+    indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, règle d'agrégation)
+    pcaet_actions.csv          actions du PCAET reliées à une donnée
+    pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92
+    sources.csv                producteurs, jeux, licences
+  sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web)
+  processed/     VERSIONNÉ
+    indicateurs.csv            format long : code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unite;statut;source;date_collecte
+    journal_sources.csv        date de collecte, millésime, nombre de lignes par source
+    couches/*.geojson          zonages découpés sur NCPA + 1 km, ICPE
+  raw/           Téléchargements bruts horodatés — ignoré par Git
+scripts/
+  commun.py                    référentiel, Lambert 93, écriture au format long, journal, passage des anciens codes INSEE
+  01_referentiel_communes.py   population, superficie
+  02_zonages_inpn.py           zonages : parts fusionnées, couches web, GeoPackage
+  03_georisques.py             CatNat, risques, ICPE, CASIAS, radon
+  04_energie_ore.py            consommations et production d'électricité
+  05_conso_espaces_cerema.py   consommation d'ENAF
+  check_data.py                contrôles bloquants
+  build_site.py                assemble dist/index.html
+src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
+tests/           tests Node sur le fichier construit
+sorties/         observatoire.gpkg pour QGIS (communes + zonages) — ignoré par Git
+```
+
+## Travailler en local
+
+```bash
+pip install -r scripts/requirements.txt
+python scripts/01_referentiel_communes.py
+python scripts/02_zonages_inpn.py
+python scripts/03_georisques.py          # ≈ 2 min (38 communes × 5 appels)
+python scripts/04_energie_ore.py
+python scripts/05_conso_espaces_cerema.py   # télécharge 33 Mo la première fois
+python scripts/check_data.py
+python scripts/build_site.py             # → dist/index.html
+node --test tests/site.test.cjs          # Node.js 22+
+```
+
+Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affichage des accents en console.
+
+## Ajouter un indicateur ou une source
+
+1. Déclarer l'indicateur dans `data/config/indicateurs_def.csv` (et la source dans `sources.csv` si elle est nouvelle).
+2. Écrire un script `NN_<source>.py` qui produit des lignes `{code_insee, indicateur, annee, valeur, statut}` et appelle
+   `ecrire_indicateurs()` puis `journal()` (voir `03_georisques.py`, le plus simple).
+3. Relier l'indicateur à une action dans `pcaet_actions.csv` (colonne `indicateurs`).
+4. `check_data.py`, `build_site.py` : l'indicateur apparaît partout (carte, tableau, fiche, PCAET).
+
+## Principes
+
+- **Format long, sans exception.** Une ligne = une commune (ou NCPA) × un indicateur × une année.
+- **Codes INSEE actuels.** Un ancien code est rattaché à sa commune nouvelle via les successions du COG (API INSEE),
+  jamais par le nom (ex. 14300 → 14743 dans les consommations d'énergie 2011–2017).
+- **Surfaces en Lambert 93**, zonages d'une même famille fusionnés avant tout calcul de part.
+- **Agrégat NCPA** : somme (effectifs, volumes), recalcul sur le territoire (parts, ratios), maximum (classes).
+- **Absence ≠ zéro.** Le secret statistique est marqué `partiel` ; le total NCPA de production inclut les installations
+  que le registre ne localise pas (`dont non localisées`).
+- **Rien n'est construit sans contrôle** : codes, doublons, bornes des parts, cohérence NCPA / communes, journal complet.
+- **Aucune donnée interne non validée** dans ce dépôt : il est destiné à être public.
+
+## Publication
+
+Les workflows sont prêts mais **manuels** tant que la publication n'est pas validée :
+*Actions → Mise à jour des données* puis *Publication du site* → *Run workflow*
+(prérequis : *Settings → Pages → Source : GitHub Actions* et *Workflow permissions : Read and write*).
+
+## Sources et licences
+
+| Donnée | Producteur | Licence |
+|---|---|---|
+| Populations légales | INSEE, via geo.api.gouv.fr | Licence Ouverte 2.0 |
+| Contours communaux, orthophotographie | IGN | Licence Ouverte 2.0 |
+| ZNIEFF, Natura 2000, APPB, réserves, Conservatoire du littoral | PatriNat (OFB, MNHN), Géoplateforme | Licence Ouverte 2.0 |
+| CatNat, risques, ICPE, CASIAS, radon | Géorisques (BRGM, MTE) | Licence Ouverte 2.0 |
+| Consommations d'électricité et de gaz | Agence ORE | Licence Ouverte 2.0 |
+| Registre des installations de production | ODRÉ | Licence Ouverte 2.0 |
+| Consommation d'espaces NAF | Cerema | Licence Ouverte 2.0 |
+| Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
+| MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
+
+La suite est dans [`ROADMAP.md`](ROADMAP.md).
