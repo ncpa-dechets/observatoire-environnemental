@@ -28,10 +28,18 @@ function afficher(){
   const {page, arg, params} = lireAdresse();
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id === 'p-' + page));
   document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on', b.dataset.p === page));
+  /* la page carte occupe tout l'écran sous l'en-tête */
+  document.body.classList.toggle('plein-ecran', page === 'carte');
+  hauteurEntete();
   if(RENDU[page]) RENDU[page](arg, params);
   window.scrollTo(0, 0);
 }
+function hauteurEntete(){
+  const e = document.querySelector('.entete'), r = document.documentElement;
+  if(e && r && r.style && e.offsetHeight) r.style.setProperty('--h-entete', e.offsetHeight + 'px');
+}
 function demarrer(){
+  window.addEventListener('resize', hauteurEntete);
   document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>aller(b.dataset.p)));
   window.addEventListener('hashchange', afficher);
   $('copier-lien').addEventListener('click', ()=>{

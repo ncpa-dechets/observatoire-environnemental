@@ -26,7 +26,7 @@ function app(){
   const nodes = new Map();
   const node = id => { if(!nodes.has(id)) nodes.set(id, new Element()); return nodes.get(id) };
   const document = {getElementById: node, querySelector: node, querySelectorAll: () => [],
-    createElement: () => new Element(), body: new Element()};
+    createElement: () => new Element(), body: new Element(), addEventListener(){}};
   const ctx = vm.createContext({console, document, Intl, URL, Blob, URLSearchParams, setTimeout, clearTimeout});
   vm.runInContext(`const DATA=${JSON.stringify(DATA)};const GEO_COMMUNES=${JSON.stringify(GEO)};` +
     `const COUCHES=${JSON.stringify(COUCHES)};const BUILD=${JSON.stringify(BUILD)};const GEO_CENTRES=${JSON.stringify(CENTRES)};`, ctx);
@@ -171,6 +171,9 @@ test('cercles : surface proportionnelle, échelle toutes années', () => {
   assert.equal(a.run(`rayon('conso_enaf_ha', null)`), 0);
   assert.deepEqual(a.json(`valeursLegende(5122)`), [5000, 2000, 500]);
   assert.deepEqual(a.json(`valeursLegende(0)`), []);
+  // comptages : pas de fraction d'ICPE ; le maximum reste proche de la valeur réelle
+  assert.deepEqual(a.json(`valeursLegende(4, true)`), [4, 2]);
+  assert.deepEqual(a.json(`valeursLegende(31, true)`), [30, 10, 2]);
 });
 
 test('carte : adresse et compatibilité des anciens liens', () => {
@@ -187,6 +190,23 @@ test('carte : adresse et compatibilité des anciens liens', () => {
   assert.ok(a.run(`idsPour('aplats').every(i => IND[i].rep === 'aplats')`));
   assert.ok(a.run(`idsPour('cercles').indexOf('conso_residentiel_mwh') === idsPour('cercles').indexOf('conso_elec_gaz_mwh') + 1`));
   assert.deepEqual(a.json(`enfants('conso_enaf_ha')`), ['habitat','activite','mixte','infra','inconnu'].map(s => `conso_enaf_an_${s}_ha`));
+});
+
+test('carte : légende et tiroir', () => {
+  const a = app();
+  const L = a.run(`htmlLegende(etatCarte({aplats:'part_natura2000', cercles:'population'}))`);
+  assert.match(L, /Population/); assert.match(L, /Natura 2000/); assert.match(L, /<span class="classe-zero">0<\/span>/);
+  assert.ok(L.indexOf('Population') < L.indexOf('Natura 2000'));
+  assert.doesNotMatch(a.run(`htmlLegende(etatCarte({ind:'nb_icpe'}))`), /ZNIEFF|Donnée absente/);  // pas de bloc aplats
+  const T = a.run(`htmlTiroir('14117', etatCarte({aplats:'part_znieff2', cercles:'population'}), [])`);
+  assert.match(T, /Cabourg/); assert.match(T, /#commune\/14117/); assert.match(T, /\d+ \/ 38/);
+  // commune sans valeur : aucune exception, tiret
+  const code = a.run(`CODES.find(c => val('conso_gaz_mwh', c) == null) || ''`);
+  if(code) assert.match(a.run(`htmlTiroir('${code}', etatCarte({cercles:'conso_gaz_mwh'}), [])`), /—/);
+  // partiel signalé
+  const p = a.run(`CODES.find(c => statut('conso_elec_mwh', c)) || ''`);
+  if(p) assert.match(a.run(`htmlTiroir('${p}', etatCarte({cercles:'conso_elec_mwh'}), [])`), /partiel/);
+  assert.doesNotThrow(() => a.run(`RENDU.carte('', {aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117'})`));
 });
 
 test('couches embarquées : zonages et ICPE présents', () => {

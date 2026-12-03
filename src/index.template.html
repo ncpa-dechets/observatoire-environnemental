@@ -112,20 +112,64 @@ tr.sel td{background:var(--rouge-clair)}
   background:var(--craie);color:var(--encre);min-width:150px;text-transform:none;letter-spacing:0;font-weight:400}
 .compte{font-size:12.5px;color:var(--ardoise);align-self:flex-end;padding-bottom:6px}
 
-/* carte */
-.carte-mise{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px}
-.panneau{display:flex;flex-direction:column;gap:12px}
-.panneau label.champ{display:flex;flex-direction:column;gap:3px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
+/* carte : plein écran sous l'en-tête */
+body.plein-ecran main{max-width:none;padding:0}
+body.plein-ecran footer{display:none}
+#p-carte{position:relative;height:calc(100vh - var(--h-entete, 92px));min-height:420px;overflow:hidden}
+#map{position:absolute;inset:0;background:#EDEBE5}
+.carte-flottant{position:absolute;z-index:3;background:rgba(255,255,255,.96);border:1px solid var(--trait);border-radius:10px;
+  box-shadow:0 2px 10px rgba(27,33,31,.14)}
+.carte-panneau{top:12px;left:12px;width:290px;max-height:calc(100% - 24px);display:flex;flex-direction:column}
+.panneau-tete{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-bottom:1px solid var(--trait)}
+.panneau-tete button{background:none;border:0;color:var(--ardoise);cursor:pointer;font-size:12.5px;padding:2px 4px}
+.panneau-tete button:hover{color:var(--rouge)}
+.panneau-corps{overflow:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
+.carte-panneau.replie .panneau-corps{display:none}
+.carte-panneau.replie .panneau-tete{border-bottom:0}
+.groupe-carte{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:8px;background:var(--sable)}
+.groupe-carte .titre-groupe{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--encre)}
+.groupe-carte .titre-groupe i{display:inline-block;width:14px;height:10px;border-radius:2px}
+.panneau-corps label.champ{display:flex;flex-direction:column;gap:2px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;
   font-weight:700;color:var(--ardoise)}
-.panneau select{font-size:13.5px;padding:6px 8px;border:1px solid var(--trait);border-radius:6px;background:var(--craie);
-  text-transform:none;letter-spacing:0;font-weight:400;color:var(--encre)}
-.couche{display:flex;align-items:center;gap:8px;font-size:13.5px;padding:3px 0;cursor:pointer}
+.panneau-corps select{font-size:13px;padding:4px 6px;border:1px solid var(--trait);border-radius:6px;background:var(--craie);
+  text-transform:none;letter-spacing:0;font-weight:400;color:var(--encre);max-width:100%}
+.panneau-corps .ligne{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.panneau-corps details{font-size:12.5px;color:var(--ardoise)}
+.panneau-corps details summary{cursor:pointer;color:var(--encre);font-weight:600}
+.panneau-corps .exports{display:flex;gap:6px;flex-wrap:wrap}
+.couche{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0;cursor:pointer}
 .couche i{width:16px;height:12px;border-radius:3px;display:inline-block;flex:none}
-#map{height:68vh;min-height:460px;border-radius:10px;border:1px solid var(--trait);background:#EDEBE5}
-.legende{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;color:var(--ardoise);margin-top:8px}
-.legende i{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.06)}
+.carte-legende{bottom:30px;left:314px;max-width:min(340px, calc(100% - 330px));padding:9px 12px;font-size:12px;color:var(--ardoise);
+  display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 60px);overflow:auto}
+body.panneau-replie .carte-legende{left:12px;max-width:340px}
+.carte-legende:empty{display:none}
+.carte-legende .bloc b.titre{display:block;color:var(--encre);margin-bottom:3px}
+.carte-legende .classe{display:flex;align-items:center;gap:6px;line-height:1.5}
+.carte-legende .classe i{display:inline-block;width:20px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08);flex:none}
+.carte-legende .ncpa{margin-top:3px}
+.carte-legende .ncpa b{color:var(--encre)}
+i.hachures,.hachures{background:repeating-linear-gradient(135deg,#F2F0EB 0 3px,#B9B4A8 3px 4px)!important}
+i.zero{background:#FBFAF7}
+.carte-tiroir{position:absolute;z-index:4;top:0;right:0;bottom:0;width:350px;background:var(--craie);border-left:1px solid var(--trait);
+  box-shadow:-3px 0 12px rgba(27,33,31,.10);overflow:auto;padding:14px 16px 20px}
+.carte-tiroir[hidden]{display:none}
+.tiroir-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}
+.tiroir-tete h2{font-size:18px}
+.tiroir-tete button{background:none;border:0;font-size:18px;color:var(--ardoise);cursor:pointer;line-height:1}
+.tiroir-ind{border-top:1px solid var(--trait);padding:10px 0 4px}
+.tiroir-ind .valeur{font-size:22px;font-weight:600;color:var(--encre)}
+.tiroir-ind .valeur small{font-size:12.5px;font-weight:400;color:var(--ardoise);margin-left:3px}
+.tiroir-zones{border-top:1px solid var(--trait);padding-top:8px;font-size:12.5px}
 .maplibregl-popup-content{font-family:inherit;font-size:13px;border-radius:8px;padding:10px 12px;max-width:280px}
 .lecture{font-size:12.5px;color:var(--ardoise);background:var(--sable);border-left:3px solid var(--vert);padding:7px 10px;border-radius:4px}
+.legende{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;color:var(--ardoise);margin-top:8px}
+.legende i{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.06)}
+@media (max-width:1000px){
+  .carte-panneau{width:min(290px, calc(100% - 24px))}
+  .carte-legende{left:12px;bottom:12px;max-width:calc(100% - 24px)}
+  body:not(.panneau-replie) .carte-legende{display:none}
+  .carte-tiroir{top:auto;left:0;width:auto;height:45vh;border-left:0;border-top:1px solid var(--trait)}
+}
 
 /* graphiques */
 .graph{position:relative}
@@ -170,7 +214,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 @media (max-width:1180px){.g-detail{grid-template-columns:1fr}.g-detail .table-defile{max-height:52vh}}
 @media (max-width:1000px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .carte-mise,.fiche-tete,.g2,.g-detail{grid-template-columns:1fr}
+  .fiche-tete,.g2,.g-detail{grid-template-columns:1fr}
   main,.entete-1,nav.onglets{padding-left:14px;padding-right:14px}
 }
 @media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}}
@@ -230,35 +274,16 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 </section>
 
 <!-- ============ CARTE ============ -->
+<!-- plein écran sous l'en-tête : panneau flottant (aplats + cercles), légende flottante, tiroir d'analyse -->
 <section class="page" id="p-carte">
-  <div class="titre-page">
-    <div>
-      <div class="eyebrow">Carte</div>
-      <h1>Carte des indicateurs et des zonages</h1>
-      <p>Choisir un indicateur pour colorer les communes, et superposer les zonages du patrimoine naturel et les installations classées.</p>
-    </div>
-    <div class="droite">
-      <button class="btn" id="exp-png" type="button">Exporter la carte (PNG)</button>
-      <button class="btn" id="exp-geojson" type="button">Exporter la couche (GeoJSON)</button>
-    </div>
+  <div id="map" role="img" aria-label="Carte des communes de NCPA"></div>
+  <div class="carte-flottant carte-panneau" id="carte-panneau">
+    <div class="panneau-tete"><b>Carte des indicateurs</b>
+      <button type="button" id="carte-replier" aria-expanded="true" title="Replier les réglages">« replier</button></div>
+    <div class="panneau-corps" id="carte-panneau-corps"></div>
   </div>
-  <div class="carte-mise">
-    <div class="panneau carte-bloc">
-      <label class="champ">Thème<select id="carte-theme"></select></label>
-      <label class="champ">Indicateur<select id="carte-ind"></select></label>
-      <label class="champ">Année<select id="carte-annee"></select></label>
-      <label class="champ">Fond de carte<select id="carte-fond"><option value="plan">Plan (OpenFreeMap Positron)</option><option value="ortho">Orthophotographie IGN</option></select></label>
-      <div>
-        <div class="eyebrow" style="color:var(--ardoise);margin-bottom:4px">Couches</div>
-        <div id="carte-couches"></div>
-      </div>
-      <div class="lecture" id="carte-lecture"></div>
-    </div>
-    <div>
-      <div id="map" role="img" aria-label="Carte des communes de NCPA"></div>
-      <div class="legende" id="carte-legende"></div>
-    </div>
-  </div>
+  <div class="carte-flottant carte-legende" id="carte-legende"></div>
+  <aside class="carte-tiroir" id="carte-tiroir" aria-label="Analyse de la commune" hidden></aside>
 </section>
 
 <!-- ============ INDICATEURS ============ -->
