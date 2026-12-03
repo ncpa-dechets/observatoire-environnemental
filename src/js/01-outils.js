@@ -17,6 +17,10 @@ const ABSENT = '#F2F0EB';                    /* fond des hachures « donnée abs
 const ZERO = '#FBFAF7';                      /* classe « 0 », distincte de l'absence */
 /* divergente : dans la trajectoire (verts) → au-delà (rouges) */
 const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
+/* catégorielles, ordre fixe, validées (dataviz/validate_palette.js, mode clair) ; le gris final = « autre » */
+const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
+const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
+const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
 const COULEURS_COUCHES = {znieff1:'#257de0', znieff2:'#6a4ce2', natura2000:'#00b894', protection_forte:'#f47230', icpe:'#B91E27'};
 const LIB_COUCHES = {znieff1:'ZNIEFF de type I', znieff2:'ZNIEFF de type II', natura2000:'Natura 2000 (ZSC, ZPS)',
   protection_forte:'Protection forte ou foncière', icpe:'Installations classées (ICPE)'};

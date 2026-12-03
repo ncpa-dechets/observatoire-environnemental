@@ -193,7 +193,11 @@ function ouvrirTiroir(code, zones = []){
   const t = $('carte-tiroir');
   t.innerHTML = htmlTiroir(code, ETAT, zones);
   t.hidden = false;
-  (t.querySelectorAll('.tiroir-graph') || []).forEach(g=>classement(g, g.dataset.ind, +g.dataset.annee, code));
+  (t.querySelectorAll('.tiroir-graph') || []).forEach(g=>{
+    classement(g, g.dataset.ind, +g.dataset.annee, code, {centre:true});
+    const c = courbe(g.dataset.ind, code);
+    if(c) g.insertAdjacentHTML('afterbegin', `<div class="petit muted">Évolution ${annees(g.dataset.ind)[0]}–${derniere(g.dataset.ind)}</div>${c}`);
+  });
   const f = $('tiroir-fermer');
   if(f) f.addEventListener('click', fermerTiroir);
   selectionCarte();

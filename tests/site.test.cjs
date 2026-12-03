@@ -220,6 +220,31 @@ test('carte : propriétés exportées pour les deux indicateurs', () => {
   assert.equal(a.run(`nomExport(etatCarte({ind:'nb_icpe'}), 'png')`), 'carte_aucun_nb_icpe.png');
 });
 
+test('graphiques : composants SVG', () => {
+  const a = app();
+  a.run(`var g = document.createElement('div'); barresEmpilees(g, {annees: annees('conso_enaf_ha'), code: NCPA, unite: 'ha',
+    series: ['habitat','activite','mixte','infra','inconnu'].map((s, i) => ({id: 'conso_enaf_an_' + s + '_ha', lib: s, couleur: PAL_DESTINATIONS[i]}))})`);
+  assert.ok((a.run('g.innerHTML').match(/<rect class="seg"/g) || []).length >= 14 * 2);
+  a.run(`var e = document.createElement('div'); barresEmpilees(e, {annees: annees('conso_elec_gaz_mwh'), code: NCPA, unite: 'MWh',
+    series: enfants('conso_elec_gaz_mwh').map((id, i) => ({id, lib: id, couleur: PAL_SECTEURS[i]}))})`);
+  if(a.run(`enfants('conso_elec_gaz_mwh').some(i => annees(i).some(y => statut(i, NCPA, y)))`)) assert.match(a.run('e.innerHTML'), /valeur partielle/);
+  assert.match(a.run(`courbe('conso_elec_mwh')`), /<polyline/);
+  assert.equal(a.run(`courbe('population')`), '');
+  const v = a.json(`variation('conso_elec_mwh')`);
+  assert.equal(v.debut, 2011); assert.equal(v.fin, 2025);
+  assert.equal(a.run(`variation('population')`), null);
+  a.run(`var b = document.createElement('div'); barres100(b, [{lib:'ZNIEFF I', ind:'part_znieff1'}, {lib:'Natura 2000', ind:'part_natura2000'}])`);
+  assert.match(a.run('b.innerHTML'), /ZNIEFF I/);
+  a.run(`var p = document.createElement('div'); profil(p, '14117', idsPour('aplats'))`);
+  assert.equal((a.run('p.innerHTML').match(/fill="#B91E27"/g) || []).length, a.run(`idsPour('aplats').filter(i => val(i, '14117') != null).length`));
+  a.run(`var c = document.createElement('div'); classement(c, 'conso_elec_gaz_mwh_hab', 2025, '14117', {limite: 12})`);
+  assert.match(a.run('c.innerHTML'), /tout afficher/i);
+  assert.equal((a.run('c.innerHTML').match(/<circle/g) || []).length, 12);
+  a.run(`var t = document.createElement('div'); classement(t, 'conso_elec_gaz_mwh_hab', 2025, '14117', {centre: true})`);
+  assert.equal((a.run('t.innerHTML').match(/<circle/g) || []).length, 7);
+  assert.equal(a.run(`PAL_SECTEURS.length + PAL_DESTINATIONS.length`), 10);
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

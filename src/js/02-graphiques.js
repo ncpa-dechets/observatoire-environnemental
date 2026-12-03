@@ -1,5 +1,5 @@
 /* ==========================================================================
-   02. GRAPHIQUES — histogramme annuel et classement des communes, en SVG
+   02. GRAPHIQUES — histogramme, barres empilées, courbes, barres 100 %, profil, sucettes (SVG)
    Une série, une couleur ; repères nommés directement ; infobulle au survol.
    ========================================================================== */
 function infobulle(conteneur){
@@ -51,22 +51,140 @@ function histogramme(conteneur, ind, points, refs = []){
   });
 }
 
-/* classement horizontal des 38 communes ; repère : NCPA pour les parts, médiane pour les volumes */
-function classement(conteneur, ind, annee, selection){
-  const lignes = valeursCommunes(ind, annee).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+/* échelle d'affichage : les MWh passent en GWh au-delà de 10 000 */
+function echelleAxe(unite, max){
+  return unite === 'MWh' && max >= 10000 ? {div:1000, u:'GWh'} : {div:1, u:unite};
+}
+
+/* barres empilées par année ; series : [{id, lib, couleur}] lues pour `code` ; refs comme histogramme */
+function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [], unite = ''}){
+  const W = 640, H = 240, g = {h:14, d:12, b:26, gauche:50};
+  const tot = ans.map(a=>series.reduce((s, x)=>s + (val(x.id, code, a) || 0), 0));
+  if(!tot.some(t=>t > 0)){ conteneur.innerHTML = '<p class="muted petit">Pas de série disponible.</p>'; return }
+  const max = Math.max(...tot, ...refs.map(r=>r.v)) * 1.08;
+  const ech = echelleAxe(unite, max), n = ans.length, pas = (W - g.gauche - g.d) / n, larg = Math.max(4, pas - 6);
+  const y = v=>H - g.b - (v / max) * (H - g.h - g.b);
+  const partiel = a=>series.some(x=>statut(x.id, code, a));
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(series.map(x=>x.lib).join(', '))} par année">`;
+  [0, .25, .5, .75, 1].forEach(f=>{ const v = f * max / 1.08;
+    svg += `<line class="grille-l" x1="${g.gauche}" x2="${W-g.d}" y1="${y(v)}" y2="${y(v)}"/><g class="axe"><text x="${g.gauche-6}" y="${y(v)+4}" text-anchor="end">${fmt(v / ech.div, v / ech.div < 10 && v > 0 ? 1 : 0)}</text></g>` });
+  ans.forEach((a, i)=>{
+    const x = g.gauche + i * pas + (pas - larg) / 2;
+    let cumul = 0;
+    series.forEach(s=>{
+      const v = val(s.id, code, a) || 0;
+      if(v <= 0) return;
+      const y1 = y(cumul + v), h = y(cumul) - y1;
+      /* 1 px de surface entre segments empilés */
+      svg += `<rect class="seg" x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${larg.toFixed(1)}" height="${Math.max(0.5, h - 1).toFixed(1)}" fill="${s.couleur}"/>`;
+      cumul += v;
+    });
+    svg += `<rect class="cible" data-i="${i}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
+    if(n <= 16 || i % 2 === 0) svg += `<g class="axe"><text x="${x + larg/2}" y="${H-g.b+15}" text-anchor="middle">${a}${partiel(a) ? '*' : ''}</text></g>`;
+  });
+  refs.forEach(r=>{ svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="${r.couleur}" stroke-width="1.5" ${r.tiret ? 'stroke-dasharray="5 4"' : ''}/>` });
+  svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${H-g.b}" y2="${H-g.b}" stroke="#C9C4B8"/><text x="4" y="10" font-size="11" fill="#5F6B6D">${esc(ech.u)}</text></svg>`;
+  const legende = `<div class="legende">${series.map(s=>`<span><i style="background:${s.couleur}"></i>${esc(s.lib)}</span>`).join('')}`
+    + refs.map(r=>`<span><span style="display:inline-block;width:24px;vertical-align:middle;margin-right:5px;border-top:2px ${r.tiret ? 'dashed' : 'solid'} ${r.couleur}"></span>${esc(r.l)} : <b style="color:#1B211F">${fmt(r.v, 1)} ${esc(unite)}</b></span>`).join('') + '</div>';
+  const note = ans.some(partiel) ? '<p class="petit muted" style="margin:4px 0 0">* valeur partielle (secret statistique) : le total est sous-estimé.</p>' : '';
+  conteneur.innerHTML = svg + legende + note;
+  const tip = infobulle(conteneur);
+  (conteneur.querySelectorAll('.cible') || []).forEach(c=>{
+    c.addEventListener('mousemove', ()=>{
+      const i = +c.dataset.i, a = ans[i], box = c.getBoundingClientRect(), ref = conteneur.getBoundingClientRect();
+      const lignes = series.slice().reverse().map(s=>{ const v = val(s.id, code, a);
+        return `<i style="display:inline-block;width:9px;height:9px;background:${s.couleur};margin-right:4px"></i>${esc(s.lib)} : ${v == null ? '—' : fmt(v / ech.div, ech.div > 1 ? 1 : IND[s.id].d)}${statut(s.id, code, a) ? '*' : ''}` });
+      tip.montre(box.left - ref.left + box.width/2, Math.max(16, y(tot[i]) * ref.width / W),
+        `<b>${a}</b> · total ${fmt(tot[i] / ech.div, ech.div > 1 ? 1 : 0)} ${esc(ech.u)}<br>${lignes.join('<br>')}`);
+    });
+    c.addEventListener('mouseleave', tip.cache);
+  });
+}
+
+/* courbe d'évolution miniature (tuiles) ; '' si moins de deux années renseignées */
+function courbe(ind, code = NCPA){
+  const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
+  if(pts.length < 2) return '';
+  const vs = pts.map(p=>p[1]), mn = Math.min(...vs), mx = Math.max(...vs), et = mx - mn || 1;
+  const xy = pts.map((p, i)=>[i * 176 / (pts.length - 1) + 2, 36 - (p[1] - mn) / et * 32]);
+  const [xf, yf] = xy[xy.length - 1];
+  return `<svg class="courbe" viewBox="0 0 180 40" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:40px">`
+    + `<polyline points="${xy.map(([x, y])=>x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="#2A6F7F" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+    + `<circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="3" fill="#2A6F7F"/></svg>`;
+}
+function variation(ind, code = NCPA){
+  const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
+  if(pts.length < 2 || !pts[0][1]) return null;
+  return {debut:pts[0][0], fin:pts[pts.length - 1][0], pct:(pts[pts.length - 1][1] / pts[0][1] - 1) * 100};
+}
+
+/* parts du territoire NCPA, barres sur 100 % */
+function barres100(conteneur, items){
+  conteneur.innerHTML = items.map(({lib, ind})=>{
+    const v = val(ind, NCPA);
+    return `<div class="barre100"><span>${esc(lib)}</span><span class="fond"><span style="width:${Math.max(0, Math.min(100, v || 0)).toFixed(1)}%"></span></span><b>${fmtU(ind, v)}</b></div>`;
+  }).join('') + '<p class="petit muted" style="margin:6px 0 0">Part du territoire de NCPA, dernière année (barre pleine = 100 %).</p>';
+}
+
+/* profil d'une commune : une ligne par indicateur, la commune dans le nuage des autres, NCPA en trait */
+function profil(conteneur, code, ids){
+  const W = 640, G = 170, Dr = 80, L = W - G - Dr, pasY = 30;
+  let svg = `<svg viewBox="0 0 ${W} ${ids.length * pasY + 10}" role="img" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes">`;
+  ids.forEach((ind, i)=>{
+    const a = derniere(ind), cv = valeursCommunes(ind, a).filter(x=>x[1] != null), vs = cv.map(x=>x[1]).sort((p, q)=>p - q);
+    const yy = 16 + i * pasY;
+    svg += `<text x="0" y="${yy + 4}" font-size="12" fill="#1B211F">${esc(IND[ind].c)}</text><line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
+    if(!vs.length) return;
+    const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
+    const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0], hi = Math.max(...vs.filter(v=>v <= lim), lo);
+    const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : .5) * L;
+    const marque = (v, couleur, r, titre)=>v > hi
+      ? `<polygon points="${G + L},${yy - r} ${G + L + r * 1.6},${yy} ${G + L},${yy + r}" fill="${couleur}"><title>${titre}</title></polygon>`
+      : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="${r}" fill="${couleur}"${r < 6 ? ' fill-opacity=".55"' : ' stroke="#fff" stroke-width="1.5"'}><title>${titre}</title></circle>`;
+    cv.forEach(([c, v])=>{ if(c !== code) svg += marque(v, '#9FB27F', 4, `${esc(D.communes[c])} : ${fmtU(ind, v)}`) });
+    const n = val(ind, NCPA, a);
+    if(n != null) svg += `<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${yy - 9}" y2="${yy + 9}" stroke="#1B211F" stroke-width="2"><title>NCPA : ${fmtU(ind, n)}</title></line>`;
+    const v = val(ind, code, a);
+    if(v != null) svg += marque(v, '#B91E27', 6, `${esc(D.communes[code])} : ${fmtU(ind, v)}`);
+    svg += `<text x="${G + L + 14}" y="${yy + 4}" font-size="12" fill="#1B211F" font-weight="600">${fmtU(ind, v)}</text>`;
+  });
+  conteneur.innerHTML = svg + `</svg><div class="legende"><span><b style="color:#B91E27">●</b> ${esc(D_NOM(code))}</span><span><span style="color:#9FB27F">●</span> les autres communes</span>
+    <span><b style="color:#1B211F">|</b> NCPA</span><span>▸ valeur hors échelle, au-delà du bord</span></div>`;
+}
+const D_NOM = c=>D.communes[c] || c;
+
+/* classement des communes en sucettes ; repère : médiane pour les volumes, NCPA pour les parts.
+   opts.limite : nombre de lignes avant « tout afficher » ; opts.centre : 3 communes de part et d'autre de la sélection */
+function classement(conteneur, ind, annee, selection, opts = {}){
+  const lignes = valeursCommunes(ind, annee).filter(x=>x[1] != null).sort((a, b)=>b[1] - a[1]);
   const absentes = CODES.length - lignes.length;
   if(!lignes.length){ conteneur.innerHTML = '<p class="muted petit">Aucune valeur communale.</p>'; return }
   const max = Math.max(...lignes.map(x=>x[1])) || 1;
   const parSomme = IND[ind].agr === 'somme' || IND[ind].agr === 'distinct';
   const ref = parSomme ? mediane(lignes.map(x=>x[1])) : val(ind, NCPA, annee);
   const refLib = parSomme ? 'médiane des communes' : 'NCPA';
-  let h = `<p class="petit muted" style="margin:0 0 6px">Repère (trait vertical) : ${refLib}, ${fmtU(ind, ref)}.${absentes ? ` ${absentes} commune(s) sans valeur.` : ''}</p><div class="rang">`;
-  lignes.forEach(([c, v])=>{
-    const st = statut(ind, c, annee);
-    h += `<span class="nom${c===selection?' sel':''}" title="${esc(D.communes[c])}">${esc(D.communes[c])}</span>`
-      + `<span class="ligne-ref" style="height:12px"><span class="barre" style="display:block;width:${(v/max*100).toFixed(1)}%;${c===selection?'background:#B91E27':''}"></span>`
-      + (ref != null ? `<span style="position:absolute;left:${(ref/max*100).toFixed(1)}%;top:-2px;bottom:-2px;width:2px;background:#1B211F;opacity:.55"></span>` : '')
-      + `</span><span class="v">${fmtInd(ind, v)}${st ? '*' : ''}</span>`;
+  let vues = lignes, debut = 0;
+  if(opts.centre && selection){
+    const i = lignes.findIndex(x=>x[0] === selection);
+    debut = Math.max(0, Math.min(lignes.length - 7, (i < 0 ? 0 : i) - 3));
+    vues = lignes.slice(debut, debut + 7);
+  } else if(opts.limite && opts.limite < lignes.length) vues = lignes.slice(0, opts.limite);
+  const W = 520, G = 150, Dr = 56, L = W - G - Dr, pas = 18, H = vues.length * pas + 8;
+  const X = v=>G + v / max * L;
+  let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Classement des communes : ${esc(IND[ind].c)}">`;
+  vues.forEach(([c, v], k)=>{
+    const y = 10 + k * pas, sel = c === selection, st = statut(ind, c, annee);
+    svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="11.5" fill="${sel ? '#B91E27' : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}>${debut + k + 1}. ${esc(D.communes[c])}</text>`
+      + `<line x1="${G}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="2"/>`
+      + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="4.5" fill="${sel ? '#B91E27' : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
+      + `<text x="${(X(v) + 8).toFixed(1)}" y="${y + 4}" font-size="11" fill="#5F6B6D">${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
   });
-  conteneur.innerHTML = h + '</div>' + (lignes.some(([c])=>statut(ind, c, annee)) ? '<p class="petit muted">* valeur partielle (secret statistique).</p>' : '');
+  if(ref != null) svg += `<line x1="${X(ref).toFixed(1)}" x2="${X(ref).toFixed(1)}" y1="2" y2="${H - 2}" stroke="#1B211F" stroke-opacity=".55" stroke-dasharray="3 3"/>`;
+  svg += '</svg>';
+  const tout = vues.length < lignes.length && !opts.centre
+    ? `<button class="btn" type="button" data-tout style="margin-top:4px">Tout afficher (${lignes.length})</button>` : '';
+  conteneur.innerHTML = `<p class="petit muted" style="margin:0 0 4px">Repère (tirets) : ${refLib}, ${fmtU(ind, ref)}.${absentes ? ` ${absentes} commune(s) sans valeur.` : ''}${opts.centre ? ` Rang ${debut + 1} à ${debut + vues.length} sur ${lignes.length}.` : ''}</p>`
+    + svg + tout + (vues.some(([c])=>statut(ind, c, annee)) ? '<p class="petit muted">* valeur partielle (secret statistique).</p>' : '');
+  const b = conteneur.querySelector && conteneur.querySelector('[data-tout]');
+  if(b) b.addEventListener('click', ()=>classement(conteneur, ind, annee, selection, {}));
 }

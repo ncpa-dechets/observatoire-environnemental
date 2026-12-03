@@ -178,12 +178,11 @@ i.zero{background:#FBFAF7}
 .graph .grille-l{stroke:#ECE9E2;stroke-width:1}
 .infobulle{position:absolute;pointer-events:none;background:var(--encre);color:#fff;font-size:12px;padding:5px 8px;
   border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
-.rang{display:grid;grid-template-columns:170px minmax(0,1fr) 84px;gap:3px 8px;align-items:center;font-size:12.5px}
-.rang .barre{height:12px;background:var(--seq-3);border-radius:0 4px 4px 0;min-width:1px}
-.rang .nom{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.rang .nom.sel{font-weight:700;color:var(--rouge)}
-.rang .v{text-align:right;color:var(--ardoise)}
-.rang .ligne-ref{position:relative}
+.barre100{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
+.barre100 .fond{height:14px;background:#ECE9E2;border-radius:3px;position:relative;overflow:hidden}
+.barre100 .fond span{position:absolute;top:0;bottom:0;left:0;background:var(--vert-fonce);border-radius:3px}
+.barre100 b{text-align:right}
+.courbe{display:block;margin:2px 0}
 
 /* barre empilée de disponibilité */
 .empile{display:flex;height:26px;border-radius:6px;overflow:hidden;gap:2px;background:var(--craie)}
