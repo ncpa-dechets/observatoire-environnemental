@@ -118,6 +118,17 @@ test('énergie : 5 secteurs, 2011–2025, somme = électricité + gaz', () => {
   assert.ok(Math.abs(s - t) <= t * 0.02 && Math.abs(e + g - t) <= t * 0.02);
 });
 
+test('ENAF : 5 destinations annuelles 2011–2024, somme = flux total', () => {
+  const a = app();
+  const dest = ['habitat','activite','mixte','infra','inconnu'].map(s => `conso_enaf_an_${s}_ha`);
+  dest.forEach(i => assert.equal(DATA.indicateurs[i]?.parent, 'conso_enaf_ha', i));
+  assert.deepEqual(a.json(`[annees('${dest[0]}')[0], derniere('${dest[0]}')]`), [2011, 2024]);
+  for(const y of [2011, 2024]){
+    const [s, t] = a.run(`[${dest.map(i => `(val('${i}', NCPA, ${y}) ?? 0)`).join('+')}, val('conso_enaf_ha', NCPA, ${y})]`);
+    assert.ok(Math.abs(s - t) <= 0.01, `${y} : ${s} ≠ ${t}`);
+  }
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

@@ -16,6 +16,9 @@ URL = ("https://static.data.gouv.fr/resources/consommation-despaces-naturels-agr
        "du-1er-janvier-2011-au-1er-janvier-2025/20260724-142909/conso-com.csv")
 FICHIER = RAW / "cerema" / "conso_com_2011_2025.csv"
 PREMIERE, DERNIERE = 2011, 2024      # années de flux disponibles
+# destinations du Cerema regroupées : routes et voies ferrées = infrastructures
+DESTINATIONS = {"habitat": ["hab"], "activite": ["act"], "mixte": ["mix"], "infra": ["rou", "fer"],
+                "inconnu": ["inc"]}
 
 
 def main():
@@ -40,6 +43,12 @@ def main():
         col = f"naf{a % 100:02d}art{(a + 1) % 100:02d}"
         for c, v in ha(col).items():
             lignes.append({"code_insee": c, "indicateur": "conso_enaf_ha", "annee": a, "valeur": v})
+        art = lambda dest: ha(f"art{a % 100:02d}{dest}{(a + 1) % 100:02d}")
+        for suffixe, serie in DESTINATIONS.items():
+            v = sum(art(x) for x in serie)
+            for c in d.index:
+                lignes.append({"code_insee": c, "indicateur": f"conso_enaf_an_{suffixe}_ha", "annee": a,
+                               "valeur": v[c]})
     ref, depuis = ha("naf11art21"), ha("naf21art25")
     cumul = ha("naf11art25")
     for c in d.index:
