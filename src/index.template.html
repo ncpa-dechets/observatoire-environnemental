@@ -148,6 +148,13 @@ body.panneau-replie .carte-legende{left:12px;max-width:340px}
 .carte-legende .classe i{display:inline-block;width:20px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08);flex:none}
 .carte-legende .ncpa{margin-top:3px}
 .carte-legende .ncpa b{color:var(--encre)}
+/* bascule plan / photo, à gauche du zoom */
+.carte-fond{top:10px;right:50px;display:flex;padding:3px;gap:2px;border-radius:8px}
+.carte-fond button{border:0;background:none;padding:4px 11px;border-radius:6px;font:inherit;font-size:12.5px;font-weight:600;
+  color:var(--ardoise);cursor:pointer}
+.carte-fond button:hover{color:var(--encre)}
+.carte-fond button[aria-pressed="true"]{background:var(--encre);color:#fff}
+.carte-legende svg circle{filter:drop-shadow(1px 1.5px 1.5px rgba(27,33,31,.18))}
 i.hachures,.hachures{background:repeating-linear-gradient(135deg,#F2F0EB 0 3px,#B9B4A8 3px 4px)!important}
 i.zero{background:#FBFAF7}
 .carte-tiroir{position:absolute;z-index:4;top:0;right:0;bottom:0;width:380px;background:var(--craie);border-left:1px solid var(--trait);
@@ -312,6 +319,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="panneau-corps" id="carte-panneau-corps"></div>
   </div>
   <div class="carte-flottant carte-legende" id="carte-legende"></div>
+  <div class="carte-flottant carte-fond" id="carte-fond" role="group" aria-label="Fond de carte">
+    <button type="button" data-fond="plan" aria-pressed="true" title="Fond plan (OpenFreeMap Positron)">Plan</button>
+    <button type="button" data-fond="ortho" aria-pressed="false" title="Orthophotographie IGN">Photo</button>
+  </div>
   <aside class="carte-tiroir" id="carte-tiroir" aria-label="Analyse de la commune" hidden></aside>
 </section>
 

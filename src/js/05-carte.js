@@ -163,8 +163,6 @@ function panneauCarte(){
       <label class="champ">Indicateur<select data-champ="ind">${optionsInd(e.ind)}</select></label>
       <div class="ligne"><label class="champ">Année<select data-champ="annee" ${annees(e.ind).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.ind, e.annee)}</select></label>${decoupage}</div>
     </div>
-    <label class="champ">Fond de carte<select data-champ="fond"><option value="plan">Plan (OpenFreeMap Positron)</option>
-      <option value="ortho" ${e.fond === 'ortho' ? 'selected' : ''}>Orthophotographie IGN</option></select></label>
     <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${Object.keys(COUCHES).map(k=>`<label class="couche">
       <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
       <i style="${k === 'icpe' ? `background:${COULEURS_COUCHES[k]};border-radius:50%;width:12px` : `background:${COULEURS_COUCHES[k]}33;border:2px solid ${COULEURS_COUCHES[k]}`}"></i>
@@ -178,6 +176,7 @@ function panneauCarte(){
   if(b.setAttribute) b.setAttribute('aria-expanded', String(!e.replie));
   $('exp-png').addEventListener('click', exporterPng);
   $('exp-geojson').addEventListener('click', exporterGeojson);
+  ($('carte-fond').querySelectorAll('button') || []).forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.fond === e.fond)));
 }
 
 /* un réglage change : état → adresse → panneau, légende, carte */
@@ -206,6 +205,10 @@ function ecouteurs(){
       const s = new Set(ETAT.couches); t.checked ? s.add(t.value) : s.delete(t.value);
       reglerCarte({couches: [...s].join(',') || 'aucune'});
     } else reglerCarte({[ch]: t.value});
+  });
+  $('carte-fond').addEventListener('click', ev=>{
+    const f = ev.target.closest && ev.target.closest('button[data-fond]');
+    if(f && f.dataset.fond !== ETAT.fond) reglerCarte({fond: f.dataset.fond});
   });
   $('carte-replier').addEventListener('click', ()=>{
     ETAT.replie = !ETAT.replie;
@@ -313,6 +316,10 @@ function ajouteCouches(){
 
   /* cercles proportionnels : grands dessous (circle-sort-key), au-dessus des zonages, sous les ICPE */
   LMAP.addSource('centres', {type:'geojson', data:PTS});
+  /* ombre portée très légère : copie décalée, sombre et floue, sous chaque cercle */
+  LMAP.addLayer({id:'cercles-ombre', type:'circle', source:'centres', filter:['>',['get','_r'],0],
+    paint:{'circle-radius':['+', ['get','_r'], 1], 'circle-color':'#1B211F', 'circle-opacity':0.16,
+      'circle-blur':['min', 0.5, ['/', 4, ['max', ['get','_r'], 1]]], 'circle-translate':[1.5, 2]}}, avant);
   LMAP.addLayer({id:'cercles', type:'circle', source:'centres', filter:['>',['get','_r'],0],
     layout:{'circle-sort-key':['-', 0, ['get','_r']]},
     paint:{'circle-radius':['get','_r'], 'circle-color':COULEUR_CERCLES, 'circle-opacity':0.55,
@@ -374,6 +381,9 @@ function dessineCarte(){
   const ortho = e.fond === 'ortho';
   LMAP.setLayoutProperty('ign', 'visibility', ortho ? 'visible' : 'none');
   LMAP.setPaintProperty('communes-aplat', 'fill-opacity', ortho ? (e.aplats ? 0.55 : 0) : 0.85);
+  /* limites communales : blanches sur la photo, gris ardoise sur le plan clair (le blanc s'y perdait) */
+  LMAP.setPaintProperty('communes-trait', 'line-color', ortho ? '#FFFFFF' : '#7A8587');
+  LMAP.setPaintProperty('communes-trait', 'line-width', ortho ? 1.2 : 0.9);
   Object.keys(COUCHES).forEach(k=>{
     const vis = e.couches.has(k) ? 'visible' : 'none';
     (k === 'icpe' ? ['z-icpe-points'] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
