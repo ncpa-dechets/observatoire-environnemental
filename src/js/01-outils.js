@@ -30,6 +30,8 @@ function annees(ind){
   Object.values(D.valeurs[ind] || {}).forEach(o=>Object.keys(o).forEach(a=>s.add(+a)));
   return [...s].sort((a,b)=>a-b);
 }
+/* indicateurs de détail qui décomposent `ind` (secteurs, destinations), dans l'ordre de déclaration */
+function enfants(ind){ return IDS.filter(i=>IND[i].parent === ind) }
 function derniere(ind){ const a = annees(ind); return a[a.length-1] }
 function val(ind, code, annee = derniere(ind)){
   const v = D.valeurs[ind]?.[code]?.[annee];

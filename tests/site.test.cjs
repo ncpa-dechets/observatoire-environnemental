@@ -173,6 +173,22 @@ test('cercles : surface proportionnelle, échelle toutes années', () => {
   assert.deepEqual(a.json(`valeursLegende(0)`), []);
 });
 
+test('carte : adresse et compatibilité des anciens liens', () => {
+  const a = app();
+  const e1 = a.json(`(() => { const e = etatCarte({ind:'nb_icpe', annee:'2026'}); return [e.aplats, e.cercles, e.an_c] })()`);
+  assert.deepEqual(e1, ['', 'nb_icpe', 2026]);
+  const e2 = a.json(`(() => { const e = etatCarte({ind:'part_znieff1', couches:'natura2000,icpe'}); return [e.aplats, e.cercles, [...e.couches].sort()] })()`);
+  assert.deepEqual(e2, ['part_znieff1', '', ['icpe','natura2000']]);
+  assert.equal(a.run(`etatCarte({aplats:'population'}).aplats`), 'part_znieff1');   // stock refusé en aplats
+  assert.equal(a.run(`etatCarte({cercles:'conso_elec_mwh', an_c:'1990'}).an_c`), 2025);
+  assert.equal(a.run(`etatCarte({aplats:'part_znieff1', decoupage:'seuils'}).decoupage`), 'defaut');
+  const p = a.json(`paramsCarte(etatCarte({aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117', panneau:'replie'}))`);
+  assert.deepEqual(p, {aplats:'rythme_enaf_vs_ref', cercles:'population', com:'14117', panneau:'replie'});
+  assert.ok(a.run(`idsPour('aplats').every(i => IND[i].rep === 'aplats')`));
+  assert.ok(a.run(`idsPour('cercles').indexOf('conso_residentiel_mwh') === idsPour('cercles').indexOf('conso_elec_gaz_mwh') + 1`));
+  assert.deepEqual(a.json(`enfants('conso_enaf_ha')`), ['habitat','activite','mixte','infra','inconnu'].map(s => `conso_enaf_an_${s}_ha`));
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

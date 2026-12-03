@@ -12,6 +12,50 @@ const TUILES_IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERS
   + '&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg'
   + '&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
 
+/* ---------- état de la carte ↔ adresse (fonctions pures) ----------
+   #carte?aplats=…&an_a=…&cercles=…&an_c=…&decoupage=…&fond=…&couches=…&com=…&panneau=replie
+   Ancien format accepté : ind=X&annee=A range X selon sa représentation, l'autre emplacement à « aucun ». */
+const CARTE_DEFAUT = {aplats:'part_znieff1', couches:['znieff1']};
+const DECOUPAGES = ['defaut', 'jenks', 'quantiles', 'seuils'];
+
+/* indicateurs d'une représentation, chaque parent suivi de ses détails */
+function idsPour(rep){
+  return IDS.filter(i=>!IND[i].parent).flatMap(i=>[i, ...enfants(i)]).filter(i=>IND[i].rep === rep);
+}
+
+function etatCarte(p = {}){
+  const valide = (id, rep)=>IND[id] && IND[id].rep === rep && annees(id).length > 0;
+  const annee = (id, a)=>id && annees(id).includes(+a) ? +a : (id ? derniere(id) : null);
+  let aplats = CARTE_DEFAUT.aplats, cercles = '', an_a = p.an_a, an_c = p.an_c;
+  if(p.ind && IND[p.ind]){
+    if(IND[p.ind].rep === 'aplats'){ aplats = p.ind; an_a = p.annee } else { aplats = ''; cercles = p.ind; an_c = p.annee }
+  }
+  if(p.aplats === 'aucun') aplats = '';
+  else if(p.aplats && valide(p.aplats, 'aplats')) aplats = p.aplats;
+  if(p.cercles && valide(p.cercles, 'cercles')) cercles = p.cercles;
+  let decoupage = DECOUPAGES.includes(p.decoupage) ? p.decoupage : 'defaut';
+  if(decoupage === 'seuils' && !(aplats && IND[aplats].seuils.length)) decoupage = 'defaut';
+  return {aplats, an_a:annee(aplats, an_a), cercles, an_c:annee(cercles, an_c), decoupage,
+    fond: p.fond === 'ortho' ? 'ortho' : 'plan',
+    couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(k=>COUCHES[k])),
+    com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
+}
+
+function paramsCarte(e){
+  const p = {};
+  if(e.aplats !== CARTE_DEFAUT.aplats) p.aplats = e.aplats || 'aucun';
+  if(e.aplats && e.an_a !== derniere(e.aplats)) p.an_a = e.an_a;
+  if(e.cercles) p.cercles = e.cercles;
+  if(e.cercles && e.an_c !== derniere(e.cercles)) p.an_c = e.an_c;
+  if(e.decoupage !== 'defaut') p.decoupage = e.decoupage;
+  if(e.fond !== 'plan') p.fond = e.fond;
+  const c = [...e.couches];
+  if(c.join(',') !== CARTE_DEFAUT.couches.join(',')) p.couches = c.join(',') || 'aucune';
+  if(e.com) p.com = e.com;
+  if(e.replie) p.panneau = 'replie';
+  return p;
+}
+
 function optionsCarte(){
   const themes = [...new Set(IDS.map(i=>IND[i].t))];
   $('carte-theme').innerHTML = themes.map(t=>`<option value="${t}">${esc(THEME[t].l)}</option>`).join('');
