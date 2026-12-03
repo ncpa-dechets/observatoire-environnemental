@@ -64,7 +64,7 @@ test('agrégats NCPA : somme pour les effectifs, intervalle des communes pour le
 test('classes de couleur : bornes croissantes, absence en gris', () => {
   const a = app();
   const cl = a.run(`classes(valeursCommunes('part_znieff1').map(x => x[1]))`);
-  assert.ok(cl.length >= 2 && cl.length <= 5);
+  assert.ok(cl.length >= 2 && cl.length <= 6);   // 5 classes + la classe 0
   for(let i = 1; i < cl.length; i++) assert.ok(cl[i].min >= cl[i-1].max - 1e-9);
   assert.equal(a.run(`couleurDe(null, classes([1,2,3,4,5,6]))`), a.run('ABSENT'));
   assert.equal(a.run(`couleurDe(1, classes([1,2,3,4,5,6]))`), a.run('SEQ[0]'));
@@ -127,6 +127,27 @@ test('ENAF : 5 destinations annuelles 2011–2024, somme = flux total', () => {
     const [s, t] = a.run(`[${dest.map(i => `(val('${i}', NCPA, ${y}) ?? 0)`).join('+')}, val('conso_enaf_ha', NCPA, ${y})]`);
     assert.ok(Math.abs(s - t) <= 0.01, `${y} : ${s} ≠ ${t}`);
   }
+});
+
+test('découpage : jenks, classe 0 isolée, seuils de référence', () => {
+  const a = app();
+  const cl = a.json(`classes([0,0,0,1,2,3,10,11,12,50,52,200])`);
+  assert.ok(cl[0].zero && cl[0].min === 0 && cl[0].max === 0);
+  assert.ok(cl.length <= 6 && cl.slice(1).every((c, i, t) => i === 0 || c.min >= t[i-1].max));
+  assert.equal(a.run(`couleurDe(0, classes([0,0,1,2,3,4,5,6]))`), a.run('ZERO'));
+  assert.equal(a.run(`couleurDe(null, classes([1,2,3]))`), a.run('ABSENT'));
+  const s = a.json(`classes([10,30,60,150,2165], {methode:'seuils', seuils:[25,50,100,200], palette:'divergente'})`);
+  assert.deepEqual(s.map(c => c.couleur), a.json('DIV'));
+  assert.equal(a.run(`couleurDe(50, classes([10,60], {methode:'seuils', seuils:[25,50,100,200], palette:'divergente'}))`), a.run('DIV[2]'));
+  assert.equal(a.run(`classesInd('rythme_enaf_vs_ref', 2024)[1].lib`), '25 – 50 % : dans la trajectoire ZAN');
+});
+
+test('découpage : sans dispersion', () => {
+  const a = app();
+  const z = a.json(`classes([0,0,0,null])`);
+  assert.equal(z.length, 1); assert.ok(z[0].zero);
+  assert.equal(a.run(`classes([7,7,7]).length`), 1);
+  assert.equal(a.run(`classes([null,null]).length`), 0);
 });
 
 test('couches embarquées : zonages et ICPE présents', () => {

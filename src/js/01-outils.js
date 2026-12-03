@@ -1,5 +1,5 @@
 /* ==========================================================================
-   01. OUTILS — accès aux données, formats, classes de couleur, exports
+   01. OUTILS — accès aux données, formats, palettes, exports
    DATA vient de build_site.py : valeurs[indicateur][code][année] = nombre | null
    ========================================================================== */
 'use strict';
@@ -13,7 +13,10 @@ const IDS = Object.keys(IND);
 
 /* une teinte, du clair au foncé (variables --seq-* du gabarit) */
 const SEQ = ['#EEF1E6','#CFD8B8','#9FB27F','#6B8A4E','#3F5F2C'];
-const ABSENT = '#F2F0EB';
+const ABSENT = '#F2F0EB';                    /* fond des hachures « donnée absente » */
+const ZERO = '#FBFAF7';                      /* classe « 0 », distincte de l'absence */
+/* divergente : dans la trajectoire (verts) → au-delà (rouges) */
+const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
 const COULEURS_COUCHES = {znieff1:'#257de0', znieff2:'#6a4ce2', natura2000:'#00b894', protection_forte:'#f47230', icpe:'#B91E27'};
 const LIB_COUCHES = {znieff1:'ZNIEFF de type I', znieff2:'ZNIEFF de type II', natura2000:'Natura 2000 (ZSC, ZPS)',
   protection_forte:'Protection forte ou foncière', icpe:'Installations classées (ICPE)'};
@@ -74,29 +77,6 @@ function badgeStatut(s){
 function metaInd(ind, annee = derniere(ind)){
   const s = SOURCE[IND[ind].src];
   return `${annee ?? ''}${s ? ' · ' + esc(s.p.split(/[,(]/)[0].trim()) : ''}`;
-}
-
-/* classes par quantiles sur les valeurs communales ; moins de 5 valeurs distinctes = une classe par valeur */
-function classes(valeurs, k = SEQ.length){
-  const v = [...new Set(valeurs.filter(x=>x!=null && !isNaN(x)))].sort((a,b)=>a-b);
-  if(!v.length) return [];
-  if(v.length <= k) return v.map((x,i)=>({min:x, max:x, couleur:SEQ[Math.round(i * (k-1) / Math.max(1, v.length-1))]}));
-  const tri = valeurs.filter(x=>x!=null && !isNaN(x)).sort((a,b)=>a-b);
-  const bornes = [];
-  for(let i = 1; i < k; i++) bornes.push(tri[Math.floor(i * tri.length / k)]);
-  const uniques = [...new Set(bornes)];
-  const out = []; let bas = tri[0];
-  uniques.forEach((b, i)=>{ if(b > bas){ out.push({min:bas, max:b}); bas = b } });
-  out.push({min:bas, max:tri[tri.length-1]});
-  return out.map((c,i)=>({...c, couleur:SEQ[Math.round(i * (k-1) / Math.max(1, out.length-1))]}));
-}
-function couleurDe(v, cl){
-  if(v == null || isNaN(v) || !cl.length) return ABSENT;
-  for(let i = 0; i < cl.length; i++){
-    const dernier = i === cl.length - 1;
-    if(cl[i].min === cl[i].max ? v === cl[i].min : (v >= cl[i].min && (v < cl[i].max || dernier))) return cl[i].couleur;
-  }
-  return cl[cl.length-1].couleur;
 }
 
 /* exports */
