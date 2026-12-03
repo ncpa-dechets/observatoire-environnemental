@@ -30,7 +30,8 @@ function app(){
   vm.runInContext(`const DATA=${JSON.stringify(DATA)};const GEO_COMMUNES=${JSON.stringify(GEO)};` +
     `const COUCHES=${JSON.stringify(COUCHES)};const BUILD=${JSON.stringify(BUILD)};`, ctx);
   vm.runInContext(modules.join('\n'), ctx);
-  return {run: code => vm.runInContext(code, ctx), node};
+  /* json : ramène une valeur du contexte isolé dans le contexte des tests (comparaisons deepEqual) */
+  return {run: code => vm.runInContext(code, ctx), json: code => JSON.parse(vm.runInContext(`JSON.stringify(${code})`, ctx)), node};
 }
 
 test('référentiel : 38 communes, contours rattachés', () => {
@@ -105,6 +106,16 @@ test('sémiologie : représentation cohérente avec la règle d\'agrégation', (
   const r = DATA.indicateurs.rythme_enaf_vs_ref;
   assert.deepEqual([r.dec, r.seuils, r.pal], ['seuils', [25,50,100,200], 'divergente']);
   assert.equal(r.libSeuils.length, 5);
+});
+
+test('énergie : 5 secteurs, 2011–2025, somme = électricité + gaz', () => {
+  const a = app();
+  const sect = ['residentiel','tertiaire','industrie','agriculture','non_affecte'].map(s => `conso_${s}_mwh`);
+  sect.forEach(i => assert.equal(DATA.indicateurs[i]?.parent, 'conso_elec_gaz_mwh', i));
+  assert.deepEqual(a.json(`[annees('conso_elec_gaz_mwh')[0], derniere('conso_elec_gaz_mwh')]`), [2011, 2025]);
+  const [s, t, e, g] = a.run(`[${sect.map(i => `val('${i}', NCPA, 2020)`).join('+')}, val('conso_elec_gaz_mwh', NCPA, 2020),
+    val('conso_elec_mwh', NCPA, 2020), val('conso_gaz_mwh', NCPA, 2020)]`);
+  assert.ok(Math.abs(s - t) <= t * 0.02 && Math.abs(e + g - t) <= t * 0.02);
 });
 
 test('couches embarquées : zonages et ICPE présents', () => {

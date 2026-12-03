@@ -21,6 +21,8 @@ REGISTRE_ID = "registre-national-installation-production-stockage-electricite-ag
 REGISTRE = f"https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/{REGISTRE_ID}/records"
 MILLESIME_REGISTRE = 2025       # situation au 31 décembre 2025
 FILIERES_ENR = {"SOLAI", "EOLIE", "HYDLQ", "BIOEN", "MARIN", "GEOTH"}
+SECTEURS = {"RESIDENTIEL": "residentiel", "TERTIAIRE": "tertiaire", "INDUSTRIE": "industrie",
+            "AGRICULTURE": "agriculture", "INCONNU": "non_affecte"}   # code_grand_secteur → suffixe
 
 
 def consommations() -> pd.DataFrame:
@@ -73,6 +75,20 @@ def main():
         for a, ga in g.groupby(level="annee"):
             manque = set(tous) - set(ga.index.get_level_values(0))
             partiel = ga.secret.any() or (fil == "Electricité" and bool(manque))
+            lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": a, "valeur": ga.v.sum(),
+                           "statut": "partiel" if partiel else ""})
+
+    # électricité + gaz : total et détail par grand secteur (mêmes lignes, donc somme des secteurs = total)
+    communes_elec = {a: set(g.code_commune) for a, g in d[d.filiere == "Electricité"].groupby("annee")}
+    totaux = [("conso_elec_gaz_mwh", d)] + [(f"conso_{s}_mwh", d[d.code_grand_secteur == k])
+                                           for k, s in SECTEURS.items()]
+    for ind, s in totaux:
+        g = s.groupby(["code_commune", "annee"]).agg(v=("conso_totale_mwh", "sum"), secret=("secret", "any"))
+        for (c, a), r in g.iterrows():
+            lignes.append({"code_insee": c, "indicateur": ind, "annee": a, "valeur": r.v,
+                           "statut": "partiel" if r.secret else ""})
+        for a, ga in g.groupby(level="annee"):
+            partiel = ga.secret.any() or bool(set(tous) - communes_elec.get(a, set()))
             lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": a, "valeur": ga.v.sum(),
                            "statut": "partiel" if partiel else ""})
 

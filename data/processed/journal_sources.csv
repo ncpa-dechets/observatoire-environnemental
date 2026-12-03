@@ -5,4 +5,4 @@ georisques;2026-12-03;situation au 2026-12-03;234;https://georisques.gouv.fr/api
 ign;2026-12-03;2025;39;data/sources/communes.geojson;
 inpn;2026-12-03;situation au 2026-12-03;234;https://data.geopf.fr/wfs/ows;32 sites découpés sur NCPA + 1 km
 odre;2026-12-03;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
-ore;2026-12-03;2011–2025;856;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
+ore;2026-12-03;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
