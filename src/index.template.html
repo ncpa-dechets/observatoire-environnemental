@@ -124,8 +124,9 @@ body.plein-ecran footer{display:none}
 .panneau-tete button{background:none;border:0;color:var(--ardoise);cursor:pointer;font-size:12.5px;padding:2px 4px}
 .panneau-tete button:hover{color:var(--rouge)}
 .panneau-corps{overflow:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px}
-.carte-panneau.replie .panneau-corps{display:none}
-.carte-panneau.replie .panneau-tete{border-bottom:0}
+/* volet replié : seuls les réglages se cachent, la légende reste */
+.carte-panneau.replie .panneau-corps > :not(.carte-legende){display:none}
+.carte-panneau.replie .panneau-corps{padding-top:8px}
 .groupe-carte{display:flex;flex-direction:column;gap:6px;padding:8px 9px;border-radius:8px;background:var(--sable)}
 .groupe-carte .titre-groupe{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700;color:var(--encre)}
 .groupe-carte .titre-groupe i{display:inline-block;width:14px;height:10px;border-radius:2px}
@@ -139,10 +140,22 @@ body.plein-ecran footer{display:none}
 .panneau-corps .exports{display:flex;gap:6px;flex-wrap:wrap}
 .couche{display:flex;align-items:center;gap:8px;font-size:13px;padding:2px 0;cursor:pointer}
 .couche i{width:16px;height:12px;border-radius:3px;display:inline-block;flex:none}
-.carte-legende{bottom:30px;left:314px;max-width:min(340px, calc(100% - 330px));padding:9px 12px;font-size:12px;color:var(--ardoise);
-  display:flex;flex-direction:column;gap:8px;max-height:calc(100% - 60px);overflow:auto}
-body.panneau-replie .carte-legende{left:12px;max-width:340px}
+/* légende : dans le volet, juste sous le choix de l'indicateur */
+.carte-legende{font-size:12px;color:var(--ardoise);display:flex;flex-direction:column;gap:8px;padding:0 2px}
 .carte-legende:empty{display:none}
+.carte-legende svg{display:block;margin:2px 0}
+/* infobulle de survol des communes */
+.carte-tip{position:fixed;z-index:9999;pointer-events:none;opacity:0;transition:opacity .12s;max-width:280px;
+  background:var(--encre);color:#fff;font-size:12.5px;line-height:1.45;padding:7px 10px;border-radius:6px;
+  box-shadow:0 2px 8px rgba(27,33,31,.25)}
+.carte-tip b{display:block;font-size:13.5px;color:#BFD9A8}
+.carte-tip .tip-ctx{color:#C9CFCF}
+.carte-tip .tip-val{font-size:15px;font-weight:700}
+/* tiroir ouvert : la bascule et le zoom passent à sa gauche */
+@media (min-width:1001px){
+  #p-carte.tiroir-ouvert .carte-fond{right:430px}
+  #p-carte.tiroir-ouvert .maplibregl-ctrl-top-right{right:380px}
+}
 .carte-legende .bloc b.titre{display:block;color:var(--encre);margin-bottom:3px}
 .carte-legende .classe{display:flex;align-items:center;gap:6px;line-height:1.5}
 .carte-legende .classe i{display:inline-block;width:20px;height:12px;border-radius:2px;border:1px solid rgba(0,0,0,.08);flex:none}
@@ -182,8 +195,6 @@ i.zero{background:#FBFAF7}
 .legende i{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.06)}
 @media (max-width:1000px){
   .carte-panneau{width:min(290px, calc(100% - 24px))}
-  .carte-legende{left:12px;bottom:12px;max-width:calc(100% - 24px)}
-  body:not(.panneau-replie) .carte-legende{display:none}
   .carte-tiroir{top:auto;left:0;width:auto;height:45vh;border-left:0;border-top:1px solid var(--trait)}
 }
 
@@ -318,7 +329,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <button type="button" id="carte-replier" aria-expanded="true" title="Replier les réglages">« replier</button></div>
     <div class="panneau-corps" id="carte-panneau-corps"></div>
   </div>
-  <div class="carte-flottant carte-legende" id="carte-legende"></div>
+  <div class="carte-tip" id="carte-tip" role="tooltip"></div>
   <div class="carte-flottant carte-fond" id="carte-fond" role="group" aria-label="Fond de carte">
     <button type="button" data-fond="plan" aria-pressed="true" title="Fond plan (OpenFreeMap Positron)">Plan</button>
     <button type="button" data-fond="ortho" aria-pressed="false" title="Orthophotographie IGN">Photo</button>

@@ -119,6 +119,16 @@ function htmlTiroir(code, e, zones = []){
   return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
 }
 
+/* infobulle de survol : commune, population, valeur de l'indicateur affiché et rang (inspirée de l'observatoire EPCI) */
+function htmlSurvol(code, e){
+  const ind = e.ind, a = e.annee, v = val(ind, code, a), r = rangDe(ind, code, a), s = statut(ind, code, a);
+  const pop = val('population', code);
+  return `<b>${esc(D.communes[code] || code)}</b>`
+    + (pop != null ? `<div class="tip-ctx">${fmt(pop)} hab.</div>` : '')
+    + `<div>${esc(IND[ind].c)} : <span class="tip-val">${fmtU(ind, v)}</span>${s ? ` <span class="tip-ctx">(${esc(s)})</span>` : ''}</div>`
+    + `<div class="tip-ctx">${r ? `rang ${r.rang} sur ${r.sur} communes` : 'donnée absente'} · ${a}</div>`;
+}
+
 /* courbe d'évolution de la commune à taille réelle (348 px), valeurs de début et de fin ; '' si moins de deux années */
 function courbeTiroir(ind, code){
   const pts = annees(ind).map(y=>[y, val(ind, code, y)]).filter(p=>p[1] != null);
@@ -163,6 +173,7 @@ function panneauCarte(){
       <label class="champ">Indicateur<select data-champ="ind">${optionsInd(e.ind)}</select></label>
       <div class="ligne"><label class="champ">Année<select data-champ="annee" ${annees(e.ind).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.ind, e.annee)}</select></label>${decoupage}</div>
     </div>
+    <div class="carte-legende" id="carte-legende">${htmlLegende(e)}</div>
     <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${Object.keys(COUCHES).map(k=>`<label class="couche">
       <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
       <i style="${k === 'icpe' ? `background:${COULEURS_COUCHES[k]};border-radius:50%;width:12px` : `background:${COULEURS_COUCHES[k]}33;border:2px solid ${COULEURS_COUCHES[k]}`}"></i>
@@ -226,6 +237,7 @@ function ouvrirTiroir(code, zones = []){
   const t = $('carte-tiroir');
   t.innerHTML = htmlTiroir(code, ETAT, zones);
   t.hidden = false;
+  $('p-carte').classList.add('tiroir-ouvert');     /* décale la bascule plan / photo et le zoom à gauche du tiroir */
   (t.querySelectorAll('.tiroir-graph') || []).forEach(g=>classement(g, g.dataset.ind, +g.dataset.annee, code, {centre:true, compact:true}));
   const f = $('tiroir-fermer');
   if(f) f.addEventListener('click', fermerTiroir);
@@ -235,6 +247,7 @@ function fermerTiroir(){
   ETAT.com = '';
   memoriser('carte', '', paramsCarte(ETAT));
   $('carte-tiroir').hidden = true;
+  $('p-carte').classList.remove('tiroir-ouvert');
   selectionCarte();
 }
 function selectionCarte(){
@@ -246,8 +259,7 @@ RENDU.carte = function(arg, p){
   ETAT = etatCarte(etroit && p.panneau === undefined ? {...p, panneau:'replie'} : p);
   if(!$('carte-panneau-corps').dataset.pret){ $('carte-panneau-corps').dataset.pret = 1; ecouteurs() }
   panneauCarte();
-  $('carte-legende').innerHTML = htmlLegende(ETAT);
-  if(ETAT.com) ouvrirTiroir(ETAT.com); else $('carte-tiroir').hidden = true;
+  if(ETAT.com) ouvrirTiroir(ETAT.com); else { $('carte-tiroir').hidden = true; $('p-carte').classList.remove('tiroir-ouvert') }
   montreCarte();
 };
 
@@ -330,14 +342,37 @@ function ajouteCouches(){
       paint:{'circle-radius':5, 'circle-color':COULEURS_COUCHES.icpe, 'circle-stroke-color':'#fff', 'circle-stroke-width':2}});
   }
 
-  const survol = code=>LMAP.setFilter('communes-survol', ['==',['get','code_insee'],code || '']);
-  LMAP.on('mousemove', 'communes-aplat', e=>{ LMAP.getCanvas().style.cursor = 'pointer'; survol(e.features[0].properties.code_insee) });
-  LMAP.on('mouseleave', 'communes-aplat', ()=>{ LMAP.getCanvas().style.cursor = ''; survol('') });
-  LMAP.on('click', clicCarte);
+  /* survol : un cercle qui déborde sur la commune voisine a la priorité */
+  let survolee = '';
+  const survol = (code, ev)=>{
+    if(code !== survolee){ survolee = code; LMAP.setFilter('communes-survol', ['==',['get','code_insee'],code]) }
+    LMAP.getCanvas().style.cursor = code ? 'pointer' : '';
+    code ? tipCarte(ev, htmlSurvol(code, ETAT)) : tipCarteOff();
+  };
+  LMAP.on('mousemove', e=>{
+    const f = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
+      || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];
+    survol(f ? f.properties.code_insee : '', e.originalEvent);
+  });
+  LMAP.getCanvas().addEventListener('mouseleave', ()=>survol(''));
+  LMAP.on('movestart', tipCarteOff);
+  LMAP.on('click', e=>{ tipCarteOff(); clicCarte(e) });
   CARTE_PRETE = true;
   cadre();
   dessineCarte();
 }
+
+/* infobulle collée au pointeur, retournée près des bords */
+function tipCarte(ev, html){
+  const t = $('carte-tip');
+  t.innerHTML = html; t.style.opacity = 1;
+  const r = t.getBoundingClientRect();
+  let x = ev.clientX + 14, y = ev.clientY - 10;
+  if(x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+  if(y + r.height > innerHeight - 8) y = innerHeight - r.height - 8;
+  t.style.left = x + 'px'; t.style.top = y + 'px';
+}
+function tipCarteOff(){ $('carte-tip').style.opacity = 0 }
 
 function clicCarte(e){
   const couches = Object.keys(COUCHES).map(k=>k === 'icpe' ? 'z-icpe-points' : 'z-' + k + '-aplat')
@@ -351,7 +386,8 @@ function clicCarte(e){
       ? `<b>${esc(p.nom)}</b> · ICPE ${esc(p.regime || '')}${p.seveso && p.seveso !== 'Non Seveso' ? ' · ' + esc(p.seveso) : ''} <span class="muted">${esc(p.etat || '')}</span>`
       : `<b>${esc(p.nom_site)}</b> · ${esc(p.type)}${p.url_fiche ? ` · <a href="${esc(p.url_fiche)}" target="_blank" rel="noopener">fiche INPN</a>` : ''}`);
   });
-  const com = LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];
+  const com = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
+    || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];
   if(com) ouvrirTiroir(com.properties.code_insee, zones);
   else if(zones.length) new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(zones.join('<hr style="border:0;border-top:1px solid #eee;margin:6px 0">')).addTo(LMAP);
 }

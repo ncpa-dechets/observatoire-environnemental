@@ -220,6 +220,15 @@ test('carte : légende et tiroir', () => {
   assert.doesNotThrow(() => a.run(`RENDU.carte('', {ind:'rythme_enaf_vs_ref', com:'14117'})`));
 });
 
+test('carte : infobulle de survol', () => {
+  const a = app();
+  const S = a.run(`htmlSurvol('14117', etatCarte({ind:'part_znieff2'}))`);
+  assert.match(S, /<b>Cabourg<\/b>/); assert.match(S, /hab\./); assert.match(S, /rang \d+ sur 38 communes/);
+  assert.ok(S.includes(a.run(`fmtU('part_znieff2', val('part_znieff2', '14117'))`)));
+  const code = a.run(`CODES.find(c => val('conso_gaz_mwh', c) == null) || ''`);
+  if(code) assert.match(a.run(`htmlSurvol('${code}', etatCarte({ind:'conso_gaz_mwh'}))`), /donnée absente/);
+});
+
 test('carte : propriétés exportées', () => {
   const a = app();
   const p = a.json(`proprietesExport('14117', etatCarte({ind:'part_znieff2'}))`);
