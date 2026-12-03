@@ -33,12 +33,12 @@ function jenks(tries, k){
 
 /* n couleurs prises dans la palette, du clair au foncé (ou dans l'ordre pour la divergente) */
 function teintes(pal, n, decaler = false){
-  if(decaler && n < pal.length) pal = pal.slice(1);       /* laisse la teinte la plus claire à la classe 0 */
+  if(decaler) pal = pal.slice(1);       /* laisse la teinte la plus claire à la classe 0 (n ≤ pal.length − 1) */
   return Array.from({length:n}, (_, i)=>pal[Math.round(i * (pal.length - 1) / Math.max(1, n - 1))]);
 }
 
 function classes(valeurs, opts = {}){
-  const {methode = 'jenks', seuils = [], libelles = [], palette = 'sequentielle', k = SEQ.length} = opts;
+  const {methode = 'jenks', seuils = [], libelles = [], palette = 'sequentielle', k: K = SEQ.length} = opts;
   const v = valeurs.filter(x=>x != null && !isNaN(x)).sort((a, b)=>a - b);
   if(!v.length) return [];
   const pal = palette === 'divergente' ? DIV : SEQ;
@@ -54,6 +54,8 @@ function classes(valeurs, opts = {}){
   const zero = v.includes(0), nz = v.filter(x=>x !== 0);
   const out = zero ? [{min:0, max:0, couleur:ZERO, zero:true, lib:'0'}] : [];
   if(!nz.length) return out;
+  /* avec la classe 0, une classe non nulle de moins : la teinte la plus claire lui revient en propre */
+  const k = zero ? K - 1 : K;
   const distinctes = [...new Set(nz)];
   let groupes;
   if(distinctes.length <= k) groupes = distinctes.map(x=>[x, x]);

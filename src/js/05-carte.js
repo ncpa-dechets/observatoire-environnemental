@@ -167,6 +167,13 @@ function reglerCarte(changement){
   memoriser('carte', '', paramsCarte(ETAT));
   panneauCarte();
   dessineCarte();
+  /* le tiroir suit l'indicateur et l'année affichés */
+  if(ETAT.com) ouvrirTiroir(ETAT.com, ZONES_TIROIR);
+}
+
+/* Échap ferme le tiroir, sur la page carte seulement (ETAT survit quand on change de page) */
+function echapCarte(ev){
+  if(ev.key === 'Escape' && ETAT && ETAT.com && lireAdresse().page === 'carte') fermerTiroir();
 }
 
 function ecouteurs(){
@@ -183,12 +190,13 @@ function ecouteurs(){
     memoriser('carte', '', paramsCarte(ETAT));
     panneauCarte();
   });
-  document.addEventListener('keydown', ev=>{ if(ev.key === 'Escape' && ETAT && ETAT.com) fermerTiroir() });
+  document.addEventListener('keydown', echapCarte);
 }
 
 /* ---------- tiroir ---------- */
+let ZONES_TIROIR = [];      /* zonages sous le dernier clic, réaffichés quand un réglage change */
 function ouvrirTiroir(code, zones = []){
-  ETAT.com = code;
+  ETAT.com = code; ZONES_TIROIR = zones;
   memoriser('carte', '', paramsCarte(ETAT));
   const t = $('carte-tiroir');
   t.innerHTML = htmlTiroir(code, ETAT, zones);
@@ -406,20 +414,31 @@ function exporterPng(){
 }
 
 /* même contenu que htmlLegende(), dessiné en 2D ; (x0, bas) = coin inférieur gauche du cadre */
+/* lignes de la légende exportée, mêmes informations que htmlLegende() : partiel, communes sans donnée */
+function lignesLegende(e){
+  const lignes = [];
+  const ncpa = (ind, an)=>`NCPA : ${fmtU(ind, val(ind, NCPA, an))}${statut(ind, NCPA, an) ? ' (' + statut(ind, NCPA, an) + ')' : ''}`;
+  if(e.cercles){
+    const vs = valeursLegende(vmaxInd(e.cercles), IND[e.cercles].d === 0);
+    const absentes = valeursCommunes(e.cercles, e.an_c).filter(v=>v[1] == null).length;
+    lignes.push({t:'titre', s:`${IND[e.cercles].c}${unite(e.cercles) ? ' (' + unite(e.cercles) + ')' : ''}, ${e.an_c}`});
+    if(vs.length) lignes.push({t:'cercles', vs, h:2 * rayon(e.cercles, vs[0]) + 6});
+    if(absentes) lignes.push({t:'texte', s:`${absentes} commune${absentes > 1 ? 's' : ''} sans donnée`});
+    lignes.push({t:'texte', s:ncpa(e.cercles, e.an_c)});
+  }
+  if(e.aplats){
+    lignes.push({t:'titre', s:`${IND[e.aplats].c}${unite(e.aplats) ? ' (' + unite(e.aplats) + ')' : ''}, ${e.an_a}`});
+    classesInd(e.aplats, e.an_a, e.decoupage).forEach(c=>lignes.push({t:'classe', c:c.couleur, s:c.zero ? '0' : (c.lib || intervalle(e.aplats, c))}));
+    const absentes = valeursCommunes(e.aplats, e.an_a).filter(v=>v[1] == null).length;
+    if(absentes) lignes.push({t:'classe', c:'hachures', s:`Donnée absente (${absentes})`});
+    lignes.push({t:'texte', s:ncpa(e.aplats, e.an_a)});
+  }
+  return lignes;
+}
+
+/* même contenu que htmlLegende(), dessiné en 2D ; (x0, bas) = coin inférieur gauche du cadre */
 function dessinerLegende(x, x0, bas, k){
-  const lignes = [];      /* {type, ...} mesurées d'abord pour dimensionner le cadre */
-  if(ETAT.cercles){
-    const vs = valeursLegende(vmaxInd(ETAT.cercles), IND[ETAT.cercles].d === 0);
-    lignes.push({t:'titre', s:`${IND[ETAT.cercles].c}${unite(ETAT.cercles) ? ' (' + unite(ETAT.cercles) + ')' : ''}, ${ETAT.an_c}`});
-    if(vs.length) lignes.push({t:'cercles', vs, h:2 * rayon(ETAT.cercles, vs[0]) + 6});
-    lignes.push({t:'texte', s:`NCPA : ${fmtU(ETAT.cercles, val(ETAT.cercles, NCPA, ETAT.an_c))}`});
-  }
-  if(ETAT.aplats){
-    lignes.push({t:'titre', s:`${IND[ETAT.aplats].c}${unite(ETAT.aplats) ? ' (' + unite(ETAT.aplats) + ')' : ''}, ${ETAT.an_a}`});
-    classesInd(ETAT.aplats, ETAT.an_a, ETAT.decoupage).forEach(c=>lignes.push({t:'classe', c:c.couleur, s:c.zero ? '0' : (c.lib || intervalle(ETAT.aplats, c))}));
-    if(valeursCommunes(ETAT.aplats, ETAT.an_a).some(v=>v[1] == null)) lignes.push({t:'classe', c:'hachures', s:'Donnée absente'});
-    lignes.push({t:'texte', s:`NCPA : ${fmtU(ETAT.aplats, val(ETAT.aplats, NCPA, ETAT.an_a))}`});
-  }
+  const lignes = lignesLegende(ETAT);      /* mesurées d'abord pour dimensionner le cadre */
   if(!lignes.length) return;
   const haut = l=>(l.t === 'cercles' ? l.h : 17) * k;
   x.font = `${12 * k}px Calibri, "Segoe UI", sans-serif`;

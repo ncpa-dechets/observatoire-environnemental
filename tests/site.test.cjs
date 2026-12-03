@@ -276,6 +276,45 @@ test('profil : une valeur nulle sans dispersion reste au bord gauche', () => {
   assert.equal(+rouge[1], 170);
 });
 
+test('revue : le tiroir suit les réglages de la carte', () => {
+  const a = app();
+  a.run(`RENDU.carte('', {aplats: 'part_znieff1', com: '14117'})`);
+  assert.match(a.node('carte-tiroir').innerHTML, /ZNIEFF de type I</);
+  a.run(`reglerCarte({aplats: 'part_znieff2'})`);
+  assert.match(a.node('carte-tiroir').innerHTML, /ZNIEFF de type II/);
+});
+
+test('revue : Échap hors de la page carte ne touche pas au tiroir', () => {
+  const a = app();
+  a.run(`RENDU.carte('', {aplats: 'part_znieff1', com: '14117'})`);
+  a.run(`echapCarte({key: 'Escape'})`);           /* le contexte de test est sur la synthèse */
+  assert.equal(a.run('ETAT.com'), '14117');
+});
+
+test('revue : la classe 0 garde une teinte à elle', () => {
+  const a = app();
+  const cl = a.json(`classes([0,0,0,1,2,3,10,11,12,50,52,200,300,400])`);
+  assert.ok(cl[0].zero);
+  assert.ok(cl.length <= 5, 'au plus 4 classes non nulles avec la classe 0');
+  assert.ok(cl.slice(1).every(c => c.couleur !== a.run('SEQ[0]')));
+  const z = a.json(`classesInd('part_znieff1')`);
+  assert.ok(z[0].zero && z.slice(1).every(c => c.couleur !== a.run('SEQ[0]')));
+});
+
+test('revue : légende exportée, valeur partielle et communes sans donnée', () => {
+  const a = app();
+  a.run(`RENDU.carte('', {aplats: 'aucun', cercles: 'conso_gaz_mwh'})`);
+  const t = a.json(`lignesLegende(ETAT).map(l => l.s || '').join(' | ')`);
+  assert.match(t, /communes? sans donnée/);
+  assert.match(t, /partiel/);
+});
+
+test('revue : variation des tuiles signalée quand une borne est partielle', () => {
+  const a = app();
+  assert.match(a.run(`evolution('conso_gaz_mwh')`), /depuis 2011\*/);
+  assert.match(a.run(`evolution('conso_gaz_mwh')`), /partielle/);
+});
+
 test('couches embarquées : zonages et ICPE présents', () => {
   for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);

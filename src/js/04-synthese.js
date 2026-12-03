@@ -25,7 +25,9 @@ function evolution(ind){
   if(!c || !v) return c;
   const pts = IND[ind].u === '%', ecart = pts ? val(ind, NCPA, v.fin) - val(ind, NCPA, v.debut) : v.pct;
   const signe = ecart > 0 ? '+' : ecart < 0 ? '−' : '';
-  return c + `<span class="evol">${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${pts ? 'pt' : '%'} depuis ${v.debut}</span>`;
+  const partiel = statut(ind, NCPA, v.debut) || statut(ind, NCPA, v.fin);
+  return c + `<span class="evol"${partiel ? ' title="Une des deux années comparées est une valeur partielle (secret statistique) : la variation est indicative."' : ''}>`
+    + `${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${pts ? 'pt' : '%'} depuis ${v.debut}${partiel ? '*' : ''}</span>`;
 }
 /* électricité et gaz de NCPA : par secteur (défaut) ou par énergie */
 function grapheEnergie(vue){
