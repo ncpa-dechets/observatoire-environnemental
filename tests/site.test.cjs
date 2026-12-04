@@ -335,7 +335,7 @@ test('revue : variation des tuiles signalée quand une borne est partielle', () 
 });
 
 test('couches embarquées : zonages, zones humides, ICPE, recharge et covoiturage présents', () => {
-  for(const k of ['zones_humides','znieff1','znieff2','natura2000','protection_forte','icpe','irve','covoiturage'])
+  for(const k of ['zones_humides','znieff1','znieff2','natura2000','protection_forte','icpe','irve','covoiturage','amenagements_cyclables','baignade'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);
   const a = app();
   // chaque couche est décrite (libellé, couleur, thème connu)
@@ -344,6 +344,12 @@ test('couches embarquées : zonages, zones humides, ICPE, recharge et covoiturag
   assert.equal(a.run(`idCouche('irve')`), 'z-irve-points');
   assert.equal(a.run(`idCouche('znieff1')`), 'z-znieff1-aplat');
   assert.match(a.run(`DEF_COUCHES.irve.infobulle(COUCHES.irve.features[0].properties)`), /point.? de charge/);
+  // lignes colorées par catégorie, images en ligne (haies) proposées sans être embarquées
+  assert.equal(a.run(`idCouche('amenagements_cyclables')`), 'z-amenagements_cyclables-trait');
+  assert.equal(a.run(`idCouche('haies')`), 'z-haies-tuiles');
+  assert.ok(!COUCHES.haies && a.run(`clesCouches().includes('haies') && coucheConnue('haies')`));
+  assert.deepEqual(a.json(`[...etatCarte({couches:'haies,inconnue'}).couches]`), ['haies']);
+  assert.match(a.run(`htmlCouches(etatCarte({}))`), /Haies \(bocage\) <span class="muted petit">\(en ligne\)/);
 });
 
 test('carte : thème puis indicateur, couches regroupées par thème', () => {
@@ -357,7 +363,7 @@ test('carte : thème puis indicateur, couches regroupées par thème', () => {
   // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
   const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
   const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groupes, ['biodiversite', 'risques', 'mobilite']);
+  assert.deepEqual(groupes, ['biodiversite', 'littoral', 'risques', 'mobilite']);
   assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
   // le panneau rend les deux listes
   a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);

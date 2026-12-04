@@ -43,6 +43,10 @@ jobs:
           python scripts/06_ocsge.py   # ≈ 280 Mo d'archives 7z
           python scripts/07_zones_humides.py
           python scripts/08_mobilite.py   # ≈ 120 Mo (IRVE)
+          python scripts/09_cyclable.py   # ≈ 70 Mo (Geovelo)
+          python scripts/10_navettes_insee.py
+          python scripts/11_eau.py        # année en cours seulement ; --historique relit 2010– (12 Go)
+          python scripts/12_haies.py
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

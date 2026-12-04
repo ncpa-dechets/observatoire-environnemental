@@ -3,11 +3,13 @@
    ========================================================================== */
 const CHIFFRES_CLES = [
   ['socle', ['population','superficie_ha']],
-  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides']],
+  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides','densite_haies_ml_ha']],
+  ['eau', ['prelev_eau_m3','part_conformite_pc','jours_secheresse_alerte']],
+  ['littoral', ['nb_sites_baignade','nb_sites_baignade_excellents']],
   ['sols', ['part_artif','part_impermeable','conso_enaf_2011_2020_ha','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref','part_conso_enaf']],
   ['risques', ['nb_catnat','nb_catnat_inondation','nb_icpe','nb_casias']],
   ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr']],
-  ['mobilite', ['nb_pdc_irve','pdc_irve_1000hab','nb_lieux_covoiturage']],
+  ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','nb_lieux_covoiturage']],
 ];
 
 function tuile(ind){

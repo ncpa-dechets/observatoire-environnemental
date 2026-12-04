@@ -91,7 +91,7 @@ def main() -> int:
     hors = pct[(pct.v < 0) | ((pct.v > 100.0001) & (pct.indicateur != "rythme_enaf_vs_ref"))]
     if len(hors):
         erreurs.append(f"parts hors de [0, 100] : {hors[['code_insee', 'indicateur', 'v']].values.tolist()[:5]}")
-    if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab"])].v < 0).any():
+    if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab", "km", "m³", "j"])].v < 0).any():
         erreurs.append("effectif ou volume négatif")
 
     for ind, groupe in d.groupby("indicateur"):

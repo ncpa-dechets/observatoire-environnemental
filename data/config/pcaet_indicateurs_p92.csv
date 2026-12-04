@@ -4,7 +4,7 @@ Surfaces totales imperméabilisées;OCS GE;O;surf_impermeable_ha|part_impermeabl
 Surfaces de prairies artificialisées;OCS GE;O;herbace_artif_2020_2023_ha;Approché : l'OCS GE ne sépare pas prairies et cultures (formations herbacées), croisement avec le RPG à faire
 Surfaces de terres agricoles artificialisées;OCS GE + fichiers fonciers;O;agri_artif_2020_2023_ha;Différentiel OCS GE 2020–2023, usage agricole en 2020
 Prairies converties en terres agricoles;OCS GE (différentiel) + RPG;O;;Demande le RPG : l'OCS GE classe prairies et cultures ensemble
-Évolution du linéaire de haies bocagères;BD Haie (IGN) + OCS GE;O;;Prévu en phase 2
+Évolution du linéaire de haies bocagères;BD Haie (IGN) + OCS GE;O;lineaire_haies_km|densite_haies_ml_ha;État actuel (Dispositif de suivi des bocages), l'évolution demandera un second millésime
 Installations solaires en secteur ABF;Registre des installations × périmètres des monuments historiques;P;;Le registre agrège les petites installations : croisement à l'adresse impossible
 Chaufferies bois par gamme de puissance;ORECAN;P;;Prévu en phase 2
 Haies plantées par NCPA;NCPA;I;;Gabarit d'import interne

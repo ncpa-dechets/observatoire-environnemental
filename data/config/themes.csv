@@ -1,8 +1,8 @@
 id;theme;contenu;composantes;couvert_v0
 biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, mares, haies;Biodiversité|Paysages;oui
 sols;Occupation du sol et artificialisation;OCS GE, consommation d'espaces naturels, agricoles et forestiers;Sols|Biodiversité|Climat;oui
-eau;Eau;Qualité, prélèvements, sécheresse;Eaux|Santé;non
-littoral;Littoral et mer;Trait de côte, baignade;Risques|Climat;non
+eau;Eau;Qualité, prélèvements, sécheresse;Eaux|Santé;oui
+littoral;Littoral et mer;Trait de côte, baignade;Risques|Climat|Santé;oui
 risques;Risques naturels et technologiques;CatNat, risques recensés, installations classées, sites pollués, radon;Risques|Santé;oui
 climat;Climat et adaptation;Projections DRIAS, observations Météo-France;Climat;non
 air;Qualité de l'air;Indice ATMO, inventaire des émissions;Air|Santé|Climat;non

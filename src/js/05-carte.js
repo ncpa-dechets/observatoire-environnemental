@@ -43,7 +43,7 @@ function etatCarte(p = {}){
     aplats: rep === 'aplats' ? ind : '', an_a: rep === 'aplats' ? annee : null,
     cercles: rep === 'cercles' ? ind : '', an_c: rep === 'cercles' ? annee : null, decoupage,
     fond: p.fond === 'ortho' ? 'ortho' : 'plan',
-    couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(k=>COUCHES[k])),
+    couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(coucheConnue)),
     com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
 }
 
@@ -161,21 +161,41 @@ function optionsInd(choisi){
 /* premier indicateur d'un thème : celui qu'on affiche quand on change de thème */
 function premierInd(theme){ return idsCarte().find(i=>IND[i].t === theme) }
 
+/* sous la case cochée : catégories d'une couche de lignes, ou remarque (zoom minimal…) */
+function sousLegende(k){
+  const d = DEF_COUCHES[k] || {};
+  if(d.couleurs) return `<div class="sous-legende">${Object.entries(d.couleurs).map(([c, x])=>`<span><i style="background:${x}"></i>${esc((d.libelles || {})[c] || c)}</span>`).join('')}</div>`;
+  return d.note ? `<div class="sous-legende muted">${esc(d.note)}</div>` : '';
+}
+
+/* pastille de légende d'une couche selon sa nature */
+function pictoCouche(k){
+  const c = COULEURS_COUCHES[k];
+  if(estPoints(k)) return `background:${c};border-radius:50%;width:12px;border:2px solid #fff;box-shadow:0 0 0 1px ${c}`;
+  if(estLignes(k)){
+    const cs = Object.values(DEF_COUCHES[k].couleurs || {[k]:c});
+    return `height:4px;border-radius:2px;background:linear-gradient(90deg,${cs.map((x, i)=>`${x} ${i * 100 / cs.length}% ${(i + 1) * 100 / cs.length}%`).join(',')})`;
+  }
+  if(estTuiles(k)) return `background:repeating-linear-gradient(135deg,${c} 0 2px,#fff 2px 5px);border:1px solid ${c}`;
+  return `background:${c}33;border:2px solid ${c}`;
+}
+
 /* couches regroupées par thème, dans l'ordre des thèmes ; un groupe replié le reste tant que la page est ouverte */
 const GROUPES_REPLIES = new Set();
 function htmlCouches(e){
   const ordre = D.themes.map(t=>t.id);
-  const groupes = [...new Set(Object.keys(COUCHES).map(k=>DEF_COUCHES[k]?.t || 'autre'))]
+  const groupes = [...new Set(clesCouches().map(k=>DEF_COUCHES[k]?.t || 'autre'))]
     .sort((a, b)=>ordre.indexOf(a) - ordre.indexOf(b));
   return groupes.map(g=>{
-    const ks = Object.keys(COUCHES).filter(k=>(DEF_COUCHES[k]?.t || 'autre') === g);
+    const ks = clesCouches().filter(k=>(DEF_COUCHES[k]?.t || 'autre') === g);
     const actives = ks.filter(k=>e.couches.has(k)).length;
     return `<details class="groupe-couches" data-groupe="${g}" ${GROUPES_REPLIES.has(g) ? '' : 'open'}>
       <summary>${esc(THEME[g]?.l || 'Autres couches')}${actives ? ` <span class="muted petit">· ${actives} affichée${actives > 1 ? 's' : ''}</span>` : ''}</summary>`
       + ks.map(k=>`<label class="couche">
       <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
-      <i style="${estPoints(k) ? `background:${COULEURS_COUCHES[k]};border-radius:50%;width:12px;border:2px solid #fff;box-shadow:0 0 0 1px ${COULEURS_COUCHES[k]}` : `background:${COULEURS_COUCHES[k]}33;border:2px solid ${COULEURS_COUCHES[k]}`}"></i>
-      ${esc(LIB_COUCHES[k] || k)} <span class="muted petit">(${COUCHES[k].features.length})</span></label>`).join('')
+      <i style="${pictoCouche(k)}"></i>
+      ${esc(LIB_COUCHES[k] || k)} <span class="muted petit">${COUCHES[k] ? '(' + COUCHES[k].features.length + ')' : '(en ligne)'}</span></label>`
+      + (e.couches.has(k) ? sousLegende(k) : '')).join('')
       + '</details>';
   }).join('');
 }
@@ -341,7 +361,13 @@ function ajouteCouches(){
   LMAP.addLayer({id:'communes-trait', type:'line', source:'communes', paint:{'line-color':'#FFFFFF','line-width':1.2}}, avant);
 
   /* zonages : aplat léger + contour ; ordre fixe, les plus vastes dessous */
-  Object.keys(COUCHES).filter(k=>!estPoints(k)).forEach(k=>{
+  /* images en ligne (haies…) : au-dessus du fond, sous les communes ; apparaissent à partir de minzoom */
+  clesCouches().filter(estTuiles).forEach(k=>{
+    const d = DEF_COUCHES[k];
+    LMAP.addSource('z-' + k, {type:'raster', tiles:[d.tuiles], tileSize:256, attribution:d.attribution || ''});
+    LMAP.addLayer({id:idCouche(k), type:'raster', source:'z-' + k, minzoom:d.minzoom || 0, layout:{visibility:'none'}}, avant);
+  });
+  Object.keys(COUCHES).filter(k=>!estPoints(k) && !estLignes(k)).forEach(k=>{
     LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
     LMAP.addLayer({id:'z-' + k + '-aplat', type:'fill', source:'z-' + k, layout:{visibility:'none'},
       paint:{'fill-color':COULEURS_COUCHES[k], 'fill-opacity':0.16}}, avant);
@@ -363,6 +389,14 @@ function ajouteCouches(){
     layout:{'circle-sort-key':['-', 0, ['get','_r']]},
     paint:{'circle-radius':['get','_r'], 'circle-color':COULEUR_CERCLES, 'circle-opacity':0.55,
       'circle-stroke-color':'#FFFFFF', 'circle-stroke-width':1.2}}, avant);
+  /* lignes (aménagements cyclables) : couleur par catégorie, au-dessus des aplats et sous les cercles */
+  Object.keys(COUCHES).filter(estLignes).forEach(k=>{
+    const cs = DEF_COUCHES[k].couleurs || {};
+    LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
+    LMAP.addLayer({id:idCouche(k), type:'line', source:'z-' + k, layout:{visibility:'none', 'line-cap':'round'},
+      paint:{'line-color':['match', ['get', 'cat'], ...Object.entries(cs).flat(), COULEURS_COUCHES[k]],
+        'line-width':['interpolate', ['linear'], ['zoom'], 9, 2, 14, 4.5]}}, avant);
+  });
   /* couches de points (ICPE, stations de recharge…) : au-dessus de tout, rayon qui grandit avec le zoom */
   Object.keys(COUCHES).filter(estPoints).forEach(k=>{
     LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
@@ -411,7 +445,7 @@ function clicCarte(e){
   trouves.forEach(z=>{
     const p = z.properties, cle = (p.id_mnhn || p.aiot || p.id || p.nom) + z.layer.id;
     if(vus.has(cle)) return; vus.add(cle);
-    const k = z.layer.id.replace(/^z-/, '').replace(/-(points|aplat)$/, '');
+    const k = z.layer.id.replace(/^z-/, '').replace(/-(points|aplat|trait)$/, '');
     zones.push((DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(p));
   });
   const com = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
@@ -448,9 +482,9 @@ function dessineCarte(){
   /* limites communales : blanches sur la photo, gris ardoise sur le plan clair (le blanc s'y perdait) */
   LMAP.setPaintProperty('communes-trait', 'line-color', ortho ? '#FFFFFF' : '#7A8587');
   LMAP.setPaintProperty('communes-trait', 'line-width', ortho ? 1.2 : 0.9);
-  Object.keys(COUCHES).forEach(k=>{
+  clesCouches().forEach(k=>{
     const vis = e.couches.has(k) ? 'visible' : 'none';
-    (estPoints(k) ? [idCouche(k)] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
+    (estPoints(k) || estLignes(k) || estTuiles(k) ? [idCouche(k)] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
       .forEach(id=>LMAP.getLayer(id) && LMAP.setLayoutProperty(id, 'visibility', vis));
   });
   selectionCarte();

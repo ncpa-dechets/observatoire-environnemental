@@ -21,8 +21,12 @@ const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
 const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
 const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
-/* couches de la carte : libellé, couleur, thème (regroupement du panneau), points ou surfaces.
-   Une couche nouvelle se déclare ici et dans ORDRE_COUCHES (build_site.py) ; `infobulle` décrit une entité cliquée. */
+/* couches de la carte : libellé, couleur, thème (regroupement du panneau), nature.
+   Nature : surfaces (par défaut), `points`, `lignes` (couleur par catégorie avec `couleurs` sur la propriété `cat`),
+   ou `tuiles` : images servies en ligne (WMS), non embarquées dans le fichier.
+   Une couche embarquée se déclare ici et dans ORDRE_COUCHES (build_site.py) ; `infobulle` décrit une entité cliquée. */
+const WMS_GEOPF = couche=>'https://data.geopf.fr/wms-v/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true'
+  + `&LAYERS=${couche}&STYLES=&CRS=EPSG:3857&BBOX={bbox-epsg-3857}&WIDTH=256&HEIGHT=256`;
 const lienFiche = (url, txt)=>url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">${txt}</a>` : '';
 const DEF_COUCHES = {
   zones_humides:{l:'Zones humides (DREAL)', c:'#1aa6b7', t:'biodiversite'},
@@ -36,6 +40,14 @@ const DEF_COUCHES = {
     infobulle:p=>`<b>${esc(p.nom || 'Station de recharge')}</b> · ${p.nb_pdc} point${p.nb_pdc > 1 ? 's' : ''} de charge`
       + (p.kw_max ? `, jusqu'à ${fmt(p.kw_max)} kW` : '')
       + `<br><span class="muted">${[p.amenageur, p.implantation, p.acces, p.adresse].filter(Boolean).map(esc).join(' · ')}</span>`},
+  amenagements_cyclables:{l:'Aménagements cyclables', c:'#1E9E5A', t:'mobilite', lignes:true,
+    couleurs:{voie_verte:'#1E9E5A', piste:'#257de0', bande:'#C2741A', autre:'#8C877E'},
+    libelles:{voie_verte:'Voie verte', piste:'Piste cyclable', bande:'Bande ou double sens', autre:'Autre aménagement'},
+    infobulle:p=>`<b>${esc(p.type)}</b>${p.nom ? ' · ' + esc(p.nom) : ''} <span class="muted">OpenStreetMap</span>`},
+  haies:{l:'Haies (bocage)', c:'#4F8F2A', t:'biodiversite', tuiles:WMS_GEOPF('HAIES.BOCAGES'), minzoom:11, note:'visibles en zoomant',
+    attribution:'© IGN, OFB – Dispositif de suivi des bocages'},
+  baignade:{l:'Sites de baignade', c:'#00869E', t:'littoral', points:true,
+    infobulle:p=>`<b>${esc(p.nom)}</b> · baignade en ${esc(p.type)} · qualité <b>${esc((p.qualite || '').toLowerCase())}</b> <span class="muted">(saisons 2021–2024)</span>`},
   covoiturage:{l:'Lieux de covoiturage', c:'#C2741A', t:'mobilite', points:true,
     infobulle:p=>`<b>${esc(p.nom && p.nom !== 'NC' ? p.nom : 'Lieu de covoiturage')}</b> · ${esc(p.type || '')}`
       + `${p.places != null ? ` · ${p.places} place${p.places > 1 ? 's' : ''}` : ' · places non déclarées'}`
@@ -45,7 +57,12 @@ const DEF_SURFACE = p=>`<b>${esc(p.nom_site)}</b> · ${esc(p.type)}${lienFiche(p
 const COULEURS_COUCHES = Object.fromEntries(Object.entries(DEF_COUCHES).map(([k, d])=>[k, d.c]));
 const LIB_COUCHES = Object.fromEntries(Object.entries(DEF_COUCHES).map(([k, d])=>[k, d.l]));
 const estPoints = k=>!!DEF_COUCHES[k]?.points;
-const idCouche = k=>estPoints(k) ? 'z-' + k + '-points' : 'z-' + k + '-aplat';
+const estLignes = k=>!!DEF_COUCHES[k]?.lignes;
+const estTuiles = k=>!!DEF_COUCHES[k]?.tuiles;
+const idCouche = k=>estPoints(k) ? 'z-' + k + '-points' : estLignes(k) ? 'z-' + k + '-trait' : estTuiles(k) ? 'z-' + k + '-tuiles' : 'z-' + k + '-aplat';
+/* couches proposées : les embarquées (ordre de build_site.py), puis les couches en ligne */
+const clesCouches = ()=>[...Object.keys(COUCHES), ...Object.keys(DEF_COUCHES).filter(k=>estTuiles(k) && !COUCHES[k])];
+const coucheConnue = k=>!!(COUCHES[k] || estTuiles(k));
 const LIB_DISPO = {O:'Données ouvertes', P:'En partie ouvertes', D:'À demander à un partenaire', I:'Données NCPA'};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
@@ -97,6 +114,7 @@ function fmtU(ind, v){
 }
 const EXPLICATION_STATUT = {
   'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",
+  'année en cours': "L'année n'est pas terminée : le décompte s'arrête à la date de collecte.",
   'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes."
 };
 function badgeStatut(s){

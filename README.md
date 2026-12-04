@@ -8,7 +8,8 @@ pour NCPA, et les restitue dans une page unique :
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
-  classées, stations de recharge et lieux de covoiturage ; fond Positron ou orthophoto IGN ;
+  classées, aménagements cyclables, stations de recharge, lieux de covoiturage, sites de baignade, haies (images en
+  ligne) ; fond Positron ou orthophoto IGN ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
@@ -31,11 +32,16 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 |---|---|---|
 | Biodiversité | parts du territoire en ZNIEFF I, ZNIEFF II, Natura 2000, protection forte ; nombre de sites | PatriNat / INPN, WFS Géoplateforme |
 | Biodiversité | zones humides inventoriées (part, surface, dont dégradées), milieux fortement prédisposés | DREAL Normandie |
+| Biodiversité | linéaire et densité de haies | IGN, OFB (Dispositif de suivi des bocages) |
+| Eau | volumes prélevés 2012– par usage (eau potable, irrigation, industrie, autres) ; conformité de l'eau du robinet 2020– ; jours en restriction sécheresse 2010– | BNPE et contrôle sanitaire (Hub'Eau), VigiEau |
+| Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées et terres agricoles | IGN, OCS GE du Calvados |
 | Mobilité | points et stations de recharge, puissance, points pour 1 000 habitants ; lieux et places de covoiturage | Base nationale des IRVE, BNLC (transport.data.gouv.fr) |
+| Mobilité | linéaire d'aménagements cyclables par type, pour 1 000 habitants | Geovelo, d'après OpenStreetMap |
+| Mobilité | domicile-travail : parts voiture, transports en commun, vélo, marche ; travail dans la commune (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -65,6 +71,10 @@ scripts/
   06_ocsge.py                  OCS GE : artificialisation, imperméabilisation (décret 2023-1096)
   07_zones_humides.py          zones humides et milieux prédisposés (DREAL Normandie)
   08_mobilite.py               bornes de recharge (IRVE), lieux de covoiturage (BNLC)
+  09_cyclable.py               aménagements cyclables (Geovelo)
+  10_navettes_insee.py         déplacements domicile-travail (INSEE, Melodi)
+  11_eau.py                    prélèvements, eau du robinet, sécheresse, baignade
+  12_haies.py                  haies (Dispositif de suivi des bocages)
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -84,6 +94,10 @@ python scripts/05_conso_espaces_cerema.py   # télécharge 33 Mo la première fo
 python scripts/06_ocsge.py               # ≈ 280 Mo d'archives 7z la première fois, demande 7-Zip
 python scripts/07_zones_humides.py       # ≈ 160 Mo d'archives la première fois
 python scripts/08_mobilite.py            # ≈ 120 Mo (IRVE) à chaque fois
+python scripts/09_cyclable.py            # ≈ 70 Mo (Geovelo) à chaque fois
+python scripts/10_navettes_insee.py
+python scripts/11_eau.py                 # ≈ 10 min (eau du robinet) ; --historique : sécheresse depuis 2010, 600 Mo
+python scripts/12_haies.py
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -156,6 +170,12 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Occupation du sol à grande échelle (OCS GE) | IGN | Licence Ouverte 2.0 |
 | Zones humides, milieux prédisposés | DREAL Normandie | Licence Ouverte 2.0 |
 | Bornes de recharge (IRVE), lieux de covoiturage (BNLC) | Etalab, transport.data.gouv.fr | Licence Ouverte 2.0 |
+| Aménagements cyclables | Geovelo, © contributeurs OpenStreetMap | ODbL |
+| Déplacements domicile-travail | INSEE | Licence Ouverte 2.0 |
+| Prélèvements (BNPE), eau du robinet | OFB, agences de l'eau, ministère de la Santé, via Hub'Eau | Licence Ouverte 2.0 |
+| Restrictions sécheresse | VigiEau (MTE) | Licence Ouverte 2.0 |
+| Qualité des sites de baignade | Cerema (TACCT) | Licence Ouverte 2.0 |
+| Haies | IGN, OFB | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

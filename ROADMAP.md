@@ -24,12 +24,15 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 ## Phase 2 — Février–mars 2027 : élargissement
 
-- [ ] **Chantier 3** — Eau : Hub'Eau (qualité, eau potable, prélèvements BNPE), eaux de baignade, VigiEau
+- [x] **Chantier 3** — Eau : prélèvements (BNPE), eau du robinet (Hub'Eau), sécheresse (VigiEau depuis 2010), baignade (TACCT)
+- [ ] Eau, suite : qualité des cours d'eau et des nappes (Hub'Eau), pesticides et nitrates dans l'eau distribuée
 - [ ] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [ ] Climat : DRIAS / TRACC ; air : Atmo Normandie, ORECAN
 - [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
-- [ ] Mobilité, suite : aménagements cyclables (MOB2.1–2.2), domicile-travail INSEE (MOB1.3), GTFS (MOB4.3)
-- [ ] Haies (BD Haie), RGE (HAB3.2)
+- [x] Mobilité : aménagements cyclables (Geovelo, MOB2.1–2.2), domicile-travail INSEE (MOB1.3)
+- [ ] Mobilité, suite : GTFS (MOB4.3), stationnements vélo
+- [x] Haies (Dispositif de suivi des bocages, ENR1.2), affichées en images sur la carte
+- [ ] RGE (HAB3.2)
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
@@ -63,3 +66,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
   (en-tête de `07_zones_humides.py`).
 - **IRVE** : un même point de charge figure dans plusieurs jeux sources (dédoublonnage sur `id_pdc_itinerance`) ;
   le code INSEE déclaré est faux une fois sur cinq, on rattache par les coordonnées. Pas de série temporelle fiable.
+- **VigiEau** : l'historique est un JSON de 12 Go. `11_eau.py --historique` le lit une fois en flux et garde l'extrait
+  NCPA dans `data/raw/eau/` ; sans l'option, seule l'année en cours est recalculée (années passées conservées).
+- **INSEE Melodi** : 30 requêtes par minute sans clé ; les codes GEO sont millésimés (`2026-COM-…`), `COM-…` suffit.
+- **Séparateur `;`** : un point-virgule dans un libellé ou une lecture de `indicateurs_def.csv` décale les colonnes.

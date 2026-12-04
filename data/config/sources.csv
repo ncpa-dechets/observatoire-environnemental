@@ -10,3 +10,10 @@ ocsge;IGN;OCS GE du Calvados, millésimes 2020 et 2023 et différentiel 2020–2
 dreal_zh;DREAL Normandie;Inventaire des zones humides et milieux prédisposés à la présence de zones humides (Calvados);Archive Atom (geo-ide);https://www.data.gouv.fr/fr/datasets/67373d198cf405ef3cc25379/;Licence Ouverte 2.0;continu
 irve;Etalab, transport.data.gouv.fr;Base nationale des IRVE, données statiques (consolidation du schéma);Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/5448d3e0c751df01f85d0572/;Licence Ouverte 2.0;quotidien
 bnlc;Point d'accès national transport.data.gouv.fr;Base nationale des lieux de covoiturage;Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/5d6eaffc8b4c417cdc452ac3/;Licence Ouverte 2.0;continu
+geovelo;Geovelo, d'après OpenStreetMap;Aménagements cyclables France métropolitaine (schéma de la Base nationale des aménagements cyclables);Fichier GeoParquet (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/60a37b7f303fdf4f2654b73d/;ODbL;mensuel
+insee_rp;INSEE;Recensement de la population, déplacements domicile-travail (dossier complet);API Melodi;https://api.insee.fr/melodi/;Licence Ouverte 2.0;annuel
+bnpe;OFB, agences de l'eau, via Hub'Eau;Banque nationale des prélèvements quantitatifs en eau (BNPE);API Hub'Eau;https://hubeau.eaufrance.fr/page/api-prelevements-eau;Licence Ouverte 2.0;annuel
+hubeau_aep;Ministère de la Santé (ARS), via Hub'Eau;Résultats du contrôle sanitaire de l'eau distribuée;API Hub'Eau;https://hubeau.eaufrance.fr/page/api-qualite-eau-potable;Licence Ouverte 2.0;mensuel
+vigieau;Ministère de la Transition écologique;VigiEau : restrictions d'eau par commune et par jour (historique depuis 2010);Fichiers JSON (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/662a5e2cd71b24df5e9a0827/;Licence Ouverte 2.0;quotidien
+baignade;Cerema (outil TACCT), d'après le ministère de la Santé;Qualité des sites de baignade;Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/6a4f5905ef02591989cb8cf9/;Licence Ouverte 2.0;annuel
+haies;IGN, OFB;Couche nationale des haies (Dispositif de suivi des bocages);WFS data.geopf.fr;https://geoservices.ign.fr/haie;Licence Ouverte 2.0;annuel

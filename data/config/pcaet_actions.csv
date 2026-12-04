@@ -4,10 +4,10 @@ HAB1.2;1;Habitat et rénovation;Chèque éco-énergie;non;Région Normandie;D;;�
 HAB2.1;1;Habitat et rénovation;OPAH;oui;ANAH, opérateur;D;;à renseigner
 HAB2.2;1;Habitat et rénovation;Bailleurs sociaux;non;RPLS (SDES) + DPE;P;;à renseigner
 HAB3.2;1;Habitat et rénovation;Formation des artisans, RGE;non;Annuaire RGE (ADEME);O;;à renseigner
-MOB1.3;2;Mobilité;Diagnostic des déplacements;non;INSEE domicile-travail;O;;à renseigner
+MOB1.3;2;Mobilité;Diagnostic des déplacements;non;INSEE domicile-travail;O;part_navettes_voiture|part_travail_commune;à renseigner
 MOB1.4;2;Mobilité;Aires de covoiturage;non;Base nationale des lieux de covoiturage;O;nb_lieux_covoiturage|places_covoiturage;à renseigner
-MOB2.1;2;Mobilité;Schéma des voies douces;oui;Base nationale des aménagements cyclables + schéma NCPA;P;;à renseigner
-MOB2.2;2;Mobilité;Pistes et stationnements vélo;non;Aménagements cyclables, OpenStreetMap;P;;à renseigner
+MOB2.1;2;Mobilité;Schéma des voies douces;oui;Base nationale des aménagements cyclables + schéma NCPA;P;km_cyclable|km_cyclable_voie_verte;à renseigner
+MOB2.2;2;Mobilité;Pistes et stationnements vélo;non;Aménagements cyclables, OpenStreetMap;P;km_cyclable_piste|km_cyclable_1000hab;à renseigner
 MOB3.1;2;Mobilité;Bornes de recharge;non;Bornes IRVE (data.gouv);O;nb_pdc_irve|pdc_irve_1000hab;à renseigner
 MOB4.1;2;Mobilité;Pôle multimodal Dives-Cabourg;oui;GTFS + fréquentation gares;P;;à renseigner
 MOB4.3;2;Mobilité;Desserte train et bus;non;GTFS Région;O;;à renseigner
@@ -24,7 +24,7 @@ ECO1.1;4;Économie et tourisme;Réseau d'acteurs du tourisme;non;Clef verte, Éc
 ECO2.2;4;Économie et tourisme;Bio et local en cantines;non;Cantines NCPA;I;;à renseigner
 ECO3.1;4;Économie et tourisme;Écologie industrielle (ZA de Dives-sur-Mer);oui;Enquête NCPA + SIRENE;P;conso_enaf_activite_ha;à renseigner
 ENR1.1;5;Énergies renouvelables;Filière bois-énergie;oui;ORECAN;P;;à renseigner
-ENR1.2;5;Énergies renouvelables;Gestion des haies;non;BD Haie + suivi NCPA;P;;à renseigner
+ENR1.2;5;Énergies renouvelables;Gestion des haies;non;BD Haie + suivi NCPA;P;lineaire_haies_km|densite_haies_ml_ha;à renseigner
 ENR2.1;5;Énergies renouvelables;Cadastre solaire Soleil 14;oui;SDEC ENERGIE + registre des installations;P;puissance_pv_kw|prod_enr_mwh|taux_couverture_enr;à renseigner
 ENR2.2;5;Énergies renouvelables;Photovoltaïque au sol;oui;Registre des installations, Cartofriches;O;puissance_enr_kw;à renseigner
 ENR2.3;5;Énergies renouvelables;Solaire en toiture publique;non;Registre des installations;O;nb_installations_pv;à renseigner
@@ -32,7 +32,7 @@ ADAP1.1;6;Résilience;Stratégie de gestion de la bande côtière;oui;Indicateur
 ADAP1.2;6;Résilience;Prévention des inondations de la Dives;non;Géorisques + syndicat du bassin;P;nb_catnat|nb_catnat_inondation;à renseigner
 ADAP1.3;6;Résilience;Postes électriques inondables;non;Enedis × Géorisques;D;;à renseigner
 ADAP1.4;6;Résilience;Picanes (plantations sur fortes pentes);non;Calcul RGE ALTI × RPG × OCS GE;O;;à renseigner
-ADAP2.1;6;Résilience;Vision globale de l'eau (GEMAPI);oui;Hub'Eau, prélèvements, sécheresse;O;;à renseigner
+ADAP2.1;6;Résilience;Vision globale de l'eau (GEMAPI);oui;Hub'Eau, prélèvements, sécheresse;O;prelev_eau_m3|part_conformite_pc|jours_secheresse_alerte|nb_sites_baignade_excellents;à renseigner
 ADAP4.3;6;Résilience;Charte des marais de la Dives;non;Zones humides, Natura 2000, ZNIEFF;O;part_natura2000|part_znieff1|part_znieff2|part_protection_forte;à renseigner
 ADAP4.4;6;Résilience;Mares;non;Conservatoire des espaces naturels;D;;à renseigner
 DYN2.2;7;Mobilisation;Animer et suivre le PCAET;non;L'observatoire lui-même;I;;à renseigner
