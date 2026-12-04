@@ -334,7 +334,34 @@ test('revue : variation des tuiles signalée quand une borne est partielle', () 
   assert.match(a.run(`evolution('conso_gaz_mwh')`), /partielle/);
 });
 
-test('couches embarquées : zonages et ICPE présents', () => {
-  for(const k of ['znieff1','znieff2','natura2000','protection_forte','icpe'])
+test('couches embarquées : zonages, zones humides, ICPE, recharge et covoiturage présents', () => {
+  for(const k of ['zones_humides','znieff1','znieff2','natura2000','protection_forte','icpe','irve','covoiturage'])
     assert.ok(COUCHES[k] && COUCHES[k].features.length > 0, `couche vide : ${k}`);
+  const a = app();
+  // chaque couche est décrite (libellé, couleur, thème connu)
+  for(const k of Object.keys(COUCHES))
+    assert.ok(a.run(`!!(DEF_COUCHES['${k}'] && THEME[DEF_COUCHES['${k}'].t])`), `couche non décrite : ${k}`);
+  assert.equal(a.run(`idCouche('irve')`), 'z-irve-points');
+  assert.equal(a.run(`idCouche('znieff1')`), 'z-znieff1-aplat');
+  assert.match(a.run(`DEF_COUCHES.irve.infobulle(COUCHES.irve.features[0].properties)`), /point.? de charge/);
+});
+
+test('carte : thème puis indicateur, couches regroupées par thème', () => {
+  const a = app();
+  // la liste des indicateurs ne montre que ceux du thème de l'indicateur choisi
+  const opts = a.run(`optionsInd('nb_pdc_irve')`);
+  assert.match(opts, /value="pdc_irve_1000hab"/);
+  assert.doesNotMatch(opts, /value="part_znieff1"/);
+  assert.match(a.run(`optionsTheme('nb_pdc_irve')`), /value="mobilite" selected/);
+  assert.equal(a.run(`IND[premierInd('biodiversite')].t`), 'biodiversite');
+  // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
+  const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
+  const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
+  assert.deepEqual(groupes, ['biodiversite', 'risques', 'mobilite']);
+  assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
+  // le panneau rend les deux listes
+  a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);
+  const p = a.node('carte-panneau-corps').innerHTML;
+  assert.match(p, /data-champ="theme"/);
+  assert.match(p, /data-champ="ind"/);
 });

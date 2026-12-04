@@ -6,8 +6,9 @@ pour NCPA, et les restitue dans une page unique :
 
 - **Synthèse** : chiffres clés par thème avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
-- **Carte** (plein écran) : un seul choix d'indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
-  proportionnels) ; zonages du patrimoine naturel et installations classées ; fond Positron ou orthophoto IGN ;
+- **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
+  proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
+  classées, stations de recharge et lieux de covoiturage ; fond Positron ou orthophoto IGN ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
@@ -107,6 +108,9 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
    `ecrire_indicateurs()` puis `journal()` (voir `03_georisques.py`, le plus simple).
 3. Relier l'indicateur à une action dans `pcaet_actions.csv` (colonne `indicateurs`).
 4. `check_data.py`, `build_site.py` : l'indicateur apparaît partout (carte, tableau, fiche, PCAET).
+5. Pour afficher la donnée elle-même sur la carte, écrire un `couches/<nom>.geojson` (WGS 84), ajouter `<nom>` à
+   `ORDRE_COUCHES` (`build_site.py`) et le décrire dans `DEF_COUCHES` (`src/js/01-outils.js`) : libellé, couleur,
+   thème de regroupement, `points: true` pour des points, `infobulle` pour le détail au clic.
 
 ## Sémiologie
 

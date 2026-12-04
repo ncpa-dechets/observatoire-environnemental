@@ -28,7 +28,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [ ] Climat : DRIAS / TRACC ; air : Atmo Normandie, ORECAN
 - [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
-- [ ] Mobilité, suite : aménagements cyclables (MOB2.1–2.2), domicile-travail INSEE (MOB1.3), GTFS (MOB4.3) ; stations IRVE en couche de points
+- [ ] Mobilité, suite : aménagements cyclables (MOB2.1–2.2), domicile-travail INSEE (MOB1.3), GTFS (MOB4.3)
 - [ ] Haies (BD Haie), RGE (HAB3.2)
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées

@@ -21,9 +21,31 @@ const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
 const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
 const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
-const COULEURS_COUCHES = {zones_humides:'#1aa6b7', znieff1:'#257de0', znieff2:'#6a4ce2', natura2000:'#00b894', protection_forte:'#f47230', icpe:'#B91E27'};
-const LIB_COUCHES = {zones_humides:'Zones humides (DREAL)', znieff1:'ZNIEFF de type I', znieff2:'ZNIEFF de type II', natura2000:'Natura 2000 (ZSC, ZPS)',
-  protection_forte:'Protection forte ou foncière', icpe:'Installations classées (ICPE)'};
+/* couches de la carte : libellé, couleur, thème (regroupement du panneau), points ou surfaces.
+   Une couche nouvelle se déclare ici et dans ORDRE_COUCHES (build_site.py) ; `infobulle` décrit une entité cliquée. */
+const lienFiche = (url, txt)=>url ? ` · <a href="${esc(url)}" target="_blank" rel="noopener">${txt}</a>` : '';
+const DEF_COUCHES = {
+  zones_humides:{l:'Zones humides (DREAL)', c:'#1aa6b7', t:'biodiversite'},
+  znieff1:{l:'ZNIEFF de type I', c:'#257de0', t:'biodiversite'},
+  znieff2:{l:'ZNIEFF de type II', c:'#6a4ce2', t:'biodiversite'},
+  natura2000:{l:'Natura 2000 (ZSC, ZPS)', c:'#00b894', t:'biodiversite'},
+  protection_forte:{l:'Protection forte ou foncière', c:'#f47230', t:'biodiversite'},
+  icpe:{l:'Installations classées (ICPE)', c:'#B91E27', t:'risques', points:true,
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ICPE ${esc(p.regime || '')}${p.seveso && p.seveso !== 'Non Seveso' ? ' · ' + esc(p.seveso) : ''} <span class="muted">${esc(p.etat || '')}</span>`},
+  irve:{l:'Stations de recharge (IRVE)', c:'#1E9E5A', t:'mobilite', points:true,
+    infobulle:p=>`<b>${esc(p.nom || 'Station de recharge')}</b> · ${p.nb_pdc} point${p.nb_pdc > 1 ? 's' : ''} de charge`
+      + (p.kw_max ? `, jusqu'à ${fmt(p.kw_max)} kW` : '')
+      + `<br><span class="muted">${[p.amenageur, p.implantation, p.acces, p.adresse].filter(Boolean).map(esc).join(' · ')}</span>`},
+  covoiturage:{l:'Lieux de covoiturage', c:'#C2741A', t:'mobilite', points:true,
+    infobulle:p=>`<b>${esc(p.nom && p.nom !== 'NC' ? p.nom : 'Lieu de covoiturage')}</b> · ${esc(p.type || '')}`
+      + `${p.places != null ? ` · ${p.places} place${p.places > 1 ? 's' : ''}` : ' · places non déclarées'}`
+      + (p.adresse ? `<br><span class="muted">${esc(p.adresse)}</span>` : '')},
+};
+const DEF_SURFACE = p=>`<b>${esc(p.nom_site)}</b> · ${esc(p.type)}${lienFiche(p.url_fiche, 'fiche INPN')}`;
+const COULEURS_COUCHES = Object.fromEntries(Object.entries(DEF_COUCHES).map(([k, d])=>[k, d.c]));
+const LIB_COUCHES = Object.fromEntries(Object.entries(DEF_COUCHES).map(([k, d])=>[k, d.l]));
+const estPoints = k=>!!DEF_COUCHES[k]?.points;
+const idCouche = k=>estPoints(k) ? 'z-' + k + '-points' : 'z-' + k + '-aplat';
 const LIB_DISPO = {O:'Données ouvertes', P:'En partie ouvertes', D:'À demander à un partenaire', I:'Données NCPA'};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));

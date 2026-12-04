@@ -149,12 +149,35 @@ function courbeTiroir(ind, code){
 }
 
 /* ---------- panneau ---------- */
+/* deux listes : le thème, puis les indicateurs de ce thème (le thème se déduit de l'indicateur, l'adresse ne change pas) */
+function themesCarte(){ return [...new Set(idsCarte().map(i=>IND[i].t))] }
+function optionsTheme(choisi){
+  return themesCarte().map(t=>`<option value="${t}" ${t === IND[choisi].t ? 'selected' : ''}>${esc(THEME[t].l)} (${idsCarte().filter(i=>IND[i].t === t).length})</option>`).join('');
+}
 function optionsInd(choisi){
-  const ids = idsCarte();
-  const themes = [...new Set(ids.map(i=>IND[i].t))];
-  return themes.map(t=>`<optgroup label="${esc(THEME[t].l)}">`
-    + ids.filter(i=>IND[i].t === t).map(i=>`<option value="${i}" ${i === choisi ? 'selected' : ''}>${IND[i].parent ? '— ' : ''}${esc(IND[i].l)}</option>`).join('')
-    + '</optgroup>').join('');
+  return idsCarte().filter(i=>IND[i].t === IND[choisi].t)
+    .map(i=>`<option value="${i}" ${i === choisi ? 'selected' : ''}>${IND[i].parent ? '— ' : ''}${esc(IND[i].l)}</option>`).join('');
+}
+/* premier indicateur d'un thème : celui qu'on affiche quand on change de thème */
+function premierInd(theme){ return idsCarte().find(i=>IND[i].t === theme) }
+
+/* couches regroupées par thème, dans l'ordre des thèmes ; un groupe replié le reste tant que la page est ouverte */
+const GROUPES_REPLIES = new Set();
+function htmlCouches(e){
+  const ordre = D.themes.map(t=>t.id);
+  const groupes = [...new Set(Object.keys(COUCHES).map(k=>DEF_COUCHES[k]?.t || 'autre'))]
+    .sort((a, b)=>ordre.indexOf(a) - ordre.indexOf(b));
+  return groupes.map(g=>{
+    const ks = Object.keys(COUCHES).filter(k=>(DEF_COUCHES[k]?.t || 'autre') === g);
+    const actives = ks.filter(k=>e.couches.has(k)).length;
+    return `<details class="groupe-couches" data-groupe="${g}" ${GROUPES_REPLIES.has(g) ? '' : 'open'}>
+      <summary>${esc(THEME[g]?.l || 'Autres couches')}${actives ? ` <span class="muted petit">· ${actives} affichée${actives > 1 ? 's' : ''}</span>` : ''}</summary>`
+      + ks.map(k=>`<label class="couche">
+      <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
+      <i style="${estPoints(k) ? `background:${COULEURS_COUCHES[k]};border-radius:50%;width:12px;border:2px solid #fff;box-shadow:0 0 0 1px ${COULEURS_COUCHES[k]}` : `background:${COULEURS_COUCHES[k]}33;border:2px solid ${COULEURS_COUCHES[k]}`}"></i>
+      ${esc(LIB_COUCHES[k] || k)} <span class="muted petit">(${COUCHES[k].features.length})</span></label>`).join('')
+      + '</details>';
+  }).join('');
 }
 function optionsAnnee(ind, a){
   return ind ? annees(ind).slice().reverse().map(x=>`<option ${x === a ? 'selected' : ''}>${x}</option>`).join('') : '';
@@ -170,14 +193,12 @@ function panneauCarte(){
   const decoupage = e.rep === 'aplats' ? `<label class="champ">Découpage<select data-champ="decoupage">${decoupages.map(d=>`<option value="${d}" ${d === e.decoupage ? 'selected' : ''}>${LIB_DECOUPAGE[d]}${d === 'defaut' ? ' (' + LIB_DECOUPAGE[ia.dec || 'jenks'].toLowerCase() + ')' : ''}</option>`).join('')}</select></label>` : '';
   $('carte-panneau-corps').innerHTML = `
     <div class="groupe-carte">
+      <label class="champ">Thème<select data-champ="theme">${optionsTheme(e.ind)}</select></label>
       <label class="champ">Indicateur<select data-champ="ind">${optionsInd(e.ind)}</select></label>
       <div class="ligne"><label class="champ">Année<select data-champ="annee" ${annees(e.ind).length < 2 ? 'disabled' : ''}>${optionsAnnee(e.ind, e.annee)}</select></label>${decoupage}</div>
     </div>
     <div class="carte-legende" id="carte-legende">${htmlLegende(e)}</div>
-    <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${Object.keys(COUCHES).map(k=>`<label class="couche">
-      <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
-      <i style="${k === 'icpe' ? `background:${COULEURS_COUCHES[k]};border-radius:50%;width:12px` : `background:${COULEURS_COUCHES[k]}33;border:2px solid ${COULEURS_COUCHES[k]}`}"></i>
-      ${esc(LIB_COUCHES[k])} <span class="muted petit">(${COUCHES[k].features.length})</span></label>`).join('')}</div>
+    <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${htmlCouches(e)}</div>
     ${lecture ? `<details><summary>Lecture et méthode</summary><div class="lecture" style="margin-top:6px">${lecture}</div></details>` : ''}
     <div class="exports"><button class="btn" id="exp-png" type="button">Exporter (PNG)</button><button class="btn" id="exp-geojson" type="button">Exporter (GeoJSON)</button></div>`;
   $('carte-panneau').classList.toggle('replie', e.replie);
@@ -212,11 +233,17 @@ function ecouteurs(){
   $('carte-panneau-corps').addEventListener('change', ev=>{
     const t = ev.target, ch = t.dataset && t.dataset.champ;
     if(!ch) return;
+    if(ch === 'theme'){ const i = premierInd(t.value); if(i) reglerCarte({ind: i}); return }
     if(ch === 'couche'){
       const s = new Set(ETAT.couches); t.checked ? s.add(t.value) : s.delete(t.value);
       reglerCarte({couches: [...s].join(',') || 'aucune'});
     } else reglerCarte({[ch]: t.value});
   });
+  /* « toggle » ne remonte pas : écouté en capture pour mémoriser les groupes de couches repliés */
+  $('carte-panneau-corps').addEventListener('toggle', ev=>{
+    const g = ev.target && ev.target.dataset && ev.target.dataset.groupe;
+    if(g) ev.target.open ? GROUPES_REPLIES.delete(g) : GROUPES_REPLIES.add(g);
+  }, true);
   $('carte-fond').addEventListener('click', ev=>{
     const f = ev.target.closest && ev.target.closest('button[data-fond]');
     if(f && f.dataset.fond !== ETAT.fond) reglerCarte({fond: f.dataset.fond});
@@ -314,7 +341,7 @@ function ajouteCouches(){
   LMAP.addLayer({id:'communes-trait', type:'line', source:'communes', paint:{'line-color':'#FFFFFF','line-width':1.2}}, avant);
 
   /* zonages : aplat léger + contour ; ordre fixe, les plus vastes dessous */
-  Object.keys(COUCHES).filter(k=>k !== 'icpe').forEach(k=>{
+  Object.keys(COUCHES).filter(k=>!estPoints(k)).forEach(k=>{
     LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
     LMAP.addLayer({id:'z-' + k + '-aplat', type:'fill', source:'z-' + k, layout:{visibility:'none'},
       paint:{'fill-color':COULEURS_COUCHES[k], 'fill-opacity':0.16}}, avant);
@@ -336,11 +363,13 @@ function ajouteCouches(){
     layout:{'circle-sort-key':['-', 0, ['get','_r']]},
     paint:{'circle-radius':['get','_r'], 'circle-color':COULEUR_CERCLES, 'circle-opacity':0.55,
       'circle-stroke-color':'#FFFFFF', 'circle-stroke-width':1.2}}, avant);
-  if(COUCHES.icpe){
-    LMAP.addSource('z-icpe', {type:'geojson', data:COUCHES.icpe});
-    LMAP.addLayer({id:'z-icpe-points', type:'circle', source:'z-icpe', layout:{visibility:'none'},
-      paint:{'circle-radius':5, 'circle-color':COULEURS_COUCHES.icpe, 'circle-stroke-color':'#fff', 'circle-stroke-width':2}});
-  }
+  /* couches de points (ICPE, stations de recharge…) : au-dessus de tout, rayon qui grandit avec le zoom */
+  Object.keys(COUCHES).filter(estPoints).forEach(k=>{
+    LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
+    LMAP.addLayer({id:idCouche(k), type:'circle', source:'z-' + k, layout:{visibility:'none'},
+      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, 4, 14, 7], 'circle-color':COULEURS_COUCHES[k],
+        'circle-stroke-color':'#fff', 'circle-stroke-width':2}});
+  });
 
   /* survol : un cercle qui déborde sur la commune voisine a la priorité */
   let survolee = '';
@@ -375,16 +404,15 @@ function tipCarte(ev, html){
 function tipCarteOff(){ $('carte-tip').style.opacity = 0 }
 
 function clicCarte(e){
-  const couches = Object.keys(COUCHES).map(k=>k === 'icpe' ? 'z-icpe-points' : 'z-' + k + '-aplat')
+  const couches = Object.keys(COUCHES).map(idCouche)
     .filter(id=>LMAP.getLayer(id) && LMAP.getLayoutProperty(id, 'visibility') === 'visible');
   const trouves = couches.length ? LMAP.queryRenderedFeatures(e.point, {layers:couches}) : [];
   const vus = new Set(), zones = [];
   trouves.forEach(z=>{
-    const p = z.properties, cle = (p.id_mnhn || p.aiot || p.nom) + z.layer.id;
+    const p = z.properties, cle = (p.id_mnhn || p.aiot || p.id || p.nom) + z.layer.id;
     if(vus.has(cle)) return; vus.add(cle);
-    zones.push(z.layer.id === 'z-icpe-points'
-      ? `<b>${esc(p.nom)}</b> · ICPE ${esc(p.regime || '')}${p.seveso && p.seveso !== 'Non Seveso' ? ' · ' + esc(p.seveso) : ''} <span class="muted">${esc(p.etat || '')}</span>`
-      : `<b>${esc(p.nom_site)}</b> · ${esc(p.type)}${p.url_fiche ? ` · <a href="${esc(p.url_fiche)}" target="_blank" rel="noopener">fiche INPN</a>` : ''}`);
+    const k = z.layer.id.replace(/^z-/, '').replace(/-(points|aplat)$/, '');
+    zones.push((DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(p));
   });
   const com = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
     || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];
@@ -422,7 +450,7 @@ function dessineCarte(){
   LMAP.setPaintProperty('communes-trait', 'line-width', ortho ? 1.2 : 0.9);
   Object.keys(COUCHES).forEach(k=>{
     const vis = e.couches.has(k) ? 'visible' : 'none';
-    (k === 'icpe' ? ['z-icpe-points'] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
+    (estPoints(k) ? [idCouche(k)] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
       .forEach(id=>LMAP.getLayer(id) && LMAP.setLayoutProperty(id, 'visibility', vis));
   });
   selectionCarte();
