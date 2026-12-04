@@ -22,13 +22,13 @@ function tuile(ind){
     ${evolution(ind)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span></div>`;
 }
-/* courbe NCPA et variation depuis la première année ; en points pour les parts (une part de part se lit mal) */
-function evolution(ind){
-  const c = courbe(ind), v = variation(ind);
+/* courbe (NCPA par défaut) et variation depuis la première année ; en points pour les parts (une part de part se lit mal) */
+function evolution(ind, code = NCPA){
+  const c = courbe(ind, code), v = variation(ind, code);
   if(!c || !v) return c;
-  const pts = IND[ind].u === '%', ecart = pts ? val(ind, NCPA, v.fin) - val(ind, NCPA, v.debut) : v.pct;
+  const pts = IND[ind].u === '%', ecart = pts ? val(ind, code, v.fin) - val(ind, code, v.debut) : v.pct;
   const signe = ecart > 0 ? '+' : ecart < 0 ? '−' : '';
-  const partiel = statut(ind, NCPA, v.debut) || statut(ind, NCPA, v.fin);
+  const partiel = statut(ind, code, v.debut) || statut(ind, code, v.fin);
   return c + `<span class="evol"${partiel ? ' title="Une des deux années comparées est une valeur partielle (secret statistique) : la variation est indicative."' : ''}>`
     + `${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${pts ? 'pt' : '%'} depuis ${v.debut}${partiel ? '*' : ''}</span>`;
 }

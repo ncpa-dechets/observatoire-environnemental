@@ -244,6 +244,37 @@ tr.enfant b{font-weight:500}
 .mini-carte svg{width:100%;height:auto;display:block}
 .mini-carte path{fill:#E9E7E0;stroke:#fff;stroke-width:.6}
 .mini-carte path.sel{fill:var(--rouge)}
+.mini-carte path[data-code]{cursor:pointer;transition:fill .12s}
+.mini-carte path[data-code]:not(.sel):hover{fill:var(--seq-3)}
+.mini-carte .aide-carte{margin:8px 0 0}
+.fiche-nav{align-items:flex-end}
+.nav-commune{display:flex;gap:6px;align-items:flex-end}
+.fiche-nav input{padding:5px 8px;border:1px solid var(--trait);border-radius:6px;min-width:170px;background:var(--craie)}
+.fiche-nav input.introuvable{border-color:var(--rouge);background:#FFF6F6}
+.fiche-nav #fiche-prec,.fiche-nav #fiche-suiv{padding-left:10px;padding-right:10px}
+.fiche-cles{margin-bottom:14px}
+.fiche-cles .tuile .cmp{font-size:12px;color:var(--ardoise)}
+.fiche-cles .tuile .cmp b{color:var(--encre);font-weight:600}
+.fiche-cote{position:sticky;top:calc(var(--h-entete, 92px) + 14px);max-height:calc(100vh - var(--h-entete, 92px) - 28px);
+  overflow-y:auto;padding-bottom:2px;scrollbar-width:thin;scrollbar-color:var(--trait) transparent}
+#p-commune [id^="fiche-"]{scroll-margin-top:calc(var(--h-entete, 92px) + 14px)}
+.fiche-sommaire h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ardoise);margin:10px 0 4px}
+.fiche-sommaire h3:first-child{margin-top:0}
+.fiche-sommaire button{font-size:12.5px;background:var(--vert-clair);border:1px solid #DDE1CF;border-radius:6px;padding:2px 8px;
+  margin:0 4px 4px 0;cursor:pointer;color:var(--encre)}
+.fiche-sommaire button:hover,.fiche-sommaire button:focus-visible{border-color:var(--vert-fonce)}
+.distinct{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 22px}
+.distinct h3{margin:0 0 4px!important}
+.distinct ul{margin:0;padding-left:18px}.distinct li{margin:3px 0;font-size:13.5px}
+.distinct .rg{color:var(--ardoise);font-size:12.5px}
+#fiche-contenu td.evol-cell{width:118px;padding-top:3px;padding-bottom:3px}
+#fiche-contenu td.evol-cell .courbe{height:20px!important;margin:0}
+#fiche-contenu td.evol-cell .evol{display:block;font-size:11px;color:var(--ardoise);line-height:1.2;white-space:nowrap}
+#fiche-contenu td a{color:inherit;text-decoration:none}
+#fiche-contenu tr.cliquable:hover td a{color:var(--maree);text-decoration:underline}
+.profil-lien{cursor:pointer}
+.profil-lien:hover text{fill:var(--maree);text-decoration:underline}
+.profil-lien:hover rect{fill:#F4F3EE}
 
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 .ok{border-left:4px solid var(--vert);background:var(--vert-clair);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
@@ -254,9 +285,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 @media (max-width:1000px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .fiche-tete,.g2,.g-detail{grid-template-columns:1fr}
+  .fiche-cote{position:static;max-height:none;overflow:visible}
   main,.entete-1,nav.onglets{padding-left:14px;padding-right:14px}
 }
-@media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}}
+@media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
   .entete,.filtres,.btn,.actions,footer .no-print{display:none!important}
   body{background:#fff}
@@ -265,6 +297,9 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .table-defile{max-height:none;overflow:visible}
   .graph svg{max-height:9cm}
   #fiche-contenu{break-inside:auto}
+  .fiche-cote{position:static;max-height:none;overflow:visible}
+  .fiche-sommaire,.aide-carte{display:none!important}
+  .fiche-cles .tuile{min-height:0}
 }
 </style>
 </head>
@@ -375,26 +410,38 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <h1 id="fiche-titre">Commune</h1>
       <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des 38 communes. Imprimable en PDF depuis le navigateur.</p>
     </div>
-    <div class="droite filtres" style="margin:0">
-      <label>Commune<select id="fiche-commune"></select></label>
-      <button class="btn" type="button" onclick="window.print()" style="align-self:flex-end">Imprimer / PDF</button>
+    <div class="droite filtres fiche-nav" style="margin:0">
+      <label>Rechercher<input id="fiche-recherche" type="search" list="fiche-liste" placeholder="Nom ou code INSEE" autocomplete="off"></label>
+      <datalist id="fiche-liste"></datalist>
+      <div class="nav-commune">
+        <button class="btn" type="button" id="fiche-prec" aria-label="Commune précédente">◀</button>
+        <label>Commune<select id="fiche-commune"></select></label>
+        <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
+      </div>
+      <button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
     </div>
   </div>
+  <div class="grille g4 fiche-cles" id="fiche-cles"></div>
   <div class="fiche-tete">
     <div class="pile">
-      <div class="carte-bloc">
+      <div class="carte-bloc" id="fiche-distinct"></div>
+      <div class="carte-bloc" id="fiche-b-profil">
         <h2>Profil parmi les 38 communes</h2>
         <p class="petit muted" style="margin:-4px 0 8px">Une ligne par indicateur relatif, dernière année : chaque point est une
-          commune, de la plus faible valeur (à gauche) à la plus forte (à droite).</p>
+          commune, de la plus faible valeur (à gauche) à la plus forte (à droite). Cliquer une ligne pour la voir sur la carte.</p>
         <div class="graph" id="fiche-profil"></div>
       </div>
-      <div class="carte-bloc"><h2>Électricité et gaz par secteur</h2><div class="graph" id="fiche-energie"></div></div>
-      <div class="carte-bloc"><h2>Espaces naturels, agricoles et forestiers consommés, par destination</h2><div class="graph" id="fiche-enaf"></div></div>
+      <div class="carte-bloc" id="fiche-b-energie"><h2>Électricité et gaz par secteur</h2><div class="graph" id="fiche-energie"></div></div>
+      <div class="carte-bloc" id="fiche-b-enaf"><h2>Espaces naturels, agricoles et forestiers consommés, par destination</h2><div class="graph" id="fiche-enaf"></div></div>
       <div class="carte-bloc" id="fiche-contenu"></div>
     </div>
-    <div class="pile">
-      <div class="carte-bloc mini-carte" id="fiche-carte"></div>
+    <div class="pile fiche-cote">
+      <div class="carte-bloc mini-carte">
+        <div id="fiche-carte"></div>
+        <p class="petit muted aide-carte">Cliquer une commune pour ouvrir sa fiche · flèches ← → du clavier pour passer à la voisine dans la liste</p>
+      </div>
       <div class="carte-bloc" id="fiche-resume"></div>
+      <nav class="carte-bloc fiche-sommaire" id="fiche-sommaire" aria-label="Sommaire de la fiche"></nav>
     </div>
   </div>
 </section>

@@ -286,6 +286,38 @@ test('pages : graphiques de la synthèse, de la fiche commune et des indicateurs
   assert.match(a.node('det-serie').innerHTML, /Habitat/);   /* nœud distinct dans le DOM simulé */
 });
 
+test('fiche commune : bandeau, distinctions, tableaux, navigation', () => {
+  const a = app();
+  a.run(`RENDU.commune('14117', {})`);
+  const cles = a.node('fiche-cles').innerHTML;
+  assert.match(cles, /Densité de population/);
+  assert.match(cles, /data-ind="part_artif"/);
+  assert.match(cles, /NCPA : <b>/);
+  assert.match(cles, /médiane des communes : <b>/);     /* la population se compare à la médiane, pas au total */
+  // distinctions : au plus 3 de chaque côté, et chacune vraiment parmi les 3 extrêmes
+  const d = a.json(`distinctions('14117')`);
+  assert.ok(d.hautes.length <= 3 && d.basses.length <= 3);
+  for(const x of d.hautes) assert.ok(a.run(`valeursCommunes('${x.ind}').filter(y => y[1] != null && y[1] >= ${x.v}).length`) <= 3, x.ind);
+  for(const x of d.basses) assert.ok(a.run(`valeursCommunes('${x.ind}').filter(y => y[1] != null && y[1] <= ${x.v}).length`) <= 3, x.ind);
+  assert.match(a.node('fiche-distinct').innerHTML, /Ce qui distingue Cabourg/);
+  // tableaux : évolution de la commune, liens vers la carte avec le tiroir ouvert, ancres du sommaire
+  const t = a.node('fiche-contenu').innerHTML;
+  assert.match(t, /<polyline/);
+  assert.match(t, /href="#carte\?ind=part_artif&amp;com=14117"/);
+  assert.match(t, /id="fiche-t-sols"/);
+  assert.match(a.node('fiche-sommaire').innerHTML, /data-cible="fiche-t-sols"/);
+  assert.match(a.node('fiche-profil').innerHTML, /<a href="#carte\?ind=/);
+  assert.match(a.node('fiche-carte').innerHTML, /data-code="14117" class="sel"/);
+  // navigation : voisines en boucle, recherche sans accents ni casse
+  assert.equal(a.run(`voisine(CODES[0], -1)`), a.run(`CODES[CODES.length - 1]`));
+  assert.equal(a.run(`voisine(CODES[0], 1)`), a.run(`CODES[1]`));
+  assert.equal(a.run(`chercheCommune('cabourg')`), '14117');
+  assert.equal(a.run(`chercheCommune('14117')`), '14117');
+  assert.equal(a.run(`chercheCommune('zzz')`), null);
+  // toutes les communes s'affichent sans erreur
+  for(const c of a.json('CODES')) assert.doesNotThrow(() => a.run(`RENDU.commune('${c}', {})`), c);
+});
+
 test('profil : une valeur nulle sans dispersion reste au bord gauche', () => {
   const a = app();
   a.run(`var p = document.createElement('div'); profil(p, '14117', ['part_natura2000'])`);

@@ -141,13 +141,16 @@ function barres100(conteneur, items){
 }
 
 /* profil d'une commune : une ligne par indicateur, la commune dans le nuage des autres, NCPA en trait */
-function profil(conteneur, code, ids){
+/* opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) */
+function profil(conteneur, code, ids, opts = {}){
   const W = 640, G = 170, Dr = 80, L = W - G - Dr, pasY = 30;
   let svg = `<svg viewBox="0 0 ${W} ${ids.length * pasY + 10}" role="img" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes">`;
   ids.forEach((ind, i)=>{
     const a = derniere(ind), cv = valeursCommunes(ind, a).filter(x=>x[1] != null), vs = cv.map(x=>x[1]).sort((p, q)=>p - q);
     const yy = 16 + i * pasY;
-    svg += `<text x="0" y="${yy + 4}" font-size="12" fill="#1B211F">${esc(IND[ind].c)}</text><line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
+    const lib = `<text x="0" y="${yy + 4}" font-size="12" fill="#1B211F">${esc(IND[ind].c)}</text>`;
+    svg += (opts.lien ? `<a href="${esc(opts.lien(ind))}" class="profil-lien"><title>${esc(IND[ind].l)} : voir sur la carte</title>`
+      + `<rect x="0" y="${yy - pasY / 2}" width="${W}" height="${pasY}" fill="transparent"/>${lib}</a>` : lib) + `<line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
     if(!vs.length) return;
     const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
     /* bord droit plafonné à Q3 + 3 × écart interquartile ; sans dispersion sous ce plafond (communes presque

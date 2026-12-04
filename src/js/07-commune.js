@@ -1,7 +1,17 @@
 /* ==========================================================================
    07. FICHE COMMUNE — tous les indicateurs face à NCPA et à la médiane des communes
-   Profil, barres empilées de la commune ; mini-carte en SVG (projection plate corrigée de la latitude), sans fond.
+   Chiffres clés, ce qui distingue la commune, profil, barres empilées, tableaux par thème avec évolution ;
+   mini-carte en SVG (projection plate corrigée de la latitude), sans fond, cliquable ; sommaire et colonne collante.
+   Navigation : liste, recherche, boutons ◀ ▶ et flèches du clavier. Toute ligne mène à la carte de l'indicateur.
    ========================================================================== */
+let FICHE_CODE = '', FICHE_PRETE = false;
+
+/* indicateurs du bandeau ; « densite » est calculée (population / superficie) */
+const FICHE_CLES = ['population', 'densite', 'part_artif', 'rythme_enaf_vs_ref', 'conso_elec_gaz_mwh_hab',
+  'taux_couverture_enr', 'part_navettes_voiture', 'densite_haies_ml_ha'];
+
+const lienCarte = (ind, code)=>adresse('carte', '', {ind, com: code});
+
 function miniCarte(code){
   const W = 300, lat0 = 49.24 * Math.PI / 180;
   let w = 180, s = 90, e = -180, n = -90;
@@ -12,20 +22,180 @@ function miniCarte(code){
   const chemin = g=>(g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
     .map(p=>p.map(r=>'M' + r.map(pt).join('L') + 'Z').join('')).join('');
   return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Situation de ${esc(D.communes[code])} dans NCPA">`
-    + GEO_COMMUNES.features.map(f=>`<path d="${chemin(f.geometry)}" class="${f.properties.code_insee === code ? 'sel' : ''}"><title>${esc(D.communes[f.properties.code_insee])}</title></path>`).join('')
+    + GEO_COMMUNES.features.map(f=>{
+      const c = f.properties.code_insee;
+      return `<path d="${chemin(f.geometry)}" data-code="${esc(c)}" class="${c === code ? 'sel' : ''}"><title>${esc(D.communes[c])}${c === code ? '' : ' : ouvrir la fiche'}</title></path>`;
+    }).join('')
     + '</svg>';
+}
+
+/* commune voisine dans l'ordre alphabétique (pas = -1 ou +1), en boucle */
+function voisine(code, pas){
+  const i = CODES.indexOf(code);
+  return CODES[((i < 0 ? 0 : i) + pas + CODES.length) % CODES.length];
+}
+/* recherche tolérante : accents, casse, tirets ; nom exact, puis début, puis contenu, puis code INSEE */
+const normNom = s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[-'’\s]+/g, ' ').trim();
+function chercheCommune(txt){
+  const q = normNom(txt);
+  if(!q) return null;
+  if(D.communes[q]) return q;
+  const noms = CODES.map(c=>[c, normNom(D.communes[c])]);
+  const r = noms.find(x=>x[1] === q) || noms.find(x=>x[1].startsWith(q)) || noms.find(x=>x[1].includes(q));
+  return r ? r[0] : null;
+}
+
+/* tuile du bandeau : valeur de la commune, repère (NCPA pour les parts et ratios, médiane pour les volumes), évolution */
+function tuileCommune(ind, code){
+  if(ind === 'densite'){
+    const d = c=>{ const p = val('population', c), s = val('superficie_ha', c); return p != null && s ? p / s * 100 : null };
+    const v = d(code), n = d(NCPA);
+    return `<div class="tuile" role="link" tabindex="0" data-ind="population" title="Voir la population sur la carte">
+      <span class="lib">Densité de population</span>
+      <span class="val">${fmt(v)}<small>hab/km²</small></span>
+      ${repere(v, n, 'NCPA', fmt(n) + ' hab/km²')}
+      <span class="meta">${derniere('population') ?? ''} · population / superficie</span></div>`;
+  }
+  if(!IND[ind]) return '';
+  const a = derniere(ind), v = val(ind, code, a), volume = IND[ind].rep !== 'aplats';
+  const ref = volume ? mediane(valeursCommunes(ind, a).map(x=>x[1])) : val(ind, NCPA, a);
+  const [nombre, u] = [fmtInd(ind, v), unite(ind)];
+  return `<div class="tuile" role="link" tabindex="0" data-ind="${ind}" title="Voir sur la carte">
+    <span class="lib">${esc(IND[ind].l)}</span>
+    <span class="val">${nombre}${u && nombre !== '—' ? `<small>${esc(u)}</small>` : ''}</span>
+    ${repere(v, ref, volume ? 'médiane des communes' : 'NCPA', fmtU(ind, ref))}
+    ${evolution(ind, code)}
+    <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, code, a))}</span></div>`;
+}
+function repere(v, ref, nom, txt){
+  if(v == null || ref == null) return `<span class="cmp">${esc(nom)} : <b>${txt}</b></span>`;
+  const [f, mot] = v > ref ? ['▲', 'au-dessus'] : v < ref ? ['▼', 'en dessous'] : ['=', 'égal'];
+  return `<span class="cmp" title="${mot} de la valeur ${esc(nom)}">${f} ${esc(nom)} : <b>${txt}</b></span>`;
+}
+
+/* indicateurs relatifs où la commune fait partie des `seuil` valeurs extrêmes, ex æquo compris ;
+   une valeur partagée par plus de `seuil` communes (beaucoup de 0) ne distingue rien */
+function distinctions(code, seuil = 3){
+  const hautes = [], basses = [];
+  idsPour('aplats').forEach(ind=>{
+    const a = derniere(ind), v = val(ind, code, a);
+    if(v == null) return;
+    const vs = valeursCommunes(ind, a).map(x=>x[1]).filter(x=>x != null);
+    if(vs.length < 10) return;
+    const sup = vs.filter(x=>x > v).length, inf = vs.filter(x=>x < v).length, egal = vs.length - sup - inf;
+    const item = {ind, a, v, sur: vs.length, egal};
+    if(sup + egal <= seuil && inf > 0) hautes.push({...item, rang: sup + 1});
+    else if(inf + egal <= seuil && sup > 0) basses.push({...item, rang: inf + 1});
+  });
+  const tri = (p, q)=>p.rang - q.rang || p.egal - q.egal;
+  return {hautes: hautes.sort(tri).slice(0, seuil), basses: basses.sort(tri).slice(0, seuil)};
+}
+function htmlDistinctions(code){
+  const {hautes, basses} = distinctions(code);
+  const nom = esc(D.communes[code]);
+  const ligne = (x, sens)=>`<li><a href="${esc(lienCarte(x.ind, code))}">${esc(IND[x.ind].c)}</a> : <b>${fmtU(x.ind, x.v)}</b>
+    <span class="rg">· ${x.rang === 1 ? 'la plus ' + sens : x.rang + '<sup>e</sup> plus ' + sens} sur ${x.sur}${x.egal > 1 ? ' (ex æquo)' : ''}
+    · NCPA ${fmtU(x.ind, val(x.ind, NCPA, x.a))}</span></li>`;
+  const liste = (xs, sens)=>xs.length ? `<ul>${xs.map(x=>ligne(x, sens)).join('')}</ul>` : '<p class="petit muted" style="margin:0">Aucun indicateur.</p>';
+  return `<h2>Ce qui distingue ${nom}</h2>
+    <div class="distinct">
+      <div><h3>Parmi les valeurs les plus élevées</h3>${liste(hautes, 'élevée')}</div>
+      <div><h3>Parmi les valeurs les plus faibles</h3>${liste(basses, 'faible')}</div>
+    </div>
+    <p class="petit muted" style="margin:8px 0 0">Indicateurs relatifs (parts, ratios) de la dernière année, où la commune figure
+      parmi les 3 valeurs extrêmes des communes renseignées. Une valeur élevée n'est pas forcément favorable.</p>`;
+}
+
+function htmlTableaux(code){
+  let h = '';
+  [...new Set(IDS.map(i=>IND[i].t))].filter(t=>t !== 'socle').forEach(t=>{
+    h += `<h3 id="fiche-t-${t}" style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
+      <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
+    IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent).forEach(i=>{
+      const a = derniere(i), rg = rangDe(i, code, a);
+      h += `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
+        <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
+        <td class="evol-cell">${evolution(i, code)}</td>
+        <td class="n">${fmtInd(i, val(i, NCPA, a))}</td>
+        <td class="n">${fmtInd(i, mediane(valeursCommunes(i, a).map(x=>x[1])))}</td>
+        <td class="n">${rg ? rg.rang + ' / ' + rg.sur : '—'}</td>
+        <td class="n">${a}</td></tr>`;
+    });
+    h += '</tbody></table>';
+  });
+  return h + `<p class="petit muted" style="margin:10px 0 0">Rang : 1 = valeur la plus élevée des communes renseignées.
+    Évolution : de la première à la dernière année disponible pour la commune (en points pour les parts).
+    Pour les parts, NCPA est recalculée sur l'ensemble du territoire, ce n'est pas une moyenne des communes.</p>`;
+}
+
+function htmlSommaire(){
+  const b = (id, l)=>`<button type="button" data-cible="${id}">${esc(l)}</button>`;
+  const themes = [...new Set(IDS.map(i=>IND[i].t))].filter(t=>t !== 'socle');
+  return `<h3>Synthèse</h3>${b('fiche-cles', 'Chiffres clés')}${b('fiche-distinct', 'Ce qui la distingue')}${b('fiche-b-profil', 'Profil')}
+    <h3>Graphiques</h3>${b('fiche-b-energie', 'Électricité et gaz')}${b('fiche-b-enaf', 'Espaces consommés')}
+    <h3>Indicateurs par thème</h3>${themes.map(t=>b('fiche-t-' + t, THEME[t].l)).join('')}`;
+}
+
+function preparerFiche(){
+  if(FICHE_PRETE) return;
+  FICHE_PRETE = true;
+  const sel = $('fiche-commune'), rech = $('fiche-recherche');
+  sel.innerHTML = CODES.map(c=>`<option value="${c}">${esc(D.communes[c])}</option>`).join('');
+  sel.addEventListener('change', e=>aller('commune', e.target.value));
+  $('fiche-liste').innerHTML = CODES.map(c=>`<option value="${esc(D.communes[c])}"></option>`).join('');
+  $('fiche-prec').addEventListener('click', ()=>aller('commune', voisine(FICHE_CODE, -1)));
+  $('fiche-suiv').addEventListener('click', ()=>aller('commune', voisine(FICHE_CODE, 1)));
+  const ouvrir = c=>{ rech.value = ''; rech.classList.remove('introuvable'); rech.blur(); aller('commune', c) };
+  /* choix dans la liste proposée : le texte est alors un nom exact */
+  rech.addEventListener('input', ()=>{
+    rech.classList.remove('introuvable');
+    const c = CODES.find(x=>D.communes[x] === rech.value);
+    if(c) ouvrir(c);
+  });
+  rech.addEventListener('keydown', e=>{
+    if(e.key === 'Escape'){ rech.value = ''; rech.classList.remove('introuvable') }
+    if(e.key !== 'Enter') return;
+    const c = chercheCommune(rech.value);
+    if(c) ouvrir(c); else rech.classList.add('introuvable');
+  });
+  /* flèches ← → : commune précédente ou suivante, hors champs de saisie */
+  document.addEventListener('keydown', e=>{
+    if(lireAdresse().page !== 'commune' || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if(e.target && e.target.closest && e.target.closest('input, select, textarea')) return;
+    if(e.key === 'ArrowLeft' || e.key === 'ArrowRight'){ e.preventDefault(); aller('commune', voisine(FICHE_CODE, e.key === 'ArrowLeft' ? -1 : 1)) }
+  });
+  $('fiche-carte').addEventListener('click', e=>{
+    const p = e.target.closest && e.target.closest('path[data-code]');
+    if(p && p.dataset.code !== FICHE_CODE) aller('commune', p.dataset.code);
+  });
+  /* tuiles et lignes de tableau : la carte de l'indicateur, tiroir de la commune ouvert */
+  const versCarte = sel=>e=>{
+    if(e.type === 'keydown' && e.key !== 'Enter') return;
+    const el = e.target.closest && e.target.closest(sel);
+    if(!el || (e.target.closest('a') && e.type === 'click')) return;   /* un lien suit déjà sa propre adresse */
+    location.hash = lienCarte(el.dataset.ind, FICHE_CODE);
+  };
+  ['click', 'keydown'].forEach(t=>$('fiche-cles').addEventListener(t, versCarte('.tuile[data-ind]')));
+  $('fiche-contenu').addEventListener('click', versCarte('tr[data-ind]'));
+  $('fiche-sommaire').addEventListener('click', e=>{
+    const b = e.target.closest && e.target.closest('button[data-cible]'), cible = b && $(b.dataset.cible);
+    if(cible && cible.scrollIntoView) cible.scrollIntoView({behavior: 'smooth', block: 'start'});
+  });
 }
 
 RENDU.commune = function(arg){
   const code = D.communes[arg] ? arg : (CODES.find(c=>D.communes[c] === 'Cabourg') || CODES[0]);
-  const sel = $('fiche-commune');
-  if(!sel.options.length){
-    sel.innerHTML = CODES.map(c=>`<option value="${c}">${esc(D.communes[c])}</option>`).join('');
-    sel.addEventListener('change', e=>aller('commune', e.target.value));
-  }
-  sel.value = code;
+  FICHE_CODE = code;
+  preparerFiche();
+  $('fiche-commune').value = code;
+  const [prec, suiv] = [voisine(code, -1), voisine(code, 1)];
+  $('fiche-prec').title = `Commune précédente : ${D.communes[prec]} (flèche ←)`;
+  $('fiche-suiv').title = `Commune suivante : ${D.communes[suiv]} (flèche →)`;
   $('fiche-titre').textContent = D.communes[code];
   $('fiche-carte').innerHTML = miniCarte(code);
+
+  $('fiche-cles').innerHTML = FICHE_CLES.map(i=>tuileCommune(i, code)).join('');
+  $('fiche-distinct').innerHTML = htmlDistinctions(code);
 
   const r = id=>rangDe(id, code);
   const pop = val('population', code), sup = val('superficie_ha', code);
@@ -33,28 +203,12 @@ RENDU.commune = function(arg){
     <p class="petit" style="margin:0">Code INSEE ${code}<br>
     Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur 38' : ''}<br>
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
-    Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
+    Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
     <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;
+  $('fiche-sommaire').innerHTML = htmlSommaire();
 
-  profil($('fiche-profil'), code, idsPour('aplats'));
+  profil($('fiche-profil'), code, idsPour('aplats'), {lien: ind=>lienCarte(ind, code)});
   empileParent($('fiche-energie'), 'conso_elec_gaz_mwh', code);
   empileParent($('fiche-enaf'), 'conso_enaf_ha', code);
-
-  let h = '';
-  [...new Set(IDS.map(i=>IND[i].t))].filter(t=>t !== 'socle').forEach(t=>{
-    h += `<h3 style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
-      <th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
-    IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent).forEach(i=>{
-      const a = derniere(i), rg = rangDe(i, code, a);
-      h += `<tr><td>${esc(IND[i].l)}${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
-        <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
-        <td class="n">${fmtInd(i, val(i, NCPA, a))}</td>
-        <td class="n">${fmtInd(i, mediane(valeursCommunes(i, a).map(x=>x[1])))}</td>
-        <td class="n">${rg ? rg.rang + ' / ' + rg.sur : '—'}</td>
-        <td class="n">${a}</td></tr>`;
-    });
-    h += '</tbody></table>';
-  });
-  $('fiche-contenu').innerHTML = h + `<p class="petit muted" style="margin:10px 0 0">Rang : 1 = valeur la plus élevée des communes renseignées.
-    Pour les parts, NCPA est recalculée sur l'ensemble du territoire, ce n'est pas une moyenne des communes.</p>`;
+  $('fiche-contenu').innerHTML = htmlTableaux(code);
 };
