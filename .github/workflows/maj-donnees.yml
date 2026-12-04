@@ -47,6 +47,10 @@ jobs:
           python scripts/10_navettes_insee.py
           python scripts/11_eau.py        # année en cours seulement ; --historique relit 2010– (12 Go)
           python scripts/12_haies.py
+          python scripts/13_logements_insee.py
+          python scripts/14_dpe_ademe.py
+          python scripts/15_parc_vehicules.py
+          python scripts/16_aleas_georisques.py   # ≈ 20 Mo de couches WFS
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

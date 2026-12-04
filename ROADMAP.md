@@ -32,6 +32,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Mobilité : aménagements cyclables (Geovelo, MOB2.1–2.2), domicile-travail INSEE (MOB1.3)
 - [ ] Mobilité, suite : GTFS (MOB4.3), stationnements vélo
 - [x] Haies (Dispositif de suivi des bocages, ENR1.2), affichées en images sur la carte
+- [x] Habitat : logements INSEE (résidences secondaires, vacance, avant 1971, fioul), DPE ADEME (part F-G) ; ménages sans voiture
+- [x] Parc de voitures particulières SDES 2011– (rechargeables, Crit'Air 3 et plus, MOB3.1)
+- [x] Risques : cavités, mouvements de terrain, exposition aux argiles, enveloppes des inondations (EAIP cours d'eau et submersion)
+- [ ] Couches argiles et EAIP sur la carte ; zonages réglementaires des PPR
 - [ ] RGE (HAB3.2)
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
@@ -69,4 +73,9 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **VigiEau** : l'historique est un JSON de 12 Go. `11_eau.py --historique` le lit une fois en flux et garde l'extrait
   NCPA dans `data/raw/eau/` ; sans l'option, seule l'année en cours est recalculée (années passées conservées).
 - **INSEE Melodi** : 30 requêtes par minute sans clé ; les codes GEO sont millésimés (`2026-COM-…`), `COM-…` suffit.
+- **INSEE Melodi, pagination** : au-delà de `maxResult`, l'API ne renvoie pas de page suivante : interroger par lots de
+  communes (`13_logements_insee.py`) et refuser un lot plein.
+- **DPE ADEME** : `code_insee_ban` (adresse géocodée) ; DPE d'immeuble écartés (ils recouvrent les appartements).
+- **Géorisques WFS** : les couches portent leur géométrie en WKB à plusieurs échelles dans les propriétés (`geom_l93_*`),
+  retirées avant l'archivage. Les EAIP sont servies par `mapsref.brgm.fr`, les argiles par `www.georisques.gouv.fr/services`.
 - **Séparateur `;`** : un point-virgule dans un libellé ou une lecture de `indicateurs_def.csv` décale les colonnes.

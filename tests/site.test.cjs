@@ -286,6 +286,27 @@ test('pages : graphiques de la synthèse, de la fiche commune et des indicateurs
   assert.match(a.node('det-serie').innerHTML, /Habitat/);   /* nœud distinct dans le DOM simulé */
 });
 
+test('habitat, parc de véhicules et aléas : présents, bornés, agrégés', () => {
+  const a = app();
+  assert.ok(a.run(`THEME.habitat.v0`), 'thème habitat amorcé');
+  for(const id of ['part_res_secondaires','part_rp_fioul','part_rp_avant_1971','part_dpe_fg','part_menages_sans_voiture',
+                   'part_vp_rechargeables','part_vp_critair_3plus','part_rga_moyen_fort','part_eaip_ce','part_eaip_sm']){
+    const v = a.json(`valeursCommunes('${id}').map(x => x[1]).filter(x => x != null)`);
+    assert.ok(v.length >= 30, `${id} : ${v.length} communes renseignées`);
+    assert.ok(v.every(x => x >= 0 && x <= 100), `${id} hors [0, 100]`);
+  }
+  // séries : logements aux trois recensements, voitures depuis 2011, dernière année provisoire et expliquée
+  assert.deepEqual(a.json(`annees('nb_logements')`), [2012, 2017, 2023]);
+  assert.equal(a.json(`annees('part_rp_avant_1971')`)[0], 2017);
+  assert.equal(a.json(`annees('nb_vp')`)[0], 2011);
+  assert.equal(a.run(`statut('nb_vp', NCPA)`), 'provisoire');
+  assert.match(a.run(`badgeStatut('provisoire')`), /révise/);
+  assert.equal(a.run(`val('nb_vp', NCPA)`), a.run(`valeursCommunes('nb_vp').reduce((s, x) => s + x[1], 0)`));
+  // la fiche commune affiche le nouveau thème
+  a.run(`RENDU.commune('14117', {})`);
+  assert.match(a.node('fiche-contenu').innerHTML, /id="fiche-t-habitat"[^]*Passoires|résidences secondaires/i);
+});
+
 test('fiche commune : bandeau, distinctions, tableaux, navigation', () => {
   const a = app();
   a.run(`RENDU.commune('14117', {})`);

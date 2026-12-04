@@ -1,14 +1,14 @@
 code;axe;axe_libelle;libelle;phare;donnee_source;dispo;indicateurs;statut
-HAB1.1;1;Habitat et rénovation;Conseil rénovation (France Rénov');non;Suivi des permanences, DPE ADEME en indirect;I;part_conso_residentiel;à renseigner
+HAB1.1;1;Habitat et rénovation;Conseil rénovation (France Rénov');non;Suivi des permanences, DPE ADEME en indirect;I;part_conso_residentiel|part_rp_fioul|part_rp_avant_1971;à renseigner
 HAB1.2;1;Habitat et rénovation;Chèque éco-énergie;non;Région Normandie;D;;à renseigner
-HAB2.1;1;Habitat et rénovation;OPAH;oui;ANAH, opérateur;D;;à renseigner
+HAB2.1;1;Habitat et rénovation;OPAH;oui;ANAH, opérateur;D;part_dpe_fg|part_logements_vacants;à renseigner
 HAB2.2;1;Habitat et rénovation;Bailleurs sociaux;non;RPLS (SDES) + DPE;P;;à renseigner
 HAB3.2;1;Habitat et rénovation;Formation des artisans, RGE;non;Annuaire RGE (ADEME);O;;à renseigner
-MOB1.3;2;Mobilité;Diagnostic des déplacements;non;INSEE domicile-travail;O;part_navettes_voiture|part_travail_commune;à renseigner
+MOB1.3;2;Mobilité;Diagnostic des déplacements;non;INSEE domicile-travail;O;part_navettes_voiture|part_travail_commune|part_menages_sans_voiture;à renseigner
 MOB1.4;2;Mobilité;Aires de covoiturage;non;Base nationale des lieux de covoiturage;O;nb_lieux_covoiturage|places_covoiturage;à renseigner
 MOB2.1;2;Mobilité;Schéma des voies douces;oui;Base nationale des aménagements cyclables + schéma NCPA;P;km_cyclable|km_cyclable_voie_verte;à renseigner
 MOB2.2;2;Mobilité;Pistes et stationnements vélo;non;Aménagements cyclables, OpenStreetMap;P;km_cyclable_piste|km_cyclable_1000hab;à renseigner
-MOB3.1;2;Mobilité;Bornes de recharge;non;Bornes IRVE (data.gouv);O;nb_pdc_irve|pdc_irve_1000hab;à renseigner
+MOB3.1;2;Mobilité;Bornes de recharge;non;Bornes IRVE (data.gouv);O;nb_pdc_irve|pdc_irve_1000hab|part_vp_rechargeables|nb_vp_rechargeables;à renseigner
 MOB4.1;2;Mobilité;Pôle multimodal Dives-Cabourg;oui;GTFS + fréquentation gares;P;;à renseigner
 MOB4.3;2;Mobilité;Desserte train et bus;non;GTFS Région;O;;à renseigner
 TPUB1.1;3;Services publics;Efficacité énergétique des bâtiments publics;oui;SDEC ENERGIE (diagnostic intercommunal);D;;à renseigner
@@ -28,8 +28,8 @@ ENR1.2;5;Énergies renouvelables;Gestion des haies;non;BD Haie + suivi NCPA;P;li
 ENR2.1;5;Énergies renouvelables;Cadastre solaire Soleil 14;oui;SDEC ENERGIE + registre des installations;P;puissance_pv_kw|prod_enr_mwh|taux_couverture_enr;à renseigner
 ENR2.2;5;Énergies renouvelables;Photovoltaïque au sol;oui;Registre des installations, Cartofriches;O;puissance_enr_kw;à renseigner
 ENR2.3;5;Énergies renouvelables;Solaire en toiture publique;non;Registre des installations;O;nb_installations_pv;à renseigner
-ADAP1.1;6;Résilience;Stratégie de gestion de la bande côtière;oui;Indicateur national d'érosion, PPR littoraux;O;nb_catnat_inondation;à renseigner
-ADAP1.2;6;Résilience;Prévention des inondations de la Dives;non;Géorisques + syndicat du bassin;P;nb_catnat|nb_catnat_inondation;à renseigner
+ADAP1.1;6;Résilience;Stratégie de gestion de la bande côtière;oui;Indicateur national d'érosion, PPR littoraux;O;nb_catnat_inondation|part_eaip_sm;à renseigner
+ADAP1.2;6;Résilience;Prévention des inondations de la Dives;non;Géorisques + syndicat du bassin;P;nb_catnat|nb_catnat_inondation|part_eaip_ce;à renseigner
 ADAP1.3;6;Résilience;Postes électriques inondables;non;Enedis × Géorisques;D;;à renseigner
 ADAP1.4;6;Résilience;Picanes (plantations sur fortes pentes);non;Calcul RGE ALTI × RPG × OCS GE;O;;à renseigner
 ADAP2.1;6;Résilience;Vision globale de l'eau (GEMAPI);oui;Hub'Eau, prélèvements, sécheresse;O;prelev_eau_m3|part_conformite_pc|jours_secheresse_alerte|nb_sites_baignade_excellents;à renseigner

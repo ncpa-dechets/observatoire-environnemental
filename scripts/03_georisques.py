@@ -1,5 +1,8 @@
 """
-Risques par commune, API Géorisques v1 : CatNat (GASPAR), risques recensés, ICPE, CASIAS, radon.
+Risques par commune, API Géorisques v1 : CatNat (GASPAR), risques recensés, ICPE, CASIAS, radon,
+cavités souterraines (BD Cavités) et mouvements de terrain (BD MVT).
+
+Les surfaces exposées (argiles, enveloppes des inondations) sont calculées par 16_aleas_georisques.py.
 
 Sorties : indicateurs.csv (format long) et couches/icpe.geojson (points des installations classées).
 
@@ -42,11 +45,14 @@ def main():
         casias = get_json(f"{API}/ssp/casias", {"code_insee": insee, "page_size": 1}, pause=PAUSE)
         radon = get_json(f"{API}/radon", {"code_insee": insee}, pause=PAUSE).get("data", [])
         classe = int(radon[0]["classe_potentiel"]) if radon and radon[0].get("classe_potentiel") else None
+        cavites = get_json(f"{API}/cavites", {"code_insee": insee, "page_size": 1}, pause=PAUSE).get("results")
+        mvt = get_json(f"{API}/mvt", {"code_insee": insee, "page_size": 1}, pause=PAUSE).get("results")
 
         brut[insee] = {"catnat": catnat, "risques": risques, "icpe": installations,
-                       "casias": casias.get("results"), "radon": radon}
+                       "casias": casias.get("results"), "radon": radon, "cavites": cavites, "mvt": mvt}
         for ind, v in {"nb_catnat": len(arretes), "nb_catnat_inondation": len(inond), "nb_risques": nb_risques,
-                       "nb_icpe": len(installations), "nb_casias": casias.get("results"), "radon": classe}.items():
+                       "nb_icpe": len(installations), "nb_casias": casias.get("results"), "radon": classe,
+                       "nb_cavites": cavites, "nb_mvt": mvt}.items():
             lignes.append({"code_insee": insee, "indicateur": ind, "annee": annee, "valeur": v})
         for i in installations:
             if i.get("longitude") is None or i.get("latitude") is None:
@@ -56,7 +62,7 @@ def main():
                          "properties": {"nom": reparer_texte(i.get("raisonSociale")), "regime": i.get("regime"),
                                         "seveso": i.get("statutSeveso"), "etat": reparer_texte(i.get("etatActivite")),
                                         "code_insee": insee, "aiot": i.get("codeAIOT")}})
-        print(f"  {insee} : {len(arretes)} CatNat, {len(installations)} ICPE, radon {classe}")
+        print(f"  {insee} : {len(arretes)} CatNat, {len(installations)} ICPE, radon {classe}, {cavites} cavités, {mvt} mvt")
 
     # NCPA : somme pour les dénombrements, maximum pour les classes et le nombre de risques
     par = {}

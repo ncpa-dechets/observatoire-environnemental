@@ -35,13 +35,18 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Biodiversité | linéaire et densité de haies | IGN, OFB (Dispositif de suivi des bocages) |
 | Eau | volumes prélevés 2012– par usage (eau potable, irrigation, industrie, autres) ; conformité de l'eau du robinet 2020– ; jours en restriction sécheresse 2010– | BNPE et contrôle sanitaire (Hub'Eau), VigiEau |
 | Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
-| Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
+| Littoral | part du territoire dans l'enveloppe des inondations potentielles par submersion marine | Géorisques (EAIP, BRGM, DGPR) |
+| Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon, cavités souterraines, mouvements de terrain | Géorisques, API v1 |
+| Risques | parts du territoire exposées aux argiles (moyen ou fort) et dans l'enveloppe des inondations par débordement de cours d'eau | Géorisques, WFS (BRGM, DGPR) |
+| Habitat | logements, parts des résidences secondaires, des logements vacants, des résidences principales d'avant 1971 et chauffées au fioul (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
+| Habitat | DPE de logements depuis juillet 2021, part classée F ou G | ADEME, DPE logements existants |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées et terres agricoles | IGN, OCS GE du Calvados |
 | Mobilité | points et stations de recharge, puissance, points pour 1 000 habitants ; lieux et places de covoiturage | Base nationale des IRVE, BNLC (transport.data.gouv.fr) |
 | Mobilité | linéaire d'aménagements cyclables par type, pour 1 000 habitants | Geovelo, d'après OpenStreetMap |
-| Mobilité | domicile-travail : parts voiture, transports en commun, vélo, marche ; travail dans la commune (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
+| Mobilité | domicile-travail : parts voiture, transports en commun, vélo, marche ; travail dans la commune ; ménages sans voiture (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
+| Mobilité | voitures particulières 2011–2026, dont électriques ou hybrides rechargeables, part Crit'Air 3 et plus | SDES, parc de véhicules au niveau communal |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -98,6 +103,10 @@ python scripts/09_cyclable.py            # ≈ 70 Mo (Geovelo) à chaque fois
 python scripts/10_navettes_insee.py
 python scripts/11_eau.py                 # ≈ 10 min (eau du robinet) ; --historique : sécheresse depuis 2010, 600 Mo
 python scripts/12_haies.py
+python scripts/13_logements_insee.py
+python scripts/14_dpe_ademe.py
+python scripts/15_parc_vehicules.py
+python scripts/16_aleas_georisques.py   # ≈ 1 min, 20 Mo de couches WFS
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -163,7 +172,7 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Populations légales | INSEE, via geo.api.gouv.fr | Licence Ouverte 2.0 |
 | Contours communaux, orthophotographie | IGN | Licence Ouverte 2.0 |
 | ZNIEFF, Natura 2000, APPB, réserves, Conservatoire du littoral | PatriNat (OFB, MNHN), Géoplateforme | Licence Ouverte 2.0 |
-| CatNat, risques, ICPE, CASIAS, radon | Géorisques (BRGM, MTE) | Licence Ouverte 2.0 |
+| CatNat, risques, ICPE, CASIAS, radon, cavités, mouvements de terrain, argiles, EAIP | Géorisques (BRGM, MTE) | Licence Ouverte 2.0 |
 | Consommations d'électricité et de gaz | Agence ORE | Licence Ouverte 2.0 |
 | Registre des installations de production | ODRÉ | Licence Ouverte 2.0 |
 | Consommation d'espaces NAF | Cerema | Licence Ouverte 2.0 |
@@ -176,6 +185,9 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Restrictions sécheresse | VigiEau (MTE) | Licence Ouverte 2.0 |
 | Qualité des sites de baignade | Cerema (TACCT) | Licence Ouverte 2.0 |
 | Haies | IGN, OFB | Licence Ouverte 2.0 |
+| Logements (recensement) | INSEE | Licence Ouverte 2.0 |
+| Diagnostics de performance énergétique | ADEME | Licence Ouverte 2.0 |
+| Parc de véhicules | SDES | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

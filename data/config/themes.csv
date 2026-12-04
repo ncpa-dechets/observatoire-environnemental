@@ -2,8 +2,8 @@ id;theme;contenu;composantes;couvert_v0
 biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, mares, haies;Biodiversité|Paysages;oui
 sols;Occupation du sol et artificialisation;OCS GE, consommation d'espaces naturels, agricoles et forestiers;Sols|Biodiversité|Climat;oui
 eau;Eau;Qualité, prélèvements, sécheresse;Eaux|Santé;oui
-littoral;Littoral et mer;Trait de côte, baignade;Risques|Climat|Santé;oui
-risques;Risques naturels et technologiques;CatNat, risques recensés, installations classées, sites pollués, radon;Risques|Santé;oui
+littoral;Littoral et mer;Submersion marine, trait de côte, baignade;Risques|Climat|Santé;oui
+risques;Risques naturels et technologiques;CatNat, zones inondables, argiles, cavités, installations classées, sites pollués, radon;Risques|Santé;oui
 climat;Climat et adaptation;Projections DRIAS, observations Météo-France;Climat;non
 air;Qualité de l'air;Indice ATMO, inventaire des émissions;Air|Santé|Climat;non
 energie;Énergie et gaz à effet de serre;Consommations d'électricité et de gaz, production renouvelable;Climat|Air;oui
@@ -11,7 +11,7 @@ mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs
 dechets;Déchets et économie circulaire;Tonnages, points d'apport volontaire, SINOE;Sols|Climat|Santé;non
 agriculture;Agriculture et sols;RPG, agriculture biologique, picanes;Sols|Biodiversité|Eaux;non
 nuisances;Nuisances et cadre de vie;Bruit;Bruit|Santé;non
-habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;non
+habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;oui
 services;Services publics : bâtiments, éclairage, réseaux;Bâtiments publics, éclairage, assainissement;Climat|Eaux|Biodiversité;non
 tourisme;Tourisme;Hébergement, écolabels, saisonnalité;Climat|Air;non
 patrimoine;Patrimoine et paysages;Sites classés, monuments historiques, paysages;Patrimoine|Paysages;non

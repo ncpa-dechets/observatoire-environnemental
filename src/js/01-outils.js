@@ -115,6 +115,7 @@ function fmtU(ind, v){
 const EXPLICATION_STATUT = {
   'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",
   'année en cours': "L'année n'est pas terminée : le décompte s'arrête à la date de collecte.",
+  'provisoire': "Valeur provisoire : la source la révise pendant plusieurs années (parc de véhicules, mis à jour avec les contrôles techniques).",
   'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes."
 };
 function badgeStatut(s){

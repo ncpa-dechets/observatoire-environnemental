@@ -2,7 +2,7 @@ code_source;producteur;jeu;acces;url;licence;rythme
 geoapi;INSEE, via geo.api.gouv.fr (DINUM);Populations légales des communes;API;https://geo.api.gouv.fr/decoupage-administratif/communes;Licence Ouverte 2.0;annuel
 ign;IGN;ADMIN EXPRESS, contours communaux;Fichier (copie d'observatoire-epci);https://geoservices.ign.fr/adminexpress;Licence Ouverte 2.0;annuel
 inpn;PatriNat (OFB, MNHN), via la Géoplateforme IGN;Zonages du patrimoine naturel : ZNIEFF, Natura 2000, APPB, réserves, Conservatoire du littoral;WFS data.geopf.fr;https://inpn.mnhn.fr/telechargement/cartes-et-information-geographique;Licence Ouverte 2.0;continu
-georisques;BRGM, MTE, Géorisques;CatNat (GASPAR), risques recensés, installations classées, CASIAS, radon;API v1;https://www.georisques.gouv.fr/doc-api;Licence Ouverte 2.0;continu
+georisques;BRGM, MTE, Géorisques;CatNat (GASPAR), risques recensés, installations classées, CASIAS, radon, cavités, mouvements de terrain;API v1;https://www.georisques.gouv.fr/doc-api;Licence Ouverte 2.0;continu
 ore;Agence ORE;Consommation annuelle d'électricité et de gaz par commune;API data-fair;https://opendata.agenceore.fr/;Licence Ouverte 2.0;annuel
 odre;ODRÉ (RTE, Enedis, Agence ORE);Registre national des installations de production et de stockage d'électricité (au 31/12/2025);API Opendatasoft;https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege-311225/;Licence Ouverte 2.0;annuel
 cerema;Cerema;Consommation d'espaces naturels, agricoles et forestiers du 1er janvier 2011 au 1er janvier 2025;Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/6a01b9280dd2d45907e5fc61/;Licence Ouverte 2.0;annuel
@@ -17,3 +17,7 @@ hubeau_aep;Ministère de la Santé (ARS), via Hub'Eau;Résultats du contrôle sa
 vigieau;Ministère de la Transition écologique;VigiEau : restrictions d'eau par commune et par jour (historique depuis 2010);Fichiers JSON (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/662a5e2cd71b24df5e9a0827/;Licence Ouverte 2.0;quotidien
 baignade;Cerema (outil TACCT), d'après le ministère de la Santé;Qualité des sites de baignade;Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/6a4f5905ef02591989cb8cf9/;Licence Ouverte 2.0;annuel
 haies;IGN, OFB;Couche nationale des haies (Dispositif de suivi des bocages);WFS data.geopf.fr;https://geoservices.ign.fr/haie;Licence Ouverte 2.0;annuel
+insee_logement;INSEE;Recensement de la population, logements (dossier complet);API Melodi;https://api.insee.fr/melodi/;Licence Ouverte 2.0;annuel
+ademe_dpe;ADEME;Diagnostics de performance énergétique des logements existants (depuis juillet 2021);API data-fair;https://data.ademe.fr/datasets/dpe03existant;Licence Ouverte 2.0;quotidien
+sdes_parc;SDES (ministère de la Transition écologique);Parc de véhicules au niveau communal, au 1er janvier;API DiDo;https://www.data.gouv.fr/fr/datasets/689c430e4bdb87869ae1fce7/;Licence Ouverte 2.0;annuel
+georisques_aleas;BRGM, DGPR, via Géorisques;Exposition au retrait-gonflement des argiles, enveloppes approchées des inondations potentielles (EAIP);WFS Géorisques et BRGM;https://www.georisques.gouv.fr/donnees/bases-de-donnees;Licence Ouverte 2.0;continu
