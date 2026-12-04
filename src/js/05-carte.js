@@ -411,14 +411,16 @@ function ajouteCouches(){
         'circle-stroke-color':'#fff', 'circle-stroke-width':d.petit ? 0.6 : 2}});
   });
 
-  /* survol : un cercle qui déborde sur la commune voisine a la priorité */
+  /* survol : un point de couche affichée a la priorité, puis un cercle qui déborde sur la commune voisine */
   let survolee = '';
-  const survol = (code, ev)=>{
+  const survol = (code, ev, html)=>{
     if(code !== survolee){ survolee = code; LMAP.setFilter('communes-survol', ['==',['get','code_insee'],code]) }
-    LMAP.getCanvas().style.cursor = code ? 'pointer' : '';
-    code ? tipCarte(ev, htmlSurvol(code, ETAT)) : tipCarteOff();
+    LMAP.getCanvas().style.cursor = code || html ? 'pointer' : '';
+    html ? tipCarte(ev, html) : code ? tipCarte(ev, htmlSurvol(code, ETAT)) : tipCarteOff();
   };
   LMAP.on('mousemove', e=>{
+    const pts = htmlSurvolPoints(e.point);
+    if(pts) return survol('', e.originalEvent, pts);
     const f = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
       || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];
     survol(f ? f.properties.code_insee : '', e.originalEvent);
@@ -443,6 +445,36 @@ function tipCarte(ev, html){
 }
 function tipCarteOff(){ $('carte-tip').style.opacity = 0 }
 
+/* infobulle des couches de points affichées sous le pointeur (trois au plus), ou '' */
+function htmlSurvolPoints(pt){
+  const ids = Object.keys(COUCHES).filter(estPoints).map(idCouche)
+    .filter(id=>LMAP.getLayer(id) && LMAP.getLayoutProperty(id, 'visibility') === 'visible');
+  if(!ids.length) return '';
+  /* marge de quelques pixels : les points sont petits */
+  const trouves = LMAP.queryRenderedFeatures([[pt.x - 4, pt.y - 4], [pt.x + 4, pt.y + 4]], {layers:ids});
+  const vus = new Set(), items = [];
+  trouves.forEach(z=>{
+    const p = z.properties, cle = z.layer.id + (p.aiot || p.id || p.nom || JSON.stringify(z.geometry.coordinates));
+    if(vus.has(cle)) return; vus.add(cle);
+    items.push({k:z.layer.id.replace(/^z-/, '').replace(/-points$/, ''), p:propsCouche(p)});
+  });
+  if(!items.length) return '';
+  /* le nom de la couche n'est répété que lorsqu'elle change */
+  const html = items.slice(0, 3).map((it, i)=>(i ? '<hr class="tip-sep">' : '')
+    + (i && items[i - 1].k === it.k ? '' : `<div class="tip-couche">${esc(LIB_COUCHES[it.k] || it.k)}</div>`)
+    + `<div class="tip-point">${DEF_COUCHES[it.k].infobulle(it.p)}</div>`).join('');
+  const reste = items.length - 3;
+  return html + (reste > 0 ? `<div class="tip-ctx" style="margin-top:4px">+ ${reste} autre${reste > 1 ? 's' : ''} à proximité</div>` : '');
+}
+
+/* queryRenderedFeatures rend les tableaux (lignes, domaines…) en texte JSON : on les relit */
+function propsCouche(p){
+  return Object.fromEntries(Object.entries(p).map(([c, v])=>{
+    if(typeof v === 'string' && v[0] === '['){ try { return [c, JSON.parse(v)] } catch(_){} }
+    return [c, v];
+  }));
+}
+
 function clicCarte(e){
   const couches = Object.keys(COUCHES).map(idCouche)
     .filter(id=>LMAP.getLayer(id) && LMAP.getLayoutProperty(id, 'visibility') === 'visible');
@@ -452,7 +484,7 @@ function clicCarte(e){
     const p = z.properties, cle = (p.id_mnhn || p.aiot || p.id || p.nom) + z.layer.id;
     if(vus.has(cle)) return; vus.add(cle);
     const k = z.layer.id.replace(/^z-/, '').replace(/-(points|aplat|trait)$/, '');
-    zones.push((DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(p));
+    zones.push((DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(propsCouche(p)));
   });
   const com = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
     || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];

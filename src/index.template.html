@@ -156,6 +156,12 @@ body.plein-ecran footer{display:none}
 .carte-tip b{display:block;font-size:13.5px;color:#BFD9A8}
 .carte-tip .tip-ctx{color:#C9CFCF}
 .carte-tip .tip-val{font-size:15px;font-weight:700}
+/* survol d'un point de couche : nom de la couche, puis la description de l'entité */
+.carte-tip .tip-couche{font-size:10.5px;text-transform:uppercase;letter-spacing:.04em;color:#C9CFCF}
+.carte-tip .tip-point b{display:inline;font-size:inherit;color:#fff}
+.carte-tip .tip-point > b:first-child{color:#BFD9A8;font-size:13.5px}
+.carte-tip .muted{color:#C9CFCF}
+.carte-tip .tip-sep{border:0;border-top:1px solid rgba(255,255,255,.2);margin:6px 0}
 /* tiroir ouvert : la bascule et le zoom passent à sa gauche */
 @media (min-width:1001px){
   #p-carte.tiroir-ouvert .carte-fond{right:430px}
