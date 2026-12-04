@@ -26,11 +26,11 @@ function idsPour(rep){
 }
 /* indicateurs cartographiables, toutes représentations, dans l'ordre des thèmes */
 function idsCarte(){
-  return IDS.filter(i=>!IND[i].parent).flatMap(i=>[i, ...enfants(i)]).filter(i=>annees(i).length > 0);
+  return IDS.filter(i=>!IND[i].parent).flatMap(i=>[i, ...enfants(i)]).filter(i=>annees(i).length > 0 && communal(i));
 }
 
 function etatCarte(p = {}){
-  const ok = id=>!!(id && IND[id] && annees(id).length > 0);
+  const ok = id=>!!(id && IND[id] && annees(id).length > 0 && communal(id));
   let ind = CARTE_DEFAUT.ind, an = p.annee;
   if(ok(p.ind)) ind = p.ind;
   else if(p.aplats !== 'aucun' && ok(p.aplats)){ ind = p.aplats; an = p.an_a }
@@ -171,7 +171,11 @@ function sousLegende(k){
 /* pastille de légende d'une couche selon sa nature */
 function pictoCouche(k){
   const c = COULEURS_COUCHES[k];
-  if(estPoints(k)) return `background:${c};border-radius:50%;width:12px;border:2px solid #fff;box-shadow:0 0 0 1px ${c}`;
+  if(estPoints(k)){
+    const cs = Object.values(DEF_COUCHES[k].couleurs || {});
+    const fond = cs.length ? `conic-gradient(${cs.map((x, i)=>`${x} ${i * 360 / cs.length}deg ${(i + 1) * 360 / cs.length}deg`).join(',')})` : c;
+    return `background:${fond};border-radius:50%;width:12px;border:2px solid #fff;box-shadow:0 0 0 1px ${cs[0] || c}`;
+  }
   if(estLignes(k)){
     const cs = Object.values(DEF_COUCHES[k].couleurs || {[k]:c});
     return `height:4px;border-radius:2px;background:linear-gradient(90deg,${cs.map((x, i)=>`${x} ${i * 100 / cs.length}% ${(i + 1) * 100 / cs.length}%`).join(',')})`;
@@ -400,9 +404,11 @@ function ajouteCouches(){
   /* couches de points (ICPE, stations de recharge…) : au-dessus de tout, rayon qui grandit avec le zoom */
   Object.keys(COUCHES).filter(estPoints).forEach(k=>{
     LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
+    const d = DEF_COUCHES[k], cs = Object.entries(d.couleurs || {});
     LMAP.addLayer({id:idCouche(k), type:'circle', source:'z-' + k, layout:{visibility:'none'},
-      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, 4, 14, 7], 'circle-color':COULEURS_COUCHES[k],
-        'circle-stroke-color':'#fff', 'circle-stroke-width':2}});
+      paint:{'circle-radius':['interpolate', ['linear'], ['zoom'], 9, d.petit ? 2.5 : 4, 14, d.petit ? 5 : 7],
+        'circle-color':cs.length ? ['match', ['get', 'cat'], ...cs.flat(), COULEURS_COUCHES[k]] : COULEURS_COUCHES[k],
+        'circle-stroke-color':'#fff', 'circle-stroke-width':d.petit ? 0.6 : 2}});
   });
 
   /* survol : un cercle qui déborde sur la commune voisine a la priorité */

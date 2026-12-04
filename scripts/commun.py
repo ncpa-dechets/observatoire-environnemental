@@ -188,6 +188,34 @@ def ecrire_indicateurs(lignes: list[dict], code_source: str) -> pd.DataFrame:
     return df
 
 
+def lignes_conservees(indicateurs: list[str], sauf_annees: set[int]) -> list[dict]:
+    """Lignes déjà publiées des `indicateurs`, hors `sauf_annees` : pour une source qui ne publie que l'état présent
+    (GTFS…), chaque collecte ajoute son année et garde les précédentes."""
+    f = PROCESSED / "indicateurs.csv"
+    if not f.exists():
+        return []
+    a = lire_csv(f)
+    a = a[a.indicateur.isin(indicateurs) & ~a.annee.astype(int).isin(sauf_annees)]
+    return [{"code_insee": r.code_insee, "indicateur": r.indicateur, "annee": int(r.annee),
+             "valeur": float(r.valeur) if r.valeur != "" else None, "statut": r.statut} for r in a.itertuples()]
+
+
+def ecrire_couche(nom: str, entites: list[dict]) -> int:
+    """Couche web couches/<nom>.geojson (WGS 84), entités déjà construites."""
+    COUCHES.mkdir(parents=True, exist_ok=True)
+    import json
+    (COUCHES / f"{nom}.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": entites},
+                                                      ensure_ascii=False, allow_nan=False), encoding="utf-8")
+    return len(entites)
+
+
+def point(lon: float, lat: float, proprietes: dict) -> dict:
+    """Entité ponctuelle ; une propriété absente (NaN de pandas) devient null, le JSON reste valide."""
+    propres = {k: (None if isinstance(v, float) and v != v else v) for k, v in proprietes.items()}
+    return {"type": "Feature", "geometry": {"type": "Point", "coordinates": [round(float(lon), 5), round(float(lat), 5)]},
+            "properties": propres}
+
+
 def journal(code_source: str, millesime: str, nb_lignes: int, url: str, remarque: str = ""):
     f = PROCESSED / "journal_sources.csv"
     cols = ["code_source", "date_collecte", "millesime", "nb_lignes", "url", "remarque"]

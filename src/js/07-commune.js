@@ -108,10 +108,10 @@ function htmlDistinctions(code){
 
 function htmlTableaux(code){
   let h = '';
-  [...new Set(IDS.map(i=>IND[i].t))].filter(t=>t !== 'socle').forEach(t=>{
+  [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle').forEach(t=>{
     h += `<h3 id="fiche-t-${t}" style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
       <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
-    IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent).forEach(i=>{
+    IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent && communal(i)).forEach(i=>{
       const a = derniere(i), rg = rangDe(i, code, a);
       h += `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
         <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
@@ -130,7 +130,7 @@ function htmlTableaux(code){
 
 function htmlSommaire(){
   const b = (id, l)=>`<button type="button" data-cible="${id}">${esc(l)}</button>`;
-  const themes = [...new Set(IDS.map(i=>IND[i].t))].filter(t=>t !== 'socle');
+  const themes = [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle');
   return `<h3>Synthèse</h3>${b('fiche-cles', 'Chiffres clés')}${b('fiche-distinct', 'Ce qui la distingue')}${b('fiche-b-profil', 'Profil')}
     <h3>Graphiques</h3>${b('fiche-b-energie', 'Électricité et gaz')}${b('fiche-b-enaf', 'Espaces consommés')}
     <h3>Indicateurs par thème</h3>${themes.map(t=>b('fiche-t-' + t, THEME[t].l)).join('')}`;

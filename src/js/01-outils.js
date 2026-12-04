@@ -10,6 +10,8 @@ const THEME = Object.fromEntries(D.themes.map(t=>[t.id,t]));
 const SOURCE = Object.fromEntries(D.sources.map(s=>[s.id,s]));
 const ACTION = Object.fromEntries(D.actions.map(a=>[a.code,a]));
 const IDS = Object.keys(IND);
+/* indicateur connu par commune ; « territoire » : valeur de NCPA seulement (station météo, inventaire par EPCI) */
+const communal = i=>IND[i]?.agr !== 'territoire';
 
 /* une teinte, du clair au foncé (variables --seq-* du gabarit) */
 const SEQ = ['#EEF1E6','#CFD8B8','#9FB27F','#6B8A4E','#3F5F2C'];
@@ -22,7 +24,8 @@ const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
 const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
 /* couches de la carte : libellé, couleur, thème (regroupement du panneau), nature.
-   Nature : surfaces (par défaut), `points`, `lignes` (couleur par catégorie avec `couleurs` sur la propriété `cat`),
+   Nature : surfaces (par défaut), `points`, `lignes` ; points et lignes prennent une couleur par catégorie avec
+   `couleurs` (et `libelles`) sur la propriété `cat` ; `petit` : points serrés (un tous les 50 m…),
    ou `tuiles` : images servies en ligne (WMS), non embarquées dans le fichier.
    Une couche embarquée se déclare ici et dans ORDRE_COUCHES (build_site.py) ; `infobulle` décrit une entité cliquée. */
 const WMS_GEOPF = couche=>'https://data.geopf.fr/wms-v/ows?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&FORMAT=image/png&TRANSPARENT=true'
@@ -48,6 +51,24 @@ const DEF_COUCHES = {
     attribution:'© IGN, OFB – Dispositif de suivi des bocages'},
   baignade:{l:'Sites de baignade', c:'#00869E', t:'littoral', points:true,
     infobulle:p=>`<b>${esc(p.nom)}</b> · baignade en ${esc(p.type)} · qualité <b>${esc((p.qualite || '').toLowerCase())}</b> <span class="muted">(saisons 2021–2024)</span>`},
+  stations_eau:{l:'Stations de mesure de la qualité de l\'eau', c:'#00869E', t:'eau', points:true,
+    couleurs:{riviere:'#00869E', nappe:'#7B57B0'}, libelles:{riviere:'Cours d\'eau', nappe:'Nappe (source, forage, puits)'},
+    infobulle:p=>`<b>${esc(p.nom)}</b>${p.cours_eau ? ' · ' + esc(p.cours_eau) : ''}${p.commune ? ' · ' + esc(p.commune) : ''}`
+      + (p.nitrates != null ? `<br>Nitrates : <b>${fmt(p.nitrates, 1)} mg/L</b> <span class="muted">(${p.cat === 'riviere' ? 'percentile 90' : 'moyenne'} ${p.an_nitrates})</span>` : '')
+      + (p.phosphore != null ? `<br>Phosphore total : <b>${fmt(p.phosphore, 2)} mg/L</b> <span class="muted">(percentile 90 ${p.an_phosphore})</span>` : '')},
+  erosion_cotiere:{l:'Évolution du trait de côte 2000–2020', c:'#B91E27', t:'littoral', points:true, petit:true,
+    couleurs:{recul:'#B91E27', stable:'#B88A12', avancee:'#1E9E5A', ouvrage:'#5C5F5A', manquant:'#C9C5BC'},
+    libelles:{recul:'Recul', stable:'Non perceptible', avancee:'Avancée', ouvrage:'Ouvrages (côte fixée)', manquant:'Traits de côte manquants'},
+    infobulle:p=>{
+      const t = v=>v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 2)} m/an`;
+      return `<b>${esc(p.commune)}</b> · ${esc(p.milieu || '')}<br>1950–2020 : <b>${t(p.taux_1950_2020)}</b> · 2000–2020 : <b>${t(p.taux_2000_2020)}</b> · 2010–2020 : <b>${t(p.taux_2010_2020)}</b>`
+        + '<br><span class="muted">Cerema, INEC 2026 (− : recul)</span>';
+    }},
+  rge:{l:'Entreprises RGE', c:'#7B57B0', t:'habitat', points:true,
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br><span class="muted">${(p.domaines || []).map(esc).join(' · ')}</span>`},
+  arrets_tc:{l:'Arrêts de transport en commun', c:'#1B211F', t:'mobilite', points:true,
+    couleurs:{train:'#B91E27', car:'#1B211F', bus:'#8C877E'}, libelles:{train:'Gare (train)', car:'Car régional', bus:'Bus urbain'},
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br>${(p.lignes || []).map(esc).join(', ')} · <b>${p.passages}</b> passage${p.passages > 1 ? 's' : ''} le mardi de référence`},
   covoiturage:{l:'Lieux de covoiturage', c:'#C2741A', t:'mobilite', points:true,
     infobulle:p=>`<b>${esc(p.nom && p.nom !== 'NC' ? p.nom : 'Lieu de covoiturage')}</b> · ${esc(p.type || '')}`
       + `${p.places != null ? ` · ${p.places} place${p.places > 1 ? 's' : ''}` : ' · places non déclarées'}`

@@ -16,27 +16,31 @@ function histogramme(conteneur, ind, points, refs = []){
   const W = 640, H = 230, g = {h:14, d:12, b:26, gauche:46};
   const ys = points.map(p=>p.y).filter(v=>v!=null);
   if(!ys.length){ conteneur.innerHTML = '<p class="muted petit">Pas de série disponible.</p>'; return }
-  const max = Math.max(...ys, ...refs.map(r=>r.v)) * 1.08 || 1;
-  const n = points.length, pas = (W - g.gauche - g.d) / n, larg = Math.max(4, pas - 6);
-  const y = v => H - g.b - (v / max) * (H - g.h - g.b);
-  const graduations = [0, .25, .5, .75, 1].map(f=>f * max);
+  /* valeurs négatives possibles (écart à une moyenne) : l'axe part du minimum, les barres partent de 0 */
+  const max = Math.max(0, ...ys, ...refs.map(r=>r.v)) * 1.08 || 1, min = Math.min(0, ...ys) * 1.08;
+  const n = points.length, pas = (W - g.gauche - g.d) / n, larg = Math.max(Math.min(4, pas - 1), pas - 6);
+  const y = v => H - g.b - ((v - min) / (max - min)) * (H - g.h - g.b), y0 = y(0);
+  const graduations = [0, .25, .5, .75, 1].map(f=>min + f * (max - min)), dec = max - min < 10 ? 1 : 0;
+  /* écart à une moyenne (palette divergente) : chaud au-dessus, frais en dessous */
+  const couleur = v=>IND[ind].pal === 'divergente' ? (v < 0 ? '#00869E' : '#C4502E') : '#6B8A4E';
+  const tous = Math.ceil(n / 16);                 /* une étiquette d'année sur `tous` au-delà de 16 barres */
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IND[ind].l)} par année">`;
   svg += graduations.map(v=>`<line class="grille-l" x1="${g.gauche}" x2="${W-g.d}" y1="${y(v)}" y2="${y(v)}"/>`
-    + `<g class="axe"><text x="${g.gauche-6}" y="${y(v)+4}" text-anchor="end">${fmt(v, max < 10 ? 1 : 0)}</text></g>`).join('');
+    + `<g class="axe"><text x="${g.gauche-6}" y="${y(v)+4}" text-anchor="end">${fmt(v, dec)}</text></g>`).join('');
   points.forEach((p, i)=>{
     const x = g.gauche + i * pas + (pas - larg) / 2;
     if(p.y != null){
-      const h = Math.max(1, H - g.b - y(p.y)), r = Math.min(4, larg / 2, h);
-      /* extrémité arrondie de 4 px, base posée sur l'axe */
-      svg += `<path d="M${x},${H-g.b} v${-(h-r)} q0,${-r} ${r},${-r} h${larg-2*r} q${r},0 ${r},${r} v${h-r} z" fill="#6B8A4E"/>`;
+      const h = Math.max(1, Math.abs(y(p.y) - y0)), r = Math.min(4, larg / 2, h), s = p.y < 0 ? -1 : 1;
+      /* extrémité arrondie de 4 px, base posée sur la ligne du zéro */
+      svg += `<path d="M${x},${y0} v${-s*(h-r)} q0,${-s*r} ${r},${-s*r} h${larg-2*r} q${r},0 ${r},${s*r} v${s*(h-r)} z" fill="${couleur(p.y)}"/>`;
     }
     svg += `<rect class="cible" data-i="${i}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
-    if(n <= 16 || i % 2 === 0) svg += `<g class="axe"><text x="${x + larg/2}" y="${H-g.b+15}" text-anchor="middle">${p.x}</text></g>`;
+    if(n <= 16 || i % (n <= 32 ? 2 : tous) === 0) svg += `<g class="axe"><text x="${x + larg/2}" y="${H-g.b+15}" text-anchor="middle">${p.x}</text></g>`;
   });
   refs.forEach(r=>{
     svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="${r.couleur}" stroke-width="1.5" ${r.tiret?'stroke-dasharray="5 4"':''}/>`;
   });
-  svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${H-g.b}" y2="${H-g.b}" stroke="#C9C4B8"/></svg>`;
+  svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${y0}" y2="${y0}" stroke="#C9C4B8"/></svg>`;
   /* repères nommés sous le graphique : jamais de texte sur les barres */
   const legende = refs.length ? `<div class="legende">${refs.map(r=>`<span><span style="display:inline-block;width:24px;vertical-align:middle;margin-right:5px;border-top:2px ${r.tiret?'dashed':'solid'} ${r.couleur}"></span>${esc(r.l)} : <b style="color:#1B211F">${fmtU(ind, r.v)}</b></span>`).join('')}</div>` : '';
   conteneur.innerHTML = svg + legende;
@@ -128,7 +132,7 @@ function courbe(ind, code = NCPA){
 }
 function variation(ind, code = NCPA){
   const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
-  if(pts.length < 2 || !pts[0][1]) return null;
+  if(pts.length < 2 || (!pts[0][1] && !ECART_ABSOLU[IND[ind].u])) return null;
   return {debut:pts[0][0], fin:pts[pts.length - 1][0], pct:(pts[pts.length - 1][1] / pts[0][1] - 1) * 100};
 }
 

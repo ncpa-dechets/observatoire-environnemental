@@ -18,7 +18,7 @@ concurrency:
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -54,6 +54,11 @@ jobs:
           python scripts/17_rpg.py                # après 06_ocsge.py
           python scripts/18_agriculture_bio.py    # après 17_rpg.py
           python scripts/19_recensement_agricole.py
+          python scripts/20_qualite_eau.py
+          python scripts/21_erosion_cotiere.py    # 280 Mo d'archive INEC
+          python scripts/22_rge.py
+          python scripts/23_transports_gtfs.py    # ≈ 50 Mo (GTFS régional)
+          python scripts/24_climat_air_ges.py
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

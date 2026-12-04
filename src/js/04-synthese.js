@@ -4,14 +4,16 @@
 const CHIFFRES_CLES = [
   ['socle', ['population','superficie_ha']],
   ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides','densite_haies_ml_ha']],
-  ['eau', ['prelev_eau_m3','part_conformite_pc','jours_secheresse_alerte']],
-  ['littoral', ['part_eaip_sm','nb_sites_baignade','nb_sites_baignade_excellents']],
+  ['eau', ['prelev_eau_m3','part_conformite_pc','jours_secheresse_alerte','nitrates_rivieres_p90','phosphore_rivieres_p90','nitrates_nappes_moy']],
+  ['littoral', ['part_eaip_sm','km_cote_inec','part_cote_ouvrages','part_cote_recul_1950_2020','part_cote_recul_2000_2020','recul_max_2000_2020','nb_sites_baignade','nb_sites_baignade_excellents']],
+  ['climat', ['temp_moyenne_c','ecart_temp_1961_1990','jours_chauds_25','jours_gel','cumul_pluie_mm']],
+  ['air', ['emissions_nox_t','emissions_pm10_t','emissions_pm25_t','emissions_nh3_t']],
   ['sols', ['part_artif','part_impermeable','conso_enaf_2011_2020_ha','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref','part_conso_enaf','prairies_artif_2020_2023_ha']],
   ['agriculture', ['part_rpg_territoire','part_prairies_perm','part_cultures','prairies_retournees_ha','part_bio','nb_exploitations','sau_exploitations_ha','ugb_total']],
   ['risques', ['nb_catnat','nb_catnat_inondation','part_eaip_ce','part_rga_moyen_fort','nb_cavites','nb_icpe','nb_casias']],
-  ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr']],
-  ['habitat', ['part_res_secondaires','part_logements_vacants','part_rp_avant_1971','part_rp_fioul','part_dpe_fg','nb_dpe_logements']],
-  ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','part_vp_rechargeables','part_vp_critair_3plus','part_menages_sans_voiture','nb_lieux_covoiturage']],
+  ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr','ges_teqco2','ges_teqco2_hab']],
+  ['habitat', ['part_res_secondaires','part_logements_vacants','part_rp_avant_1971','part_rp_fioul','part_dpe_fg','nb_dpe_logements','nb_entreprises_rge']],
+  ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','part_vp_rechargeables','part_vp_critair_3plus','part_menages_sans_voiture','nb_lieux_covoiturage','passages_tc_jour','lignes_tc']],
 ];
 
 function tuile(ind){
@@ -24,15 +26,17 @@ function tuile(ind){
     ${evolution(ind)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span></div>`;
 }
-/* courbe (NCPA par défaut) et variation depuis la première année ; en points pour les parts (une part de part se lit mal) */
+/* courbe (NCPA par défaut) et variation depuis la première année ; en écart absolu pour les parts (une part de part
+   se lit mal : points) et les températures (le zéro des °C est arbitraire : un pourcentage n'a pas de sens) */
+const ECART_ABSOLU = {'%': 'pt', '°C': '°C'};
 function evolution(ind, code = NCPA){
   const c = courbe(ind, code), v = variation(ind, code);
   if(!c || !v) return c;
-  const pts = IND[ind].u === '%', ecart = pts ? val(ind, code, v.fin) - val(ind, code, v.debut) : v.pct;
+  const abs = ECART_ABSOLU[IND[ind].u], ecart = abs ? val(ind, code, v.fin) - val(ind, code, v.debut) : v.pct;
   const signe = ecart > 0 ? '+' : ecart < 0 ? '−' : '';
   const partiel = statut(ind, code, v.debut) || statut(ind, code, v.fin);
   return c + `<span class="evol"${partiel ? ' title="Une des deux années comparées est une valeur partielle (secret statistique) : la variation est indicative."' : ''}>`
-    + `${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${pts ? 'pt' : '%'} depuis ${v.debut}${partiel ? '*' : ''}</span>`;
+    + `${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${abs || '%'} depuis ${v.debut}${partiel ? '*' : ''}</span>`;
 }
 /* électricité et gaz de NCPA : par secteur (défaut) ou par énergie */
 function grapheEnergie(vue){
@@ -49,7 +53,8 @@ RENDU.synthese = function(){
       <div class="grille g4">${ids.map(tuile).join('')}</div>`;
   }).join('');
   document.querySelectorAll('#synthese-tuiles .tuile').forEach(el=>{
-    const go = ()=>aller('carte', '', {ind: el.dataset.ind});
+    const i = el.dataset.ind, go = ()=>communal(i) ? aller('carte', '', {ind: i}) : aller('indicateurs', '', {ind: i});
+    if(!communal(i)) el.title = 'Voir l\'évolution (valeur de NCPA seulement)';
     el.addEventListener('click', go);
     el.addEventListener('keydown', e=>{ if(e.key === 'Enter') go() });
   });

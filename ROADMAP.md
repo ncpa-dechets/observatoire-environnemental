@@ -25,12 +25,16 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 ## Phase 2 — Février–mars 2027 : élargissement
 
 - [x] **Chantier 3** — Eau : prélèvements (BNPE), eau du robinet (Hub'Eau), sécheresse (VigiEau depuis 2010), baignade (TACCT)
-- [ ] Eau, suite : qualité des cours d'eau et des nappes (Hub'Eau), pesticides et nitrates dans l'eau distribuée
-- [ ] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
-- [ ] Climat : DRIAS / TRACC ; air : Atmo Normandie, ORECAN
+- [x] Eau, suite : nitrates et phosphore des cours d'eau, nitrates des nappes (Hub'Eau)
+- [ ] Eau, suite : pesticides (cours d'eau, nappes, eau distribuée), nitrates dans l'eau distribuée ; état écologique DCE
+- [x] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
+- [x] Climat observé (Météo-France) ; air : émissions de polluants d'Atmo Normandie ; GES : inventaire CITEPA 2016
+- [ ] Climat : projections DRIAS / TRACC (pas d'accès automatisable repéré) ; air : indice ATMO quotidien
+- [ ] GES : inventaire d'ORECAN (plus récent, par secteur) à demander ; vérifier l'industrie de Ranville (CITEPA 2016)
 - [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
 - [x] Mobilité : aménagements cyclables (Geovelo, MOB2.1–2.2), domicile-travail INSEE (MOB1.3)
-- [ ] Mobilité, suite : GTFS (MOB4.3), stationnements vélo
+- [x] Mobilité, suite : GTFS régional (MOB4.3)
+- [ ] Mobilité, suite : stationnements vélo ; fréquentation des gares (MOB4.1)
 - [x] Haies (Dispositif de suivi des bocages, ENR1.2), affichées en images sur la carte
 - [x] Habitat : logements INSEE (résidences secondaires, vacance, avant 1971, fioul), DPE ADEME (part F-G) ; ménages sans voiture
 - [x] Parc de voitures particulières SDES 2011– (rechargeables, Crit'Air 3 et plus, MOB3.1)
@@ -38,7 +42,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Couches argiles et EAIP sur la carte ; zonages réglementaires des PPR
 - [x] Agriculture : RPG 2015– (prairies permanentes, cultures, retournements), bio (Agence Bio, RPG), recensement agricole 2020
 - [ ] Agriculture, suite : couche des prairies permanentes sur la carte ; recensement 2030 ; séries 2000–2010 par commune (archives Agreste hors ligne)
-- [ ] RGE (HAB3.2)
+- [x] RGE (HAB3.2), série au 1er janvier depuis 2016
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
@@ -88,4 +92,18 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
   `GC_refdata.php` (empreinte `ctrlCodesMD5`) ; secret statistique = -99999. Le serveur n'envoie pas son certificat
   intermédiaire : `19_recensement_agricole.py` l'ajoute aux autorités de certifi. Les séries 2000–2010 (`stru1`)
   existent mais leur liste de communes ne se charge pas (erreur 500).
+- **Hub'Eau, qualité des cours d'eau** : le filtre `code_groupe_parametre` est ignoré (renvoie tout) ; interroger par
+  `code_parametre`. Les pesticides demanderont la liste des paramètres Sandre.
+- **INEC** : archive nationale de 280 Mo contenant une archive par période ; les profils portent le code INSEE. Taux par
+  régression pondérée (WLS), à défaut écart entre les traits extrêmes (EPR).
+- **RGE** : pas de code INSEE, rattachement par les coordonnées ; l'historique (ouvert en août 2014) ne se remplit qu'au
+  fil de 2015 : série depuis 2016. Domaines actuels depuis 2021 seulement (« anciens domaines avant 2021 » avant).
+- **GTFS régional** : seulement l'offre à venir. Chaque collecte ajoute son année (`lignes_conservees()`), le jour de
+  référence est le mardi le plus desservi des six semaines suivantes : comparer à la même saison. La ligne
+  Deauville–Dives-Cabourg n'apparaissait pas en décembre 2026.
+- **Météo-France** : les fichiers mensuels peuvent contenir des mois incomplets (`NBTM`, `NBRR`) : douze mois à au
+  plus trois jours manquants pour une année.
+- **Atmo Normandie** : une couche WFS par année d'inventaire (`emi_normandie_epci_<année>`), sans GES ; les années
+  sont lues dans les capacités du service.
+- **CITEPA 2016** : codes communaux d'avant les fusions (Gerrots 14300) : rattachés par les prédécesseurs du COG.
 - **Séparateur `;`** : un point-virgule dans un libellé ou une lecture de `indicateurs_def.csv` décale les colonnes.

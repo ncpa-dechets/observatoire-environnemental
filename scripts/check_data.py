@@ -14,7 +14,8 @@ TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la li
 
 
 def representation_attendue(ind: str, agregation: str) -> str | None:
-    """Absolu → cercles, relatif → aplats ; None quand la règle laisse le choix (agrégation « max »)."""
+    """Absolu → cercles, relatif → aplats ; None quand la règle laisse le choix (agrégation « max », ou « territoire » :
+    valeur connue pour NCPA seulement, jamais cartographiée)."""
     if agregation in ("somme", "distinct"):
         return "cercles"
     if agregation in ("union", "ratio"):
@@ -26,6 +27,8 @@ def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
     """Représentation, découpage et parenté déclarés dans indicateurs_def.csv ; somme des détails = parent."""
     erreurs = []
     for ind, r in defs.iterrows():
+        if r.agregation not in ("somme", "distinct", "union", "ratio", "max", "territoire"):
+            erreurs.append(f"{ind} : agrégation « {r.agregation} » inconnue")
         if r.representation not in ("cercles", "aplats"):
             erreurs.append(f"{ind} : représentation « {r.representation} » inconnue")
             continue
@@ -91,7 +94,7 @@ def main() -> int:
     hors = pct[(pct.v < 0) | ((pct.v > 100.0001) & (pct.indicateur != "rythme_enaf_vs_ref"))]
     if len(hors):
         erreurs.append(f"parts hors de [0, 100] : {hors[['code_insee', 'indicateur', 'v']].values.tolist()[:5]}")
-    if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab", "km", "m³", "j"])].v < 0).any():
+    if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab", "km", "m³", "j", "t", "t éq. CO₂", "mg/L", "mm"])].v < 0).any():
         erreurs.append("effectif ou volume négatif")
 
     for ind, groupe in d.groupby("indicateur"):
@@ -102,6 +105,8 @@ def main() -> int:
             if len(n) != 1:
                 erreurs.append(f"{ind} {annee} : ligne NCPA absente")
                 continue
+            if regle == "territoire" and com.v.notna().any():
+                erreurs.append(f"{ind} {annee} : valeurs communales pour un indicateur connu à l'échelle de NCPA seulement")
             vn = n.v.iloc[0]
             if regle == "somme" and pd.notna(vn) and n.statut.iloc[0] == "":
                 s = com.v.sum()

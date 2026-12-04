@@ -443,11 +443,70 @@ test('carte : thème puis indicateur, couches regroupées par thème', () => {
   // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
   const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
   const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groupes, ['biodiversite', 'littoral', 'risques', 'mobilite']);
+  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'habitat']);
   assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
   // le panneau rend les deux listes
   a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);
   const p = a.node('carte-panneau-corps').innerHTML;
   assert.match(p, /data-champ="theme"/);
   assert.match(p, /data-champ="ind"/);
+});
+
+test('eau, littoral, RGE, transports : indicateurs communaux et couches par catégorie', () => {
+  const a = app();
+  const com = id => a.json(`valeursCommunes('${id}').filter(x => x[1] != null).length`);
+  // qualité de l'eau : seules les communes avec une station ont une valeur, NCPA = la plus dégradée
+  for(const id of ['nitrates_rivieres_p90', 'phosphore_rivieres_p90', 'nitrates_nappes_moy']){
+    const n = com(id);
+    assert.ok(n > 0 && n < 38, `${id} : ${n} communes renseignées`);
+    assert.equal(a.run(`Math.max(...valeursCommunes('${id}').map(x => x[1]).filter(x => x != null))`), a.run(`val('${id}', NCPA)`));
+  }
+  // érosion : la côte va de Merville-Franceville à Auberville, linéaire = profils × 50 m
+  assert.ok(com('part_cote_recul_2000_2020') >= 4 && com('part_cote_recul_2000_2020') <= 8);
+  assert.equal(a.run(`Math.round(val('km_cote_inec', NCPA) * 20)`), COUCHES.erosion_cotiere.features.length);
+  assert.ok(a.run(`val('part_cote_recul_2000_2020', NCPA) > val('part_cote_recul_1950_2020', NCPA)`));
+  // RGE au 1er janvier depuis 2016, domaines depuis la nomenclature de 2021
+  assert.equal(a.json(`annees('nb_entreprises_rge')[0]`), 2016);
+  assert.ok(a.json(`annees('nb_rge_enr')[0]`) >= 2021);
+  // transports : lignes distinctes (NCPA ≤ somme des communes)
+  assert.ok(a.run(`val('lignes_tc', NCPA) <= valeursCommunes('lignes_tc').reduce((s, x) => s + (x[1] || 0), 0)`));
+  // couches : une catégorie connue par entité, infobulle rendue
+  for(const k of ['stations_eau', 'erosion_cotiere', 'arrets_tc']){
+    assert.ok(COUCHES[k]?.features.length > 0, `couche vide : ${k}`);
+    const cats = a.json(`Object.keys(DEF_COUCHES.${k}.couleurs)`);
+    COUCHES[k].features.forEach(f => assert.ok(cats.includes(f.properties.cat), `${k} : catégorie ${f.properties.cat}`));
+    assert.ok(a.run(`DEF_COUCHES.${k}.infobulle(COUCHES.${k}.features[0].properties)`).length > 20);
+  }
+  assert.ok(COUCHES.rge?.features.length > 0);
+  assert.match(a.run(`DEF_COUCHES.rge.infobulle(COUCHES.rge.features[0].properties)`), /<b>/);
+  assert.match(a.run(`DEF_COUCHES.erosion_cotiere.infobulle({commune:'Cabourg', milieu:'Plages', taux_1950_2020:0.4, taux_2000_2020:-0.25, taux_2010_2020:null})`),
+    /\+0,40 m\/an.*−0,25 m\/an.*—/);
+  // pastille d'une couche de points à catégories : un disque partagé entre ses couleurs
+  assert.match(a.run(`pictoCouche('arrets_tc')`), /conic-gradient/);
+});
+
+test('climat, air, GES : valeurs de NCPA seulement, hors carte et hors fiche commune', () => {
+  const a = app();
+  const territoriaux = Object.keys(DATA.indicateurs).filter(i => DATA.indicateurs[i].agr === 'territoire');
+  assert.ok(territoriaux.includes('temp_moyenne_c') && territoriaux.includes('emissions_nox_t'));
+  for(const i of territoriaux){
+    assert.equal(a.json(`valeursCommunes('${i}').filter(x => x[1] != null).length`), 0, `${i} : valeur communale`);
+    assert.ok(!a.run(`communal('${i}')`));
+  }
+  assert.ok(!a.json(`idsCarte()`).some(i => territoriaux.includes(i)));
+  assert.equal(a.run(`etatCarte({ind:'temp_moyenne_c'}).ind`), 'population');
+  assert.doesNotMatch(a.run(`htmlTableaux('14117')`), /Température moyenne|Oxydes d'azote/);
+  // détail : courbe NCPA, pas de bouton carte ni de classement des communes
+  a.run(`detailIndicateur('ecart_temp_1961_1990')`);
+  const d = a.node('detail-ind').innerHTML;
+  assert.doesNotMatch(d, /det-carte|det-rang/);
+  assert.match(d, /NCPA seulement/);
+  // climat : série longue, écart nul en moyenne sur 1961–1990
+  assert.ok(a.json(`annees('temp_moyenne_c')[0]`) <= 1951);
+  const ecart = a.run(`(() => { let s = 0; for(let y = 1961; y <= 1990; y++) s += val('ecart_temp_1961_1990', NCPA, y); return s / 30 })()`);
+  assert.ok(Math.abs(ecart) < 0.01);
+  // GES 2016 : par commune, somme des secteurs = total
+  const s = a.run(`enfants('ges_teqco2').reduce((t, i) => t + val(i, NCPA), 0)`);
+  assert.ok(Math.abs(s - a.run(`val('ges_teqco2', NCPA)`)) < 1);
+  assert.equal(a.json(`valeursCommunes('ges_teqco2').filter(x => x[1] != null).length`), 38);
 });

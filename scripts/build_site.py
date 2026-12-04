@@ -21,7 +21,8 @@ SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
 DIST = RACINE / "dist"
 MAPLIBRE = "maplibre-gl-5.6.0"
-ORDRE_COUCHES = ["zones_humides", "znieff2", "znieff1", "natura2000", "protection_forte", "amenagements_cyclables", "baignade", "icpe", "irve", "covoiturage"]
+ORDRE_COUCHES = ["zones_humides", "znieff2", "znieff1", "natura2000", "protection_forte", "amenagements_cyclables",
+                 "erosion_cotiere", "stations_eau", "baignade", "icpe", "rge", "arrets_tc", "irve", "covoiturage"]
 
 
 def num(x: str):
