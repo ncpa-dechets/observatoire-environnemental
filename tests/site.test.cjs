@@ -307,6 +307,33 @@ test('habitat, parc de véhicules et aléas : présents, bornés, agrégés', ()
   assert.match(a.node('fiche-contenu').innerHTML, /id="fiche-t-habitat"[^]*Passoires|résidences secondaires/i);
 });
 
+test('agriculture : RPG, bio, recensement agricole, croisements de la p. 92', () => {
+  const a = app();
+  assert.ok(a.run(`THEME.agriculture.v0`), 'thème agriculture amorcé');
+  for(const id of ['part_rpg_territoire','part_prairies_perm','part_prairies_temp','part_cultures','part_bio']){
+    const v = a.json(`valeursCommunes('${id}').map(x => x[1]).filter(x => x != null)`);
+    assert.ok(v.length >= 30, `${id} : ${v.length} communes renseignées`);
+    assert.ok(v.every(x => x >= 0 && x <= 100), `${id} hors [0, 100]`);
+  }
+  // les trois parts du RPG ne dépassent pas la surface déclarée
+  for(const c of a.json('CODES')){
+    const s = ['part_prairies_perm','part_prairies_temp','part_cultures'].map(i => a.run(`val('${i}', '${c}')`) || 0);
+    assert.ok(s.reduce((x, y) => x + y, 0) <= 100.01, `${c} : parts du RPG > 100 %`);
+  }
+  // séries : RPG depuis 2015, retournements depuis 2016, bio sans 2024, SAU aux deux recensements
+  assert.equal(a.json(`annees('surf_rpg_ha')`)[0], 2015);
+  assert.equal(a.json(`annees('prairies_retournees_ha')`)[0], 2016);
+  assert.ok(!a.json(`annees('part_bio')`).includes(2024), 'pas de campagne bio 2024');
+  assert.deepEqual(a.json(`annees('sau_exploitations_ha')`), [2010, 2020]);
+  for(const id of ['surf_rpg_ha','surf_bio_ha','prairies_retournees_ha','nb_exploitations'])
+    assert.ok(Math.abs(a.run(`val('${id}', NCPA)`) - a.run(`valeursCommunes('${id}').reduce((s, x) => s + x[1], 0)`)) < 1, `${id} : NCPA ≠ somme`);
+  // deux indicateurs de la p. 92 désormais suivis
+  const p92 = a.json(`D.p92.filter(p => p.ind.includes('prairies_retournees_ha') || p.ind.includes('prairies_artif_2020_2023_ha')).length`);
+  assert.equal(p92, 2);
+  a.run(`RENDU.commune('14117', {})`);
+  assert.match(a.node('fiche-contenu').innerHTML, /id="fiche-t-agriculture"[^]*Prairies permanentes/);
+});
+
 test('fiche commune : bandeau, distinctions, tableaux, navigation', () => {
   const a = app();
   a.run(`RENDU.commune('14117', {})`);

@@ -51,6 +51,9 @@ jobs:
           python scripts/14_dpe_ademe.py
           python scripts/15_parc_vehicules.py
           python scripts/16_aleas_georisques.py   # ≈ 20 Mo de couches WFS
+          python scripts/17_rpg.py                # après 06_ocsge.py
+          python scripts/18_agriculture_bio.py    # après 17_rpg.py
+          python scripts/19_recensement_agricole.py
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

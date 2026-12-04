@@ -40,9 +40,12 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Risques | parts du territoire exposées aux argiles (moyen ou fort) et dans l'enveloppe des inondations par débordement de cours d'eau | Géorisques, WFS (BRGM, DGPR) |
 | Habitat | logements, parts des résidences secondaires, des logements vacants, des résidences principales d'avant 1971 et chauffées au fioul (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
 | Habitat | DPE de logements depuis juillet 2021, part classée F ou G | ADEME, DPE logements existants |
+| Agriculture | surface déclarée à la PAC, parts de prairies permanentes, de prairies temporaires et de cultures (2015–2025) ; prairies permanentes mises en culture chaque année | IGN, registre parcellaire graphique (RPG) |
+| Agriculture | surface et part en agriculture biologique déclarées à la PAC (2019–2023, 2025) | Agence Bio, IGN (RPG) |
+| Agriculture | exploitations, SAU (2010, 2020), cheptel en UGB, emplois agricoles, par commune du siège | Agreste, recensement agricole 2020 |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
-| Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées et terres agricoles | IGN, OCS GE du Calvados |
+| Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées, prairies (croisement avec le RPG 2020) et terres agricoles | IGN, OCS GE du Calvados, RPG |
 | Mobilité | points et stations de recharge, puissance, points pour 1 000 habitants ; lieux et places de covoiturage | Base nationale des IRVE, BNLC (transport.data.gouv.fr) |
 | Mobilité | linéaire d'aménagements cyclables par type, pour 1 000 habitants | Geovelo, d'après OpenStreetMap |
 | Mobilité | domicile-travail : parts voiture, transports en commun, vélo, marche ; travail dans la commune ; ménages sans voiture (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
@@ -80,6 +83,13 @@ scripts/
   10_navettes_insee.py         déplacements domicile-travail (INSEE, Melodi)
   11_eau.py                    prélèvements, eau du robinet, sécheresse, baignade
   12_haies.py                  haies (Dispositif de suivi des bocages)
+  13_logements_insee.py        logements (INSEE, Melodi)
+  14_dpe_ademe.py              diagnostics de performance énergétique (ADEME)
+  15_parc_vehicules.py         parc de voitures particulières (SDES)
+  16_aleas_georisques.py       argiles, enveloppes des inondations (WFS Géorisques, BRGM)
+  17_rpg.py                    RPG : prairies, cultures, retournements, prairies artificialisées
+  18_agriculture_bio.py        surfaces en agriculture biologique (Agence Bio, RPG)
+  19_recensement_agricole.py   recensement agricole 2020 (Agreste, Géoclip)
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -107,6 +117,9 @@ python scripts/13_logements_insee.py
 python scripts/14_dpe_ademe.py
 python scripts/15_parc_vehicules.py
 python scripts/16_aleas_georisques.py   # ≈ 1 min, 20 Mo de couches WFS
+python scripts/17_rpg.py                # ≈ 1 min, 11 campagnes en WFS ; après 06_ocsge.py (différentiel)
+python scripts/18_agriculture_bio.py    # après 17_rpg.py ; 75 Mo de fichiers Agence Bio la première fois
+python scripts/19_recensement_agricole.py
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -188,6 +201,9 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Logements (recensement) | INSEE | Licence Ouverte 2.0 |
 | Diagnostics de performance énergétique | ADEME | Licence Ouverte 2.0 |
 | Parc de véhicules | SDES | Licence Ouverte 2.0 |
+| Registre parcellaire graphique | IGN, d'après l'ASP | Licence Ouverte 2.0 |
+| Parcelles en agriculture biologique | Agence Bio | Licence Ouverte 2.0 |
+| Recensement agricole | Agreste (ministère de l'Agriculture) | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 
