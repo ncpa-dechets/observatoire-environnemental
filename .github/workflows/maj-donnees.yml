@@ -29,7 +29,9 @@ jobs:
           cache-dependency-path: scripts/requirements.txt
 
       - name: Dépendances
-        run: pip install -r scripts/requirements.txt
+        run: |
+          pip install -r scripts/requirements.txt
+          command -v 7z || sudo apt-get install -y p7zip-full
 
       - name: Collecte
         run: |
@@ -38,6 +40,7 @@ jobs:
           python scripts/03_georisques.py
           python scripts/04_energie_ore.py
           python scripts/05_conso_espaces_cerema.py
+          python scripts/06_ocsge.py   # ≈ 280 Mo d'archives 7z
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

@@ -61,7 +61,7 @@ RENDU.synthese = function(){
   const parComp = {};
   IDS.forEach(i=>{ if(IND[i].comp) parComp[IND[i].comp] = (parComp[IND[i].comp] || 0) + 1 });
   const avecInd = D.actions.filter(a=>a.ind.some(i=>IND[i])).length;
-  const p92 = D.p92.filter(p=>p.ind && IND[p.ind]).length;
+  const p92 = D.p92.filter(p=>p.ind.some(i=>IND[i])).length;
   $('synthese-couverture').innerHTML = `
     <h3 style="margin-top:0">Thèmes du plan (${D.themes.filter(t=>t.v0).length} sur ${D.themes.length} amorcés)</h3>
     <div>${D.themes.map(t=>`<span class="puce-comp" style="${t.v0 ? '' : 'background:#fff;color:#8A8F88;border-style:dashed'}" title="${esc(t.contenu)}">${t.v0 ? '✓ ' : ''}${esc(t.l)}</span>`).join('')}</div>
@@ -69,6 +69,6 @@ RENDU.synthese = function(){
     <table><tbody>${D.composantes.map(c=>`<tr><td>${esc(c)}</td><td class="n">${parComp[c] ? parComp[c] + ' indicateur' + (parComp[c] > 1 ? 's' : '') : '<span class="muted">à venir</span>'}</td></tr>`).join('')}</tbody></table>
     <h3>Suivi du PCAET</h3>
     <p class="petit" style="margin:0">${avecInd} actions sur ${D.actions.length} ont déjà un indicateur dans l'observatoire ·
-      ${p92} indicateur sur ${D.p92.length} de la page 92 est approché (artificialisation, en attendant l'OCS GE).
+      ${p92} indicateur${p92 > 1 ? 's' : ''} sur ${D.p92.length} de la page 92 ${p92 > 1 ? 'sont suivis' : 'est suivi'}, dont certains approchés.
       <a href="#pcaet">Voir le suivi</a>.</p>`;
 };

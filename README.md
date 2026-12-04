@@ -32,6 +32,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
+| Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées et terres agricoles | IGN, OCS GE du Calvados |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -58,6 +59,7 @@ scripts/
   03_georisques.py             CatNat, risques, ICPE, CASIAS, radon
   04_energie_ore.py            consommations et production d'électricité
   05_conso_espaces_cerema.py   consommation d'ENAF
+  06_ocsge.py                  OCS GE : artificialisation, imperméabilisation (décret 2023-1096)
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -74,6 +76,7 @@ python scripts/02_zonages_inpn.py
 python scripts/03_georisques.py          # ≈ 2 min (38 communes × 5 appels)
 python scripts/04_energie_ore.py
 python scripts/05_conso_espaces_cerema.py   # télécharge 33 Mo la première fois
+python scripts/06_ocsge.py               # ≈ 280 Mo d'archives 7z la première fois, demande 7-Zip
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -140,6 +143,7 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Consommations d'électricité et de gaz | Agence ORE | Licence Ouverte 2.0 |
 | Registre des installations de production | ODRÉ | Licence Ouverte 2.0 |
 | Consommation d'espaces NAF | Cerema | Licence Ouverte 2.0 |
+| Occupation du sol à grande échelle (OCS GE) | IGN | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

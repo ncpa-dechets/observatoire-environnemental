@@ -43,7 +43,7 @@ RENDU.pcaet = function(){
 
   $('pcaet-p92').innerHTML = `<table><thead><tr><th>Indicateur</th><th>Source possible</th><th>Disponibilité</th><th>Dans l'observatoire</th></tr></thead><tbody>`
     + D.p92.map(p=>`<tr><td>${esc(p.l)}</td><td class="petit">${esc(p.src)}</td><td><span class="tag dispo-${p.dispo}">${p.dispo}</span> <span class="petit muted">${LIB_DISPO[p.dispo]}</span></td>
-      <td class="petit">${p.ind && IND[p.ind] ? lienIndicateur(p.ind) + '<br>' : ''}<span class="muted">${esc(p.rem)}</span></td></tr>`).join('')
+      <td class="petit">${p.ind.some(i=>IND[i]) ? p.ind.filter(i=>IND[i]).map(lienIndicateur).join('') + '<br>' : ''}<span class="muted">${esc(p.rem)}</span></td></tr>`).join('')
     + '</tbody></table>';
   document.querySelectorAll('#pcaet-p92 .lien-ind').forEach(el=>el.addEventListener('click', ()=>aller('indicateurs', '', {ind:el.dataset.ind})));
 };

@@ -72,7 +72,7 @@ def donnees() -> dict:
                      "phare": a.phare == "oui", "src": a.donnee_source, "dispo": a.dispo,
                      "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut}
                     for a in lire_csv(CONFIG / "pcaet_actions.csv").itertuples()],
-        "p92": [{"l": p.libelle, "src": p.source, "dispo": p.dispo, "ind": p.indicateur_lie, "rem": p.remarque}
+        "p92": [{"l": p.libelle, "src": p.source, "dispo": p.dispo, "ind": [i for i in p.indicateur_lie.split("|") if i], "rem": p.remarque}
                 for p in lire_csv(CONFIG / "pcaet_indicateurs_p92.csv").itertuples()],
         "sources": sources,
     }

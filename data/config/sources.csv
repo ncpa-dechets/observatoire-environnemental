@@ -6,3 +6,4 @@ georisques;BRGM, MTE, Géorisques;CatNat (GASPAR), risques recensés, installati
 ore;Agence ORE;Consommation annuelle d'électricité et de gaz par commune;API data-fair;https://opendata.agenceore.fr/;Licence Ouverte 2.0;annuel
 odre;ODRÉ (RTE, Enedis, Agence ORE);Registre national des installations de production et de stockage d'électricité (au 31/12/2025);API Opendatasoft;https://odre.opendatasoft.com/explore/dataset/registre-national-installation-production-stockage-electricite-agrege-311225/;Licence Ouverte 2.0;annuel
 cerema;Cerema;Consommation d'espaces naturels, agricoles et forestiers du 1er janvier 2011 au 1er janvier 2025;Fichier CSV (data.gouv.fr);https://www.data.gouv.fr/fr/datasets/6a01b9280dd2d45907e5fc61/;Licence Ouverte 2.0;annuel
+ocsge;IGN;OCS GE du Calvados, millésimes 2020 et 2023 et différentiel 2020–2023;Fichiers GeoPackage (Géoplateforme, téléchargement);https://geoservices.ign.fr/ocsge;Licence Ouverte 2.0;triennal

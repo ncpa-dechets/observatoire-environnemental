@@ -1,9 +1,9 @@
 libelle;source;dispo;indicateur_lie;remarque
-Surfaces totales artificialisées;OCS GE + consommation d'espaces (Cerema);O;part_conso_enaf;Approché par la consommation d'ENAF en attendant l'OCS GE
-Surfaces totales imperméabilisées;OCS GE;O;;Prévu à l'étape suivante (OCS GE)
-Surfaces de prairies artificialisées;OCS GE;O;;Prévu à l'étape suivante (OCS GE)
-Surfaces de terres agricoles artificialisées;OCS GE + fichiers fonciers;O;;Prévu à l'étape suivante (OCS GE)
-Prairies converties en terres agricoles;OCS GE (différentiel) + RPG;O;;Prévu à l'étape suivante (OCS GE, RPG)
+Surfaces totales artificialisées;OCS GE + consommation d'espaces (Cerema);O;surf_artif_ha|part_artif;OCS GE 2020 et 2023, la consommation d'ENAF (Cerema) donne le flux annuel
+Surfaces totales imperméabilisées;OCS GE;O;surf_impermeable_ha|part_impermeable;OCS GE 2020 et 2023
+Surfaces de prairies artificialisées;OCS GE;O;herbace_artif_2020_2023_ha;Approché : l'OCS GE ne sépare pas prairies et cultures (formations herbacées), croisement avec le RPG à faire
+Surfaces de terres agricoles artificialisées;OCS GE + fichiers fonciers;O;agri_artif_2020_2023_ha;Différentiel OCS GE 2020–2023, usage agricole en 2020
+Prairies converties en terres agricoles;OCS GE (différentiel) + RPG;O;;Demande le RPG : l'OCS GE classe prairies et cultures ensemble
 Évolution du linéaire de haies bocagères;BD Haie (IGN) + OCS GE;O;;Prévu en phase 2
 Installations solaires en secteur ABF;Registre des installations × périmètres des monuments historiques;P;;Le registre agrège les petites installations : croisement à l'adresse impossible
 Chaufferies bois par gamme de puissance;ORECAN;P;;Prévu en phase 2

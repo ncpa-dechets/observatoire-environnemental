@@ -18,7 +18,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Page HTML v0 : synthèse, carte, indicateurs filtrables par composante, fiche commune, suivi PCAET, sources
 - [x] GeoPackage local pour QGIS (`sorties/observatoire.gpkg`)
 - [x] Refonte cartographique : carte plein écran, aplats et cercles proportionnels superposables, découpages (Jenks, quantiles, seuils), tiroir d'analyse, graphiques de la synthèse, de la fiche et des indicateurs ; énergie par secteur et ENAF par destination
-- [ ] **Chantier 2** — OCS GE (Calvados, 2 millésimes + différentiel) : surfaces imperméabilisées, prairies et terres agricoles artificialisées (5 indicateurs de la p. 92)
+- [x] **Chantier 2** — OCS GE (Calvados, 2020, 2023 + différentiel) : surfaces artificialisées et imperméabilisées, formations herbacées et terres agricoles artificialisées (4 indicateurs de la p. 92)
+- [ ] OCS GE × RPG : séparer prairies et cultures (prairies artificialisées, prairies converties en terres agricoles)
 - [ ] Zones humides (DREAL Normandie)
 
 ## Phase 2 — Février–mars 2027 : élargissement
@@ -52,3 +53,6 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **Géorisques** : certaines chaînes arrivent en double encodage (« PrÃ©s ») : `reparer_texte()`.
 - **Registre ODRÉ** : le jeu est millésimé (`…-311225`) ; passer au suivant chaque année.
 - **Cerema** : l'URL du fichier change à chaque millésime (constante en tête de `05_conso_espaces_cerema.py`).
+- **OCS GE** : les noms de ressources portent le millésime et la date de livraison (`MILLESIMES`, `DIFF` en tête de
+  `06_ocsge.py`) ; le différentiel ne contient que les polygones qui ont changé. Prairies et cultures sont confondues
+  (CS2.2.1).
