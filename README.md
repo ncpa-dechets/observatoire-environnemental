@@ -21,7 +21,7 @@ Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000
 `#commune/14117`…). Les liens à deux emplacements (`aplats=…&cercles=…`) restent lus : le premier indicateur valide
 l'emporte.
 
-Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 1,6 Mo) : MapLibre, données et
+Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 2,2 Mo) : MapLibre, données et
 couches sont embarqués, seuls les fonds de carte demandent internet.
 
 ## Couverture de la v0
@@ -29,10 +29,12 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Thème | Indicateurs | Source |
 |---|---|---|
 | Biodiversité | parts du territoire en ZNIEFF I, ZNIEFF II, Natura 2000, protection forte ; nombre de sites | PatriNat / INPN, WFS Géoplateforme |
+| Biodiversité | zones humides inventoriées (part, surface, dont dégradées), milieux fortement prédisposés | DREAL Normandie |
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon | Géorisques, API v1 |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées et terres agricoles | IGN, OCS GE du Calvados |
+| Mobilité | points et stations de recharge, puissance, points pour 1 000 habitants ; lieux et places de covoiturage | Base nationale des IRVE, BNLC (transport.data.gouv.fr) |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -60,6 +62,8 @@ scripts/
   04_energie_ore.py            consommations et production d'électricité
   05_conso_espaces_cerema.py   consommation d'ENAF
   06_ocsge.py                  OCS GE : artificialisation, imperméabilisation (décret 2023-1096)
+  07_zones_humides.py          zones humides et milieux prédisposés (DREAL Normandie)
+  08_mobilite.py               bornes de recharge (IRVE), lieux de covoiturage (BNLC)
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -77,6 +81,8 @@ python scripts/03_georisques.py          # ≈ 2 min (38 communes × 5 appels)
 python scripts/04_energie_ore.py
 python scripts/05_conso_espaces_cerema.py   # télécharge 33 Mo la première fois
 python scripts/06_ocsge.py               # ≈ 280 Mo d'archives 7z la première fois, demande 7-Zip
+python scripts/07_zones_humides.py       # ≈ 160 Mo d'archives la première fois
+python scripts/08_mobilite.py            # ≈ 120 Mo (IRVE) à chaque fois
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -144,6 +150,8 @@ Les workflows sont prêts mais **manuels** tant que la publication n'est pas val
 | Registre des installations de production | ODRÉ | Licence Ouverte 2.0 |
 | Consommation d'espaces NAF | Cerema | Licence Ouverte 2.0 |
 | Occupation du sol à grande échelle (OCS GE) | IGN | Licence Ouverte 2.0 |
+| Zones humides, milieux prédisposés | DREAL Normandie | Licence Ouverte 2.0 |
+| Bornes de recharge (IRVE), lieux de covoiturage (BNLC) | Etalab, transport.data.gouv.fr | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

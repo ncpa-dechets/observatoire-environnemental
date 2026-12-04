@@ -20,14 +20,16 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Refonte cartographique : carte plein écran, aplats et cercles proportionnels superposables, découpages (Jenks, quantiles, seuils), tiroir d'analyse, graphiques de la synthèse, de la fiche et des indicateurs ; énergie par secteur et ENAF par destination
 - [x] **Chantier 2** — OCS GE (Calvados, 2020, 2023 + différentiel) : surfaces artificialisées et imperméabilisées, formations herbacées et terres agricoles artificialisées (4 indicateurs de la p. 92)
 - [ ] OCS GE × RPG : séparer prairies et cultures (prairies artificialisées, prairies converties en terres agricoles)
-- [ ] Zones humides (DREAL Normandie)
+- [x] Zones humides et milieux prédisposés (DREAL Normandie), couche sur la carte
 
 ## Phase 2 — Février–mars 2027 : élargissement
 
 - [ ] **Chantier 3** — Eau : Hub'Eau (qualité, eau potable, prélèvements BNPE), eaux de baignade, VigiEau
 - [ ] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [ ] Climat : DRIAS / TRACC ; air : Atmo Normandie, ORECAN
-- [ ] Haies (BD Haie), mobilité (IRVE, covoiturage, aménagements cyclables), RGE (HAB3.2)
+- [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
+- [ ] Mobilité, suite : aménagements cyclables (MOB2.1–2.2), domicile-travail INSEE (MOB1.3), GTFS (MOB4.3) ; stations IRVE en couche de points
+- [ ] Haies (BD Haie), RGE (HAB3.2)
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
@@ -56,3 +58,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **OCS GE** : les noms de ressources portent le millésime et la date de livraison (`MILLESIMES`, `DIFF` en tête de
   `06_ocsge.py`) ; le différentiel ne contient que les polygones qui ont changé. Prairies et cultures sont confondues
   (CS2.2.1).
+- **Zones humides DREAL** : le WFS geo-ide ne sert que du GML, on passe par l'archive Atom. Les codes `dn` des milieux
+  prédisposés ne sont pas documentés dans le fichier : lecture d'après la notice et le recoupement avec l'inventaire
+  (en-tête de `07_zones_humides.py`).
+- **IRVE** : un même point de charge figure dans plusieurs jeux sources (dédoublonnage sur `id_pdc_itinerance`) ;
+  le code INSEE déclaré est faux une fois sur cinq, on rattache par les coordonnées. Pas de série temporelle fiable.

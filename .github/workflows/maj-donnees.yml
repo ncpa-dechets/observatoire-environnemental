@@ -41,6 +41,8 @@ jobs:
           python scripts/04_energie_ore.py
           python scripts/05_conso_espaces_cerema.py
           python scripts/06_ocsge.py   # ≈ 280 Mo d'archives 7z
+          python scripts/07_zones_humides.py
+          python scripts/08_mobilite.py   # ≈ 120 Mo (IRVE)
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

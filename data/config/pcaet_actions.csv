@@ -5,10 +5,10 @@ HAB2.1;1;Habitat et rénovation;OPAH;oui;ANAH, opérateur;D;;à renseigner
 HAB2.2;1;Habitat et rénovation;Bailleurs sociaux;non;RPLS (SDES) + DPE;P;;à renseigner
 HAB3.2;1;Habitat et rénovation;Formation des artisans, RGE;non;Annuaire RGE (ADEME);O;;à renseigner
 MOB1.3;2;Mobilité;Diagnostic des déplacements;non;INSEE domicile-travail;O;;à renseigner
-MOB1.4;2;Mobilité;Aires de covoiturage;non;Base nationale des lieux de covoiturage;O;;à renseigner
+MOB1.4;2;Mobilité;Aires de covoiturage;non;Base nationale des lieux de covoiturage;O;nb_lieux_covoiturage|places_covoiturage;à renseigner
 MOB2.1;2;Mobilité;Schéma des voies douces;oui;Base nationale des aménagements cyclables + schéma NCPA;P;;à renseigner
 MOB2.2;2;Mobilité;Pistes et stationnements vélo;non;Aménagements cyclables, OpenStreetMap;P;;à renseigner
-MOB3.1;2;Mobilité;Bornes de recharge;non;Bornes IRVE (data.gouv);O;;à renseigner
+MOB3.1;2;Mobilité;Bornes de recharge;non;Bornes IRVE (data.gouv);O;nb_pdc_irve|pdc_irve_1000hab;à renseigner
 MOB4.1;2;Mobilité;Pôle multimodal Dives-Cabourg;oui;GTFS + fréquentation gares;P;;à renseigner
 MOB4.3;2;Mobilité;Desserte train et bus;non;GTFS Région;O;;à renseigner
 TPUB1.1;3;Services publics;Efficacité énergétique des bâtiments publics;oui;SDEC ENERGIE (diagnostic intercommunal);D;;à renseigner

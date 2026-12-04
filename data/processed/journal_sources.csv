@@ -1,9 +1,12 @@
 code_source;date_collecte;millesime;nb_lignes;url;remarque
+bnlc;2026-12-04;base au 2026-12-04;78;https://www.data.gouv.fr/fr/datasets/r/4fd78dee-e122-4c0d-8bf6-ff55d79f3af1;3 lieux dans NCPA
 cerema;2026-12-03;flux 2011–2024 (au 1er janvier 2025);3510;https://static.data.gouv.fr/resources/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025/20260724-142909/conso-com.csv;
+dreal_zh;2026-12-04;inventaire au 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
 geoapi;2026-12-03;2023;39;https://geo.api.gouv.fr/communes;
 georisques;2026-12-03;situation au 2026-12-03;234;https://georisques.gouv.fr/api/v1;27 ICPE localisées
 ign;2026-12-03;2025;39;data/sources/communes.geojson;
 inpn;2026-12-03;situation au 2026-12-03;234;https://data.geopf.fr/wfs/ows;32 sites découpés sur NCPA + 1 km
+irve;2026-12-04;consolidation au 2026-12-04;156;https://www.data.gouv.fr/fr/datasets/r/eb76d20a-8501-400e-b336-d85724de5435;133 points de charge, 62 stations dans NCPA
 ocsge;2026-12-04;Calvados, millésimes 2020 et 2023, différentiel 2020–2023;468;https://data.geopf.fr/telechargement/resource/OCSGE;
 odre;2026-12-03;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
 ore;2026-12-03;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;

@@ -21,8 +21,8 @@ const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
 const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
 const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
-const COULEURS_COUCHES = {znieff1:'#257de0', znieff2:'#6a4ce2', natura2000:'#00b894', protection_forte:'#f47230', icpe:'#B91E27'};
-const LIB_COUCHES = {znieff1:'ZNIEFF de type I', znieff2:'ZNIEFF de type II', natura2000:'Natura 2000 (ZSC, ZPS)',
+const COULEURS_COUCHES = {zones_humides:'#1aa6b7', znieff1:'#257de0', znieff2:'#6a4ce2', natura2000:'#00b894', protection_forte:'#f47230', icpe:'#B91E27'};
+const LIB_COUCHES = {zones_humides:'Zones humides (DREAL)', znieff1:'ZNIEFF de type I', znieff2:'ZNIEFF de type II', natura2000:'Natura 2000 (ZSC, ZPS)',
   protection_forte:'Protection forte ou foncière', icpe:'Installations classées (ICPE)'};
 const LIB_DISPO = {O:'Données ouvertes', P:'En partie ouvertes', D:'À demander à un partenaire', I:'Données NCPA'};
 
@@ -74,7 +74,7 @@ function fmtU(ind, v){
   return (s === '—' || !u) ? s : s + ' ' + u;
 }
 const EXPLICATION_STATUT = {
-  'partiel': "Une partie des consommations est couverte par le secret statistique : la valeur est incomplète.",
+  'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",
   'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes."
 };
 function badgeStatut(s){

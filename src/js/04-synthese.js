@@ -3,10 +3,11 @@
    ========================================================================== */
 const CHIFFRES_CLES = [
   ['socle', ['population','superficie_ha']],
-  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte']],
-  ['sols', ['conso_enaf_2011_2020_ha','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref','part_conso_enaf']],
+  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides']],
+  ['sols', ['part_artif','part_impermeable','conso_enaf_2011_2020_ha','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref','part_conso_enaf']],
   ['risques', ['nb_catnat','nb_catnat_inondation','nb_icpe','nb_casias']],
   ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr']],
+  ['mobilite', ['nb_pdc_irve','pdc_irve_1000hab','nb_lieux_covoiturage']],
 ];
 
 function tuile(ind){

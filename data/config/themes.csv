@@ -7,7 +7,7 @@ risques;Risques naturels et technologiques;CatNat, risques recensés, installati
 climat;Climat et adaptation;Projections DRIAS, observations Météo-France;Climat;non
 air;Qualité de l'air;Indice ATMO, inventaire des émissions;Air|Santé|Climat;non
 energie;Énergie et gaz à effet de serre;Consommations d'électricité et de gaz, production renouvelable;Climat|Air;oui
-mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;non
+mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;oui
 dechets;Déchets et économie circulaire;Tonnages, points d'apport volontaire, SINOE;Sols|Climat|Santé;non
 agriculture;Agriculture et sols;RPG, agriculture biologique, picanes;Sols|Biodiversité|Eaux;non
 nuisances;Nuisances et cadre de vie;Bruit;Bruit|Santé;non

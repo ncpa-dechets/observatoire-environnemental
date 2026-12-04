@@ -8134,3 +8134,393 @@ code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unit
 14724;Varaville;Occupation du sol et artificialisation;Sols;;agri_artif_2020_2023_ha;2023;5.003;ha;;IGN;2026-12-04
 14743;Victot-en-Auge;Occupation du sol et artificialisation;Sols;;agri_artif_2020_2023_ha;2023;2.034;ha;;IGN;2026-12-04
 200065563;NCPA;Occupation du sol et artificialisation;Sols;;agri_artif_2020_2023_ha;2023;49.774;ha;;IGN;2026-12-04
+14009;Amfreville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;19.032;%;;DREAL Normandie;2026-12-04
+14012;Angerville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;11.927;%;;DREAL Normandie;2026-12-04
+14024;Auberville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;0.601;%;;DREAL Normandie;2026-12-04
+14045;Basseneville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;40.81;%;;DREAL Normandie;2026-12-04
+14046;Bavent;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;28.552;%;;DREAL Normandie;2026-12-04
+14070;Beuvron-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;18.334;%;;DREAL Normandie;2026-12-04
+14106;Bréville-les-Monts;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;0.711;%;;DREAL Normandie;2026-12-04
+14110;Brucourt;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;62.444;%;;DREAL Normandie;2026-12-04
+14117;Cabourg;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;42.677;%;;DREAL Normandie;2026-12-04
+14198;Cresseveuille;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;5.104;%;;DREAL Normandie;2026-12-04
+14203;Cricqueville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;35.473;%;;DREAL Normandie;2026-12-04
+14225;Dives-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;5.493;%;;DREAL Normandie;2026-12-04
+14227;Douville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;2.349;%;;DREAL Normandie;2026-12-04
+14229;Dozulé;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;7.051;%;;DREAL Normandie;2026-12-04
+14231;Beaufour-Druval;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;2.044;%;;DREAL Normandie;2026-12-04
+14246;Escoville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;0.146;%;;DREAL Normandie;2026-12-04
+14305;Gonneville-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;3.27;%;;DREAL Normandie;2026-12-04
+14306;Gonneville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;24.102;%;;DREAL Normandie;2026-12-04
+14308;Goustranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;54.58;%;;DREAL Normandie;2026-12-04
+14316;Grangues;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;3.236;%;;DREAL Normandie;2026-12-04
+14328;Hérouvillette;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;0.189;%;;DREAL Normandie;2026-12-04
+14329;Heuland;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;4.567;%;;DREAL Normandie;2026-12-04
+14335;Hotot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;41.115;%;;DREAL Normandie;2026-12-04
+14338;Houlgate;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;0.895;%;;DREAL Normandie;2026-12-04
+14409;Merville-Franceville-Plage;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;25.944;%;;DREAL Normandie;2026-12-04
+14494;Périers-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;28.32;%;;DREAL Normandie;2026-12-04
+14499;Petiville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;41.5;%;;DREAL Normandie;2026-12-04
+14524;Putot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;26.833;%;;DREAL Normandie;2026-12-04
+14530;Ranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;7.233;%;;DREAL Normandie;2026-12-04
+14550;Rumesnil;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;8.316;%;;DREAL Normandie;2026-12-04
+14598;Saint-Jouin;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;9.826;%;;DREAL Normandie;2026-12-04
+14606;Saint-Léger-Dubosq;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;7.114;%;;DREAL Normandie;2026-12-04
+14657;Saint-Samson;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;46.671;%;;DREAL Normandie;2026-12-04
+14660;Saint-Vaast-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;1.562;%;;DREAL Normandie;2026-12-04
+14665;Sallenelles;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;22.066;%;;DREAL Normandie;2026-12-04
+14698;Touffréville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;1.623;%;;DREAL Normandie;2026-12-04
+14724;Varaville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;72.921;%;;DREAL Normandie;2026-12-04
+14743;Victot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;27.939;%;;DREAL Normandie;2026-12-04
+200065563;NCPA;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_zones_humides;2026;24.473;%;;DREAL Normandie;2026-12-04
+14009;Amfreville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;113.9;ha;;DREAL Normandie;2026-12-04
+14012;Angerville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;47.11;ha;;DREAL Normandie;2026-12-04
+14024;Auberville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;1.6;ha;;DREAL Normandie;2026-12-04
+14045;Basseneville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;437.97;ha;;DREAL Normandie;2026-12-04
+14046;Bavent;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;530.43;ha;;DREAL Normandie;2026-12-04
+14070;Beuvron-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;179.05;ha;;DREAL Normandie;2026-12-04
+14106;Bréville-les-Monts;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;3.43;ha;;DREAL Normandie;2026-12-04
+14110;Brucourt;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;414.76;ha;;DREAL Normandie;2026-12-04
+14117;Cabourg;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;230.02;ha;;DREAL Normandie;2026-12-04
+14198;Cresseveuille;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;28.61;ha;;DREAL Normandie;2026-12-04
+14203;Cricqueville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;243.52;ha;;DREAL Normandie;2026-12-04
+14225;Dives-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;34.7;ha;;DREAL Normandie;2026-12-04
+14227;Douville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;14.58;ha;;DREAL Normandie;2026-12-04
+14229;Dozulé;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;36.97;ha;;DREAL Normandie;2026-12-04
+14231;Beaufour-Druval;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;23.26;ha;;DREAL Normandie;2026-12-04
+14246;Escoville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;0.76;ha;;DREAL Normandie;2026-12-04
+14305;Gonneville-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;43.87;ha;;DREAL Normandie;2026-12-04
+14306;Gonneville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;105.92;ha;;DREAL Normandie;2026-12-04
+14308;Goustranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;570.84;ha;;DREAL Normandie;2026-12-04
+14316;Grangues;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;21.7;ha;;DREAL Normandie;2026-12-04
+14328;Hérouvillette;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;0.75;ha;;DREAL Normandie;2026-12-04
+14329;Heuland;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;13.81;ha;;DREAL Normandie;2026-12-04
+14335;Hotot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;1003.66;ha;;DREAL Normandie;2026-12-04
+14338;Houlgate;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;4.23;ha;;DREAL Normandie;2026-12-04
+14409;Merville-Franceville-Plage;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;278.44;ha;;DREAL Normandie;2026-12-04
+14494;Périers-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;143.19;ha;;DREAL Normandie;2026-12-04
+14499;Petiville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;121.15;ha;;DREAL Normandie;2026-12-04
+14524;Putot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;176.33;ha;;DREAL Normandie;2026-12-04
+14530;Ranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;61.03;ha;;DREAL Normandie;2026-12-04
+14550;Rumesnil;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;44.93;ha;;DREAL Normandie;2026-12-04
+14598;Saint-Jouin;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;50.31;ha;;DREAL Normandie;2026-12-04
+14606;Saint-Léger-Dubosq;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;29.07;ha;;DREAL Normandie;2026-12-04
+14657;Saint-Samson;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;170.91;ha;;DREAL Normandie;2026-12-04
+14660;Saint-Vaast-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;4.69;ha;;DREAL Normandie;2026-12-04
+14665;Sallenelles;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;29.49;ha;;DREAL Normandie;2026-12-04
+14698;Touffréville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;9.4;ha;;DREAL Normandie;2026-12-04
+14724;Varaville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;1217.78;ha;;DREAL Normandie;2026-12-04
+14743;Victot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;402.03;ha;;DREAL Normandie;2026-12-04
+200065563;NCPA;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zones_humides_ha;2026;6844.18;ha;;DREAL Normandie;2026-12-04
+14009;Amfreville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;14.315;ha;;DREAL Normandie;2026-12-04
+14012;Angerville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;1.475;ha;;DREAL Normandie;2026-12-04
+14024;Auberville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.013;ha;;DREAL Normandie;2026-12-04
+14045;Basseneville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.034;ha;;DREAL Normandie;2026-12-04
+14046;Bavent;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;15.531;ha;;DREAL Normandie;2026-12-04
+14070;Beuvron-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14106;Bréville-les-Monts;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.018;ha;;DREAL Normandie;2026-12-04
+14110;Brucourt;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;6.09;ha;;DREAL Normandie;2026-12-04
+14117;Cabourg;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;135.976;ha;;DREAL Normandie;2026-12-04
+14198;Cresseveuille;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14203;Cricqueville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;13.643;ha;;DREAL Normandie;2026-12-04
+14225;Dives-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;26.912;ha;;DREAL Normandie;2026-12-04
+14227;Douville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14229;Dozulé;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;1.189;ha;;DREAL Normandie;2026-12-04
+14231;Beaufour-Druval;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14246;Escoville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14305;Gonneville-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.026;ha;;DREAL Normandie;2026-12-04
+14306;Gonneville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;1.392;ha;;DREAL Normandie;2026-12-04
+14308;Goustranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;1.626;ha;;DREAL Normandie;2026-12-04
+14316;Grangues;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14328;Hérouvillette;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14329;Heuland;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14335;Hotot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14338;Houlgate;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.234;ha;;DREAL Normandie;2026-12-04
+14409;Merville-Franceville-Plage;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;34.935;ha;;DREAL Normandie;2026-12-04
+14494;Périers-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;27.988;ha;;DREAL Normandie;2026-12-04
+14499;Petiville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;7.438;ha;;DREAL Normandie;2026-12-04
+14524;Putot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.296;ha;;DREAL Normandie;2026-12-04
+14530;Ranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;19.929;ha;;DREAL Normandie;2026-12-04
+14550;Rumesnil;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14598;Saint-Jouin;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14606;Saint-Léger-Dubosq;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14657;Saint-Samson;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0.037;ha;;DREAL Normandie;2026-12-04
+14660;Saint-Vaast-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14665;Sallenelles;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14698;Touffréville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+14724;Varaville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;103.273;ha;;DREAL Normandie;2026-12-04
+14743;Victot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;0;ha;;DREAL Normandie;2026-12-04
+200065563;NCPA;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;surf_zh_degradees_ha;2026;412.37;ha;;DREAL Normandie;2026-12-04
+14009;Amfreville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;32.975;%;;DREAL Normandie;2026-12-04
+14012;Angerville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;52.744;%;;DREAL Normandie;2026-12-04
+14024;Auberville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;24.448;%;;DREAL Normandie;2026-12-04
+14045;Basseneville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;63.56;%;;DREAL Normandie;2026-12-04
+14046;Bavent;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;42.224;%;;DREAL Normandie;2026-12-04
+14070;Beuvron-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;60.856;%;;DREAL Normandie;2026-12-04
+14106;Bréville-les-Monts;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;37.442;%;;DREAL Normandie;2026-12-04
+14110;Brucourt;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;79.328;%;;DREAL Normandie;2026-12-04
+14117;Cabourg;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;32.889;%;;DREAL Normandie;2026-12-04
+14198;Cresseveuille;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;34.602;%;;DREAL Normandie;2026-12-04
+14203;Cricqueville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;57.051;%;;DREAL Normandie;2026-12-04
+14225;Dives-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;36.437;%;;DREAL Normandie;2026-12-04
+14227;Douville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;10.879;%;;DREAL Normandie;2026-12-04
+14229;Dozulé;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;38.124;%;;DREAL Normandie;2026-12-04
+14231;Beaufour-Druval;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;21.126;%;;DREAL Normandie;2026-12-04
+14246;Escoville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;25.44;%;;DREAL Normandie;2026-12-04
+14305;Gonneville-sur-Mer;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;15.018;%;;DREAL Normandie;2026-12-04
+14306;Gonneville-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;35.992;%;;DREAL Normandie;2026-12-04
+14308;Goustranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;78.227;%;;DREAL Normandie;2026-12-04
+14316;Grangues;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;12.144;%;;DREAL Normandie;2026-12-04
+14328;Hérouvillette;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;11.422;%;;DREAL Normandie;2026-12-04
+14329;Heuland;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;19.895;%;;DREAL Normandie;2026-12-04
+14335;Hotot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;72.737;%;;DREAL Normandie;2026-12-04
+14338;Houlgate;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;25.2;%;;DREAL Normandie;2026-12-04
+14409;Merville-Franceville-Plage;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;34.897;%;;DREAL Normandie;2026-12-04
+14494;Périers-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;40.781;%;;DREAL Normandie;2026-12-04
+14499;Petiville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;46.721;%;;DREAL Normandie;2026-12-04
+14524;Putot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;67.691;%;;DREAL Normandie;2026-12-04
+14530;Ranville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;19.249;%;;DREAL Normandie;2026-12-04
+14550;Rumesnil;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;64.498;%;;DREAL Normandie;2026-12-04
+14598;Saint-Jouin;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;27.952;%;;DREAL Normandie;2026-12-04
+14606;Saint-Léger-Dubosq;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;37.017;%;;DREAL Normandie;2026-12-04
+14657;Saint-Samson;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;65.968;%;;DREAL Normandie;2026-12-04
+14660;Saint-Vaast-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;7.124;%;;DREAL Normandie;2026-12-04
+14665;Sallenelles;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;36.641;%;;DREAL Normandie;2026-12-04
+14698;Touffréville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;30.679;%;;DREAL Normandie;2026-12-04
+14724;Varaville;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;81.233;%;;DREAL Normandie;2026-12-04
+14743;Victot-en-Auge;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;71.173;%;;DREAL Normandie;2026-12-04
+200065563;NCPA;Biodiversité et milieux naturels;Biodiversité;ADAP4.3;part_mppzh_fort;2026;46.375;%;;DREAL Normandie;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;4;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;4;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;67;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;23;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;4;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;16;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;4;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;3;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB3.1;nb_pdc_irve;2026;133;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;1;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;1;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;29;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;10;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;1;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;9;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;2;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;1;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;0;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB3.1;nb_stations_irve;2026;62;nb;;Etalab, transport.data.gouv.fr;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;44;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;58.8;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;44;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;96;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;1488.16;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;773;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;88;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;52;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;686;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;88;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;66;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;52;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;0;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB3.1;puissance_irve_kw;2026;3535.96;kW;;Etalab, transport.data.gouv.fr;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.4347;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;6.5681;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.061;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;19.7044;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;17.9866;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;4.4904;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.7825;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.4771;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;8.7241;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.7929;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.4465;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;1.9569;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;0;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB3.1;pdc_irve_1000hab;2026;4.1587;pour 1 000 hab;;Etalab, transport.data.gouv.fr;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;1;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;2;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB1.4;nb_lieux_covoiturage;2026;3;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14009;Amfreville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14012;Angerville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14024;Auberville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14045;Basseneville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14046;Bavent;Mobilité;Climat;MOB1.4;places_covoiturage;2026;3;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14070;Beuvron-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14106;Bréville-les-Monts;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14110;Brucourt;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14117;Cabourg;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14198;Cresseveuille;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14203;Cricqueville-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;8;nb;partiel;Point d'accès national transport.data.gouv.fr;2026-12-04
+14225;Dives-sur-Mer;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14227;Douville-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14229;Dozulé;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14231;Beaufour-Druval;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14246;Escoville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14305;Gonneville-sur-Mer;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14306;Gonneville-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14308;Goustranville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14316;Grangues;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14328;Hérouvillette;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14329;Heuland;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14335;Hotot-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14338;Houlgate;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14409;Merville-Franceville-Plage;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14494;Périers-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14499;Petiville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14524;Putot-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14530;Ranville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14550;Rumesnil;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14598;Saint-Jouin;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14606;Saint-Léger-Dubosq;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14657;Saint-Samson;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14660;Saint-Vaast-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14665;Sallenelles;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14698;Touffréville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14724;Varaville;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+14743;Victot-en-Auge;Mobilité;Climat;MOB1.4;places_covoiturage;2026;0;nb;;Point d'accès national transport.data.gouv.fr;2026-12-04
+200065563;NCPA;Mobilité;Climat;MOB1.4;places_covoiturage;2026;11;nb;partiel;Point d'accès national transport.data.gouv.fr;2026-12-04
