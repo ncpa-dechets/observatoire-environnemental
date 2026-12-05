@@ -203,6 +203,9 @@ i.zero{background:#FBFAF7}
 .maplibregl-popup-content{font-family:inherit;font-size:13px;border-radius:8px;padding:10px 12px;max-width:280px}
 .lecture{font-size:12.5px;color:var(--ardoise);background:var(--sable);border-left:3px solid var(--vert);padding:7px 10px;border-radius:4px}
 .legende{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:12.5px;color:var(--ardoise);margin-top:8px}
+.profil-svg{display:block;width:100%;height:auto;font-family:inherit}
+.profil-legende{font-size:11.5px;gap:4px 16px}
+.profil-legende span{display:inline-flex;align-items:center}
 .legende i{display:inline-block;width:22px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.06)}
 @media (max-width:1000px){
   .carte-panneau{width:min(290px, calc(100% - 24px))}
@@ -475,8 +478,9 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <div class="carte-bloc" id="fiche-distinct"></div>
       <div class="carte-bloc" id="fiche-b-profil">
         <h2>Profil parmi les 38 communes</h2>
-        <p class="petit muted" style="margin:-4px 0 8px">Une ligne par indicateur relatif, dernière année : chaque point est une
-          commune, de la plus faible valeur (à gauche) à la plus forte (à droite). Cliquer une ligne pour la voir sur la carte.</p>
+        <p class="petit muted" style="margin:-4px 0 8px">Une ligne par indicateur relatif, dernière année, regroupées par thème : chaque trait est une
+          commune, de la plus faible valeur (à gauche) à la plus forte (à droite), la bande claire réunit la moitié centrale
+          des communes. Cliquer une ligne pour la voir sur la carte.</p>
         <div class="graph" id="fiche-profil"></div>
       </div>
       <div class="carte-bloc" id="fiche-b-energie"><h2>Électricité et gaz par secteur</h2><div class="graph" id="fiche-energie"></div></div>

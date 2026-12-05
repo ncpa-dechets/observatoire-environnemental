@@ -144,37 +144,72 @@ function barres100(conteneur, items){
   }).join('') + '<p class="petit muted" style="margin:6px 0 0">Part du territoire de NCPA, dernière année (barre pleine = 100 %).</p>';
 }
 
-/* profil d'une commune : une ligne par indicateur, la commune dans le nuage des autres, NCPA en trait */
-/* opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) */
+/* profil d'une commune : une ligne par indicateur relatif, regroupées par thème.
+   Sur chaque ligne : les autres communes en fins traits (tapis), l'écart interquartile en bande claire,
+   NCPA en trait sombre, la commune en point rouge cerclé de blanc ; valeur de la commune à droite.
+   opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) */
 function profil(conteneur, code, ids, opts = {}){
-  const W = 640, G = 170, Dr = 80, L = W - G - Dr, pasY = 30;
-  let svg = `<svg viewBox="0 0 ${W} ${ids.length * pasY + 10}" role="img" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes">`;
-  ids.forEach((ind, i)=>{
-    const a = derniere(ind), cv = valeursCommunes(ind, a).filter(x=>x[1] != null), vs = cv.map(x=>x[1]).sort((p, q)=>p - q);
-    const yy = 16 + i * pasY;
-    const lib = `<text x="0" y="${yy + 4}" font-size="12" fill="#1B211F">${esc(IND[ind].c)}</text>`;
-    svg += (opts.lien ? `<a href="${esc(opts.lien(ind))}" class="profil-lien"><title>${esc(IND[ind].l)} : voir sur la carte</title>`
-      + `<rect x="0" y="${yy - pasY / 2}" width="${W}" height="${pasY}" fill="transparent"/>${lib}</a>` : lib) + `<line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
-    if(!vs.length) return;
-    const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
-    /* bord droit plafonné à Q3 + 3 × écart interquartile ; sans dispersion sous ce plafond (communes presque
-       toutes à 0), on revient au maximum pour ne pas poser la valeur commune au milieu de l'axe */
-    const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0];
-    let hi = Math.max(...vs.filter(v=>v <= lim), lo);
-    if(hi <= lo) hi = vs[vs.length - 1];
-    const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : 0) * L;
-    const marque = (v, couleur, r, titre)=>v > hi
-      ? `<polygon points="${G + L},${yy - r} ${G + L + r * 1.6},${yy} ${G + L},${yy + r}" fill="${couleur}"><title>${titre}</title></polygon>`
-      : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="${r}" fill="${couleur}"${r < 6 ? ' fill-opacity=".55"' : ' stroke="#fff" stroke-width="1.5"'}><title>${titre}</title></circle>`;
-    cv.forEach(([c, v])=>{ if(c !== code) svg += marque(v, '#9FB27F', 4, `${esc(D.communes[c])} : ${fmtU(ind, v)}`) });
-    const n = val(ind, NCPA, a);
-    if(n != null) svg += `<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${yy - 9}" y2="${yy + 9}" stroke="#1B211F" stroke-width="2"><title>NCPA : ${fmtU(ind, n)}</title></line>`;
-    const v = val(ind, code, a);
-    if(v != null) svg += marque(v, '#B91E27', 6, `${esc(D.communes[code])} : ${fmtU(ind, v)}`);
-    svg += `<text x="${G + L + 14}" y="${yy + 4}" font-size="12" fill="#1B211F" font-weight="600">${fmtU(ind, v)}</text>`;
+  ids = ids.filter(communal);          /* climat, air… : valeur de NCPA seulement, rien à situer */
+  const W = 640, G = 170, Dr = 92, L = W - G - Dr, pasY = 25, pasT = 24, haut = 18;
+  /* un groupe par thème, dans l'ordre de première apparition (un thème n'est jamais coupé en deux) */
+  const groupes = [];
+  ids.forEach(ind=>{
+    const t = IND[ind].t, g = groupes.find(x=>x.t === t);
+    if(g) g.ids.push(ind); else groupes.push({t, ids: [ind]});
   });
-  conteneur.innerHTML = svg + `</svg><div class="legende"><span><b style="color:#B91E27">●</b> ${esc(D_NOM(code))}</span><span><span style="color:#9FB27F">●</span> les autres communes</span>
-    <span><b style="color:#1B211F">|</b> NCPA</span><span>▸ valeur hors échelle, au-delà du bord</span></div>`;
+  const H = haut + groupes.length * pasT + ids.length * pasY + 4;
+  let y = haut, corps = '';
+  /* repère d'axe commun, discret */
+  corps += `<text x="${G}" y="10" font-size="10" fill="#8C877E">valeur la plus faible</text>`
+    + `<text x="${G + L}" y="10" font-size="10" fill="#8C877E" text-anchor="end">la plus forte</text>`;
+  groupes.forEach(({t, ids: gi})=>{
+    corps += `<text x="0" y="${y + 15}" font-size="10" font-weight="700" letter-spacing=".08em" fill="#5F6B6D">${esc((THEME[t]?.l || t).toUpperCase())}</text>`
+      + `<line x1="0" x2="${W}" y1="${y + 20.5}" y2="${y + 20.5}" stroke="#E2DED5"/>`;
+    y += pasT;
+    gi.forEach(ind=>{
+      const yy = y + pasY / 2;
+      y += pasY;
+      const a = derniere(ind), cv = valeursCommunes(ind, a).filter(x=>x[1] != null), vs = cv.map(x=>x[1]).sort((p, q)=>p - q);
+      const lib = `<text x="0" y="${yy + 4}" font-size="11.5" fill="#1B211F">${esc(IND[ind].c)}</text>`;
+      corps += (opts.lien ? `<a href="${esc(opts.lien(ind))}" class="profil-lien"><title>${esc(IND[ind].l)} : voir sur la carte</title>`
+        + `<rect x="0" y="${yy - pasY / 2}" width="${W}" height="${pasY}" fill="transparent"/>${lib}</a>` : lib)
+        + `<line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
+      if(!vs.length) return;
+      const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
+      /* bord droit plafonné à Q3 + 3 × écart interquartile ; sans dispersion sous ce plafond (communes presque
+         toutes à 0), on revient au maximum pour ne pas poser la valeur commune au milieu de l'axe */
+      const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0];
+      let hi = Math.max(...vs.filter(v=>v <= lim), lo);
+      if(hi <= lo) hi = vs[vs.length - 1];
+      const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : 0) * L;
+      /* écart interquartile : la moitié centrale des communes */
+      const [x1, x3] = [X(q(.25)), X(q(.75))];
+      corps += `<rect x="${x1.toFixed(1)}" y="${yy - 4}" width="${Math.max(2, x3 - x1).toFixed(1)}" height="8" rx="4" fill="#E4E7DA"><title>La moitié des communes : ${fmtU(ind, q(.25))} à ${fmtU(ind, q(.75))}</title></rect>`;
+      cv.forEach(([c, v])=>{
+        if(c === code) return;
+        const titre = `<title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title>`;
+        corps += v > hi
+          ? `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2">${titre}</path>`
+          : `<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${yy - 5}" y2="${yy + 5}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2">${titre}</line>`;
+      });
+      const n = val(ind, NCPA, a);
+      if(n != null) corps += `<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${yy - 8}" y2="${yy + 8}" stroke="#1B211F" stroke-width="1.5" stroke-linecap="round"><title>NCPA : ${fmtU(ind, n)}</title></line>`;
+      const v = val(ind, code, a);
+      const titreV = `<title>${esc(D.communes[code])} : ${fmtU(ind, v)}</title>`;
+      if(v != null) corps += v > hi
+        ? `<polygon points="${G + L - 1},${yy - 5} ${G + L + 7},${yy} ${G + L - 1},${yy + 5}" fill="#B91E27" stroke="#fff" stroke-width="1.5">${titreV}</polygon>`
+        : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="4.5" fill="#B91E27" stroke="#fff" stroke-width="2">${titreV}</circle>`;
+      corps += `<text x="${W}" y="${yy + 4}" font-size="11.5" fill="#1B211F" font-weight="600" text-anchor="end">${fmtU(ind, v)}</text>`;
+    });
+  });
+  const pastille = (style)=>`<i style="${style}"></i>`;
+  conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
+    + `<div class="legende profil-legende">`
+    + `<span>${pastille('width:9px;height:9px;border-radius:50%;background:var(--rouge);border:0')}${esc(D_NOM(code))}</span>`
+    + `<span>${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0;margin-right:3px')}${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0')}les autres communes</span>`
+    + `<span>${pastille('width:22px;height:8px;border-radius:4px;background:#E4E7DA;border:0')}la moitié des communes</span>`
+    + `<span>${pastille('width:2px;height:14px;border-radius:1px;background:#1B211F;border:0')}NCPA</span>`
+    + `<span>▸ au-delà du bord droit (valeur exceptionnelle)</span></div>`;
 }
 const D_NOM = c=>D.communes[c] || c;
 
