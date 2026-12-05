@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Console de l'observatoire — NCPA</title>
+<style>
+:root{
+  --rouge:#B91E27; --rouge-clair:#F3DDDE; --vert:#B1B993; --vert-fonce:#5E6B45; --vert-clair:#EEF0E6;
+  --maree:#2A6F7F; --maree-clair:#DCE9EC; --encre:#1B211F; --ardoise:#5F6B6D; --sable:#F6F4EF; --craie:#FFFFFF;
+  --trait:#E2DED5; --ocre:#B88A12; --ocre-clair:#F6EDD3;
+  --ombre:0 1px 2px rgba(27,33,31,.06), 0 4px 14px rgba(27,33,31,.05);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Calibri,"Segoe UI",Carlito,system-ui,sans-serif;background:var(--sable);color:var(--encre);font-size:15px;
+  line-height:1.45;font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.015em}
+button{font:inherit}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rouge);font-weight:700}
+.muted{color:var(--ardoise)} .petit{font-size:12.5px}
+header{background:var(--craie);border-top:4px solid var(--rouge);border-bottom:1px solid var(--trait);padding:12px 28px;
+  display:flex;align-items:center;gap:16px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header .titre b{font-size:17px;display:block}
+header .titre span{font-size:12px;color:var(--ardoise);word-break:break-all}
+header .droite{margin-left:auto;display:flex;gap:8px;align-items:center}
+main{max-width:1280px;margin:0 auto;padding:20px 28px 40px;display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;align-items:start}
+.pile{display:grid;gap:16px}
+.bloc{background:var(--craie);border:1px solid var(--trait);border-radius:10px;box-shadow:var(--ombre);padding:16px 18px}
+.bloc h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.bloc h2 .muted{font-weight:400;font-size:13px}
+.btn{font-size:13px;cursor:pointer;background:var(--craie);color:var(--encre);border:1px solid var(--trait);border-radius:7px;padding:5px 12px}
+.btn:hover:not(:disabled){border-color:var(--ardoise)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.principal{background:var(--vert-fonce);border-color:var(--vert-fonce);color:#fff}
+.btn.principal:hover:not(:disabled){background:#4C5838}
+.btn.attention{border-color:var(--rouge);color:var(--rouge)}
+.pastille{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pastille::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.p-ok{background:var(--vert-clair);color:var(--vert-fonce)}
+.p-faire{background:var(--ocre-clair);color:#7A5B0B}
+.p-echec{background:var(--rouge-clair);color:var(--rouge)}
+.p-neutre{background:#EFEDE7;color:var(--ardoise)}
+.p-cours{background:var(--maree-clair);color:var(--maree)}
+.p-cours::before{animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.bandeau{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:11px 16px;border-radius:10px;border:1px solid var(--trait);
+  background:var(--craie);box-shadow:var(--ombre)}
+.bandeau.info{border-left:4px solid var(--maree)} .bandeau.alerte{border-left:4px solid var(--ocre)} .bandeau.ok{border-left:4px solid var(--vert-fonce)}
+.bandeau .texte{flex:1;min-width:240px;font-size:14px}
+.bandeau .texte small{display:block;color:var(--ardoise);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ardoise);font-weight:700;
+  padding:6px 8px;border-bottom:1px solid var(--trait)}
+td{padding:6px 8px;border-bottom:1px solid #F0EDE6;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.selection td{background:#FAFAF6}
+td.nom b{font-weight:600} td.nom small{display:block;color:var(--ardoise);font-size:12px;line-height:1.3}
+td.n{text-align:right;white-space:nowrap}
+.tag{font-size:10.5px;color:var(--ardoise);border:1px solid var(--trait);border-radius:4px;padding:0 4px;margin-left:4px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:2px 0 10px}
+.actions label{font-size:13px;display:inline-flex;gap:6px;align-items:center;margin-left:auto;color:var(--ardoise)}
+pre.journal{margin:0;background:#1B211F;color:#E8E6DF;border-radius:8px;padding:10px 12px;font:12px/1.45 Consolas,"Cascadia Mono",monospace;
+  height:300px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+pre.journal .e{color:#F3A6AA} pre.journal .c{color:#9FCFD9} pre.journal .ok{color:#C7D6A3}
+.rapport{font-size:13.5px;max-height:460px;overflow:auto}
+.rapport h1{font-size:15px;margin:0 0 6px} .rapport h2{font-size:14px;margin:12px 0 4px} .rapport h3{font-size:13px;margin:10px 0 4px}
+.rapport p{margin:4px 0} .rapport ul{margin:4px 0;padding-left:18px}
+.rapport pre{background:#F4F2EC;border-radius:6px;padding:6px 8px;font-size:11.5px;white-space:pre-wrap;overflow:auto;max-height:160px}
+.rapport table{font-size:12.5px;margin:6px 0}
+dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:13.5px}
+dt{color:var(--ardoise)} dd{margin:0}
+.interrupteur{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;margin-top:10px;padding-top:10px;border-top:1px solid var(--trait)}
+.interrupteur input{margin-top:3px}
+.vide{color:var(--ardoise);font-size:13.5px}
+.erreur{background:var(--rouge-clair);color:var(--rouge);border-radius:8px;padding:8px 12px;font-size:13.5px}
+@media (max-width:1000px){main{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <div class="titre"><div class="eyebrow">Observatoire environnemental · NCPA</div><b>Console de mise à jour</b><span id="dossier"></span></div>
+  <div class="droite">
+    <span id="statut" class="pastille p-neutre">…</span>
+    <a class="btn" href="/site" target="_blank" rel="noopener" id="ouvrir-site">Ouvrir le site</a>
+  </div>
+</header>
+
+<main>
+  <div class="pile">
+    <div id="bandeau-git"></div>
+    <div id="erreur"></div>
+
+    <section class="bloc">
+      <h2>Sources <span class="muted" id="resume-sources"></span></h2>
+      <div class="actions">
+        <button class="btn principal" id="b-selection" disabled>Mettre à jour la sélection</button>
+        <button class="btn" id="b-echues">Sources à échéance</button>
+        <button class="btn" id="b-tout" title="≈ 1 Go de téléchargements, une heure environ">Tout relancer</button>
+        <label><input type="checkbox" id="sans-lourds"> écarter les gros téléchargements</label>
+      </div>
+      <table>
+        <thead><tr><th style="width:28px"><input type="checkbox" id="tout-cocher" aria-label="Tout cocher"></th>
+          <th>Source</th><th>Dernière collecte</th><th>Prochaine</th><th>État</th><th>Dernier passage</th></tr></thead>
+        <tbody id="sources"></tbody>
+      </table>
+    </section>
+
+    <section class="bloc">
+      <h2>Journal <span class="muted" id="tache-nom"></span></h2>
+      <pre class="journal" id="journal"><span class="c">Aucune tâche lancée depuis l'ouverture de la console.</span></pre>
+    </section>
+  </div>
+
+  <div class="pile">
+    <section class="bloc">
+      <h2>Dernière mise à jour</h2>
+      <div id="derniere"></div>
+    </section>
+
+    <section class="bloc">
+      <h2>Surveillance du dossier</h2>
+      <dl id="surveillance"></dl>
+      <div class="actions" style="margin:10px 0 0"><button class="btn" id="b-construire">Reconstruire le site</button></div>
+      <label class="interrupteur"><input type="checkbox" id="auto">
+        <span><b>Mise à jour automatique</b><br><span class="muted petit">Toutes les heures, tant que la console est ouverte,
+          lance les sources arrivées à échéance. Rien n'est envoyé sur GitHub sans clic. Inutile si la collecte mensuelle
+          de GitHub est active.</span></span></label>
+    </section>
+
+    <section class="bloc">
+      <h2>Rapport</h2>
+      <div class="rapport" id="rapport"><p class="vide">Pas encore de rapport.</p></div>
+    </section>
+  </div>
+</main>
+
+<script>
+const $ = id=>document.getElementById(id);
+const esc = s=>String(s ?? '').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const jour = iso=>iso ? new Date(iso.length === 10 ? iso + 'T00:00' : iso).toLocaleDateString('fr-FR', {day:'numeric', month:'short', year:'numeric'}) : '—';
+const heure = iso=>iso ? new Date(iso).toLocaleString('fr-FR', {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}) : '—';
+const pastille = (cls, txt)=>`<span class="pastille ${cls}">${esc(txt)}</span>`;
+
+let ETAT = null, COCHES = new Set(), NUMERO = 0, LUES = 0, RAPPORT_VU = null, ETAIT_EN_COURS = false;
+
+async function poster(url, corps = {}){
+  const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json', 'X-Console':'1'}, body:JSON.stringify(corps)});
+  const j = await r.json().catch(()=>({}));
+  if(!r.ok && j.message) alert(j.message);
+  rafraichir();
+  return j;
+}
+
+function rendreSources(e){
+  const s = e.sources;
+  const echues = s.filter(x=>x.echu).length;
+  $('resume-sources').textContent = `· ${s.length} scripts, ${echues} à faire`;
+  $('b-echues').textContent = echues ? `Sources à échéance (${echues})` : 'Sources à échéance';
+  $('b-echues').disabled = !echues || e.tache.en_cours;
+  $('b-tout').disabled = e.tache.en_cours;
+  $('b-selection').disabled = !COCHES.size || e.tache.en_cours;
+  $('b-selection').textContent = COCHES.size ? `Mettre à jour la sélection (${COCHES.size})` : 'Mettre à jour la sélection';
+  $('tout-cocher').checked = COCHES.size === s.length;
+  $('sources').innerHTML = s.map(x=>{
+    const r = x.resultat;
+    const res = !r ? '<span class="muted petit">—</span>'
+      : r.etat === 'échec' ? pastille('p-echec', 'échec')
+      : r.etat === 'sauté' ? pastille('p-neutre', 'sauté')
+      : `${pastille(r.etat === 'à jour' ? 'p-ok' : 'p-neutre', r.etat)}${r.etat === 'à jour' ? ` <span class="muted petit">${r.modifiees + r.ajoutees} val.</span>` : ''}`;
+    const quand = r && r.date ? `<br><span class="muted petit">${heure(r.date)}</span>` : '';
+    return `<tr class="${COCHES.has(x.nom) ? 'selection' : ''}">
+      <td><input type="checkbox" data-nom="${esc(x.nom)}" ${COCHES.has(x.nom) ? 'checked' : ''} aria-label="${esc(x.nom)}"></td>
+      <td class="nom"><b>${esc(x.nom)}</b>${x.lourd ? '<span class="tag">lourd</span>' : ''}${x.apres ? `<span class="tag">après ${esc(x.apres)}</span>` : ''}<small>${esc(x.description)}</small></td>
+      <td>${jour(x.derniere)}</td>
+      <td class="muted">${x.prochaine ? jour(x.prochaine) : 'dès que possible'}<br><span class="petit">tous les ${x.echeance} j</span></td>
+      <td>${x.echu ? pastille('p-faire', 'à faire') : pastille('p-ok', 'à jour')}</td>
+      <td>${res}${quand}</td></tr>`;
+  }).join('');
+}
+
+function rendreGit(g){
+  const b = $('bandeau-git');
+  if(!g.disponible){ b.innerHTML = `<div class="bandeau info"><div class="texte">Ce dossier n'est pas relié à Git : les données restent sur ce poste.</div></div>`; return }
+  const verif = g.verifie ? `vérifié ${heure(g.verifie)}` : 'pas encore vérifié';
+  const occupe = ETAT.tache.en_cours ? 'disabled' : '';
+  let html = '';
+  if(g.en_retard) html += `<div class="bandeau info"><div class="texte"><b>${g.en_retard} nouveauté${g.en_retard > 1 ? 's' : ''} sur GitHub</b>
+      (mise à jour mensuelle, corrections…)<small>Branche ${esc(g.branche)} · ${verif}</small></div>
+      <button class="btn principal" data-git="recuperer" ${occupe}>Récupérer</button></div>`;
+  if(g.donnees_modifiees.length) html += `<div class="bandeau alerte"><div class="texte"><b>Données mises à jour sur ce poste</b>, pas encore envoyées
+      sur GitHub (${g.donnees_modifiees.length} fichier${g.donnees_modifiees.length > 1 ? 's' : ''})<small>L'envoi récupère d'abord les nouveautés de GitHub, puis enregistre <code>data/processed</code> seulement.</small></div>
+      <button class="btn attention" data-git="publier" ${occupe}>Enregistrer et envoyer</button></div>`;
+  if(g.en_avance) html += `<div class="bandeau alerte"><div class="texte">${g.en_avance} enregistrement${g.en_avance > 1 ? 's' : ''} local${g.en_avance > 1 ? 'aux' : ''} pas encore envoyé${g.en_avance > 1 ? 's' : ''} sur GitHub
+      <small>À envoyer depuis GitHub Desktop ou en ligne de commande (git push).</small></div></div>`;
+  if(!html) html = `<div class="bandeau ok"><div class="texte"><b>À jour avec GitHub</b><small>Branche ${esc(g.branche)} · ${verif}
+      ${g.autres_modifies ? ` · ${g.autres_modifies} autre${g.autres_modifies > 1 ? 's' : ''} fichier${g.autres_modifies > 1 ? 's' : ''} modifié${g.autres_modifies > 1 ? 's' : ''} (code, configuration)` : ''}</small></div>
+      <button class="btn" data-git="verifier">Vérifier maintenant</button></div>`;
+  if(g.erreur) html += `<div class="erreur">GitHub injoignable : ${esc(g.erreur)}</div>`;
+  b.innerHTML = html;
+}
+
+function rendreCote(e){
+  const d = e.derniere_maj || {};
+  const etapes = Object.entries(d.etapes || {});
+  $('derniere').innerHTML = d.date
+    ? `<dl><dt>Date</dt><dd>${heure(d.date)}</dd>${etapes.map(([k, v])=>`<dt>${esc(k)}</dt><dd>${v === 'OK' ? pastille('p-ok', 'OK') : v === 'échec' ? pastille('p-echec', 'échec') : esc(v)}</dd>`).join('')}
+        <dt>Site</dt><dd>${e.site ? 'construit ' + heure(e.site) : 'pas encore construit'}</dd></dl>`
+    : `<p class="vide">Aucune mise à jour lancée avec maj.py sur ce poste.</p><dl><dt>Site</dt><dd>${e.site ? 'construit ' + heure(e.site) : 'pas encore construit'}</dd></dl>`;
+  const s = e.surveillance, c = s.construction;
+  $('surveillance').innerHTML = `<dt>Dossiers</dt><dd>${s.dossiers.map(x=>`<code>${esc(x)}</code>`).join(', ')}</dd>
+    <dt>Dernier changement</dt><dd>${s.dernier_changement ? heure(s.dernier_changement) : 'aucun depuis l\'ouverture'}${s.en_attente ? ' ' + pastille('p-cours', 'site à reconstruire') : ''}
+      ${s.fichiers.length ? `<br><span class="muted petit">${s.fichiers.map(esc).join(', ')}</span>` : ''}</dd>
+    <dt>Reconstruction</dt><dd>${c ? `${c.ok ? pastille('p-ok', 'OK') : pastille('p-echec', 'échec')} ${heure(c.date)}<br><span class="muted petit">${esc(c.motif)}</span>` : '—'}</dd>`;
+  $('b-construire').disabled = e.tache.en_cours;
+  $('auto').checked = !!e.reglages.auto;
+}
+
+function rendreStatut(t){
+  const s = $('statut');
+  if(t.en_cours){ s.className = 'pastille p-cours'; s.textContent = 'En cours : ' + t.nom }
+  else if(t.code === null || t.code === undefined){ s.className = 'pastille p-neutre'; s.textContent = 'Prête' }
+  else if(t.code === 0){ s.className = 'pastille p-ok'; s.textContent = 'Terminé : ' + t.nom }
+  else { s.className = 'pastille p-echec'; s.textContent = 'Échec : ' + t.nom }
+  $('tache-nom').textContent = t.nom ? `· ${t.nom}${t.debut ? ', ' + heure(t.debut) : ''}` : '';
+}
+
+async function lireJournal(t){
+  if(!t.numero) return;
+  if(t.numero !== NUMERO){ NUMERO = t.numero; LUES = 0; $('journal').innerHTML = '' }
+  if(LUES >= t.lignes) return;
+  const j = await (await fetch('/api/journal?depuis=' + LUES)).json();
+  if(j.numero !== NUMERO) return;
+  const pre = $('journal'), bas = pre.scrollHeight - pre.scrollTop - pre.clientHeight < 30;
+  pre.insertAdjacentHTML('beforeend', j.lignes.map(l=>{
+    const cls = /^\$ |^===/.test(l) ? 'c' : /échec|erreur|error|traceback|injoignable/i.test(l) ? 'e' : /réussis|^\s*→|Contrôles réussis|# pass/i.test(l) ? 'ok' : '';
+    return `<span class="${cls}">${esc(l)}</span>\n`;
+  }).join(''));
+  LUES += j.lignes.length;
+  if(bas) pre.scrollTop = pre.scrollHeight;
+}
+
+/* rendu sobre du rapport Markdown produit par maj.py : titres, listes, tableaux, blocs de code, gras */
+function markdown(md){
+  const lignes = md.split('\n'), out = [];
+  const inline = s=>esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`([^`]+)`/g, '<code>$1</code>');
+  for(let i = 0; i < lignes.length; i++){
+    const l = lignes[i];
+    if(l.startsWith('```')){ const bloc = []; while(++i < lignes.length && !lignes[i].startsWith('```')) bloc.push(lignes[i]); out.push(`<pre>${esc(bloc.join('\n'))}</pre>`); continue }
+    if(/^#{1,3} /.test(l)){ const n = l.match(/^#+/)[0].length; out.push(`<h${n}>${inline(l.slice(n + 1))}</h${n}>`); continue }
+    if(l.startsWith('|')){
+      const rangs = []; while(i < lignes.length && lignes[i].startsWith('|')) rangs.push(lignes[i++]); i--;
+      const cel = r=>r.slice(1, -1).split('|').map(c=>c.trim());
+      out.push(`<table><thead><tr>${cel(rangs[0]).map(c=>`<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${
+        rangs.slice(2).map(r=>`<tr>${cel(r).map((c, k)=>`<td class="${k ? 'n' : ''}">${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+      continue;
+    }
+    if(l.startsWith('- ')){ const items = []; while(i < lignes.length && lignes[i].startsWith('- ')) items.push(lignes[i++].slice(2)); i--; out.push(`<ul>${items.map(x=>`<li>${inline(x)}</li>`).join('')}</ul>`); continue }
+    if(l.trim()) out.push(`<p>${inline(l)}</p>`);
+  }
+  return out.join('');
+}
+async function lireRapport(e){
+  const cle = (e.derniere_maj || {}).date || '';
+  if(!e.rapport || cle === RAPPORT_VU) return;
+  RAPPORT_VU = cle;
+  $('rapport').innerHTML = markdown(await (await fetch('/api/rapport')).text());
+}
+
+async function rafraichir(){
+  try{
+    const e = await (await fetch('/api/etat')).json();
+    ETAT = e;
+    $('dossier').textContent = e.dossier;
+    $('erreur').innerHTML = e.erreur ? `<div class="erreur">${esc(e.erreur)}</div>` : '';
+    rendreStatut(e.tache);
+    rendreSources(e);
+    rendreGit(e.git);
+    rendreCote(e);
+    await lireJournal(e.tache);
+    await lireRapport(e);
+    if(ETAIT_EN_COURS && !e.tache.en_cours) RAPPORT_VU = null;      /* fin de tâche : relire le rapport au tour suivant */
+    ETAIT_EN_COURS = e.tache.en_cours;
+  } catch(err){
+    const s = $('statut'); s.className = 'pastille p-echec'; s.textContent = 'Console arrêtée';
+  }
+}
+
+$('sources').addEventListener('change', ev=>{
+  const c = ev.target.closest('input[data-nom]'); if(!c) return;
+  c.checked ? COCHES.add(c.dataset.nom) : COCHES.delete(c.dataset.nom);
+  rendreSources(ETAT);
+});
+$('tout-cocher').addEventListener('change', ev=>{
+  COCHES = ev.target.checked ? new Set(ETAT.sources.map(x=>x.nom)) : new Set();
+  rendreSources(ETAT);
+});
+const sansLourds = ()=>$('sans-lourds').checked;
+$('b-selection').addEventListener('click', ()=>poster('/api/maj', {sources:[...COCHES], sans_lourds:sansLourds()}).then(()=>{ COCHES.clear() }));
+$('b-echues').addEventListener('click', ()=>poster('/api/maj', {sans_lourds:sansLourds()}));
+$('b-tout').addEventListener('click', ()=>{
+  if(confirm('Relancer les 25 scripts ? Environ 1 Go de téléchargements et une heure de collecte.')) poster('/api/maj', {tout:true, sans_lourds:sansLourds()});
+});
+$('b-construire').addEventListener('click', ()=>poster('/api/construire'));
+$('auto').addEventListener('change', ev=>poster('/api/reglages', {auto:ev.target.checked}));
+$('bandeau-git').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-git]'); if(!b) return;
+  const a = b.dataset.git;
+  if(a === 'publier' && !confirm('Enregistrer les données de ce poste (data/processed) et les envoyer sur GitHub ?\nLe site public sera republié.')) return;
+  poster('/api/git/' + a);
+});
+
+rafraichir();
+setInterval(rafraichir, 2000);
+</script>
+</body>
+</html>

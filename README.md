@@ -111,6 +111,7 @@ scripts/
   24_climat_air_ges.py         climat observé (Météo-France), émissions de polluants (Atmo Normandie), GES (CITEPA)
   25_bruit.py                  cartes de bruit stratégiques, classement sonore, logements exposés (BD TOPO)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
+  console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -141,6 +142,24 @@ python scripts/maj.py --simulation         # affiche ce qui serait lancé
   sauf avec `--strict` (2).
 - Le travail ponctuel reste possible script par script (`python scripts/11_eau.py --historique` pour relire la
   sécheresse depuis 2010).
+
+### Console locale
+
+Double-cliquer **`console.bat`** à la racine du dossier cloné (ou `python scripts/console.py`) : la console s'ouvre
+dans le navigateur (http://127.0.0.1:8770) et tourne tant que sa fenêtre reste ouverte. Elle n'écoute que ce poste.
+
+- **Sources** : dernière collecte, prochaine échéance, état (à faire / à jour), dernier passage ; mise à jour des
+  sources cochées, des sources échues ou de tout ; journal en direct ; rapport.
+- **Surveillance du dossier** : une modification dans `data/config`, `src` ou `data/interne` reconstruit le site
+  (`dist/index.html`, bouton « Ouvrir le site »).
+- **GitHub** : vérifie les nouveautés toutes les 15 min et les récupère sur un clic ; « Enregistrer et envoyer »
+  récupère d'abord les nouveautés, puis enregistre et envoie `data/processed` seulement. Rien n'est envoyé sans clic.
+- **Mise à jour automatique** (case à cocher, désactivée par défaut) : les sources échues, toutes les heures, tant que
+  la console est ouverte. Inutile tant que la collecte mensuelle de GitHub est active : c'est elle qui fait foi,
+  la console sert au suivi, aux mises à jour ponctuelles et à l'aperçu.
+
+Pour l'ouvrir à chaque session : un raccourci vers `console.bat` dans le dossier Démarrage de Windows
+(`Win + R`, `shell:startup`).
 
 Scripts un par un, dans l'ordre :
 

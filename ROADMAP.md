@@ -61,7 +61,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 - [x] Orchestrateur `scripts/maj.py` (scripts échus ou choisis, échec isolé, rapport) ; workflow mensuel le 3
 - [ ] Cache des téléchargements bruts sur GitHub ; ticket automatique si une source échoue
-- [ ] `maj.bat` pour les agents ; console web locale ; passation DSI (serveur EPCI, `--publier <dossier>`)
+- [x] Console locale (`console.bat`) : suivi des sources, mise à jour à la demande, surveillance du dossier, GitHub
+- [ ] Passation DSI (serveur EPCI, `--publier <dossier>`)
 - [ ] Publication validée
 - [ ] LISEZMOI complété, passation à un collègue
 - [ ] Version élus (synthèse) si demandée

@@ -1,7 +1,41 @@
 {
   "version": "0.0.1",
   "configurations": [
-    {"name": "observatoire-env", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8766", "--directory", "dist"], "port": 8766},
-    {"name": "observatoire-env-2", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8768", "--directory", "dist"], "port": 8768, "autoPort": false}
+    {
+      "name": "observatoire-env",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8766",
+        "--directory",
+        "dist"
+      ],
+      "port": 8766
+    },
+    {
+      "name": "observatoire-env-2",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768",
+        "--directory",
+        "dist"
+      ],
+      "port": 8768,
+      "autoPort": false
+    },
+    {
+      "name": "console",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "scripts/console.py",
+        "--sans-navigateur",
+        "--port",
+        "8770"
+      ],
+      "port": 8770
+    }
   ]
 }

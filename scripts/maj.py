@@ -22,6 +22,7 @@ Codes de sortie : 0 = contrôles et tests réussis (même si une source a échou
 1 = contrôles ou tests en échec (ne pas publier) ; 2 = une source au moins en échec avec --strict.
 """
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -38,6 +39,7 @@ from commun import CONFIG, PROCESSED, RACINE, SIREN_NCPA, SORTIES, definitions, 
 SCRIPTS = RACINE / "scripts"
 JOURNAUX = SORTIES / "journaux"
 RAPPORT = SORTIES / "rapport_maj.md"
+RESULTAT = SORTIES / "derniere_maj.json"     # lu par la console locale
 MARGE_JOURS = 5            # un script mensuel lancé le 3 de chaque mois reste « échu » après un mois de février
 DELAI_SCRIPT_S = 3600
 SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "couches"]
@@ -260,6 +262,18 @@ def main() -> int:
     texte = rapport(resultats, etapes, debut)
     RAPPORT.parent.mkdir(parents=True, exist_ok=True)
     RAPPORT.write_text(texte, encoding="utf-8")
+    # dernier passage de chaque script, gardé d'une mise à jour à l'autre (lu par la console locale)
+    try:
+        passages = json.loads(RESULTAT.read_text(encoding="utf-8")).get("scripts", {})
+    except (OSError, ValueError):
+        passages = {}
+    passages |= {r["nom"]: {"etat": r["etat"], "date": debut.isoformat(timespec="seconds"), "duree": r.get("duree", ""),
+                            **{k: v for k, v in (r.get("chg") or {}).items() if k != "variations"}}
+                 for r in resultats}
+    RESULTAT.write_text(json.dumps({
+        "date": debut.isoformat(timespec="seconds"),
+        "scripts": passages,
+        "etapes": {e["nom"]: e["etat"] for e in etapes}}, ensure_ascii=False, indent=1), encoding="utf-8")
     sortie_github(texte, resultats)
     print(f"\nRapport : {RAPPORT}")
     if any(e["etat"] == "échec" for e in etapes):
