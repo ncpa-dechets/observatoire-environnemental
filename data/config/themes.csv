@@ -10,7 +10,7 @@ energie;Énergie et gaz à effet de serre;Consommations d'électricité et de ga
 mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;oui
 dechets;Déchets et économie circulaire;Tonnages, points d'apport volontaire, SINOE;Sols|Climat|Santé;non
 agriculture;Agriculture et sols;RPG (prairies, cultures, retournements), agriculture biologique, recensement agricole 2020;Sols|Biodiversité|Eaux;oui
-nuisances;Nuisances et cadre de vie;Bruit;Bruit|Santé;non
+nuisances;Nuisances et cadre de vie;Bruit des routes et des voies ferrées (cartes de bruit stratégiques, classement sonore), logements exposés;Bruit|Santé;oui
 habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;oui
 services;Services publics : bâtiments, éclairage, réseaux;Bâtiments publics, éclairage, assainissement;Climat|Eaux|Biodiversité;non
 tourisme;Tourisme;Hébergement, écolabels, saisonnalité;Climat|Air;non

@@ -25948,3 +25948,432 @@ code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unit
 14724;Varaville;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;11.899;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
 14743;Victot-en-Auge;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;27.562;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
 200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;16.292;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0.024;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;61.707;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;33.932;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;5.081;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;5.671;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;9.91;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;3.422;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;28.064;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;37.592;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;4.035;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;1.568;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;27.667;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0.507;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;29.327;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;18.594;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;10.892;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;8.03;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;5.951;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;4.89;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;3.363;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;3.716;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;2.476;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;7.131;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;35.875;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;17.58;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;3.226;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;3.713;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;5.989;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;2.025;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;16.359;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;19.954;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;2.768;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0.033;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;14.137;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0.25;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;16.139;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;11.798;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;1.78;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;4.878;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;3.944;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;2.651;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0.008;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;1.56;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;part_bruit_ln50;2022;3.885;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;9.978;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;5.579;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.0878;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.3523;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.9473;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.5704;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;5.52;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;6.6627;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.9002;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;4.2497;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.0885;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;5.2179;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;4.2495;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.1406;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.6399;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.4388;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.823;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0.5019;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;part_bruit_depassement;2022;1.2405;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;50;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;15;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;54;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;13;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;7;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;299;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;24;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;27;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;183;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;373;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;35;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;2;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;1;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;1;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;8;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;8;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;5;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;20;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Santé;;logements_bruit_lden55;2022;1125;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;1;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;12;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;1;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;3;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;2;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;14;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;3;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;2;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;1;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;0;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Santé;;logements_bruit_depassement;2022;39;nb;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;58.824;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;14.286;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;7.287;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;4.577;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;10;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;3.726;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;17.647;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;27.835;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;5.398;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;40.108;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;35;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0.373;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;1.316;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;1.282;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;3.721;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;1.075;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;4.95;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;1.735;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Santé;;part_logements_bruit_lden55;2022;4.129;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;2.303;km;;DDTM du Calvados;2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.818;km;;DDTM du Calvados;2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;1.118;km;;DDTM du Calvados;2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;6.499;km;;DDTM du Calvados;2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.752;km;;DDTM du Calvados;2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;1.097;km;;DDTM du Calvados;2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.884;km;;DDTM du Calvados;2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;8.669;km;;DDTM du Calvados;2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;4.311;km;;DDTM du Calvados;2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;4.269;km;;DDTM du Calvados;2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.261;km;;DDTM du Calvados;2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.514;km;;DDTM du Calvados;2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;3.097;km;;DDTM du Calvados;2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0.061;km;;DDTM du Calvados;2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;1.269;km;;DDTM du Calvados;2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;4.577;km;;DDTM du Calvados;2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;2.373;km;;DDTM du Calvados;2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;5.22;km;;DDTM du Calvados;2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0.285;km;;DDTM du Calvados;2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;4.417;km;;DDTM du Calvados;2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;4.772;km;;DDTM du Calvados;2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;5.058;km;;DDTM du Calvados;2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0.698;km;;DDTM du Calvados;2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;2.435;km;;DDTM du Calvados;2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;6.009;km;;DDTM du Calvados;2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0.235;km;;DDTM du Calvados;2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;2.165;km;;DDTM du Calvados;2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0.221;km;;DDTM du Calvados;2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;1.221;km;;DDTM du Calvados;2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;12.887;km;;DDTM du Calvados;2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;0;km;;DDTM du Calvados;2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;lineaire_voies_classees_km;2024;103.493;km;;DDTM du Calvados;2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;2.119;km;;DDTM du Calvados;2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;3.476;km;;DDTM du Calvados;2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;2.12;km;;DDTM du Calvados;2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;2.236;km;;DDTM du Calvados;2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;1.304;km;;DDTM du Calvados;2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;2.953;km;;DDTM du Calvados;2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;0;km;;DDTM du Calvados;2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat12_km;2024;14.208;km;;DDTM du Calvados;2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;2.303;km;;DDTM du Calvados;2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.699;km;;DDTM du Calvados;2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.564;km;;DDTM du Calvados;2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;2.298;km;;DDTM du Calvados;2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;3.752;km;;DDTM du Calvados;2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.097;km;;DDTM du Calvados;2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;3.321;km;;DDTM du Calvados;2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;4.31;km;;DDTM du Calvados;2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;2.181;km;;DDTM du Calvados;2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.47;km;;DDTM du Calvados;2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.792;km;;DDTM du Calvados;2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;3.514;km;;DDTM du Calvados;2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.735;km;;DDTM du Calvados;2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.061;km;;DDTM du Calvados;2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.269;km;;DDTM du Calvados;2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.623;km;;DDTM du Calvados;2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;2.373;km;;DDTM du Calvados;2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;5.22;km;;DDTM du Calvados;2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.285;km;;DDTM du Calvados;2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.704;km;;DDTM du Calvados;2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.764;km;;DDTM du Calvados;2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;3.823;km;;DDTM du Calvados;2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.698;km;;DDTM du Calvados;2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;2.435;km;;DDTM du Calvados;2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;5.175;km;;DDTM du Calvados;2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.199;km;;DDTM du Calvados;2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;1.591;km;;DDTM du Calvados;2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.221;km;;DDTM du Calvados;2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0.657;km;;DDTM du Calvados;2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;8.317;km;;DDTM du Calvados;2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;0;km;;DDTM du Calvados;2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat3_km;2024;65.452;km;;DDTM du Calvados;2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.554;km;;DDTM du Calvados;2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.726;km;;DDTM du Calvados;2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.563;km;;DDTM du Calvados;2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;4.359;km;;DDTM du Calvados;2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.009;km;;DDTM du Calvados;2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.563;km;;DDTM du Calvados;2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;2.468;km;;DDTM du Calvados;2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;1.058;km;;DDTM du Calvados;2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;2.712;km;;DDTM du Calvados;2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;3.008;km;;DDTM du Calvados;2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;1.235;km;;DDTM du Calvados;2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.833;km;;DDTM du Calvados;2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.036;km;;DDTM du Calvados;2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.574;km;;DDTM du Calvados;2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0.564;km;;DDTM du Calvados;2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;4.57;km;;DDTM du Calvados;2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;0;km;;DDTM du Calvados;2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;lineaire_voies_cat45_km;2024;23.833;km;;DDTM du Calvados;2026-12-05
+14009;Amfreville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;7.693;%;;DDTM du Calvados;2026-12-05
+14012;Angerville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;34.992;%;;DDTM du Calvados;2026-12-05
+14024;Auberville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;6.291;%;;DDTM du Calvados;2026-12-05
+14045;Basseneville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;24.469;%;;DDTM du Calvados;2026-12-05
+14046;Bavent;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;3.815;%;;DDTM du Calvados;2026-12-05
+14070;Beuvron-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14106;Bréville-les-Monts;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;4.725;%;;DDTM du Calvados;2026-12-05
+14110;Brucourt;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;10.413;%;;DDTM du Calvados;2026-12-05
+14117;Cabourg;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;19.424;%;;DDTM du Calvados;2026-12-05
+14198;Cresseveuille;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;19.076;%;;DDTM du Calvados;2026-12-05
+14203;Cricqueville-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;24.378;%;;DDTM du Calvados;2026-12-05
+14225;Dives-sur-Mer;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;4.986;%;;DDTM du Calvados;2026-12-05
+14227;Douville-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;10.623;%;;DDTM du Calvados;2026-12-05
+14229;Dozulé;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;20.169;%;;DDTM du Calvados;2026-12-05
+14231;Beaufour-Druval;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14246;Escoville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0.418;%;;DDTM du Calvados;2026-12-05
+14305;Gonneville-sur-Mer;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;2.012;%;;DDTM du Calvados;2026-12-05
+14306;Gonneville-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14308;Goustranville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;20.377;%;;DDTM du Calvados;2026-12-05
+14316;Grangues;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;7.209;%;;DDTM du Calvados;2026-12-05
+14328;Hérouvillette;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;22.4;%;;DDTM du Calvados;2026-12-05
+14329;Heuland;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;6.737;%;;DDTM du Calvados;2026-12-05
+14335;Hotot-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14338;Houlgate;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;10.431;%;;DDTM du Calvados;2026-12-05
+14409;Merville-Franceville-Plage;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;5.067;%;;DDTM du Calvados;2026-12-05
+14494;Périers-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;16.33;%;;DDTM du Calvados;2026-12-05
+14499;Petiville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;5.143;%;;DDTM du Calvados;2026-12-05
+14524;Putot-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;4.335;%;;DDTM du Calvados;2026-12-05
+14530;Ranville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;13.628;%;;DDTM du Calvados;2026-12-05
+14550;Rumesnil;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14598;Saint-Jouin;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14606;Saint-Léger-Dubosq;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0.885;%;;DDTM du Calvados;2026-12-05
+14657;Saint-Samson;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;9.952;%;;DDTM du Calvados;2026-12-05
+14660;Saint-Vaast-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;1.549;%;;DDTM du Calvados;2026-12-05
+14665;Sallenelles;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;13.727;%;;DDTM du Calvados;2026-12-05
+14698;Touffréville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+14724;Varaville;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;11.468;%;;DDTM du Calvados;2026-12-05
+14743;Victot-en-Auge;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;0;%;;DDTM du Calvados;2026-12-05
+200065563;NCPA;Nuisances et cadre de vie;Bruit;;part_secteurs_affectes_bruit;2024;7.896;%;;DDTM du Calvados;2026-12-05

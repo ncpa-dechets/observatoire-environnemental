@@ -106,10 +106,11 @@ function htmlDistinctions(code){
       parmi les 3 valeurs extrêmes des communes renseignées. Une valeur élevée n'est pas forcément favorable.</p>`;
 }
 
-function htmlTableaux(code){
+/* opts.themes : thèmes retenus (tous par défaut) ; opts.ancres = false : sans id (l'atlas répète les tableaux) */
+function htmlTableaux(code, opts = {}){
   let h = '';
-  [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle').forEach(t=>{
-    h += `<h3 id="fiche-t-${t}" style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
+  [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle' && (!opts.themes || opts.themes.includes(t))).forEach(t=>{
+    h += `<h3${opts.ancres === false ? ` class="atlas-theme"` : ` id="fiche-t-${t}"`} style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
       <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
     IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent && communal(i)).forEach(i=>{
       const a = derniere(i), rg = rangDe(i, code, a);

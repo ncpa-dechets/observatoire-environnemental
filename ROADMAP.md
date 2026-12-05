@@ -45,6 +45,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] RGE (HAB3.2), série au 1er janvier depuis 2016
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
+- [x] Nuisances : bruit des infrastructures (CBS 4e échéance, classement sonore 2024), logements exposés (BD TOPO)
+- [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS ; pollution lumineuse
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
 
 ## Phase 3 — Avril 2027 : suivi du PCAET et exports
@@ -52,6 +54,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Statuts d'avancement, cibles du cahier 2, état de départ du cahier 1 dans `pcaet_actions.csv`
 - [ ] Indicateurs face aux cibles, avancement par axe
 - [ ] Comparaison Calvados / Normandie quand la source le permet
+- [x] Atlas des communes imprimable (page `#atlas`)
 - [ ] Export XLSX ; atlas QGIS branché sur le GeoPackage
 
 ## Phase 4 — Mai 2027 : automatisation et transmission
@@ -107,3 +110,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
   sont lues dans les capacités du service.
 - **CITEPA 2016** : codes communaux d'avant les fusions (Gerrots 14300) : rattachés par les prédécesseurs du COG.
 - **Séparateur `;`** : un point-virgule dans un libellé ou une lecture de `indicateurs_def.csv` décale les colonnes.
+- **Bruit (geo-ide DDTM 14)** : les archives Atom `datasetAggregate` regroupent une couche par dossier ; on les repère
+  par la fin du nom de fichier (`INFRA_A_LD_4EME_ECH_S_014`…), les couches « INFRA » réunissent routes et fer. Les
+  logements exposés viennent de la BD TOPO (`CQL_FILTER` sur `nombre_de_logements>0`, pages de 5 000 triées par
+  `cleabs`, total vérifié sur `numberMatched`).

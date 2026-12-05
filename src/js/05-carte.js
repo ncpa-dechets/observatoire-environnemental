@@ -181,6 +181,10 @@ function pictoCouche(k){
     return `height:4px;border-radius:2px;background:linear-gradient(90deg,${cs.map((x, i)=>`${x} ${i * 100 / cs.length}% ${(i + 1) * 100 / cs.length}%`).join(',')})`;
   }
   if(estTuiles(k)) return `background:repeating-linear-gradient(135deg,${c} 0 2px,#fff 2px 5px);border:1px solid ${c}`;
+  if(DEF_COUCHES[k]?.couleurs){
+    const cs = Object.values(DEF_COUCHES[k].couleurs);
+    return `background:linear-gradient(90deg,${cs.map((x, i)=>`${x} ${i * 100 / cs.length}% ${(i + 1) * 100 / cs.length}%`).join(',')});opacity:.85`;
+  }
   return `background:${c}33;border:2px solid ${c}`;
 }
 
@@ -372,11 +376,14 @@ function ajouteCouches(){
     LMAP.addLayer({id:idCouche(k), type:'raster', source:'z-' + k, minzoom:d.minzoom || 0, layout:{visibility:'none'}}, avant);
   });
   Object.keys(COUCHES).filter(k=>!estPoints(k) && !estLignes(k)).forEach(k=>{
+    /* zonage à catégories (niveaux de bruit…) : couleur par `cat`, aplat plus soutenu, trait fin */
+    const d = DEF_COUCHES[k] || {}, cs = Object.entries(d.couleurs || {});
+    const couleur = cs.length ? ['match', ['get', 'cat'], ...cs.flat(), COULEURS_COUCHES[k]] : COULEURS_COUCHES[k];
     LMAP.addSource('z-' + k, {type:'geojson', data:COUCHES[k]});
     LMAP.addLayer({id:'z-' + k + '-aplat', type:'fill', source:'z-' + k, layout:{visibility:'none'},
-      paint:{'fill-color':COULEURS_COUCHES[k], 'fill-opacity':0.16}}, avant);
+      paint:{'fill-color':couleur, 'fill-opacity':d.opacite || 0.16}}, avant);
     LMAP.addLayer({id:'z-' + k + '-trait', type:'line', source:'z-' + k, layout:{visibility:'none'},
-      paint:{'line-color':COULEURS_COUCHES[k], 'line-width':1.6}}, avant);
+      paint:{'line-color':couleur, 'line-width':cs.length ? 0.6 : 1.6}}, avant);
   });
   LMAP.addLayer({id:'communes-survol', type:'line', source:'communes', filter:['==',['get','code_insee'],''],
     paint:{'line-color':'#1B211F','line-width':2.5}}, avant);

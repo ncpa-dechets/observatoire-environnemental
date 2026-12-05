@@ -7,8 +7,10 @@ atmo_normandie;2026-12-04;inventaires 2005, 2008, 2010, 2012, 2014, 2015, 2018, 
 baignade;2026-12-04;qualité calculée sur les saisons 2021–2024;78;https://www.data.gouv.fr/fr/datasets/r/833d4876-0c41-4eba-b812-20da666e5e77;4 sites
 bnlc;2026-12-04;base au 2026-12-04;78;https://www.data.gouv.fr/fr/datasets/r/4fd78dee-e122-4c0d-8bf6-ff55d79f3af1;3 lieux dans NCPA, 9 sur la couche (NCPA + 1 km)
 bnpe;2026-12-04;volumes 2012–2024;2535;https://hubeau.eaufrance.fr/api/v1/prelevements/chroniques;
+cbs_bruit;2026-12-05;CBS 4e échéance (2022), BD TOPO courante;234;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-b04e1cc2-89ac-4c1b-ae06-6595f80d1874&dataType=datasetAggregate;19 zones Lden, 15694 bâtiments avec logements
 cerema;2026-12-03;flux 2011–2024 (au 1er janvier 2025);3510;https://static.data.gouv.fr/resources/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025/20260724-142909/conso-com.csv;
 citepa_igt;2026-12-04;inventaire territorialisé 2016;390;https://data.ademe.fr/data-fair/api/v1/datasets/igt-pouvoir-de-rechauffement-global/lines;anciennes communes rattachées : 14300
+classement_sonore;2026-12-05;arrêté du 11 septembre 2024;195;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-623ebbce-94b4-4f71-bd6e-effa6dbc834d&dataType=datasetAggregate;233 tronçons classés dans l'emprise
 dreal_zh;2026-12-04;inventaire au 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
 geoapi;2026-12-03;2023;39;https://geo.api.gouv.fr/communes;
 georisques;2026-12-04;situation au 2026-12-04;312;https://georisques.gouv.fr/api/v1;27 ICPE localisées

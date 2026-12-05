@@ -82,7 +82,7 @@ test('export CSV au format long : colonnes du plan, virgule décimale', () => {
 
 test('chaque page se rend sans erreur', () => {
   const a = app();
-  for(const p of ['synthese','carte','indicateurs','commune','pcaet','sources'])
+  for(const p of ['synthese','carte','indicateurs','commune','atlas','pcaet','sources'])
     assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
   assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
   assert.match(a.node('fiche-titre').textContent, /Cabourg/);
@@ -443,7 +443,7 @@ test('carte : thème puis indicateur, couches regroupées par thème', () => {
   // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
   const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
   const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'habitat']);
+  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'nuisances', 'habitat']);
   assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
   // le panneau rend les deux listes
   a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);
@@ -509,4 +509,47 @@ test('climat, air, GES : valeurs de NCPA seulement, hors carte et hors fiche com
   const s = a.run(`enfants('ges_teqco2').reduce((t, i) => t + val(i, NCPA), 0)`);
   assert.ok(Math.abs(s - a.run(`val('ges_teqco2', NCPA)`)) < 1);
   assert.equal(a.json(`valeursCommunes('ges_teqco2').filter(x => x[1] != null).length`), 38);
+});
+
+test('bruit : parts, logements exposés, voies classées par catégorie, couches', () => {
+  const a = app();
+  for(const i of ['part_bruit_lden55','part_bruit_ln50','part_bruit_depassement','part_secteurs_affectes_bruit']){
+    assert.equal(DATA.indicateurs[i].rep, 'aplats', i);
+    const [min, max, n] = a.run(`(() => { const v = valeursCommunes('${i}').map(x => x[1]); return [Math.min(...v), Math.max(...v), val('${i}', NCPA)] })()`);
+    assert.ok(n >= min && n <= max && max <= 100, `${i} : NCPA ${n} hors [${min}, ${max}]`);
+  }
+  // le dépassement des valeurs limites est inclus dans la zone Lden ≥ 55 dB
+  assert.ok(a.run(`val('part_bruit_depassement', NCPA)`) < a.run(`val('part_bruit_lden55', NCPA)`));
+  assert.ok(a.run(`val('logements_bruit_depassement', NCPA)`) <= a.run(`val('logements_bruit_lden55', NCPA)`));
+  const s = a.run(`valeursCommunes('logements_bruit_lden55').reduce((t, x) => t + x[1], 0)`);
+  assert.equal(s, a.run(`val('logements_bruit_lden55', NCPA)`));
+  const cat = a.run(`enfants('lineaire_voies_classees_km').reduce((t, i) => t + val(i, NCPA), 0)`);
+  assert.ok(Math.abs(cat - a.run(`val('lineaire_voies_classees_km', NCPA)`)) < 0.1);
+  assert.ok(COUCHES.bruit_lden.features.every(f => ['55','60','65','70','75'].includes(f.properties.cat)));
+  assert.ok(COUCHES.classement_sonore.features.every(f => /^[1-5]$/.test(f.properties.cat)));
+  assert.match(a.run(`pictoCouche('bruit_lden')`), /linear-gradient/);
+  assert.match(a.run(`htmlTableaux('14225')`), /Nuisances et cadre de vie/);
+});
+
+test('atlas : couverture, sommaire, une fiche par commune, réglages dans l’adresse', () => {
+  const a = app();
+  a.run(`RENDU.atlas('', {})`);
+  const doc = a.node('atlas-doc').innerHTML;
+  assert.equal((doc.match(/<article class="atlas-page atlas-fiche"/g) || []).length, 38);
+  assert.match(doc, /Atlas des communes/);
+  assert.equal((doc.match(/data-ancre="atlas-c-/g) || []).length, 38);
+  assert.doesNotMatch(doc, /id="fiche-t-/);              /* pas d'identifiants répétés 38 fois */
+  assert.match(a.node('atlas-reglages').innerHTML, /data-champ="com" value="14117" checked/);
+  // sélection de communes et de thèmes, blocs retirés
+  a.run(`RENDU.atlas('', {com: '14117,14225,99999', themes: 'nuisances', sans: 'profil'})`);
+  const d2 = a.node('atlas-doc').innerHTML;
+  assert.equal((d2.match(/atlas-fiche"/g) || []).length, 2);
+  assert.match(d2, /Nuisances et cadre de vie/);
+  assert.doesNotMatch(d2, /Occupation du sol et artificialisation<\/h3>/);
+  assert.doesNotMatch(d2, /Profil parmi les 38 communes/);
+  assert.match(d2, /Ce qui distingue Cabourg/);
+  assert.deepEqual(a.json(`adresseAtlas(etatAtlas({com: '14117', sans: 'profil'}))`), {com: '14117', themes: '', sans: 'profil'});
+  assert.deepEqual(a.json(`adresseAtlas(etatAtlas({}))`), {com: '', themes: '', sans: ''});
+  a.run(`RENDU.atlas('', {com: 'aucune'})`);
+  assert.match(a.node('atlas-doc').innerHTML, /Cocher au moins une commune/);
 });

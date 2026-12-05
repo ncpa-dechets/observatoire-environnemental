@@ -59,6 +59,7 @@ jobs:
           python scripts/22_rge.py
           python scripts/23_transports_gtfs.py    # ≈ 50 Mo (GTFS régional)
           python scripts/24_climat_air_ges.py
+          python scripts/25_bruit.py              # 22 Mo d'archives geo-ide, BD TOPO en WFS
 
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py

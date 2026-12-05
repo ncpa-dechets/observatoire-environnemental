@@ -282,6 +282,35 @@ tr.enfant b{font-weight:500}
 .profil-lien:hover text{fill:var(--maree);text-decoration:underline}
 .profil-lien:hover rect{fill:#F4F3EE}
 
+/* atlas */
+.atlas-reglages{display:grid;gap:12px;margin-bottom:18px}
+.atlas-groupe-tete{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.atlas-groupe-tete h3{margin:0 auto 0 0;font-size:14px}
+.atlas-cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:2px 14px}
+.atlas-cases .case{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.atlas-page{background:var(--craie);max-width:1000px;margin:0 auto 22px;padding:26px 30px;border-radius:8px;box-shadow:0 1px 3px rgba(27,33,31,.12)}
+.atlas-couv{text-align:center;padding:60px 30px}
+.atlas-couv h1{font-size:34px;margin:8px 0 2px}
+.atlas-sous-titre{font-size:18px;color:var(--ardoise);margin:0 0 22px}
+.atlas-couv-carte{max-width:430px;margin:0 auto 20px}
+.atlas-sommaire ol{columns:3;column-gap:28px;margin:0;padding-left:22px;font-size:13.5px}
+.atlas-sommaire li{margin:2px 0;break-inside:avoid}
+.atlas-sommaire a{color:inherit}
+.atlas-tete{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start;margin-bottom:12px}
+.atlas-tete h2{font-size:26px;margin:4px 0 4px}
+.atlas-tete p{margin:0}
+.atlas-situation path.sel{fill:var(--rouge)}
+.atlas-bloc{margin-top:14px}
+.atlas-bloc h3{font-size:15px;margin:0 0 6px}
+.atlas-tableaux h3.atlas-theme{font-size:14px;color:var(--vert-fonce)}
+.atlas-tableaux table{width:100%;font-size:12.5px}
+.atlas-tableaux td a{color:inherit;text-decoration:none}
+.atlas-tableaux td.evol-cell{width:110px}
+.atlas-tableaux td.evol-cell .courbe{height:18px!important;margin:0}
+.atlas-tableaux td.evol-cell .evol{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
+.atlas-fiche .fiche-cles{margin-bottom:0}
+.atlas-pied{margin-top:16px;padding-top:6px;border-top:1px solid var(--trait);font-size:11px;color:var(--ardoise)}
+
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 .ok{border-left:4px solid var(--vert);background:var(--vert-clair);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 ul.serre{margin:4px 0;padding-left:18px}ul.serre li{margin:2px 0}
@@ -306,14 +335,25 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .fiche-cote{position:static;max-height:none;overflow:visible}
   .fiche-sommaire,.aide-carte{display:none!important}
   .fiche-cles .tuile{min-height:0}
+  #p-atlas .titre-page,.atlas-reglages{display:none!important}
+  .atlas-page{box-shadow:none;border-radius:0;max-width:none;margin:0;padding:0}
+  .atlas-page + .atlas-page{break-before:page}
+  .atlas-couv{padding-top:30mm}
+  .atlas-tete,.atlas-bloc h3,.atlas-tableaux h3{break-after:avoid}
+  .atlas-tableaux tr{break-inside:avoid}
+  .atlas-fiche .fiche-cles{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .atlas-fiche .tuile{padding:8px 10px}
+  .atlas-fiche .tuile .val{font-size:18px}
 }
+@page{size:A4;margin:12mm 12mm 14mm}
+@page{@bottom-right{content:counter(page) " / " counter(pages);font-size:9pt;color:#5F6B6D}}
 </style>
 </head>
 <body>
 <header class="entete">
   <div class="entete-1">
     <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · 38 communes · données ouvertes</span></div>
-    <span class="badge-v0" title="Première esquisse : 33 sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
+    <span class="badge-v0" title="Première esquisse : 35 sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
     <div class="actions">
       <button id="copier-lien" type="button">Copier le lien</button>
       <button type="button" onclick="window.print()">Imprimer</button>
@@ -324,6 +364,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <button data-p="carte">Carte</button>
     <button data-p="indicateurs">Indicateurs</button>
     <button data-p="commune">Fiche commune</button>
+    <button data-p="atlas">Atlas</button>
     <button data-p="pcaet">Suivi du PCAET</button>
     <button data-p="sources">Sources et méthode</button>
   </nav>
@@ -336,7 +377,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Synthèse</div>
       <h1>L'environnement de NCPA en quelques chiffres</h1>
-      <p>Première esquisse de l'observatoire : trente-trois sources ouvertes collectées automatiquement, rangées au format long et
+      <p>Première esquisse de l'observatoire : trente-cinq sources ouvertes collectées automatiquement, rangées au format long et
         rattachées aux composantes environnementales et aux actions du PCAET. Chaque valeur porte son millésime.</p>
     </div>
   </div>
@@ -425,6 +466,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
         <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
       </div>
       <button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
+      <button class="btn" type="button" onclick="aller('atlas')" title="Les fiches de plusieurs communes en un seul document">Atlas des communes</button>
     </div>
   </div>
   <div class="grille g4 fiche-cles" id="fiche-cles"></div>
@@ -450,6 +492,24 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <nav class="carte-bloc fiche-sommaire" id="fiche-sommaire" aria-label="Sommaire de la fiche"></nav>
     </div>
   </div>
+</section>
+
+<!-- ============ ATLAS ============ -->
+<section class="page" id="p-atlas">
+  <div class="titre-page">
+    <div>
+      <div class="eyebrow">Atlas</div>
+      <h1>Atlas des communes</h1>
+      <p>Les fiches des communes choisies réunies en un seul document : couverture, sommaire, puis une fiche par commune
+        commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+    </div>
+    <div class="droite" style="align-items:center">
+      <span class="petit muted" id="atlas-resume"></span>
+      <button class="btn" type="button" id="atlas-imprimer">Imprimer / PDF</button>
+    </div>
+  </div>
+  <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
+  <div id="atlas-doc"></div>
 </section>
 
 <!-- ============ PCAET ============ -->

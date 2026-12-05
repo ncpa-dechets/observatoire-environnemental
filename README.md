@@ -10,12 +10,15 @@ pour NCPA, et les restitue dans une page unique :
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
   entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, évolution du trait de côte (un point
-  tous les 50 m), haies (images en ligne) ; fond Positron ou orthophoto IGN ;
+  tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies (images en ligne) ; fond Positron ou orthophoto IGN ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
 - **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,
   tous les indicateurs face à NCPA et à la médiane des communes, imprimable ;
+- **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
+  sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
+  réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
 - **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
   25 indicateurs de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
@@ -58,6 +61,8 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Mobilité | domicile-travail : parts voiture, transports en commun, vélo, marche ; travail dans la commune ; ménages sans voiture (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
 | Mobilité | transports en commun un mardi : arrêts desservis, passages, lignes, passages pour 1 000 habitants (un état par collecte) | Région Normandie, GTFS agrégé (transport.data.gouv.fr) |
 | Mobilité | voitures particulières 2011–2026, dont électriques ou hybrides rechargeables, part Crit'Air 3 et plus | SDES, parc de véhicules au niveau communal |
+| Nuisances | parts du territoire exposées au bruit des infrastructures (Lden ≥ 55 dB, Ln ≥ 50 dB) et en dépassement des valeurs limites ; logements exposés (BD TOPO) | DDTM du Calvados, cartes de bruit stratégiques 2022 ; IGN, BD TOPO |
+| Nuisances | linéaire de voies classées bruyantes par catégorie, part du territoire en secteur affecté par le bruit | DDTM du Calvados, classement sonore 2024 |
 | Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
 
 ## Organisation du dépôt
@@ -103,6 +108,7 @@ scripts/
   22_rge.py                    entreprises RGE (ADEME)
   23_transports_gtfs.py        desserte en transports en commun (GTFS régional)
   24_climat_air_ges.py         climat observé (Météo-France), émissions de polluants (Atmo Normandie), GES (CITEPA)
+  25_bruit.py                  cartes de bruit stratégiques, classement sonore, logements exposés (BD TOPO)
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -138,6 +144,7 @@ python scripts/21_erosion_cotiere.py     # 280 Mo d'archive la première fois
 python scripts/22_rge.py
 python scripts/23_transports_gtfs.py     # ≈ 50 Mo (GTFS régional) à chaque fois
 python scripts/24_climat_air_ges.py
+python scripts/25_bruit.py               # 22 Mo d'archives la première fois, ≈ 1 min (BD TOPO)
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
