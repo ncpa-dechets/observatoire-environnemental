@@ -32,7 +32,9 @@ concurrency:
 
 jobs:
   construire:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    # Après une mise à jour : on publie même si une source a échoué (les autres ont été enregistrées) ;
+    # des données incohérentes ne sont jamais enregistrées, et les contrôles sont de toute façon relancés ici.
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion != 'cancelled'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

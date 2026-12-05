@@ -1,12 +1,22 @@
-# Récupère les données ouvertes, régénère les CSV, contrôle, et enregistre si quelque chose a changé.
-# Lancement manuel tant que la publication n'est pas validée. Pour le rendre mensuel,
-# décommenter le bloc « schedule » (le 3 de chaque mois, comme observatoire-epci).
+# Met à jour les données ouvertes avec scripts/maj.py, puis enregistre data/processed si quelque chose a changé.
+# Chaque mois (le 3, comme observatoire-epci) : seuls les scripts arrivés à échéance (data/config/collecte.csv).
+# À la main (Actions → Run workflow) : mêmes règles, ou une liste de scripts, ou tout.
+# Une source en panne n'empêche pas les autres d'être enregistrées ; le job finit alors en échec pour prévenir.
 name: Mise à jour des données
 
 on:
-  # schedule:
-  #   - cron: "0 5 3 * *"
+  schedule:
+    - cron: "0 5 3 * *"
   workflow_dispatch:
+    inputs:
+      sources:
+        description: "Scripts à lancer, séparés par des virgules (ex. bruit,rge) ; vide = ceux arrivés à échéance"
+        required: false
+        default: ""
+      tout:
+        description: "Tout relancer (≈ 1 Go de téléchargements)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -18,7 +28,7 @@ concurrency:
 jobs:
   maj:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -33,38 +43,32 @@ jobs:
           pip install -r scripts/requirements.txt
           command -v 7z || sudo apt-get install -y p7zip-full
 
-      - name: Collecte
-        run: |
-          python scripts/01_referentiel_communes.py
-          python scripts/02_zonages_inpn.py
-          python scripts/03_georisques.py
-          python scripts/04_energie_ore.py
-          python scripts/05_conso_espaces_cerema.py
-          python scripts/06_ocsge.py   # ≈ 280 Mo d'archives 7z
-          python scripts/07_zones_humides.py
-          python scripts/08_mobilite.py   # ≈ 120 Mo (IRVE)
-          python scripts/09_cyclable.py   # ≈ 70 Mo (Geovelo)
-          python scripts/10_navettes_insee.py
-          python scripts/11_eau.py        # année en cours seulement ; --historique relit 2010– (12 Go)
-          python scripts/12_haies.py
-          python scripts/13_logements_insee.py
-          python scripts/14_dpe_ademe.py
-          python scripts/15_parc_vehicules.py
-          python scripts/16_aleas_georisques.py   # ≈ 20 Mo de couches WFS
-          python scripts/17_rpg.py                # après 06_ocsge.py
-          python scripts/18_agriculture_bio.py    # après 17_rpg.py
-          python scripts/19_recensement_agricole.py
-          python scripts/20_qualite_eau.py
-          python scripts/21_erosion_cotiere.py    # 280 Mo d'archive INEC
-          python scripts/22_rge.py
-          python scripts/23_transports_gtfs.py    # ≈ 50 Mo (GTFS régional)
-          python scripts/24_climat_air_ges.py
-          python scripts/25_bruit.py              # 22 Mo d'archives geo-ide, BD TOPO en WFS
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
-      - name: Contrôles de cohérence (bloquants)
-        run: python scripts/check_data.py
+      - name: Mise à jour, contrôles, site et tests
+        id: maj
+        env:
+          SOURCES: ${{ inputs.sources }}
+          TOUT: ${{ inputs.tout }}
+        run: |
+          if [ "$TOUT" = "true" ]; then python scripts/maj.py --tout
+          elif [ -n "$SOURCES" ]; then python scripts/maj.py --sources "$SOURCES"
+          else python scripts/maj.py
+          fi
+
+      - name: Journaux
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: journaux-maj
+          path: sorties/
+          retention-days: 30
 
       - name: Enregistrer si changement
+        env:
+          RESUME: ${{ steps.maj.outputs.resume }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
@@ -72,6 +76,12 @@ jobs:
           if git diff --cached --quiet; then
             echo "Aucun changement de données."
           else
-            git commit -m "Mise à jour des données ($(date -u +%Y-%m-%d))"
+            git commit -m "Mise à jour des données ($(date -u +%Y-%m-%d)) : $RESUME"
             git push
           fi
+
+      - name: Signaler les sources en échec
+        if: steps.maj.outputs.echecs != '0'
+        run: |
+          echo "::error::${{ steps.maj.outputs.echecs }} source(s) en échec : voir le résumé du job et l'artefact journaux-maj"
+          exit 1

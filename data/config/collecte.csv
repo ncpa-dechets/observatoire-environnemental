@@ -1,0 +1,26 @@
+nom;script;sources;echeance_jours;apres;lourd;description
+referentiel;01_referentiel_communes.py;geoapi|ign;365;;non;Communes, populations légales, superficies
+zonages;02_zonages_inpn.py;inpn;90;;non;ZNIEFF, Natura 2000, protections fortes (INPN)
+georisques;03_georisques.py;georisques;30;;non;CatNat, ICPE, CASIAS, radon, cavités (Géorisques)
+energie;04_energie_ore.py;ore|odre;90;;non;Électricité et gaz par secteur, production renouvelable
+enaf;05_conso_espaces_cerema.py;cerema;180;;non;Consommation d'espaces naturels, agricoles et forestiers (Cerema)
+ocsge;06_ocsge.py;ocsge;365;;oui;OCS GE 2020–2023, artificialisation (≈ 280 Mo, 7-Zip)
+zones_humides;07_zones_humides.py;dreal_zh;180;;oui;Zones humides et milieux prédisposés (DREAL, ≈ 160 Mo)
+mobilite;08_mobilite.py;irve|bnlc;30;;oui;Bornes de recharge, covoiturage (≈ 120 Mo)
+cyclable;09_cyclable.py;geovelo;30;;oui;Aménagements cyclables (Geovelo, ≈ 70 Mo)
+navettes;10_navettes_insee.py;insee_rp;365;;non;Domicile-travail, ménages sans voiture (INSEE)
+eau;11_eau.py;bnpe|hubeau_aep|vigieau|baignade;30;;non;Prélèvements, eau du robinet, sécheresse de l'année, baignade
+haies;12_haies.py;haies;365;;non;Linéaire et densité de haies
+logements;13_logements_insee.py;insee_logement;365;;non;Logements (INSEE)
+dpe;14_dpe_ademe.py;ademe_dpe;30;;non;Diagnostics de performance énergétique (ADEME)
+vehicules;15_parc_vehicules.py;sdes_parc;90;;non;Parc de voitures particulières (SDES)
+aleas;16_aleas_georisques.py;georisques_aleas;180;;non;Argiles, enveloppes des inondations (Géorisques)
+rpg;17_rpg.py;ign_rpg;90;ocsge;non;Registre parcellaire graphique (prairies, cultures)
+bio;18_agriculture_bio.py;agence_bio;180;rpg;non;Agriculture biologique
+recensement_agricole;19_recensement_agricole.py;agreste_ra;365;;non;Recensement agricole 2020 (Agreste)
+qualite_eau;20_qualite_eau.py;hubeau_rivieres|hubeau_nappes;30;;non;Nitrates et phosphore des cours d'eau et des nappes
+erosion;21_erosion_cotiere.py;inec;365;;oui;Érosion côtière (INEC, ≈ 280 Mo)
+rge;22_rge.py;ademe_rge;30;;non;Entreprises RGE
+transports;23_transports_gtfs.py;gtfs_normandie;30;;oui;Desserte en transports en commun (GTFS, ≈ 50 Mo)
+climat_air_ges;24_climat_air_ges.py;meteofrance|atmo_normandie|citepa_igt;30;;non;Climat observé, polluants, GES
+bruit;25_bruit.py;cbs_bruit|classement_sonore;365;;non;Bruit des infrastructures, logements exposés

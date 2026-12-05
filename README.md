@@ -72,6 +72,7 @@ data/
   config/        Paramètres versionnés
     communes_ncpa.csv          38 communes (codes INSEE actuels)
     themes.csv                 17 thèmes du plan × composantes PCAET
+    collecte.csv               un script de collecte par ligne : sources, échéance en jours, prérequis, poids
     indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, agrégation, représentation)
     pcaet_actions.csv          actions du PCAET reliées à une donnée
     pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92
@@ -109,6 +110,7 @@ scripts/
   23_transports_gtfs.py        desserte en transports en commun (GTFS régional)
   24_climat_air_ges.py         climat observé (Météo-France), émissions de polluants (Atmo Normandie), GES (CITEPA)
   25_bruit.py                  cartes de bruit stratégiques, classement sonore, logements exposés (BD TOPO)
+  maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
@@ -116,10 +118,33 @@ tests/           tests Node sur le fichier construit
 sorties/         observatoire.gpkg pour QGIS (communes + zonages) — ignoré par Git
 ```
 
-## Travailler en local
+## Mettre à jour les données
+
+Un seul point d'entrée, identique sur un poste, sur GitHub ou sur un serveur : `scripts/maj.py`. Il lit
+`data/config/collecte.csv`, lance les scripts choisis dans l'ordre du fichier, puis les contrôles, la construction du
+site et les tests, et écrit un rapport (`sorties/rapport_maj.md`, journaux complets dans `sorties/journaux/`).
 
 ```bash
 pip install -r scripts/requirements.txt
+python scripts/maj.py --liste              # état de chaque script : dernière collecte, à faire / à jour
+python scripts/maj.py                      # les scripts arrivés à échéance (date du journal + échéance de collecte.csv)
+python scripts/maj.py --sources bruit,rge  # quelques scripts (colonne « nom »)
+python scripts/maj.py --tout               # tout (≈ 1 Go de téléchargements) ; --sans-lourds écarte les gros
+python scripts/maj.py --simulation         # affiche ce qui serait lancé
+```
+
+- **Une source en panne n'arrête pas les autres** : `data/processed` est remis dans l'état d'avant ce script, ses
+  valeurs déjà publiées restent ; un script dont le prérequis a échoué est sauté (`rpg` après `ocsge`, `bio` après `rpg`).
+- **Rapport** : par script, valeurs ajoutées, modifiées, retirées ; variations de NCPA de 20 % ou plus à vérifier ;
+  fin du journal des échecs.
+- **Code de sortie** : 1 si les contrôles ou les tests échouent (ne rien publier) ; une source en échec seule laisse 0,
+  sauf avec `--strict` (2).
+- Le travail ponctuel reste possible script par script (`python scripts/11_eau.py --historique` pour relire la
+  sécheresse depuis 2010).
+
+Scripts un par un, dans l'ordre :
+
+```bash
 python scripts/01_referentiel_communes.py
 python scripts/02_zonages_inpn.py
 python scripts/03_georisques.py          # ≈ 2 min (38 communes × 5 appels)
@@ -202,9 +227,17 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
 
 ## Publication
 
-Les workflows sont prêts mais **manuels** tant que la publication n'est pas validée :
-*Actions → Mise à jour des données* puis *Publication du site* → *Run workflow*
-(prérequis : *Settings → Pages → Source : GitHub Actions* et *Workflow permissions : Read and write*).
+- **Mise à jour des données** (`maj-donnees.yml`) : chaque mois le 3 à 5 h UTC, `maj.py` lance les scripts arrivés à
+  échéance, puis enregistre `data/processed` s'il a changé (message : scripts mis à jour). À la main
+  (*Actions → Mise à jour des données → Run workflow*) : une liste de scripts, ou tout. Le rapport s'affiche dans le
+  résumé du job, les journaux sont gardés 30 jours (artefact `journaux-maj`). Si une source échoue, les autres sont
+  quand même enregistrées et le job finit en échec, ce qui déclenche le courriel de GitHub.
+- **Publication du site** (`publication.yml`) : après chaque mise à jour (même partielle), à chaque push qui touche
+  le site ou les données, ou à la main.
+
+Prérequis : *Settings → Pages → Source : GitHub Actions* et *Workflow permissions : Read and write*.
+Sur un serveur de l'EPCI, la même commande se planifie (Planificateur de tâches ou cron) ; il faut Python 3.12,
+7-Zip, Node 22 et un accès internet sortant vers les sources (`HTTPS_PROXY` est pris en compte).
 
 ## Sources et licences
 
