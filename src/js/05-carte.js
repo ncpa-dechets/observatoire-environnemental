@@ -15,8 +15,9 @@ const TUILES_IGN = 'https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERS
 
 /* ---------- état de la carte ↔ adresse (fonctions pures) ----------
    #carte?ind=…&annee=…&decoupage=…&fond=…&couches=…&com=…&panneau=replie
+   ind=aucun : aucune analyse, limites communales seules (pour lire les couches de points sur le fond de carte).
    Les liens à deux emplacements (aplats=…&cercles=…) restent lus : le premier indicateur valide l'emporte.
-   L'état garde aplats / cercles (l'un des deux vide) pour le dessin, la légende et les exports. */
+   L'état garde aplats / cercles (l'un des deux vide, les deux sans analyse) pour le dessin, la légende et les exports. */
 const CARTE_DEFAUT = {ind:'population', couches:[]};
 const DECOUPAGES = ['defaut', 'jenks', 'quantiles', 'seuils'];
 
@@ -30,6 +31,11 @@ function idsCarte(){
 }
 
 function etatCarte(p = {}){
+  const commun = {fond: p.fond === 'ortho' ? 'ortho' : 'plan',
+    couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(coucheConnue)),
+    com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
+  if(p.ind === 'aucun' || (p.ind === undefined && p.aplats === 'aucun' && p.cercles === 'aucun'))
+    return {ind:'', annee:null, rep:'', aplats:'', an_a:null, cercles:'', an_c:null, decoupage:'defaut', ...commun};
   const ok = id=>!!(id && IND[id] && annees(id).length > 0 && communal(id));
   let ind = CARTE_DEFAUT.ind, an = p.annee;
   if(ok(p.ind)) ind = p.ind;
@@ -41,16 +47,14 @@ function etatCarte(p = {}){
   if(rep !== 'aplats' || (decoupage === 'seuils' && !IND[ind].seuils.length)) decoupage = 'defaut';
   return {ind, annee, rep,
     aplats: rep === 'aplats' ? ind : '', an_a: rep === 'aplats' ? annee : null,
-    cercles: rep === 'cercles' ? ind : '', an_c: rep === 'cercles' ? annee : null, decoupage,
-    fond: p.fond === 'ortho' ? 'ortho' : 'plan',
-    couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(coucheConnue)),
-    com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
+    cercles: rep === 'cercles' ? ind : '', an_c: rep === 'cercles' ? annee : null, decoupage, ...commun};
 }
 
 function paramsCarte(e){
   const p = {};
-  if(e.ind !== CARTE_DEFAUT.ind) p.ind = e.ind;
-  if(e.annee !== derniere(e.ind)) p.annee = e.annee;
+  if(!e.ind) p.ind = 'aucun';
+  else if(e.ind !== CARTE_DEFAUT.ind) p.ind = e.ind;
+  if(e.ind && e.annee !== derniere(e.ind)) p.annee = e.annee;
   if(e.decoupage !== 'defaut') p.decoupage = e.decoupage;
   if(e.fond !== 'plan') p.fond = e.fond;
   const c = [...e.couches];
@@ -79,6 +83,8 @@ function svgCercles(ind){
 }
 
 function htmlLegende(e){
+  if(!e.ind) return `<div class="bloc petit muted">Aucune analyse : limites communales seules. Survoler une commune pour son nom,
+    un point d'une couche affichée pour son détail.</div>`;
   let h = '';
   if(e.cercles){
     const absentes = valeursCommunes(e.cercles, e.an_c).filter(x=>x[1] == null).length;
@@ -102,6 +108,7 @@ function htmlLegende(e){
 
 /* tiroir d'une commune : grande valeur, repères (rang, NCPA, médiane), évolution, classement lisible */
 function htmlTiroir(code, e, zones = []){
+  if(!e.ind) return htmlTiroirSimple(code, zones);
   const ind = e.ind, a = e.annee;
   const v = val(ind, code, a), r = rangDe(ind, code, a), u = unite(ind), n = fmtInd(ind, v);
   const med = mediane(valeursCommunes(ind, a).map(x=>x[1]));
@@ -120,12 +127,27 @@ function htmlTiroir(code, e, zones = []){
   return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
 }
 
+/* tiroir sans analyse : la commune en bref et ce qui se trouve sous le point cliqué */
+function htmlTiroirSimple(code, zones = []){
+  const pop = val('population', code), sup = val('superficie_ha', code);
+  let h = `<div class="tiroir-tete"><div><div class="eyebrow">Commune</div><h2>${esc(D.communes[code] || code)}</h2></div>
+    <button type="button" id="tiroir-fermer" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>
+    <table class="tiroir-reperes"><tr><td>Code INSEE</td><td>${esc(code)}</td></tr>
+      <tr><td>Population (${derniere('population') ?? ''})</td><td><b>${fmtU('population', pop)}</b></td></tr>
+      <tr><td>Superficie</td><td>${fmtU('superficie_ha', sup)}</td></tr>
+      <tr><td>Densité</td><td>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</td></tr></table>`;
+  if(zones.length) h += `<div class="tiroir-zones"><b>Sous le point cliqué</b><ul class="serre">${zones.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
+  else h += '<p class="petit muted" style="margin:10px 0 0">Afficher des couches (zonages, points) puis cliquer dessus pour leur détail.</p>';
+  return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
+}
+
 /* infobulle de survol : commune, population, valeur de l'indicateur affiché et rang (inspirée de l'observatoire EPCI) */
 function htmlSurvol(code, e){
-  const ind = e.ind, a = e.annee, v = val(ind, code, a), r = rangDe(ind, code, a), s = statut(ind, code, a);
   const pop = val('population', code);
-  return `<b>${esc(D.communes[code] || code)}</b>`
-    + (pop != null ? `<div class="tip-ctx">${fmt(pop)} hab.</div>` : '')
+  const tete = `<b>${esc(D.communes[code] || code)}</b>` + (pop != null ? `<div class="tip-ctx">${fmt(pop)} hab.</div>` : '');
+  if(!e.ind) return tete;
+  const ind = e.ind, a = e.annee, v = val(ind, code, a), r = rangDe(ind, code, a), s = statut(ind, code, a);
+  return tete
     + `<div>${esc(IND[ind].c)} : <span class="tip-val">${fmtU(ind, v)}</span>${s ? ` <span class="tip-ctx">(${esc(s)})</span>` : ''}</div>`
     + `<div class="tip-ctx">${r ? `rang ${r.rang} sur ${r.sur} communes` : 'donnée absente'} · ${a}</div>`;
 }
@@ -153,7 +175,9 @@ function courbeTiroir(ind, code){
 /* deux listes : le thème, puis les indicateurs de ce thème (le thème se déduit de l'indicateur, l'adresse ne change pas) */
 function themesCarte(){ return [...new Set(idsCarte().map(i=>IND[i].t))] }
 function optionsTheme(choisi){
-  return themesCarte().map(t=>`<option value="${t}" ${t === IND[choisi].t ? 'selected' : ''}>${esc(THEME[t].l)} (${idsCarte().filter(i=>IND[i].t === t).length})</option>`).join('');
+  const th = choisi ? IND[choisi].t : '';
+  return `<option value="" ${th ? '' : 'selected'}>Aucune analyse (limites communales seules)</option>`
+    + themesCarte().map(t=>`<option value="${t}" ${t === th ? 'selected' : ''}>${esc(THEME[t].l)} (${idsCarte().filter(i=>IND[i].t === t).length})</option>`).join('');
 }
 function optionsInd(choisi){
   return idsCarte().filter(i=>IND[i].t === IND[choisi].t)
@@ -214,7 +238,9 @@ function optionsAnnee(ind, a){
 const LIB_DECOUPAGE = {defaut:'Par défaut', jenks:'Seuils naturels', quantiles:'Quantiles', seuils:'Seuils de référence'};
 
 function panneauCarte(){
-  const e = ETAT, ia = IND[e.ind];
+  const e = ETAT;
+  if(!e.ind) return panneauSansAnalyse(e);
+  const ia = IND[e.ind];
   const decoupages = ['defaut', 'jenks', 'quantiles'].concat(ia.seuils.length ? ['seuils'] : []);
   const lecture = `<p style="margin:4px 0"><b>${esc(ia.l)}</b> : ${esc(ia.calc)}.${ia.lect ? ' ' + esc(ia.lect) + '.' : ''}
     <span class="muted">Source : ${esc(SOURCE[ia.src]?.p || '')}</span></p>`;
@@ -229,7 +255,22 @@ function panneauCarte(){
     <div class="carte-legende" id="carte-legende">${htmlLegende(e)}</div>
     <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${htmlCouches(e)}</div>
     ${lecture ? `<details><summary>Lecture et méthode</summary><div class="lecture" style="margin-top:6px">${lecture}</div></details>` : ''}
-    <div class="exports"><button class="btn" id="exp-png" type="button">Exporter (PNG)</button><button class="btn" id="exp-geojson" type="button">Exporter (GeoJSON)</button></div>`;
+    ${htmlExportsCarte()}`;
+  finPanneau(e);
+}
+const htmlExportsCarte = ()=>`<div class="exports"><button class="btn" id="exp-png" type="button">Exporter (PNG)</button><button class="btn" id="exp-geojson" type="button">Exporter (GeoJSON)</button></div>`;
+/* sans analyse : le thème seul (pour revenir à un indicateur), une note, les couches */
+function panneauSansAnalyse(e){
+  $('carte-panneau-corps').innerHTML = `
+    <div class="groupe-carte">
+      <label class="champ">Thème<select data-champ="theme">${optionsTheme('')}</select></label>
+    </div>
+    <div class="carte-legende" id="carte-legende">${htmlLegende(e)}</div>
+    <div><div class="eyebrow" style="color:var(--ardoise);margin-bottom:3px">Couches</div>${htmlCouches(e)}</div>
+    ${htmlExportsCarte()}`;
+  finPanneau(e);
+}
+function finPanneau(e){
   $('carte-panneau').classList.toggle('replie', e.replie);
   document.body.classList.toggle('panneau-replie', e.replie);
   const b = $('carte-replier');
@@ -262,7 +303,7 @@ function ecouteurs(){
   $('carte-panneau-corps').addEventListener('change', ev=>{
     const t = ev.target, ch = t.dataset && t.dataset.champ;
     if(!ch) return;
-    if(ch === 'theme'){ const i = premierInd(t.value); if(i) reglerCarte({ind: i}); return }
+    if(ch === 'theme'){ const i = t.value ? premierInd(t.value) : 'aucun'; if(i) reglerCarte({ind: i}); return }
     if(ch === 'couche'){
       const s = new Set(ETAT.couches); t.checked ? s.add(t.value) : s.delete(t.value);
       reglerCarte({couches: [...s].join(',') || 'aucune'});
@@ -528,10 +569,10 @@ function dessineCarte(){
   LMAP.getSource('centres').setData(PTS);
   const ortho = e.fond === 'ortho';
   LMAP.setLayoutProperty('ign', 'visibility', ortho ? 'visible' : 'none');
-  LMAP.setPaintProperty('communes-aplat', 'fill-opacity', ortho ? (e.aplats ? 0.55 : 0) : 0.85);
+  LMAP.setPaintProperty('communes-aplat', 'fill-opacity', !e.ind ? 0 : ortho ? (e.aplats ? 0.55 : 0) : 0.85);
   /* limites communales : blanches sur la photo, gris ardoise sur le plan clair (le blanc s'y perdait) */
   LMAP.setPaintProperty('communes-trait', 'line-color', ortho ? '#FFFFFF' : '#7A8587');
-  LMAP.setPaintProperty('communes-trait', 'line-width', ortho ? 1.2 : 0.9);
+  LMAP.setPaintProperty('communes-trait', 'line-width', ortho || !e.ind ? 1.2 : 0.9);
   clesCouches().forEach(k=>{
     const vis = e.couches.has(k) ? 'visible' : 'none';
     (estPoints(k) || estLignes(k) || estTuiles(k) ? [idCouche(k)] : ['z-' + k + '-aplat', 'z-' + k + '-trait'])
@@ -541,9 +582,10 @@ function dessineCarte(){
 }
 
 /* ---------- exports ---------- */
-function nomExport(e, ext){ return `carte_${e.ind}_${e.annee}.${ext}` }
+function nomExport(e, ext){ return e.ind ? `carte_${e.ind}_${e.annee}.${ext}` : `carte_communes.${ext}` }
 
 function proprietesExport(code, e){
+  if(!e.ind) return {code_insee:code, commune:D.communes[code]};
   const ind = e.ind, a = e.annee;
   return {code_insee:code, commune:D.communes[code], indicateur:ind, libelle:IND[ind].l, annee:a,
     valeur:val(ind, code, a), unite:IND[ind].u, statut:statut(ind, code, a), source:SOURCE[IND[ind].src]?.p || ''};
@@ -561,7 +603,9 @@ function exporterPng(){
   LMAP.once('render', ()=>{
     try{
       const carte = LMAP.getCanvas(), k = carte.width / carte.clientWidth || 1;
-      const titres = [`${IND[ETAT.ind].l} (${ETAT.annee})`];
+      const couches = [...ETAT.couches].map(k=>LIB_COUCHES[k] || k);
+      const titres = ETAT.ind ? [`${IND[ETAT.ind].l} (${ETAT.annee})`]
+        : [couches.length ? couches.slice(0, 3).join(' · ') + (couches.length > 3 ? ` (+ ${couches.length - 3})` : '') : 'Communes de NCPA'];
       const tete = (30 + 20 * titres.length) * k, pied = 26 * k, W = carte.width, H = carte.height + tete + pied;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const x = c.getContext('2d');
@@ -573,9 +617,9 @@ function exporterPng(){
       x.fillStyle = '#5F6B6D'; police(12); x.fillText("Normandie-Cabourg-Pays d'Auge · 38 communes", 14 * k, tete - 10 * k);
       x.drawImage(carte, 0, tete);
       dessinerLegende(x, 12 * k, tete + carte.height - 12 * k, k);
-      const sources = SOURCE[IND[ETAT.ind].src]?.p || '';
+      const sources = ETAT.ind ? SOURCE[IND[ETAT.ind].src]?.p || '' : '';
       x.fillStyle = '#5F6B6D'; police(11);
-      x.fillText(`Sources : ${sources} · fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k);
+      x.fillText(`Sources : ${sources ? sources + ' · ' : ''}fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k);
       telecharger(nomExport(ETAT, 'png'), c.toDataURL('image/png'));
     }catch(err){ alert('Export impossible : le fond de carte ne l\'autorise pas (' + err.message + ').') }
   });

@@ -82,7 +82,7 @@ test('export CSV au format long : colonnes du plan, virgule décimale', () => {
 
 test('chaque page se rend sans erreur', () => {
   const a = app();
-  for(const p of ['synthese','carte','indicateurs','commune','atlas','pcaet','sources'])
+  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'])
     assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
   assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
   assert.match(a.node('fiche-titre').textContent, /Cabourg/);
@@ -619,4 +619,55 @@ test('patrimoine : monuments, espaces protégés en union, couches', () => {
     assert.ok(COUCHES[k]?.features.length > 0, k);
   const cats = new Set(COUCHES.unites_paysageres.features.map(x => x.properties.cat));
   assert.ok([...cats].every(c => c in a.json('DEF_COUCHES.unites_paysageres.couleurs')));
+});
+
+test('carte : aucune analyse, limites communales seules', () => {
+  const a = app();
+  const e = a.json(`(() => { const e = etatCarte({ind:'aucun', couches:'icpe', com:'14117'}); return [e.ind, e.aplats, e.cercles, [...e.couches], e.com] })()`);
+  assert.deepEqual(e, ['', '', '', ['icpe'], '14117']);
+  assert.deepEqual(a.json(`paramsCarte(etatCarte({ind:'aucun', couches:'icpe'}))`), {ind:'aucun', couches:'icpe'});
+  // ancien lien à deux emplacements vides
+  assert.equal(a.run(`etatCarte({aplats:'aucun', cercles:'aucun'}).ind`), '');
+  assert.match(a.run(`optionsTheme('')`), /<option value="" selected>Aucune analyse/);
+  assert.match(a.run(`optionsTheme('part_znieff1')`), /<option value="" >Aucune analyse/);
+  assert.match(a.run(`htmlLegende(etatCarte({ind:'aucun'}))`), /limites communales seules/);
+  assert.match(a.run(`htmlSurvol('14117', etatCarte({ind:'aucun'}))`), /<b>Cabourg<\/b>/);
+  const T = a.run(`htmlTiroir('14117', etatCarte({ind:'aucun'}), ['<b>ICPE</b>'])`);
+  assert.match(T, /Cabourg/); assert.match(T, /Sous le point cliqué/); assert.match(T, /#commune\/14117/);
+  assert.doesNotMatch(T, /Rang parmi/);
+  assert.equal(a.run(`nomExport(etatCarte({ind:'aucun'}), 'png')`), 'carte_communes.png');
+  assert.deepEqual(a.json(`proprietesExport('14117', etatCarte({ind:'aucun'}))`), {code_insee:'14117', commune:'Cabourg'});
+  assert.doesNotThrow(() => a.run(`RENDU.carte('', {ind:'aucun', com:'14117'})`));
+  assert.match(a.node('carte-panneau-corps').innerHTML, /Aucune analyse/);
+  assert.doesNotMatch(a.node('carte-panneau-corps').innerHTML, /data-champ="ind"/);
+});
+
+test('rapport NCPA : thèmes au choix, contenu, réglages dans l’adresse', () => {
+  const a = app();
+  a.run(`RENDU.rapport('', {})`);
+  const doc = a.node('rapport-doc').innerHTML;
+  const n = a.run(`themesRapport().length`);
+  assert.equal((doc.match(/class="atlas-page rapport-theme"/g) || []).length, n);
+  assert.match(doc, /Rapport d'ensemble/); assert.match(doc, /id="rapport-sources"/);
+  assert.match(doc, /Plus forte/); assert.match(doc, /class="rapport-qui"/);
+  // graphiques : énergie par secteur, ENAF par destination
+  assert.match(doc, /Électricité et gaz[^<]*, par secteur|par secteur/);
+  assert.match(a.node('rapport-reglages').innerHTML, /data-champ="theme" value="sols" checked/);
+  // tous les indicateurs d'un thème, détails compris
+  a.run(`RENDU.rapport('', {themes: 'energie,inconnu', sans: 'communes,sources'})`);
+  const d2 = a.node('rapport-doc').innerHTML;
+  assert.equal((d2.match(/rapport-theme"/g) || []).length, 1);
+  assert.equal((d2.match(/<tr( class="enfant")?><td>/g) || []).length, a.run(`idsRapport('energie').length`));
+  assert.doesNotMatch(d2, /Plus forte/); assert.doesNotMatch(d2, /id="rapport-sources"/);
+  assert.match(d2, /<span class="muted">dont <\/span>/);
+  // climat : valeur de NCPA seulement, pas de dispersion
+  a.run(`RENDU.rapport('', {themes: 'climat'})`);
+  assert.match(a.node('rapport-doc').innerHTML, /valeur de NCPA seulement/);
+  assert.match(a.node('rapport-doc').innerHTML, /Écart de température/);
+  assert.deepEqual(a.json(`adresseRapport(etatRapport({themes: 'sols', sans: 'graphiques'}))`), {themes: 'sols', sans: 'graphiques'});
+  assert.deepEqual(a.json(`adresseRapport(etatRapport({}))`), {themes: '', sans: ''});
+  a.run(`RENDU.rapport('', {themes: 'aucun'})`);
+  assert.match(a.node('rapport-doc').innerHTML, /Cocher au moins un thème/);
+  a.run(`RENDU.rapport('', {sans: 'cles,graphiques,tableaux'})`);
+  assert.match(a.node('rapport-doc').innerHTML, /Cocher au moins un contenu/);
 });

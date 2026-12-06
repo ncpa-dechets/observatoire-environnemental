@@ -323,6 +323,15 @@ tr.enfant b{font-weight:500}
 .echelle-ncpa td.evol-cell{width:118px}
 .echelle-ncpa td.evol-cell .courbe{height:18px!important;margin:0}
 .echelle-ncpa td.evol-cell .evol{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
+/* rapport NCPA */
+.rapport-tete h2{font-size:24px;margin:4px 0 6px}
+.rapport-graphes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
+@media (max-width:800px){.rapport-graphes{grid-template-columns:1fr}}
+.rapport-graphe h3{font-size:14px;margin:0 0 4px}
+.rapport-tableau tr.enfant td:first-child{padding-left:18px;font-size:12px}
+.rapport-qui{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
+.rapport-sources{width:100%;font-size:12.5px}
+.rapport-sources td a{color:inherit}
 .atlas-pied{margin-top:16px;padding-top:6px;border-top:1px solid var(--trait);font-size:11px;color:var(--ardoise)}
 
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
@@ -349,7 +358,13 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .fiche-cote{position:static;max-height:none;overflow:visible}
   .fiche-sommaire,.aide-carte{display:none!important}
   .fiche-cles .tuile{min-height:0}
-  #p-atlas .titre-page,.atlas-reglages{display:none!important}
+  #p-atlas .titre-page,.atlas-reglages,#p-rapport .titre-page{display:none!important}
+  .rapport-theme .grille.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .rapport-theme .tuile{padding:8px 10px;min-height:0}
+  .rapport-theme .tuile .val{font-size:18px}
+  .rapport-graphes{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rapport-graphe{break-inside:avoid}
+  .rapport-tete{break-after:avoid}
   .atlas-page{box-shadow:none;border-radius:0;max-width:none;margin:0;padding:0}
   .atlas-page + .atlas-page{break-before:page}
   .atlas-couv{padding-top:30mm}
@@ -379,6 +394,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <button data-p="indicateurs">Indicateurs</button>
     <button data-p="commune">Fiche commune</button>
     <button data-p="atlas">Atlas</button>
+    <button data-p="rapport">Rapport NCPA</button>
     <button data-p="pcaet">Suivi du PCAET</button>
     <button data-p="sources">Sources et méthode</button>
   </nav>
@@ -521,10 +537,30 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="atlas-resume"></span>
       <button class="btn" type="button" id="atlas-imprimer">Imprimer / PDF</button>
+      <button class="btn" type="button" onclick="aller('rapport')" title="Un document d'ensemble pour NCPA, thème par thème">Rapport NCPA</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
   <div id="atlas-doc"></div>
+</section>
+
+<!-- ============ RAPPORT NCPA ============ -->
+<section class="page" id="p-rapport">
+  <div class="titre-page">
+    <div>
+      <div class="eyebrow">Rapport NCPA</div>
+      <h1>Rapport d'ensemble de l'EPCI</h1>
+      <p>Un document pour l'ensemble de NCPA, thème par thème : chiffres clés, graphiques, puis tous les indicateurs avec leur
+        évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF ».</p>
+    </div>
+    <div class="droite" style="align-items:center">
+      <span class="petit muted" id="rapport-resume"></span>
+      <button class="btn" type="button" id="rapport-imprimer">Imprimer / PDF</button>
+      <button class="btn" type="button" onclick="aller('atlas')" title="Les fiches de plusieurs communes en un seul document">Atlas des communes</button>
+    </div>
+  </div>
+  <div class="carte-bloc atlas-reglages" id="rapport-reglages"></div>
+  <div id="rapport-doc"></div>
 </section>
 
 <!-- ============ PCAET ============ -->

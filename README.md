@@ -11,6 +11,7 @@ pour NCPA, et les restitue dans une page unique :
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
   entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, stations d'épuration, évolution du trait de côte (un point
   tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies (images en ligne) ; fond Positron ou orthophoto IGN ;
+  option « Aucune analyse » (`ind=aucun`) : limites communales seules sur le fond, pour lire les couches de points ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
@@ -20,6 +21,9 @@ pour NCPA, et les restitue dans une page unique :
 - **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
   sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
   réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
+- **Rapport NCPA** : un rapport d'ensemble de l'EPCI imprimable en PDF : couverture, sommaire, puis un chapitre par
+  thème retenu (chiffres clés, graphiques, tableau de tous les indicateurs avec évolution et communes extrêmes), sources ;
+  réglages dans l'adresse (`#rapport?themes=sols,eau&sans=graphiques,communes`) ;
 - **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
   25 indicateurs de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.

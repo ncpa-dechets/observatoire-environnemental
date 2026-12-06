@@ -2,7 +2,7 @@
    03. NAVIGATION — une adresse par page, réglages compris
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
-const PAGES = ['synthese','carte','indicateurs','commune','atlas','pcaet','sources'];
+const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'];
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
 
 function lireAdresse(){
