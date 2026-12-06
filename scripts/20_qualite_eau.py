@@ -11,6 +11,12 @@ Une commune sans station n'a pas de valeur (absence ≠ zéro). Une commune avec
 NCPA la plus élevée des communes : l'indicateur suit le point le plus dégradé. Les résultats inférieurs à la limite
 de quantification sont pris à la valeur de la limite (majorant). Années complètes seulement (jusqu'à l'an dernier).
 
+Analyses retenues : celles de l'eau, dans l'unité attendue (mg(NO3)/L, mg(P)/L), sans les sédiments ni les matières en
+suspension en mg/kg de matière sèche, qui arrivent avec le même code de paramètre (671 mg/kg à Saint-Samson en 2024 :
+un percentile 90 de 67 mg/L publié par erreur) ; sans les analyses non faites (code remarque 0) ni celles qualifiées
+« incorrecte » (2) ou « incertaine » (3). Une même analyse figure parfois deux fois (deux statuts de validation) :
+elle n'est comptée qu'une fois.
+
 Couche web : couches/stations_eau.geojson (stations de mesure, dernière valeur connue).
 
 Usage : python scripts/20_qualite_eau.py
@@ -27,6 +33,22 @@ ANALYSES_NAP = f"{H}/v1/qualite_nappes/analyses"
 NITRATES, PHOSPHORE = "1340", "1350"
 PREMIERE, DERNIERE = 2000, int(AUJOURDHUI[:4]) - 1
 MIN_ANALYSES_P90 = 4
+UNITE = {NITRATES: "173", PHOSPHORE: "177"}        # Sandre : mg(NO3)/L, mg(P)/L
+QUALIFICATIONS_ECARTEES = {"2", "3"}                 # incorrecte, incertaine
+REMARQUE_NON_FAITE = "0"
+
+
+def retenues(a: pd.DataFrame, par: str, cles: list[str], remarque: str) -> pd.DataFrame:
+    """Analyses d'eau valides du paramètre, sans doublon ; signale ce qui est écarté."""
+    n0 = len(a)
+    a = a.dropna(subset=["resultat"])
+    a = a[(a.code_unite.astype(str) == UNITE[par])
+          & ~a.code_qualification.astype(str).isin(QUALIFICATIONS_ECARTEES)
+          & (a[remarque].astype(str) != REMARQUE_NON_FAITE)]
+    a = a.drop_duplicates(cles + ["resultat"])
+    if len(a) < n0:
+        print(f"  paramètre {par} : {n0 - len(a)} analyses écartées sur {n0} (autre unité, non valides, doublons)")
+    return a
 
 
 def tout(url: str, params: dict) -> list[dict]:
@@ -57,8 +79,9 @@ def rivieres():
         a = pd.DataFrame(tout(ANALYSES_RIV, {"code_station": ",".join(st.code_station), "code_parametre": par,
                                              "date_debut_prelevement": f"{PREMIERE}-01-01",
                                              "date_fin_prelevement": f"{DERNIERE}-12-31", "size": 20000,
-                                             "fields": "code_station,date_prelevement,resultat"}))
-        a = a.dropna(subset=["resultat"])
+                                             "fields": "code_station,date_prelevement,heure_prelevement,resultat,"
+                                                       "code_unite,code_qualification,code_remarque"}))
+        a = retenues(a, par, ["code_station", "date_prelevement", "heure_prelevement"], "code_remarque")
         a["annee"] = a.date_prelevement.str[:4].astype(int)
         g = a.groupby(["code_station", "annee"]).resultat
         p90 = pd.DataFrame({"n": g.size(), "valeur": g.quantile(0.9)}).reset_index()
@@ -92,8 +115,9 @@ def nappes():
     a = pd.DataFrame(tout(ANALYSES_NAP, {"bss_id": ",".join(st.bss_id), "code_param": NITRATES,
                                          "date_debut_prelevement": f"{PREMIERE}-01-01",
                                          "date_fin_prelevement": f"{DERNIERE}-12-31", "size": 20000,
-                                         "fields": "bss_id,date_debut_prelevement,resultat"}))
-    a = a.dropna(subset=["resultat"])
+                                         "fields": "bss_id,date_debut_prelevement,resultat,code_unite,"
+                                                   "code_qualification,code_remarque_analyse"}))
+    a = retenues(a, NITRATES, ["bss_id", "date_debut_prelevement"], "code_remarque_analyse")
     a["annee"] = a.date_debut_prelevement.str[:4].astype(int)
     moy = a.groupby(["bss_id", "annee"]).resultat.mean().rename("valeur").reset_index()
     moy = moy.merge(st[["bss_id", "code_insee"]], on="bss_id")

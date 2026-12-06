@@ -9,8 +9,8 @@ Usage : python scripts/12_haies.py   (après 01_referentiel_communes.py)
 """
 import geopandas as gpd
 
-from commun import (AUJOURDHUI, LAMBERT93, SIREN_NCPA, contours_2154, ecrire_indicateurs, get_json, journal,
-                    resume)
+from commun import (AUJOURDHUI, LAMBERT93, SIREN_NCPA, contours_2154, ecrire_indicateurs, journal, resume,
+                    wfs_pages)
 
 WFS = "https://data.geopf.fr/wfs/ows"
 COUCHE = "HAIES.BOCAGES:haie"
@@ -18,18 +18,10 @@ LOT = 5000
 
 
 def telecharger(emprise) -> gpd.GeoDataFrame:
-    entites, debut = [], 0
-    while True:
-        p = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": COUCHE,
-             "OUTPUTFORMAT": "application/json", "COUNT": LOT, "STARTINDEX": debut, "SRSNAME": "EPSG:2154",
-             "SORTBY": "cleabs",                    # ordre stable : la pagination ne saute ni ne double rien
-             "BBOX": ",".join(f"{v:.0f}" for v in emprise) + ",EPSG:2154"}
-        lot = get_json(WFS, p)["features"]
-        entites += lot
-        print(f"  {len(entites)} tronçons…")
-        if len(lot) < LOT:
-            break
-        debut += LOT
+    entites = wfs_pages(WFS, {"TYPENAMES": COUCHE, "SRSNAME": "EPSG:2154",
+                              "BBOX": ",".join(f"{v:.0f}" for v in emprise) + ",EPSG:2154"},
+                        page=LOT, tri="cleabs")    # ordre stable : la pagination ne saute ni ne double rien
+    print(f"  {len(entites)} tronçons")
     g = gpd.GeoDataFrame.from_features(entites, crs=LAMBERT93)
     return g.drop_duplicates("cleabs")
 

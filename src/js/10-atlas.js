@@ -5,7 +5,7 @@
    #atlas?com=14117,14225&themes=sols,eau&sans=profil   (com et themes absents = tout)
    ========================================================================== */
 let ATLAS_PRET = false;
-const ATLAS_BLOCS = {distinct: 'Ce qui distingue la commune', profil: 'Profil parmi les 38 communes', tableaux: 'Tableaux des indicateurs'};
+const ATLAS_BLOCS = {distinct: 'Ce qui distingue la commune', profil: `Profil parmi les ${CODES.length} communes`, tableaux: 'Tableaux des indicateurs'};
 
 /* thèmes des tableaux de la fiche (indicateurs communaux, ou de NCPA seulement dans l'encadré) */
 const themesAtlas = ()=>themesTableaux();
@@ -65,17 +65,17 @@ function htmlFicheAtlas(code, e){
   let profilHtml = '';
   if(e.blocs.includes('profil')){
     const p = document.createElement('div');
-    profil(p, code, idsPour('aplats'));
-    profilHtml = `<div class="atlas-bloc"><h3>Profil parmi les 38 communes</h3><div class="graph">${p.innerHTML}</div></div>`;
+    profil(p, code, idsPour('aplats'), {sansInfobulles: true});
+    profilHtml = `<div class="atlas-bloc"><h3>Profil parmi les ${CODES.length} communes</h3><div class="graph">${p.innerHTML}</div></div>`;
   }
   return `<article class="atlas-page atlas-fiche" id="atlas-c-${code}">
     <header class="atlas-tete">
       <div><div class="eyebrow">Atlas des communes · NCPA</div><h2>${esc(D.communes[code])}</h2>
-        <p class="petit">Code INSEE ${code} · population <b>${fmtU('population', pop)}</b> (${derniere('population') ?? ''}${r ? `, ${r.rang}<sup>e</sup> sur 38` : ''})
+        <p class="petit">Code INSEE ${code} · population <b>${fmtU('population', pop)}</b> (${derniere('population') ?? ''}${r ? `, ${r.rang}<sup>e</sup> sur ${r.sur}` : ''})
           · superficie <b>${fmtU('superficie_ha', sup)}</b> · densité <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p></div>
-      <div class="mini-carte atlas-situation">${miniCarte(code)}</div>
+      <div class="mini-carte atlas-situation">${miniCarteLegere(code)}</div>
     </header>
-    <div class="grille g4 fiche-cles">${FICHE_CLES.map(i=>tuileCommune(i, code)).join('')}</div>
+    <div class="grille g4 fiche-cles">${FICHE_CLES.map(i=>tuileCommune(i, code).replace(' role="link" tabindex="0"', '')).join('')}</div>
     ${e.blocs.includes('distinct') ? `<div class="atlas-bloc">${htmlDistinctions(code).replace(/<h2>/, '<h3>').replace(/<\/h2>/, '</h3>')}</div>` : ''}
     ${profilHtml}
     ${e.blocs.includes('tableaux') && e.themes.length ? `<div class="atlas-bloc atlas-tableaux">${htmlTableaux(code, {themes: e.themes, ancres: false})}</div>` : ''}
@@ -89,7 +89,7 @@ function rendreAtlas(e){
     ? `${e.communes.length} fiche${e.communes.length > 1 ? 's' : ''} · environ ${e.communes.length * (e.blocs.includes('tableaux') ? 3 : 1) + 2} pages A4`
     : 'Aucune commune retenue';
   $('atlas-doc').innerHTML = e.communes.length
-    ? htmlCouverture(e) + e.communes.map(c=>htmlFicheAtlas(c, e)).join('')
+    ? defsMiniCarte() + htmlCouverture(e) + e.communes.map(c=>htmlFicheAtlas(c, e)).join('')
     : '<p class="muted">Cocher au moins une commune pour composer l\'atlas.</p>';
 }
 

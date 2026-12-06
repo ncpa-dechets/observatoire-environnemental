@@ -8,9 +8,29 @@ import sys
 
 import pandas as pd
 
-from commun import CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, definitions, lire_csv
+from commun import AUJOURDHUI, CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, definitions, lire_csv
 
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
+STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées"}
+UNITES = {"%", "EH", "ETP", "MWh", "MWh/hab", "UGB", "classe", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
+          "logements", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
+          "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C"}
+PREMIERE_ANNEE = 1900
+PIC = 10             # une valeur plus de PIC fois au-dessus de l'année d'avant et de celle d'après est un pic isolé
+
+
+def pics(d: pd.DataFrame, defs: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Pics isolés d'une série (commune ou NCPA) : erreurs pour les parts, ratios et concentrations, où un facteur 10
+    entre deux années voisines trahit une erreur de source (unité, autre support analysé) ; alertes pour les effectifs
+    et les flux, qui peuvent vraiment bondir une année (une opération d'aménagement)."""
+    x = d[d.v.notna()].assign(an=d.annee.astype(int)).sort_values(["code_insee", "indicateur", "an"])
+    g = x.groupby(["code_insee", "indicateur"]).v
+    x = x.assign(avant=g.shift(1), apres=g.shift(-1))
+    p = x[(x.avant > 0) & (x.apres > 0) & (x.v > PIC * x.avant) & (x.v > PIC * x.apres)]
+    relatif = p.indicateur.map(defs.agregation).isin(["max", "ratio", "union"])
+    texte = lambda r: f"{r.indicateur} {r.code_insee} {r.annee} : {r.avant:g} → {r.v:g} → {r.apres:g}"
+    return ([f"pic isolé (×{PIC}), source à vérifier : {texte(r)}" for r in p[relatif].itertuples()],
+            [f"pic isolé (×{PIC}) : {texte(r)}" for r in p[~relatif].itertuples()])
 
 
 def representation_attendue(ind: str, agregation: str) -> str | None:
@@ -94,8 +114,26 @@ def main() -> int:
     hors = pct[(pct.v < 0) | ((pct.v > 100.0001) & ~pct.indicateur.isin(["rythme_enaf_vs_ref", "taux_charge_step"]))]
     if len(hors):
         erreurs.append(f"parts hors de [0, 100] : {hors[['code_insee', 'indicateur', 'v']].values.tolist()[:5]}")
-    if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab", "km", "m³", "j", "t", "t éq. CO₂", "mg/L", "mm"])].v < 0).any():
-        erreurs.append("effectif ou volume négatif")
+    signe_libre = set(defs.index[defs.palette.isin(["divergente", "divergente_inverse"])])
+    neg = d[(d.v < 0) & ~d.indicateur.isin(signe_libre)]
+    if len(neg):
+        erreurs.append(f"valeurs négatives pour des indicateurs sans palette divergente : "
+                       f"{sorted(set(neg.indicateur))[:5]}")
+    if set(defs.unite) - UNITES:
+        erreurs.append(f"unités inconnues dans indicateurs_def.csv : {sorted(set(defs.unite) - UNITES)} "
+                       f"(à ajouter à UNITES si elles sont voulues)")
+    ecart = d[d.unite != d.indicateur.map(defs.unite)]
+    if len(ecart):
+        erreurs.append(f"unité différente de la définition : {sorted(set(ecart.indicateur))[:5]}")
+    if set(d.statut) - STATUTS:
+        erreurs.append(f"statuts inconnus : {sorted(set(d.statut) - STATUTS)}")
+    an = pd.to_numeric(d.annee, errors="coerce")
+    if an.isna().any() or (an < PREMIERE_ANNEE).any() or (an > int(AUJOURDHUI[:4])).any():
+        erreurs.append(f"années hors de [{PREMIERE_ANNEE}, {AUJOURDHUI[:4]}] ou illisibles : "
+                       f"{sorted(set(d.annee[an.isna() | (an < PREMIERE_ANNEE) | (an > int(AUJOURDHUI[:4]))]))[:5]}")
+    e, a = pics(d, defs)
+    erreurs += e
+    alertes += a
 
     for ind, groupe in d.groupby("indicateur"):
         regle = defs.loc[ind, "agregation"]
@@ -117,8 +155,8 @@ def main() -> int:
             if regle in ("union", "ratio") and pd.notna(vn) and com.v.notna().any():
                 if not (com.v.min() - 1e-6 <= vn <= com.v.max() + 1e-6):
                     erreurs.append(f"{ind} {annee} : NCPA {vn} hors de l'intervalle des communes")
-            if regle == "somme" and ind in ("population", "superficie_ha") and com.v.notna().sum() != 38:
-                erreurs.append(f"{ind} {annee} : {com.v.notna().sum()} communes sur 38")
+            if regle == "somme" and ind in ("population", "superficie_ha") and com.v.notna().sum() != len(codes()):
+                erreurs.append(f"{ind} {annee} : {com.v.notna().sum()} communes sur {len(codes())}")
 
     erreurs += controle_semiologie(defs, d)
 
@@ -128,6 +166,12 @@ def main() -> int:
         erreurs.append(f"sources sans entrée au journal : {sorted(set(defs.code_source) - set(j.code_source))}")
     if set(j.code_source) - sources:
         erreurs.append(f"journal : sources inconnues {sorted(set(j.code_source) - sources)}")
+    reel = d.indicateur.map(defs.code_source).value_counts()
+    annonce = pd.to_numeric(j.set_index("code_source").nb_lignes, errors="coerce")
+    faux = [f"{s} ({int(annonce[s]) if pd.notna(annonce[s]) else '?'} annoncées, {n} réelles)"
+            for s, n in reel.items() if s in annonce.index and annonce[s] != n]
+    if faux:
+        erreurs.append(f"journal : nombre de lignes faux pour {faux}")
 
     actions = lire_csv(CONFIG / "pcaet_actions.csv")
     if actions.code.duplicated().any():

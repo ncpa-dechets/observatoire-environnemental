@@ -24,7 +24,7 @@ import re
 
 import pandas as pd
 
-from commun import (AUJOURDHUI, RAW, SIREN_NCPA, _session, codes, communes, ecrire_couche, ecrire_indicateurs,
+from commun import (AUJOURDHUI, RAW, SIREN_NCPA, session, codes, communes, ecrire_couche, ecrire_indicateurs,
                     journal, point, resume)
 
 PORTAIL = "https://www.assainissement.developpement-durable.gouv.fr"
@@ -39,7 +39,7 @@ PERF_AVANT_2023 = ["Conformité ERU STEU perf DBO", "Conformité ERU STEU perf D
 
 def export(annee: int) -> pd.DataFrame | None:
     """Export ERU du Calvados pour une année ; None si l'année n'est pas (encore) publiée."""
-    r = _session.post(EXPORT, files={k: (None, v) for k, v in {**FORMULAIRE, "annee": str(annee)}.items()},
+    r = session.post(EXPORT, files={k: (None, v) for k, v in {**FORMULAIRE, "annee": str(annee)}.items()},
                       timeout=300)
     if r.status_code == 500:            # année non publiée : le portail répond par une erreur serveur
         return None

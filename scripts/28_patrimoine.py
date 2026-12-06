@@ -32,7 +32,7 @@ import pandas as pd
 import shapely
 
 from commun import (AUJOURDHUI, LAMBERT93, RACINE, RAW, SIREN_NCPA, SORTIES, codes, contours_2154, ecrire_couche,
-                    ecrire_indicateurs, get_json, journal, point, resume, telecharger)
+                    ecrire_indicateurs, get_json, journal, parts_surface, point, resume, telecharger, wfs_pages)
 
 DOSSIER = RAW / "patrimoine"
 MERIMEE = "https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv"
@@ -94,15 +94,7 @@ def monuments(com) -> gpd.GeoDataFrame:
 def wfs(typename: str, emprise, filtre: str = "") -> list[dict]:
     b = emprise
     cql = f"BBOX(the_geom,{b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f},'EPSG:2154')" + (f" AND {filtre}" if filtre else "")
-    entites, debut = [], 0
-    while True:
-        lot = get_json(WFS, {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": typename,
-                             "OUTPUTFORMAT": "application/json", "SRSNAME": "EPSG:2154", "COUNT": 1000,
-                             "STARTINDEX": debut, "CQL_FILTER": cql})["features"]
-        entites += lot
-        if len(lot) < 1000:
-            return entites
-        debut += 1000
+    return wfs_pages(WFS, {"TYPENAMES": typename, "SRSNAME": "EPSG:2154", "CQL_FILTER": cql}, tri="gid")
 
 
 def servitudes(emprise) -> dict[str, gpd.GeoDataFrame]:
@@ -238,10 +230,7 @@ def main():
 
     # parts de surface (unions, NCPA recalculée sur l'union)
     for ind, geom in familles.items():
-        vide = geom is None or geom.is_empty
-        for c, g in zip(com.code_insee, com.geometry):
-            ajoute(c, ind, 0.0 if vide else geom.intersection(g).area / g.area * 100)
-        ajoute(SIREN_NCPA, ind, 0.0 if vide else geom.intersection(ncpa).area / ncpa.area * 100)
+        lignes += parts_surface(geom, com, ncpa, ind, annee)
 
     # monuments historiques
     for c in codes():
@@ -308,9 +297,9 @@ def main():
         "type": r.type_lieu, "label": r.label})
         for r, lon, lat in zip(cu.itertuples(), cu.lon, cu.lat) if pd.notna(lon)])
 
-    journal("merimee", f"base Mérimée au {AUJOURDHUI}", len(mh) * 3, MERIMEE,
+    journal("merimee", f"base Mérimée au {AUJOURDHUI}", 3 * (len(codes()) + 1), MERIMEE,
             f"{len(mh)} monuments, {int(mh.classe.sum())} classés ; {n} sur la carte")
-    journal("gpu_sup", f"servitudes AC1, AC2, AC4 au {AUJOURDHUI}", 5 * 39, WFS,
+    journal("gpu_sup", f"servitudes AC1, AC2, AC4 au {AUJOURDHUI}", 5 * (len(codes()) + 1), WFS,
             f"{len(sup['ac2'])} sites, {len(sup['spr'])} SPR dans l'emprise ; {len(hors)} monuments sans abords au "
             f"GPU, rayon de {RAYON_ABORDS_M} m ajouté")
     journal("abf_croisements", f"BD TOPO et DPE au {AUJOURDHUI}", len(croise), WFS + " ; " + DPE,

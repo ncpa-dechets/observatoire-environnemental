@@ -12,7 +12,10 @@ const FICHE_CLES = ['population', 'densite', 'part_artif', 'rythme_enaf_vs_ref',
 
 const lienCarte = (ind, code)=>adresse('carte', '', {ind, com: code});
 
-function miniCarte(code){
+/* contours de la mini-carte, calculés une fois (l'atlas en dessine une par commune) */
+let MINI_CARTE = null;
+function contoursMiniCarte(){
+  if(MINI_CARTE) return MINI_CARTE;
   const W = 300, lat0 = 49.24 * Math.PI / 180;
   let w = 180, s = 90, e = -180, n = -90;
   const parcours = c=>{ if(typeof c[0] === 'number'){ w = Math.min(w,c[0]); e = Math.max(e,c[0]); s = Math.min(s,c[1]); n = Math.max(n,c[1]) } else c.forEach(parcours) };
@@ -21,11 +24,22 @@ function miniCarte(code){
   const pt = ([x, y])=>`${((x - w) * Math.cos(lat0) * k).toFixed(1)},${((n - y) * k).toFixed(1)}`;
   const chemin = g=>(g.type === 'Polygon' ? [g.coordinates] : g.coordinates)
     .map(p=>p.map(r=>'M' + r.map(pt).join('L') + 'Z').join('')).join('');
+  return MINI_CARTE = {W, H, chemins: GEO_COMMUNES.features.map(f=>[f.properties.code_insee, chemin(f.geometry)])};
+}
+/* atlas : les contours sont définis une fois (defsMiniCarte) et chaque fiche ne trace que sa commune */
+const defsMiniCarte = ()=>`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="mini-fond">${
+  contoursMiniCarte().chemins.map(([, d])=>`<path d="${d}" fill="#E9E7E0" stroke="#fff" stroke-width=".6"/>`).join('')}</g></defs></svg>`;
+function miniCarteLegere(code){
+  const {W, H, chemins} = contoursMiniCarte(), sel = chemins.find(([c])=>c === code);
   return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Situation de ${esc(D.communes[code])} dans NCPA">`
-    + GEO_COMMUNES.features.map(f=>{
-      const c = f.properties.code_insee;
-      return `<path d="${chemin(f.geometry)}" data-code="${esc(c)}" class="${c === code ? 'sel' : ''}"><title>${esc(D.communes[c])}${c === code ? '' : ' : ouvrir la fiche'}</title></path>`;
-    }).join('')
+    + `<use href="#mini-fond"/>${sel ? `<path d="${sel[1]}" class="sel"/>` : ''}</svg>`;
+}
+function miniCarte(code){
+  const {W, H, chemins} = contoursMiniCarte();
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Situation de ${esc(D.communes[code])} dans NCPA">`
+    + chemins.map(([c, d])=>
+      `<path d="${d}" data-code="${esc(c)}" class="${c === code ? 'sel' : ''}"><title>${esc(D.communes[c])}${c === code ? '' : ' : ouvrir la fiche'}</title></path>`
+    ).join('')
     + '</svg>';
 }
 
@@ -39,7 +53,7 @@ const normNom = s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCas
 function chercheCommune(txt){
   const q = normNom(txt);
   if(!q) return null;
-  if(D.communes[q]) return q;
+  if(estCommune(q)) return q;
   const noms = CODES.map(c=>[c, normNom(D.communes[c])]);
   const r = noms.find(x=>x[1] === q) || noms.find(x=>x[1].startsWith(q)) || noms.find(x=>x[1].includes(q));
   return r ? r[0] : null;
@@ -205,7 +219,7 @@ function preparerFiche(){
 }
 
 RENDU.commune = function(arg){
-  const code = D.communes[arg] ? arg : (CODES.find(c=>D.communes[c] === 'Cabourg') || CODES[0]);
+  const code = estCommune(arg) ? arg : (CODES.find(c=>D.communes[c] === 'Cabourg') || CODES[0]);
   FICHE_CODE = code;
   preparerFiche();
   $('fiche-commune').value = code;
@@ -222,7 +236,7 @@ RENDU.commune = function(arg){
   const pop = val('population', code), sup = val('superficie_ha', code);
   $('fiche-resume').innerHTML = `<h2>${esc(D.communes[code])}</h2>
     <p class="petit" style="margin:0">Code INSEE ${code}<br>
-    Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur 38' : ''}<br>
+    Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur ' + r('population').sur : ''}<br>
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
     Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
     <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;

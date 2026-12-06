@@ -27,7 +27,7 @@ import re
 import geopandas as gpd
 import pandas as pd
 
-from commun import (AUJOURDHUI, LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, _session, contours_2154,
+from commun import (AUJOURDHUI, LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, session, contours_2154,
                     ecrire_indicateurs, get_json, journal, resume)
 
 WFS = "https://data.geopf.fr/wfs/ows"
@@ -41,7 +41,7 @@ ROGNAGE_M, MORCEAU_MIN_HA = 3, 0.1
 
 def couches_disponibles() -> dict[int, str]:
     """Année → couche des parcelles graphiques, d'après les capacités du WFS."""
-    r = _session.get(WFS, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetCapabilities"}, timeout=120)
+    r = session.get(WFS, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetCapabilities"}, timeout=120)
     r.raise_for_status()
     couches = {}
     for nom in re.findall(r"<Name>([^<]+)</Name>", r.text):
@@ -60,7 +60,7 @@ def parcelles(annee: int, typename: str, emprise, derniere: bool) -> gpd.GeoData
         bbox = f"{emprise[0]:.0f},{emprise[1]:.0f},{emprise[2]:.0f},{emprise[3]:.0f},urn:ogc:def:crs:EPSG::2154"
         base = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": typename,
                 "SRSNAME": "EPSG:2154", "BBOX": bbox}
-        r = _session.get(WFS, params={**base, "RESULTTYPE": "hits"}, timeout=120)
+        r = session.get(WFS, params={**base, "RESULTTYPE": "hits"}, timeout=120)
         r.raise_for_status()
         attendu = int(re.search(r'numberMatched="(\d+)"', r.text).group(1))
         entites, vus = [], set()

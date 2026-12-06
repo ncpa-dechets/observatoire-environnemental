@@ -34,7 +34,7 @@ Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000
 `#commune/14117`…). Les liens à deux emplacements (`aplats=…&cercles=…`) restent lus : le premier indicateur valide
 l'emporte.
 
-Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 2,2 Mo) : MapLibre, données et
+Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 3,5 Mo) : MapLibre, données et
 couches sont embarqués, seuls les fonds de carte demandent internet.
 
 ## Couverture de la v0
@@ -216,6 +216,7 @@ python scripts/28_patrimoine.py          # Mérimée ≈ 100 Mo et Basilic ≈ 5
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
+pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # fonctions communes, sans réseau
 ```
 
 Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affichage des accents en console.

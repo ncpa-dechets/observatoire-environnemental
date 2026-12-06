@@ -1,0 +1,3 @@
+# Outils de développement : tests des fonctions communes (python -m pytest tests/)
+-r requirements.txt
+pytest>=8,<10

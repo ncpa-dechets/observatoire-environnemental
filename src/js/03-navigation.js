@@ -8,11 +8,16 @@ const RENDU = {};           /* page → fonction(arg, params), déclarée par ch
    choisies en haut de page (.choix-doc) */
 const ongletDe = (b, page)=>b.dataset.p === page || (b.dataset.groupe || '').split(' ').includes(page);
 
+/* le chemin est découpé avant d'être décodé : une valeur qui contient « & », « ? » ou « / » reste entière, et un
+   « % » mal formé (lien recopié à la main) ne bloque pas la page ; URLSearchParams décode les réglages */
+const decoder = s=>{ try { return decodeURIComponent(s) } catch(e){ return s } };
 function lireAdresse(){
-  const h = decodeURIComponent((typeof location !== 'undefined' ? location.hash : '').slice(1));
-  const [chemin, q = ''] = h.split('?');
-  const [p, arg = ''] = chemin.split('/');
-  return {page: PAGES.includes(p) ? p : 'synthese', arg, params: Object.fromEntries(new URLSearchParams(q))};
+  const h = (typeof location !== 'undefined' ? location.hash : '').slice(1);
+  const i = h.indexOf('?'), chemin = i < 0 ? h : h.slice(0, i), q = i < 0 ? '' : h.slice(i + 1);
+  const [p, ...reste] = chemin.split('/').map(decoder);
+  let params = {};
+  try { params = Object.fromEntries(new URLSearchParams(q)) } catch(e){ /* réglages illisibles : valeurs par défaut */ }
+  return {page: PAGES.includes(p) ? p : 'synthese', arg: reste.join('/'), params};
 }
 function adresse(page, arg = '', params = {}){
   const q = new URLSearchParams(Object.entries(params).filter(([,v])=>v!=='' && v!=null)).toString();
@@ -30,12 +35,23 @@ function memoriser(page, arg = '', params = {}){
 function afficher(){
   const {page, arg, params} = lireAdresse();
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id === 'p-' + page));
-  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on', ongletDe(b, page)));
+  document.querySelectorAll('#onglets button').forEach(b=>{
+    b.classList.toggle('on', ongletDe(b, page));
+    if(ongletDe(b, page)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+  });
   /* la page carte occupe tout l'écran sous l'en-tête */
   document.body.classList.toggle('plein-ecran', page === 'carte');
   hauteurEntete();
   if(RENDU[page]) RENDU[page](arg, params);
+  titrePage(page);
   window.scrollTo(0, 0);
+}
+/* titre de l'onglet du navigateur, repris comme nom de fichier à l'enregistrement en PDF */
+const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs', atlas: 'Atlas des communes',
+  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode'};
+function titrePage(page){
+  const t = page === 'commune' && typeof FICHE_CODE !== 'undefined' && FICHE_CODE ? `Fiche ${D.communes[FICHE_CODE]}` : TITRES[page];
+  document.title = `${t ? t + ' — ' : ''}Observatoire environnemental — NCPA`;
 }
 function hauteurEntete(){
   const e = document.querySelector('.entete'), r = document.documentElement;
@@ -57,5 +73,8 @@ function demarrer(){
       .catch(()=>prompt('Adresse de cette page :', location.href));
   });
   $('build-info').textContent = `Version ${BUILD.version} · construite le ${BUILD.date}`;
+  /* nombres écrits dans le gabarit, recalculés d'après les données */
+  const COMPTES = {communes: CODES.length, sources: D.sources.length};
+  document.querySelectorAll('[data-compte]').forEach(e=>{ if(COMPTES[e.dataset.compte] != null) e.textContent = COMPTES[e.dataset.compte] });
   afficher();
 }

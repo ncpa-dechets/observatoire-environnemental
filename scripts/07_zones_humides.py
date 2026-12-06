@@ -13,11 +13,14 @@ Comme pour les zonages INPN, les polygones sont fusionnés avant tout calcul de 
 
 Usage : python scripts/07_zones_humides.py   (après 01_referentiel_communes.py)
 """
+import time
+from datetime import date
+
 import geopandas as gpd
 import shapely
 
-from commun import (AUJOURDHUI, COUCHES, LAMBERT93, RAW, SIREN_NCPA, contours_2154, ecrire_indicateurs, journal,
-                    resume, telecharger)
+from commun import (COUCHES, LAMBERT93, RAW, SIREN_NCPA, contours_2154, ecrire_indicateurs, journal,
+                    parts_surface, resume, telecharger)
 
 ATOM = "https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id={}&dataType=dataset"
 JEUX = {"zh": ("be433f7d-cb7a-426a-92c5-491a6a155a62", "drealnorm_zh_s_r28"),
@@ -28,12 +31,13 @@ MARGE_COUCHE_M = 1_000
 SIMPLIFICATION_M = 15
 PRECISION_DEG = 1e-5            # ≈ 1 m : la couche web reste légère
 DOSSIER = RAW / "zones_humides"
+AGE_MAX_JOURS = 180             # au-delà, l'archive est retéléchargée (l'inventaire est mis à jour sans calendrier)
 
 
 def lire(jeu: str, emprise) -> gpd.GeoDataFrame:
     ident, nom = JEUX[jeu]
     archive = DOSSIER / f"{ident}.zip"
-    if not archive.exists():
+    if not archive.exists() or time.time() - archive.stat().st_mtime > AGE_MAX_JOURS * 86_400:
         print(f"Téléchargement de {nom}…")
         telecharger(ATOM.format(ident), archive)
     g = gpd.read_file(f"/vsizip/{archive.as_posix()}/dataset/{nom}.shp", bbox=tuple(emprise))
@@ -44,11 +48,7 @@ def lire(jeu: str, emprise) -> gpd.GeoDataFrame:
 
 
 def parts(union, com, ncpa, indicateur, lignes, annee):
-    for c, geom in zip(com.code_insee, com.geometry):
-        lignes.append({"code_insee": c, "indicateur": indicateur, "annee": annee,
-                       "valeur": union.intersection(geom).area / geom.area * 100})
-    lignes.append({"code_insee": SIREN_NCPA, "indicateur": indicateur, "annee": annee,
-                   "valeur": union.intersection(ncpa).area / ncpa.area * 100})
+    lignes += parts_surface(union, com, ncpa, indicateur, annee)
 
 
 def surfaces(union, com, indicateur, lignes, annee):
@@ -64,10 +64,12 @@ def main():
     com = contours_2154()
     ncpa = com.union_all()
     emprise = ncpa.buffer(2_000).bounds
-    annee = AUJOURDHUI[:4]
+    # date de l'archive lue, et non du jour de calcul : l'archive n'est retéléchargée que si elle a vieilli
     lignes = []
 
     zh = lire("zh", emprise)
+    du = date.fromtimestamp((DOSSIER / f"{JEUX['zh'][0]}.zip").stat().st_mtime).isoformat()
+    annee = du[:4]
     zh = zh[zh.intersects(ncpa.buffer(MARGE_COUCHE_M))]
     u_zh = zh.union_all()
     u_deg = zh[zh.leg_simpl == DEGRADEES].union_all()
@@ -91,7 +93,7 @@ def main():
         .replace("NaN", "null"), encoding="utf-8")
 
     df = ecrire_indicateurs(lignes, "dreal_zh")
-    journal("dreal_zh", f"inventaire au {AUJOURDHUI}", len(lignes), ATOM.format(JEUX["zh"][0]),
+    journal("dreal_zh", f"inventaire téléchargé le {du}", len(lignes), ATOM.format(JEUX["zh"][0]),
             f"{len(zh)} polygones de zones humides dans l'emprise")
     resume(df, "dreal_zh")
 

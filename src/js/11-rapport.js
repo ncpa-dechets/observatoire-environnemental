@@ -195,6 +195,10 @@ function preparerRapport(){
     const tl = ev.target.closest && ev.target.closest('.tuile[data-ind]');
     if(tl) communal(tl.dataset.ind) ? aller('carte', '', {ind: tl.dataset.ind}) : aller('indicateurs', '', {ind: tl.dataset.ind});
   });
+  $('rapport-doc').addEventListener('keydown', ev=>{
+    const tl = ev.key === 'Enter' && ev.target.closest && ev.target.closest('.tuile[data-ind]');
+    if(tl) communal(tl.dataset.ind) ? aller('carte', '', {ind: tl.dataset.ind}) : aller('indicateurs', '', {ind: tl.dataset.ind});
+  });
   $('rapport-imprimer').addEventListener('click', ()=>window.print());
 }
 

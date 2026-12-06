@@ -15,7 +15,8 @@ import json
 
 import geopandas as gpd
 
-from commun import AUJOURDHUI, LAMBERT93, RAW, SIREN_NCPA, contours_2154, ecrire_indicateurs, get_json, journal, resume
+from commun import (AUJOURDHUI, LAMBERT93, RAW, contours_2154, ecrire_indicateurs, get_json, journal,
+                    parts_surface, resume)
 
 GEORISQUES = "https://www.georisques.gouv.fr/services"
 BRGM = "https://mapsref.brgm.fr/wxs/georisques/risques"
@@ -59,12 +60,8 @@ def main():
                 raise SystemExit(f"Argiles : niveaux d'exposition inattendus {sorted(niveaux)}")
             notes.append(f"argiles : niveaux {', '.join(sorted(niveaux))}")
         expo = filtre(g).union_all() if len(filtre(g)) else None
-        for c, geom in zip(com.code_insee, com.geometry):
-            v = geom.intersection(expo).area / geom.area * 100 if expo is not None else 0.0
-            lignes.append({"code_insee": c, "indicateur": ind, "annee": annee, "valeur": v})
-        v = ncpa.intersection(expo).area / ncpa.area * 100 if expo is not None else 0.0
-        lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": annee, "valeur": v})
-        print(f"  {typename:<20} {len(g)} entités, NCPA {v:.1f} %")
+        lignes += parts_surface(expo, com, ncpa, ind, annee)
+        print(f"  {typename:<20} {len(g)} entités, NCPA {lignes[-1]['valeur']:.1f} %")
     out = ecrire_indicateurs(lignes, "georisques_aleas")
     journal("georisques_aleas", f"couches au {AUJOURDHUI}", len(lignes), f"{GEORISQUES} ; {BRGM}", " ; ".join(notes))
     resume(out, "georisques_aleas")

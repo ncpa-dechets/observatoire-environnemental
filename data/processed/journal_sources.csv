@@ -3,42 +3,42 @@ abf_croisements;2026-12-06;BD TOPO et DPE au 2026-12-06;156;"https://data.geopf.
 ademe_aldo;2026-12-06;stocks 2023, flux 2013–2023;585;https://data.ademe.fr/data-fair/api/v1/datasets/aldo-stocks-de-carbone;"5 communes en déstockage net ; codes 2018 rattachés : 14300"
 ademe_dpe;2026-12-04;DPE du 1er juillet 2021 au 2026-12-04 (données du 2026-12-02);78;https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant;10135 DPE de logements, dont 1533 classés F ou G
 ademe_rge;2026-12-04;au 1er janvier, 2016–2026 (historique au 2026-12-04);819;https://data.ademe.fr/data-fair/api/v1/datasets/historique-rge/lines;22 établissements RGE dans NCPA à la date de collecte
-agence_bio;2026-12-04;campagnes 2019, 2020, 2021, 2022, 2023, 2025;468;"https://www.data.gouv.fr/datasets/616d6531c2951bbe8bd97771 ; https://data.geopf.fr/wfs/ows";"Agence Bio jusqu'en 2023, attribut bio du RPG de l'IGN ensuite ; 2024 non publiée"
-agreste_ra;2026-12-04;recensement agricole 2020 (SAU 2010 déduite de la variation);195;https://stats.agriculture.gouv.fr/cartostat;237 exploitations ayant leur siège dans NCPA en 2020
-atmo_normandie;2026-12-04;inventaires 2005, 2008, 2010, 2012, 2014, 2015, 2018, 2019, 2021, 2023;60;https://api.atmonormandie.fr/index.php/lizmap/service/?repository=emissions;émissions de l'EPCI, non diffusées à la commune
+agence_bio;2026-12-06;campagnes 2019, 2020, 2021, 2022, 2023, 2025;468;"https://www.data.gouv.fr/datasets/616d6531c2951bbe8bd97771 ; https://data.geopf.fr/wfs/ows";"Agence Bio jusqu'en 2023, attribut bio du RPG de l'IGN ensuite ; 2024 non publiée"
+agreste_ra;2026-12-06;recensement agricole 2020 (SAU 2010 déduite de la variation);195;https://stats.agriculture.gouv.fr/cartostat;237 exploitations ayant leur siège dans NCPA en 2020
+atmo_normandie;2026-12-06;inventaires 2005, 2008, 2010, 2012, 2014, 2015, 2018, 2019, 2021, 2023;60;https://api.atmonormandie.fr/index.php/lizmap/service/?repository=emissions;émissions de l'EPCI, non diffusées à la commune
 baignade;2026-12-04;qualité calculée sur les saisons 2021–2024;78;https://www.data.gouv.fr/fr/datasets/r/833d4876-0c41-4eba-b812-20da666e5e77;4 sites
 basilic;2026-12-06;Basilic du 2026-02-18;195;https://www.data.gouv.fr/api/1/datasets/61777ddaa9101d073e5506cd/;21 lieux dans NCPA
 bnlc;2026-12-04;base au 2026-12-04;78;https://www.data.gouv.fr/fr/datasets/r/4fd78dee-e122-4c0d-8bf6-ff55d79f3af1;3 lieux dans NCPA, 9 sur la couche (NCPA + 1 km)
 bnpe;2026-12-04;volumes 2012–2024;2535;https://hubeau.eaufrance.fr/api/v1/prelevements/chroniques;
-cbs_bruit;2026-12-05;CBS 4e échéance (2022), BD TOPO courante;234;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-b04e1cc2-89ac-4c1b-ae06-6595f80d1874&dataType=datasetAggregate;19 zones Lden, 15694 bâtiments avec logements
-cerema;2026-12-03;flux 2011–2024 (au 1er janvier 2025);3510;https://static.data.gouv.fr/resources/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025/20260724-142909/conso-com.csv;
-citepa_igt;2026-12-04;inventaire territorialisé 2016;390;https://data.ademe.fr/data-fair/api/v1/datasets/igt-pouvoir-de-rechauffement-global/lines;anciennes communes rattachées : 14300
-classement_sonore;2026-12-05;arrêté du 11 septembre 2024;195;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-623ebbce-94b4-4f71-bd6e-effa6dbc834d&dataType=datasetAggregate;233 tronçons classés dans l'emprise
+cbs_bruit;2026-12-06;CBS 4e échéance (2022), BD TOPO courante;234;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-b04e1cc2-89ac-4c1b-ae06-6595f80d1874&dataType=datasetAggregate;19 zones Lden, 15694 bâtiments avec logements
+cerema;2026-12-06;flux 2011–2024 (au 1er janvier 2025);3510;https://static.data.gouv.fr/resources/consommation-despaces-naturels-agricoles-et-forestiers-du-1er-janvier-2011-au-1er-janvier-2025/20260724-142909/conso-com.csv;
+citepa_igt;2026-12-06;inventaire territorialisé 2016;390;https://data.ademe.fr/data-fair/api/v1/datasets/igt-pouvoir-de-rechauffement-global/lines;anciennes communes rattachées : 14300
+classement_sonore;2026-12-06;arrêté du 11 septembre 2024;195;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-623ebbce-94b4-4f71-bd6e-effa6dbc834d&dataType=datasetAggregate;233 tronçons classés dans l'emprise
 dreal_paysages;2026-12-06;atlas des paysages de Normandie (2024);5;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=c4c91c8c-c3dd-4782-aa7b-c4791ccc349c&dataType=dataset;5 unités paysagères touchent NCPA (couche seulement)
-dreal_zh;2026-12-04;inventaire au 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
+dreal_zh;2026-12-06;inventaire téléchargé le 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
 eru_steu;2026-12-06;exports ERU 2016–2024;2115;https://www.assainissement.developpement-durable.gouv.fr/pages/data/basededonneesteu.php;"12 stations sur la carte ; conformité réglementaire depuis 2023, nationale avant"
 geoapi;2026-12-03;2023;39;https://geo.api.gouv.fr/communes;
 georisques;2026-12-04;situation au 2026-12-04;312;https://georisques.gouv.fr/api/v1;27 ICPE localisées
-georisques_aleas;2026-12-04;couches au 2026-12-04;117;"https://www.georisques.gouv.fr/services ; https://mapsref.brgm.fr/wxs/georisques/risques";argiles : niveaux 1, 2
+georisques_aleas;2026-12-06;couches au 2026-12-06;117;"https://www.georisques.gouv.fr/services ; https://mapsref.brgm.fr/wxs/georisques/risques";argiles : niveaux 1, 2
 geovelo;2026-12-04;extraction du 20261201;234;https://static.data.gouv.fr/resources/amenagements-cyclables-france-metropolitaine/20261201-040921/france-20261201.parquet;522 tronçons aménagés sur NCPA + 1 km, 63.1 km dans NCPA
 gpu_sup;2026-12-06;servitudes AC1, AC2, AC4 au 2026-12-06;195;https://data.geopf.fr/wfs/ows;"19 sites, 1 SPR dans l'emprise ; 2 monuments sans abords au GPU, rayon de 500 m ajouté"
 gtfs_normandie;2026-12-04;mardi 2026-12-08 (horaires théoriques au 2026-12-04);156;https://transport.data.gouv.fr/resources/81942/download;48 arrêts desservis, 781 passages, lignes : Nomad Car 111, Nomad Car 119, Twisto 131, Twisto 136
-haies;2026-12-04;couche nationale au 2026-12-04 (dernière modification 2024-03-16);78;https://data.geopf.fr/wfs/ows;21932 tronçons dans NCPA
+haies;2026-12-06;couche nationale au 2026-12-06 (dernière modification 2024-03-16);78;https://data.geopf.fr/wfs/ows;21932 tronçons dans NCPA
 hubeau_aep;2026-12-04;contrôle sanitaire 2020–2025;468;https://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/resultats_dis;398 prélèvements distincts en 2025
-hubeau_nappes;2026-12-04;analyses 2000–2025;1014;https://hubeau.eaufrance.fr/api/v1/qualite_nappes/analyses;1063 analyses de nitrates, 21 qualitomètres mesurés sur 33 dans NCPA
-hubeau_rivieres;2026-12-04;analyses 2000–2025;2028;https://hubeau.eaufrance.fr/api/v2/qualite_rivieres/analyse_pc;12 stations dans NCPA, percentile 90 si au moins 4 analyses par an
+hubeau_nappes;2026-12-06;analyses 2000–2025;1014;https://hubeau.eaufrance.fr/api/v1/qualite_nappes/analyses;1063 analyses de nitrates, 21 qualitomètres mesurés sur 33 dans NCPA
+hubeau_rivieres;2026-12-06;analyses 2000–2025;2028;https://hubeau.eaufrance.fr/api/v2/qualite_rivieres/analyse_pc;12 stations dans NCPA, percentile 90 si au moins 4 analyses par an
 ign;2026-12-03;2025;39;data/sources/communes.geojson;
-ign_rpg;2026-12-04;campagnes 2015–2025, collecte du 2026-12-04;3003;https://data.geopf.fr/wfs/ows;"11 campagnes ; prairies artificialisées : différentiel OCS GE 2020–2023 × RPG 2020"
+ign_rpg;2026-12-06;campagnes 2015–2025, collecte du 2026-12-06;3003;https://data.geopf.fr/wfs/ows;"11 campagnes ; prairies artificialisées : différentiel OCS GE 2020–2023 × RPG 2020"
 inec;2026-12-04;INEC version 2026 (taux 1950–2020, 2000–2020, 2010–2020);234;https://geolittoral.din.developpement-durable.gouv.fr/telechargement/couches_sig/N_evol-INEC-2026_8periodes_metropole_espg2154_S.zip;344 profils sur 6 communes, 78 en recul sur 2000–2020
-inpn;2026-12-03;situation au 2026-12-03;234;https://data.geopf.fr/wfs/ows;32 sites découpés sur NCPA + 1 km
+inpn;2026-12-06;situation au 2026-12-06;234;https://data.geopf.fr/wfs/ows;32 sites découpés sur NCPA + 1 km
 insee_logement;2026-12-04;recensements 2012, 2017, 2023;663;https://api.insee.fr/melodi/data/DS_RP_LOGEMENT_PRINC;34920 logements dans NCPA en 2023
 insee_rp;2026-12-04;recensements 2012, 2017, 2023;546;https://api.insee.fr/melodi/data/DS_RP_NAVETTES_PRINC;12525 actifs occupés résidant dans NCPA en 2023
 irve;2026-12-04;consolidation au 2026-12-04;156;https://www.data.gouv.fr/fr/datasets/r/eb76d20a-8501-400e-b336-d85724de5435;133 points de charge, 62 stations dans NCPA, 86 stations sur la couche (NCPA + 1 km)
-merimee;2026-12-06;base Mérimée au 2026-12-06;126;https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv;"42 monuments, 10 classés ; 42 sur la carte"
-meteofrance;2026-12-04;températures 1950–2025 (Caen-Carpiquet), pluie 1968–2025 (Dozulé);360;https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/MENS/MENSQ_14_….csv.gz;moyenne 1961–1990 : 10.53 °C
+merimee;2026-12-06;base Mérimée au 2026-12-06;117;https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv;"42 monuments, 10 classés ; 42 sur la carte"
+meteofrance;2026-12-06;températures 1950–2025 (Caen-Carpiquet), pluie 1968–2025 (Dozulé);360;https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/MENS/MENSQ_14_….csv.gz;moyenne 1961–1990 : 10.53 °C
 ocsge;2026-12-04;Calvados, millésimes 2020 et 2023, différentiel 2020–2023;468;https://data.geopf.fr/telechargement/resource/OCSGE;
 odre;2026-12-03;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
 ore;2026-12-03;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
 orecan;2026-12-06;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";478;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
-sdes_parc;2026-12-04;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026
+sdes_parc;2026-12-06;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026
 vigieau;2026-12-04;restrictions 2010–2026 (au 2026-12-04);1326;https://www.data.gouv.fr/api/1/datasets/662a5e2cd71b24df5e9a0827/;

@@ -429,8 +429,37 @@ test('revue : légende exportée, valeur partielle et communes sans donnée', ()
 
 test('revue : variation des tuiles signalée quand une borne est partielle', () => {
   const a = app();
-  assert.match(a.run(`evolution('conso_gaz_mwh')`), /depuis 2011\*/);
+  assert.match(a.run(`evolution('conso_gaz_mwh')`), /depuis 2011–13\*/);
   assert.match(a.run(`evolution('conso_gaz_mwh')`), /partielle/);
+});
+
+test('revue : variation lissée, écart absolu pour les petits effectifs et un départ négatif', () => {
+  const a = app();
+  // série longue (climat, depuis 1950) : moyennes de dix années
+  const t = a.json(`variation('jours_chauds_25')`);
+  assert.equal(t.k, 10); assert.match(t.periode, /^1950–59$/);
+  // six années ou plus : moyennes de trois
+  assert.equal(a.json(`variation('taux_charge_step')`).k, 3);
+  // petits effectifs : écart en nombre, pas en pourcentage
+  const n = a.json(`variation('nb_step_non_conformes')`);
+  assert.equal(n.unite, ''); assert.doesNotMatch(a.run(`evolution('nb_step_non_conformes')`), /% depuis/);
+  // départ négatif : écart dans l'unité, signe juste
+  a.run(`D.valeurs.flux_carbone_tco2e[NCPA] = {2020: -100, 2023: -50}; ANNEES.flux_carbone_tco2e = [2020, 2023]`);
+  const f = a.json(`variation('flux_carbone_tco2e')`);
+  assert.equal(f.ecart, 50); assert.equal(f.unite, a.run(`IND.flux_carbone_tco2e.u`));
+});
+
+test('revue : adresse mal formée ou code de commune hérité', () => {
+  const a = app();
+  for(const [h, page] of [['#indicateurs?q=%E9', 'indicateurs'], ['#commune/%E9', 'commune'], ['#%', 'synthese']]){
+    a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`);
+    assert.equal(a.json(`lireAdresse()`).page, page);
+  }
+  a.run(`globalThis.location = {hash: '#indicateurs?q=' + encodeURIComponent('a&ind=x')}`);
+  assert.deepEqual(a.json(`lireAdresse()`).params, {q: 'a&ind=x'});
+  assert.equal(a.run(`estCommune('constructor')`), false);
+  assert.equal(a.run(`chercheCommune('constructor')`) === 'constructor', false);
+  assert.equal(a.run(`estCommune('14117')`), true);
 });
 
 test('couches embarquées : zonages, zones humides, ICPE, recharge et covoiturage présents', () => {

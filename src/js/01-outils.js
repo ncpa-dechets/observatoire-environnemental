@@ -5,6 +5,8 @@
 'use strict';
 const D = DATA, NCPA = D.ncpa, IND = D.indicateurs;
 const CODES = Object.keys(D.communes).sort((a,b)=>D.communes[a].localeCompare(D.communes[b],'fr'));
+/* un code de commune de NCPA (jamais une propriété héritée : « constructor », « __proto__ ») */
+const estCommune = c => Object.prototype.hasOwnProperty.call(D.communes, c);
 const NOM = c => c===NCPA ? 'NCPA (ensemble)' : (D.communes[c] || c);
 const THEME = Object.fromEntries(D.themes.map(t=>[t.id,t]));
 const SOURCE = Object.fromEntries(D.sources.map(s=>[s.id,s]));
@@ -127,10 +129,13 @@ const LIB_DISPO = {O:'Données ouvertes', P:'En partie ouvertes', D:'À demander
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const $ = id => document.getElementById(id);
 
+/* années renseignées d'un indicateur, toutes communes confondues ; mémorisées (les données ne changent pas) */
+const ANNEES = {};
 function annees(ind){
+  if(ANNEES[ind]) return ANNEES[ind];
   const s = new Set();
   Object.values(D.valeurs[ind] || {}).forEach(o=>Object.keys(o).forEach(a=>s.add(+a)));
-  return [...s].sort((a,b)=>a-b);
+  return ANNEES[ind] = [...s].sort((a,b)=>a-b);
 }
 /* indicateurs de détail qui décomposent `ind` (secteurs, destinations), dans l'ordre de déclaration */
 function enfants(ind){ return IDS.filter(i=>IND[i].parent === ind) }

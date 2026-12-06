@@ -22,20 +22,38 @@ import re
 
 import pandas as pd
 
-from commun import (AUJOURDHUI, PROCESSED, RAW, SEP, SIREN_NCPA, _session, codes, ecrire_indicateurs, get_json,
+from commun import (AUJOURDHUI, PROCESSED, RAW, SEP, SIREN_NCPA, session, codes, ecrire_indicateurs, get_json,
                     journal, resume, telecharger)
 
 ANNEE = int(AUJOURDHUI[:4])
 
 # ---------------------------------------------------------------- climat
 MF = "https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/MENS/MENSQ_14_{}.csv.gz"
+# les deux fichiers changent de nom chaque année (previous-1950-<n-2>, latest-<n-1>-<n>) : on les lit dans la liste
+# des ressources du jeu sur data.gouv.fr ; les noms ci-dessous ne servent qu'en repli, si la liste est illisible
+JEU_MF = "https://www.data.gouv.fr/api/1/datasets/6569b3d7d193b4daf2b43edc/"
+MF_REPLI = [MF.format(p) for p in ("previous-1950-2024", "latest-2025-2026")]
 TEMPERATURE, PLUIE = "14137001", "14229001"
 REFERENCE = (1961, 1990)
 
 
+def fichiers_meteofrance() -> list[str]:
+    """URL des fichiers mensuels du Calvados : série longue depuis 1950 et années récentes."""
+    try:
+        urls = [r["url"] for r in get_json(JEU_MF)["resources"]]
+    except (SystemExit, KeyError) as e:
+        print(f"  Météo-France : liste des fichiers illisible ({e}), noms de repli {MF_REPLI}")
+        return MF_REPLI
+    long = [u for u in urls if re.search(r"/MENSQ_14_previous-1950-\d{4}\.csv\.gz$", u)]
+    recent = [u for u in urls if re.search(r"/MENSQ_14_latest-\d{4}-\d{4}\.csv\.gz$", u)]
+    if len(long) != 1 or len(recent) != 1:
+        print(f"  Météo-France : fichiers du Calvados introuvables dans le jeu ({long + recent}), noms de repli")
+        return MF_REPLI
+    return long + recent
+
+
 def climat():
-    fichiers = [telecharger(MF.format(p), RAW / "climat" / f"MENSQ_14_{p}.csv.gz")
-                for p in ("previous-1950-2024", "latest-2025-2026")]
+    fichiers = [telecharger(u, RAW / "climat" / u.rsplit("/", 1)[1]) for u in fichiers_meteofrance()]
     m = pd.concat([pd.read_csv(f, sep=";", dtype={"NUM_POSTE": str},
                                usecols=["NUM_POSTE", "AAAAMM", "TM", "NBTM", "RR", "NBRR", "NBJTX25", "NBJGELEE"])
                    for f in fichiers]).drop_duplicates(["NUM_POSTE", "AAAAMM"], keep="last")
@@ -77,14 +95,14 @@ POLLUANTS = {"nox": "emissions_nox_t", "pm10": "emissions_pm10_t", "pm25": "emis
 
 
 def air():
-    cap = _session.get(ATMO, params={**ATMO_P, "VERSION": "1.1.0", "REQUEST": "GetCapabilities"}, timeout=90)
+    cap = session.get(ATMO, params={**ATMO_P, "VERSION": "1.1.0", "REQUEST": "GetCapabilities"}, timeout=90)
     cap.raise_for_status()
     couches = sorted(set(re.findall(r"emi_normandie_epci_(\d{4})", cap.text)))
     if not couches:
         raise SystemExit("Atmo Normandie : aucune couche d'inventaire dans les capacités WFS")
     lignes = []
     for a in couches:
-        r = _session.get(ATMO, params={**ATMO_P, "VERSION": "1.1.0", "REQUEST": "GetFeature",
+        r = session.get(ATMO, params={**ATMO_P, "VERSION": "1.1.0", "REQUEST": "GetFeature",
                                        "TYPENAME": f"emi_normandie_epci_{a}", "OUTPUTFORMAT": "CSV",
                                        "PROPERTYNAME": "code_epci,annee_inv," + ",".join(f"{p}_kg" for p in POLLUANTS)},
                          timeout=120)
@@ -113,7 +131,7 @@ COG_PRECEDENTS = "https://api.insee.fr/metadonnees/geo/commune/{}/precedents"
 def ges():
     passage = {}                                   # code de 2016 (ancienne commune comprise) → code actuel
     for c in codes():
-        r = _session.get(COG_PRECEDENTS.format(c), headers={"Accept": "application/json"}, timeout=60)
+        r = session.get(COG_PRECEDENTS.format(c), headers={"Accept": "application/json"}, timeout=60)
         if r.status_code != 404:                   # 404 : commune sans prédécesseur
             r.raise_for_status()
             passage.update({p["code"]: c for p in r.json()})

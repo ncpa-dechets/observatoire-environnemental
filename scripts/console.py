@@ -296,7 +296,18 @@ class Gestionnaire(BaseHTTPRequestHandler):
     def json(self, code: int, obj):
         self.envoyer(code, json.dumps(obj, ensure_ascii=False, default=str).encode("utf-8"), "application/json; charset=utf-8")
 
+    def hote_refuse(self) -> bool:
+        """Refuse (403) une requête dont l'en-tête Host n'est pas la console elle-même : un site tiers dont le nom
+        pointerait vers 127.0.0.1 (rebinding DNS) ne peut ainsi ni lire l'état ni lancer une action."""
+        port = self.server.server_address[1]
+        if self.headers.get("Host", "").lower() in (f"127.0.0.1:{port}", f"localhost:{port}"):
+            return False
+        self.envoyer(403, "Hôte refusé".encode("utf-8"), "text/plain; charset=utf-8")
+        return True
+
     def do_GET(self):
+        if self.hote_refuse():
+            return
         u = urlparse(self.path)
         if u.path == "/":
             return self.envoyer(200, PAGE.read_bytes(), "text/html; charset=utf-8")
@@ -316,6 +327,8 @@ class Gestionnaire(BaseHTTPRequestHandler):
         self.envoyer(404, b"", "text/plain")
 
     def do_POST(self):
+        if self.hote_refuse():
+            return
         # en-tête maison : une page d'un autre site ne peut pas l'ajouter sans autorisation (CORS)
         if self.headers.get("X-Console") != "1":
             return self.json(403, {"ok": False, "message": "Requête refusée"})

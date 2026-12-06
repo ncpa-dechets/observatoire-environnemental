@@ -16,7 +16,7 @@ import io
 
 import pandas as pd
 
-from commun import SIREN_NCPA, _session, code_actuel, codes, ecrire_indicateurs, journal, resume
+from commun import SIREN_NCPA, session, code_actuel, codes, ecrire_indicateurs, journal, resume
 
 RID = "1582861b-e042-4490-9161-6429d8229703"
 API = f"https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/{RID}"
@@ -25,7 +25,7 @@ CRITAIR_3PLUS = r"^Crit'Air [345]$|^Non class"
 
 
 def parc() -> pd.DataFrame:
-    r = _session.get(f"{API}/csv", params={"withColumnName": "true", "withColumnDescription": "false",
+    r = session.get(f"{API}/csv", params={"withColumnName": "true", "withColumnDescription": "false",
                                            "COMMUNE_CODE": "in:" + ",".join(codes()), "GROUPE": "eq:VP"}, timeout=300)
     r.raise_for_status()
     df = pd.read_csv(io.StringIO(r.content.decode("utf-8")), sep=";", dtype={"COMMUNE_CODE": str})

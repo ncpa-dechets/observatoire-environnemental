@@ -16,7 +16,7 @@ import geopandas as gpd
 import pandas as pd
 
 from commun import (AUJOURDHUI, COUCHES, LAMBERT93, RAW, SIREN_NCPA, SORTIES, contours_2154,
-                    ecrire_indicateurs, get_json, journal, reparer_texte, resume)
+                    ecrire_indicateurs, journal, parts_surface, reparer_texte, resume, wfs_pages)
 
 WFS = "https://data.geopf.fr/wfs/ows"
 FAMILLES = {
@@ -36,18 +36,11 @@ SIMPLIFICATION_M = 12
 
 
 def telecharger_couche(typename: str, bbox) -> gpd.GeoDataFrame:
-    """Toutes les entités de la couche dans l'emprise (pagination par lots de 1 000)."""
-    entites, debut = [], 0
-    while True:
-        p = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": typename,
-             "OUTPUTFORMAT": "application/json", "COUNT": 1000, "STARTINDEX": debut,
-             "SRSNAME": "EPSG:2154",       # sans cela, le service renvoie du Web Mercator
-             "BBOX": f"{bbox[0]:.0f},{bbox[1]:.0f},{bbox[2]:.0f},{bbox[3]:.0f},EPSG:2154"}
-        lot = get_json(WFS, p)["features"]
-        entites += lot
-        if len(lot) < 1000:
-            break
-        debut += 1000
+    """Toutes les entités de la couche dans l'emprise (pages de 1 000, ordre stable, total contrôlé)."""
+    entites = wfs_pages(WFS, {"TYPENAMES": typename,
+                              "SRSNAME": "EPSG:2154",       # sans cela, le service renvoie du Web Mercator
+                              "BBOX": f"{bbox[0]:.0f},{bbox[1]:.0f},{bbox[2]:.0f},{bbox[3]:.0f},EPSG:2154"},
+                        tri="id_local")
     dossier = RAW / "inpn" / AUJOURDHUI
     dossier.mkdir(parents=True, exist_ok=True)
     (dossier / f"{typename.split(':')[1]}.geojson").write_text(
@@ -83,13 +76,8 @@ def main():
         union = sites.union_all() if len(sites) else None
 
         # parts de surface sur l'union de la famille
-        for c, geom in zip(com.code_insee, com.geometry):
-            part = (union.intersection(geom).area / geom.area * 100) if union is not None else 0.0
-            if fam in ("znieff1", "znieff2", "natura2000", "protection_forte"):
-                lignes.append({"code_insee": c, "indicateur": f"part_{fam}", "annee": AUJOURDHUI[:4], "valeur": part})
-        part_ncpa = (union.intersection(ncpa).area / ncpa.area * 100) if union is not None else 0.0
-        lignes.append({"code_insee": SIREN_NCPA, "indicateur": f"part_{fam}", "annee": AUJOURDHUI[:4],
-                       "valeur": part_ncpa})
+        part_fam = parts_surface(union, com, ncpa, f"part_{fam}", AUJOURDHUI[:4])
+        lignes += part_fam
 
         # couche web : découpée et simplifiée, une entité par site
         if len(sites):
@@ -103,7 +91,7 @@ def main():
             (COUCHES / f"{fam}.geojson").write_text(sortie.to_json(drop_id=True, to_wgs84=True)
                                                     .replace("NaN", "null"), encoding="utf-8")
             nb_sites += len(web)
-        print(f"{conf['l']:<30} {len(sites)} sites, {part_ncpa:.1f} % de NCPA")
+        print(f"{conf['l']:<30} {len(sites)} sites, {part_fam[-1]['valeur']:.1f} % de NCPA")
 
         # nombre de sites présents (≥ 1 ha dans la commune), comptés une fois pour NCPA
         if fam in ("znieff1", "znieff2", "natura2000"):

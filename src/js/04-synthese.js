@@ -28,17 +28,18 @@ function tuile(ind){
     ${evolution(ind)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span></div>`;
 }
-/* courbe (NCPA par défaut) et variation depuis la première année ; en écart absolu pour les parts (une part de part
-   se lit mal : points) et les températures (le zéro des °C est arbitraire : un pourcentage n'a pas de sens) */
-const ECART_ABSOLU = {'%': 'pt', '°C': '°C'};
+/* courbe (NCPA par défaut) et variation depuis le début de la série (règles dans variation()) */
 function evolution(ind, code = NCPA){
   const c = courbe(ind, code), v = variation(ind, code);
   if(!c || !v) return c;
-  const abs = ECART_ABSOLU[IND[ind].u], ecart = abs ? val(ind, code, v.fin) - val(ind, code, v.debut) : v.pct;
-  const signe = ecart > 0 ? '+' : ecart < 0 ? '−' : '';
-  const partiel = statut(ind, code, v.debut) || statut(ind, code, v.fin);
-  return c + `<span class="evol"${partiel ? ' title="Une des deux années comparées est une valeur partielle (secret statistique) : la variation est indicative."' : ''}>`
-    + `${signe}${fmt(Math.abs(ecart), Math.abs(ecart) < 10 ? 1 : 0)} ${abs || '%'} depuis ${v.debut}${partiel ? '*' : ''}</span>`;
+  const e = v.ecart, signe = e > 0 ? '+' : e < 0 ? '−' : '';
+  const dec = v.unite === '' ? 0 : Math.abs(e) < 10 ? 1 : 0;
+  const partiel = v.annees.some(a=>statut(ind, code, a));
+  const titre = [v.k > 1 ? `Moyenne ${v.periodeFin} comparée à la moyenne ${v.periode} (${v.k} années publiées chacune)` : '',
+    partiel ? 'Une des années comparées est une valeur partielle (secret statistique) : la variation est indicative' : '']
+    .filter(Boolean).join('. ');
+  return c + `<span class="evol"${titre ? ` title="${esc(titre)}."` : ''}>`
+    + `${signe}${fmt(Math.abs(e), dec)}${v.unite ? ' ' + esc(v.unite) : ''} depuis ${v.periode}${partiel ? '*' : ''}</span>`;
 }
 /* électricité et gaz de NCPA : par secteur (défaut) ou par énergie */
 function grapheEnergie(vue){
@@ -79,7 +80,7 @@ RENDU.synthese = function(){
   const p92 = D.p92.filter(p=>p.ind.some(i=>IND[i])).length;
   $('synthese-couverture').innerHTML = `
     <h3 style="margin-top:0">Thèmes du plan (${D.themes.filter(t=>t.v0).length} sur ${D.themes.length} amorcés)</h3>
-    <div>${D.themes.map(t=>`<span class="puce-comp" style="${t.v0 ? '' : 'background:#fff;color:#8A8F88;border-style:dashed'}" title="${esc(t.contenu)}">${t.v0 ? '✓ ' : ''}${esc(t.l)}</span>`).join('')}</div>
+    <div>${D.themes.map(t=>`<span class="puce-comp" style="${t.v0 ? '' : 'background:#fff;color:#6B706A;border-style:dashed'}" title="${esc(t.contenu)}">${t.v0 ? '✓ ' : ''}${esc(t.l)}</span>`).join('')}</div>
     <h3>Composantes environnementales du PCAET</h3>
     <table><tbody>${D.composantes.map(c=>`<tr><td>${esc(c)}</td><td class="n">${parComp[c] ? parComp[c] + ' indicateur' + (parComp[c] > 1 ? 's' : '') : '<span class="muted">à venir</span>'}</td></tr>`).join('')}</tbody></table>
     <h3>Suivi du PCAET</h3>

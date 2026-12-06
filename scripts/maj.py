@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from datetime import date, datetime
 from pathlib import Path
@@ -41,7 +42,7 @@ JOURNAUX = SORTIES / "journaux"
 RAPPORT = SORTIES / "rapport_maj.md"
 RESULTAT = SORTIES / "derniere_maj.json"     # lu par la console locale
 MARGE_JOURS = 5            # un script mensuel lancé le 3 de chaque mois reste « échu » après un mois de février
-DELAI_SCRIPT_S = 3600
+DELAI_SCRIPT_S = 40 * 60          # sous le délai du job (60 min) : un script bloqué laisse le temps d'enregistrer les autres
 SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "couches"]
 CLE = ["code_insee", "indicateur", "annee"]
 
@@ -114,15 +115,25 @@ def lancer(commande: list[str], journal: Path, delai: int = DELAI_SCRIPT_S) -> t
     with open(journal, "w", encoding="utf-8") as log:
         p = subprocess.Popen(commande, cwd=SCRIPTS, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                              text=True, encoding="utf-8", errors="replace")
-        for ligne in p.stdout:
-            print("    " + ligne.rstrip(), flush=True)
-            log.write(ligne)
-            lignes.append(ligne.rstrip())
-            if time.monotonic() - debut > delai:
-                p.kill()
-                lignes.append(f"Arrêté après {delai // 60} min")
-                break
-        code = p.wait()
+        # surveillance à part : un script bloqué sans rien écrire (téléchargement figé) est arrêté lui aussi
+        arrete = threading.Event()
+
+        def arreter():
+            arrete.set()
+            p.kill()
+        minuteur = threading.Timer(delai, arreter)
+        minuteur.start()
+        try:
+            for ligne in p.stdout:
+                print("    " + ligne.rstrip(), flush=True)
+                log.write(ligne)
+                lignes.append(ligne.rstrip())
+            code = p.wait()
+        finally:
+            minuteur.cancel()
+        if arrete.is_set():
+            lignes.append(f"Arrêté après {delai // 60} min ({time.monotonic() - debut:.0f} s)")
+            code = code or -9
     return code, "\n".join(lignes[-15:])
 
 

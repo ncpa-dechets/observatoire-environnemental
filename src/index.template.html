@@ -117,7 +117,7 @@ tr.sel td{background:var(--rouge-clair)}
 /* carte : plein écran sous l'en-tête */
 body.plein-ecran main{max-width:none;padding:0}
 body.plein-ecran footer{display:none}
-#p-carte{position:relative;height:calc(100vh - var(--h-entete, 92px));min-height:420px;overflow:hidden}
+#p-carte{position:relative;height:calc(100vh - var(--h-entete, 92px));height:calc(100dvh - var(--h-entete, 92px));min-height:420px;overflow:hidden}
 #map{position:absolute;inset:0;background:#EDEBE5}
 .carte-flottant{position:absolute;z-index:3;background:rgba(255,255,255,.96);border:1px solid var(--trait);border-radius:10px;
   box-shadow:0 2px 10px rgba(27,33,31,.14)}
@@ -258,7 +258,7 @@ tr.enfant b{font-weight:500}
 .action .vig{font-size:12.5px;color:var(--ardoise)}
 .action .vig summary{cursor:pointer;color:var(--encre);font-weight:600}
 .tag-ees{background:#F3EEDD;color:#6B5A1E;border:1px solid #E2D7B0}
-.lien-ind{font-size:12.5px;background:var(--vert-clair);border:1px solid #DDE1CF;border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--encre)}
+.lien-ind{display:inline-block;text-decoration:none;font-size:12.5px;background:var(--vert-clair);border:1px solid #DDE1CF;border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--encre)}
 .lien-ind:hover{border-color:var(--vert-fonce)}
 .lien-ind b{color:var(--vert-fonce)}
 
@@ -356,7 +356,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .fiche-cote{position:static;max-height:none;overflow:visible}
   main,.entete-1,nav.onglets{padding-left:14px;padding-right:14px}
 }
-@media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
+@media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{margin-left:0;width:100%}.actions button{flex:1}
+  #fiche-contenu table,#atlas-doc table,#rapport-doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
   .entete,.filtres,.btn,.actions,.choix-doc,.conseil-pdf,footer .no-print{display:none!important}
   body{background:#fff}
@@ -391,8 +392,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 <body>
 <header class="entete">
   <div class="entete-1">
-    <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · 38 communes · données ouvertes</span></div>
-    <span class="badge-v0" title="Première esquisse : 42 sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
+    <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · <span data-compte="communes">38</span> communes · données ouvertes</span></div>
+    <span class="badge-v0" title="Première esquisse : sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
     <div class="actions">
       <button id="copier-lien" type="button">Copier le lien</button>
       <button type="button" onclick="window.print()">Imprimer</button>
@@ -415,7 +416,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Synthèse</div>
       <h1>L'environnement de NCPA en quelques chiffres</h1>
-      <p>Première esquisse de l'observatoire : quarante-deux sources ouvertes collectées automatiquement, rangées au format long et
+      <p>Première esquisse de l'observatoire : <span data-compte="sources">43</span> sources ouvertes collectées automatiquement, rangées au format long et
         rattachées aux composantes environnementales et aux actions du PCAET. Chaque valeur porte son millésime.</p>
     </div>
   </div>
@@ -460,7 +461,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 <!-- ============ CARTE ============ -->
 <!-- plein écran sous l'en-tête : panneau flottant (un indicateur), légende flottante, tiroir d'analyse -->
 <section class="page" id="p-carte">
-  <div id="map" role="img" aria-label="Carte des communes de NCPA"></div>
+  <div id="map" role="region" aria-label="Carte des communes de NCPA"></div>
   <div class="carte-flottant carte-panneau" id="carte-panneau">
     <div class="panneau-tete"><b>Carte des indicateurs</b>
       <button type="button" id="carte-replier" aria-expanded="true" title="Replier les réglages">« replier</button></div>
@@ -480,7 +481,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Indicateurs</div>
       <h1>Tous les indicateurs</h1>
-      <p>Valeur NCPA de la dernière année disponible et dispersion entre les 38 communes. Cliquer une ligne pour le détail par commune et l'évolution.</p>
+      <p>Valeur NCPA de la dernière année disponible et dispersion entre les <span data-compte="communes">38</span> communes. Cliquer une ligne pour le détail par commune et l'évolution.</p>
     </div>
     <div class="droite"><button class="btn" id="exp-csv" type="button">Exporter la sélection (CSV, format long)</button></div>
   </div>
@@ -508,7 +509,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Fiche d'une commune</div>
       <h1 id="fiche-titre">Commune</h1>
-      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des 38 communes. Imprimable en PDF depuis le navigateur.</p>
+      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des <span data-compte="communes">38</span> communes. Imprimable en PDF depuis le navigateur.</p>
       <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
         « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
@@ -528,7 +529,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="pile">
       <div class="carte-bloc" id="fiche-distinct"></div>
       <div class="carte-bloc" id="fiche-b-profil">
-        <h2>Profil parmi les 38 communes</h2>
+        <h2>Profil parmi les <span data-compte="communes">38</span> communes</h2>
         <p class="petit muted" style="margin:-4px 0 8px">Une ligne par indicateur relatif, dernière année, regroupées par thème : chaque trait est une
           commune, de la plus faible valeur (à gauche) à la plus forte (à droite), la bande claire réunit la moitié centrale
           des communes. Cliquer une ligne pour la voir sur la carte.</p>

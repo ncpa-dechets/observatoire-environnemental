@@ -11,19 +11,24 @@ sinon.
 Lecture : tout est rattaché à la commune du siège de l'exploitation, pas à celle des terres. Une commune peut
 ainsi avoir plus de SAU que de superficie, ou aucune exploitation et des champs cultivés.
 
-Le serveur n'envoie pas le certificat intermédiaire de sa chaîne TLS : le script le télécharge à l'adresse
-indiquée par le certificat (AIA) et l'ajoute aux autorités de certifi, sans désactiver la vérification.
+Le serveur n'envoie pas le certificat intermédiaire de sa chaîne TLS. Ce certificat (HARICA GEANT TLS R1, publié
+seulement en HTTP à l'adresse AIA http://crt.harica.gr/HARICA-GEANT-TLS-R1.cer) est versionné dans data/config ;
+son empreinte SHA-256 est vérifiée avant de l'ajouter aux autorités de certifi. La vérification TLS reste entière :
+l'intermédiaire doit lui-même être signé par une racine de certifi. S'il est renouvelé, remplacer le fichier et
+l'empreinte après avoir contrôlé que la connexion aboutit.
 
 Usage : python scripts/19_recensement_agricole.py
 """
+import hashlib
 import ssl
 
 import certifi
 
-from commun import RAW, SIREN_NCPA, _session, codes, ecrire_indicateurs, journal, resume
+from commun import CONFIG, RAW, SIREN_NCPA, session, codes, ecrire_indicateurs, journal, resume
 
 GEOCLIP = "https://stats.agriculture.gouv.fr/cartostat"
-INTERMEDIAIRE = "http://crt.harica.gr/HARICA-GEANT-TLS-R1.cer"   # émetteur du certificat du serveur
+INTERMEDIAIRE = CONFIG / "harica_geant_tls_r1.pem"               # émetteur du certificat du serveur
+EMPREINTE = "5b678dc44095a52895b63b31f27227f4b36c3e347491bf2bfa691837a5fb8c79"   # SHA-256 du certificat (DER)
 SECRET = -99999
 SERIES = {                       # indicateur Géoclip : (jeu, indicateur de l'observatoire, année)
     "nbexpl20": ("stru_2020_1", "nb_exploitations", 2020),
@@ -35,18 +40,18 @@ SERIES = {                       # indicateur Géoclip : (jeu, indicateur de l'o
 
 
 def autorites() -> str:
+    """Fichier des autorités : celles de certifi, plus l'intermédiaire versionné, après contrôle de son empreinte."""
+    pem = INTERMEDIAIRE.read_text(encoding="ascii")
+    if hashlib.sha256(ssl.PEM_cert_to_DER_cert(pem)).hexdigest() != EMPREINTE:
+        raise SystemExit(f"{INTERMEDIAIRE.name} : empreinte SHA-256 inattendue, certificat refusé")
     f = RAW / "agreste" / "autorites.pem"
-    if not f.exists():
-        f.parent.mkdir(parents=True, exist_ok=True)
-        r = _session.get(INTERMEDIAIRE, timeout=60)
-        r.raise_for_status()
-        f.write_text(open(certifi.where(), encoding="utf-8").read() + "\n" + ssl.DER_cert_to_PEM_cert(r.content),
-                     encoding="utf-8")
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(open(certifi.where(), encoding="utf-8").read() + "\n" + pem, encoding="utf-8")
     return str(f)
 
 
 def geoclip(page: str, params: dict, ca: str) -> dict:
-    r = _session.get(f"{GEOCLIP}/{page}", params={**params, "lang": "fr"}, timeout=120, verify=ca)
+    r = session.get(f"{GEOCLIP}/{page}", params={**params, "lang": "fr"}, timeout=120, verify=ca)
     r.raise_for_status()
     try:
         return r.json()["content"]

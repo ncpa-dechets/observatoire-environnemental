@@ -17,7 +17,7 @@ import re
 import geopandas as gpd
 import pandas as pd
 
-from commun import (AUJOURDHUI, LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, _session, contours_2154,
+from commun import (LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, session, contours_2154,
                     ecrire_indicateurs, get_json, journal, resume, telecharger)
 
 JEU = "616d6531c2951bbe8bd97771"           # data.gouv.fr, Agence Bio
@@ -52,7 +52,7 @@ def lire_agence_bio(annee: int, url: str, emprise) -> gpd.GeoDataFrame:
 
 
 def couches_ign() -> dict[int, str]:
-    r = _session.get(WFS, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetCapabilities"}, timeout=120)
+    r = session.get(WFS, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetCapabilities"}, timeout=120)
     r.raise_for_status()
     couches = {}
     for nom in re.findall(r"<Name>([^<]+)</Name>", r.text):

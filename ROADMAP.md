@@ -121,7 +121,9 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **Bio** : l'Agence Bio publie 2019–2023 (fichiers régionaux), l'IGN l'attribut `bio` à partir de 2025 ; pas de 2024.
 - **Agreste Géoclip** : pas d'export par commune, mais `GC_indic.php` renvoie un tableau de valeurs aligné sur
   `GC_refdata.php` (empreinte `ctrlCodesMD5`) ; secret statistique = -99999. Le serveur n'envoie pas son certificat
-  intermédiaire : `19_recensement_agricole.py` l'ajoute aux autorités de certifi. Les séries 2000–2010 (`stru1`)
+  intermédiaire (HARICA GEANT TLS R1, publié seulement en HTTP) : il est versionné dans
+  `data/config/harica_geant_tls_r1.pem`, et `19_recensement_agricole.py` l'ajoute aux autorités de certifi après
+  contrôle de son empreinte SHA-256. À son renouvellement, remplacer le fichier et l'empreinte. Les séries 2000–2010 (`stru1`)
   existent mais leur liste de communes ne se charge pas (erreur 500).
 - **Hub'Eau, qualité des cours d'eau** : le filtre `code_groupe_parametre` est ignoré (renvoie tout) ; interroger par
   `code_parametre`. Les pesticides demanderont la liste des paramètres Sandre.

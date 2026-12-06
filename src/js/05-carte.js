@@ -33,7 +33,7 @@ function idsCarte(){
 function etatCarte(p = {}){
   const commun = {fond: p.fond === 'ortho' ? 'ortho' : 'plan',
     couches: new Set(p.couches === undefined ? CARTE_DEFAUT.couches : p.couches.split(',').filter(coucheConnue)),
-    com: D.communes[p.com] ? p.com : '', replie: p.panneau === 'replie'};
+    com: estCommune(p.com) ? p.com : '', replie: p.panneau === 'replie'};
   if(p.ind === 'aucun' || (p.ind === undefined && p.aplats === 'aucun' && p.cercles === 'aucun'))
     return {ind:'', annee:null, rep:'', aplats:'', an_a:null, cercles:'', an_c:null, decoupage:'defaut', ...commun};
   const ok = id=>!!(id && IND[id] && annees(id).length > 0 && communal(id));
@@ -614,7 +614,7 @@ function exporterPng(){
       x.fillStyle = '#B91E27'; x.fillRect(0, 0, W, 4 * k);
       x.fillStyle = '#1B211F'; police(16, true);
       titres.forEach((t, i)=>x.fillText(t, 14 * k, (24 + 20 * i) * k));
-      x.fillStyle = '#5F6B6D'; police(12); x.fillText("Normandie-Cabourg-Pays d'Auge · 38 communes", 14 * k, tete - 10 * k);
+      x.fillStyle = '#5F6B6D'; police(12); x.fillText(`Normandie-Cabourg-Pays d'Auge · ${CODES.length} communes`, 14 * k, tete - 10 * k);
       x.drawImage(carte, 0, tete);
       dessinerLegende(x, 12 * k, tete + carte.height - 12 * k, k);
       const sources = ETAT.ind ? SOURCE[IND[ETAT.ind].src]?.p || '' : '';

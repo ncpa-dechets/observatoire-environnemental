@@ -132,10 +132,25 @@ function courbe(ind, code = NCPA){
     + `<polyline points="${xy.map(([x, y])=>x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="#2A6F7F" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     + `<circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="3" fill="#2A6F7F"/></svg>`;
 }
+/* variation entre le début et la fin d'une série. Une année isolée trompe sur une série bruitée (une année
+   exceptionnelle au départ, la météo d'une année) : à partir de 6 années, on compare les moyennes des 3 premières et
+   des 3 dernières, à partir de 30 années celles des 10 premières et des 10 dernières.
+   En écart absolu pour les parts (une part de part se lit mal : points) et les températures (le zéro des °C est
+   arbitraire), pour les petits effectifs (de 1 à 3 stations, « +200 % » ne dit rien) et quand le départ est nul ou
+   négatif (un pourcentage n'a alors pas de sens, ou change de signe : flux de carbone). */
+const ECART_ABSOLU = {'%': 'pt', '°C': '°C'};
 function variation(ind, code = NCPA){
   const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
-  if(pts.length < 2 || (!pts[0][1] && !ECART_ABSOLU[IND[ind].u])) return null;
-  return {debut:pts[0][0], fin:pts[pts.length - 1][0], pct:(pts[pts.length - 1][1] / pts[0][1] - 1) * 100};
+  if(pts.length < 2) return null;
+  const k = pts.length >= 30 ? 10 : pts.length >= 6 ? 3 : 1;
+  const moy = s=>s.reduce((t, p)=>t + p[1], 0) / s.length;
+  const d = pts.slice(0, k), f = pts.slice(-k), a = moy(d), b = moy(f), u = IND[ind].u;
+  let unite = ECART_ABSOLU[u] || '%';
+  const absolu = !!ECART_ABSOLU[u] || a <= 0 || (u === 'nb' && Math.max(a, b) < 10);
+  if(absolu && !ECART_ABSOLU[u]) unite = u === 'nb' ? '' : u;
+  const an = p=>p[0], periode = s=>s.length > 1 ? `${an(s[0])}–${String(an(s[s.length - 1])).slice(-2)}` : String(an(s[0]));
+  return {debut: an(pts[0]), fin: an(pts[pts.length - 1]), k, annees: [...d, ...f].map(an), unite,
+    ecart: absolu ? b - a : (b / a - 1) * 100, periode: periode(d), periodeFin: periode(f)};
 }
 
 /* parts du territoire NCPA, barres sur 100 % */
@@ -149,7 +164,8 @@ function barres100(conteneur, items){
 /* profil d'une commune : une ligne par indicateur relatif, regroupées par thème.
    Sur chaque ligne : les autres communes en fins traits (tapis), l'écart interquartile en bande claire,
    NCPA en trait sombre, la commune en point rouge cerclé de blanc ; valeur de la commune à droite.
-   opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) */
+   opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) ;
+   opts.sansInfobulles : sans le nom de chaque autre commune au survol (atlas imprimé : un document 10 fois plus léger) */
 function profil(conteneur, code, ids, opts = {}){
   ids = ids.filter(communal);          /* climat, air… : valeur de NCPA seulement, rien à situer */
   const W = 640, G = 170, Dr = 92, L = W - G - Dr, pasY = 25, pasT = 24, haut = 18;
@@ -162,8 +178,8 @@ function profil(conteneur, code, ids, opts = {}){
   const H = haut + groupes.length * pasT + ids.length * pasY + 4;
   let y = haut, corps = '';
   /* repère d'axe commun, discret */
-  corps += `<text x="${G}" y="10" font-size="10" fill="#8C877E">valeur la plus faible</text>`
-    + `<text x="${G + L}" y="10" font-size="10" fill="#8C877E" text-anchor="end">la plus forte</text>`;
+  corps += `<text x="${G}" y="10" font-size="10" fill="#736E66">valeur la plus faible</text>`
+    + `<text x="${G + L}" y="10" font-size="10" fill="#736E66" text-anchor="end">la plus forte</text>`;
   groupes.forEach(({t, ids: gi})=>{
     corps += `<text x="0" y="${y + 15}" font-size="10" font-weight="700" letter-spacing=".08em" fill="#5F6B6D">${esc((THEME[t]?.l || t).toUpperCase())}</text>`
       + `<line x1="0" x2="${W}" y1="${y + 20.5}" y2="${y + 20.5}" stroke="#E2DED5"/>`;
@@ -187,8 +203,13 @@ function profil(conteneur, code, ids, opts = {}){
       /* écart interquartile : la moitié centrale des communes */
       const [x1, x3] = [X(q(.25)), X(q(.75))];
       corps += `<rect x="${x1.toFixed(1)}" y="${yy - 4}" width="${Math.max(2, x3 - x1).toFixed(1)}" height="8" rx="4" fill="#E4E7DA"><title>La moitié des communes : ${fmtU(ind, q(.25))} à ${fmtU(ind, q(.75))}</title></rect>`;
-      cv.forEach(([c, v])=>{
-        if(c === code) return;
+      const autres = cv.filter(([c])=>c !== code);
+      if(opts.sansInfobulles){
+        /* un seul tracé par ligne : mêmes traits, sans infobulle par commune */
+        const traits = autres.filter(([, v])=>v <= hi).map(([, v])=>`M${X(v).toFixed(1)} ${yy - 5}v10`).join('');
+        if(traits) corps += `<path d="${traits}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2"/>`;
+        if(autres.some(([, v])=>v > hi)) corps += `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2"/>`;
+      } else autres.forEach(([c, v])=>{
         const titre = `<title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title>`;
         corps += v > hi
           ? `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2">${titre}</path>`
@@ -205,7 +226,7 @@ function profil(conteneur, code, ids, opts = {}){
     });
   });
   const pastille = (style)=>`<i style="${style}"></i>`;
-  conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
+  conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="${opts.lien ? 'group' : 'img'}" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
     + `<div class="legende profil-legende">`
     + `<span>${pastille('width:9px;height:9px;border-radius:50%;background:var(--rouge);border:0')}${esc(D_NOM(code))}</span>`
     + `<span>${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0;margin-right:3px')}${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0')}les autres communes</span>`

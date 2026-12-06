@@ -21,8 +21,8 @@ import geopandas as gpd
 import pandas as pd
 import shapely
 
-from commun import (COUCHES, LAMBERT93, RAW, SIREN_NCPA, _session, contours_2154, ecrire_couche, ecrire_indicateurs,
-                    get_json, journal, resume, telecharger)
+from commun import (LAMBERT93, RAW, SIREN_NCPA, session, contours_2154, ecrire_couche, ecrire_indicateurs,
+                    get_json, journal, parts_surface, resume, telecharger)
 
 ATOM = ("https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource"
         "?id=fr-120066022-orphan-{}&dataType=datasetAggregate")
@@ -60,7 +60,7 @@ def logements_bdtopo(emprise) -> gpd.GeoDataFrame:
     filtre = f"nombre_de_logements>0 AND BBOX(geometrie,{b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f},'EPSG:2154')"
     base = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": "BDTOPO_V3:batiment",
             "SRSNAME": "EPSG:2154", "CQL_FILTER": filtre}
-    r = _session.get(WFS, params=base | {"RESULTTYPE": "hits"}, timeout=120)
+    r = session.get(WFS, params=base | {"RESULTTYPE": "hits"}, timeout=120)
     r.raise_for_status()
     annonce = int(re.search(r'numberMatched="(\d+)"', r.text).group(1))
     entites, debut = [], 0
@@ -83,9 +83,7 @@ def ajouter(lignes, code, ind, annee, v):
 
 
 def parts(union, com, ncpa, ind, annee, lignes):
-    for c, geom in zip(com.code_insee, com.geometry):
-        ajouter(lignes, c, ind, annee, union.intersection(geom).area / geom.area * 100)
-    ajouter(lignes, SIREN_NCPA, ind, annee, union.intersection(ncpa).area / ncpa.area * 100)
+    lignes += parts_surface(union, com, ncpa, ind, annee)
 
 
 def web_surfaces(g: gpd.GeoDataFrame, ncpa) -> gpd.GeoDataFrame:

@@ -29,7 +29,7 @@ function ligneIndicateur(i, nbEnfants, enfant){
   const d = IND[i], a = derniere(i), vals = valeursCommunes(i, a).map(x=>x[1]).filter(v=>v!=null);
   const ouvert = FILTRE.ouverts.has(i);
   const pli = nbEnfants ? `<button type="button" class="deplier" data-deplier="${i}" aria-expanded="${ouvert}" title="${ouvert ? 'Replier' : 'Déplier'} les ${nbEnfants} détails">${ouvert ? '▾' : '▸'}</button>` : '';
-  return `<tr class="cliquable${enfant ? ' enfant' : ''}${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}">
+  return `<tr class="cliquable${enfant ? ' enfant' : ''}${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}" tabindex="0" aria-selected="${FILTRE.sel === i}">
       <td>${pli}<b>${esc(enfant ? d.c : d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
       <td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
       <td class="n">${a}</td>
@@ -52,9 +52,13 @@ function tableIndicateurs(){
     if(FILTRE.ouverts.has(i)) fils.forEach(x=>{ h += ligneIndicateur(x, 0, true) });
   });
   $('t-ind-corps').innerHTML = h || '<tr><td colspan="7" class="muted">Aucun indicateur ne correspond.</td></tr>';
-  $('t-ind').querySelectorAll('tr.cliquable').forEach(tr=>tr.addEventListener('click', ()=>{
-    FILTRE.sel = tr.dataset.ind; memoriserFiltres(); tableIndicateurs();
-  }));
+  /* une ligne s'ouvre au clic, ou au clavier (Entrée, Espace) ; le focus reste sur la ligne après le rendu */
+  const choisir = tr=>{ FILTRE.sel = tr.dataset.ind; memoriserFiltres(); tableIndicateurs();
+    const n = $('t-ind').querySelector(`tr.cliquable[data-ind="${tr.dataset.ind}"]`); if(n && n.focus) n.focus() };
+  $('t-ind').querySelectorAll('tr.cliquable').forEach(tr=>{
+    tr.addEventListener('click', ()=>choisir(tr));
+    tr.addEventListener('keydown', e=>{ if(e.target === tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); choisir(tr) } });
+  });
   $('t-ind').querySelectorAll('[data-deplier]').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
     const i = b.dataset.deplier;

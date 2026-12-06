@@ -6,7 +6,7 @@ const FPC = {axe:'', dispo:'', filtre:''};
 function lienIndicateur(i){
   if(!IND[i]) return '';
   const a = derniere(i);
-  return `<span class="lien-ind" data-ind="${i}" title="${esc(IND[i].l)} — voir le détail">${esc(IND[i].c)} : <b>${fmtU(i, val(i, NCPA, a))}</b> <span class="muted">${a}</span></span>`;
+  return `<a class="lien-ind" href="${esc(adresse('indicateurs', '', {ind: i}))}" data-ind="${i}" title="${esc(IND[i].l)} — voir le détail">${esc(IND[i].c)} : <b>${fmtU(i, val(i, NCPA, a))}</b> <span class="muted">${a}</span></a>`;
 }
 
 function barreDispo(liste){
@@ -46,7 +46,6 @@ RENDU.pcaet = function(){
     + D.p92.map(p=>`<tr><td>${esc(p.l)}</td><td class="petit">${esc(p.u)}</td><td class="petit">${p.comp.map(esc).join(', ') || '<span class="muted">—</span>'}</td><td class="petit">${esc(p.src)}</td><td><span class="tag dispo-${p.dispo}">${p.dispo}</span> <span class="petit muted">${LIB_DISPO[p.dispo]}</span></td>
       <td class="petit">${p.ind.some(i=>IND[i]) ? p.ind.filter(i=>IND[i]).map(lienIndicateur).join('') + '<br>' : ''}<span class="muted">${esc(p.rem)}</span></td></tr>`).join('')
     + '</tbody></table>';
-  document.querySelectorAll('#pcaet-p92 .lien-ind').forEach(el=>el.addEventListener('click', ()=>aller('indicateurs', '', {ind:el.dataset.ind})));
   etatDepart();
 };
 
@@ -63,7 +62,6 @@ function etatDepart(){
   };
   $('pcaet-etat0').innerHTML = `<table><thead><tr><th>Grandeur</th><th>Valeur de l'EES</th><th>Source (page du PDF)</th><th>Dans l'observatoire</th></tr></thead><tbody>`
     + D.etat0.map(ligne).join('') + '</tbody></table>';
-  document.querySelectorAll('#pcaet-etat0 .lien-ind').forEach(el=>el.addEventListener('click', ()=>aller('indicateurs', '', {ind:el.dataset.ind})));
 }
 
 function listeActions(){
@@ -81,5 +79,4 @@ function listeActions(){
         ${a.rem ? `<span class="rem petit muted">${esc(a.rem)}</span>` : ''}
         ${a.vig ? `<details class="vig"><summary>Points de vigilance (EES)</summary>${esc(a.vig)}</details>` : ''}
       </div>`).join('') + '</div>').join('') || '<p class="muted">Aucune action ne correspond.</p>';
-  document.querySelectorAll('#pcaet-axes .lien-ind').forEach(el=>el.addEventListener('click', ()=>aller('indicateurs', '', {ind:el.dataset.ind})));
 }
