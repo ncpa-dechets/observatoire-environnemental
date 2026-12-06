@@ -114,7 +114,8 @@ function htmlCouvertureRapport(e){
     <h1>Rapport d'ensemble</h1>
     <p class="atlas-sous-titre">Normandie-Cabourg-Pays d'Auge</p>
     <div class="mini-carte atlas-couv-carte">${miniCarte('')}</div>
-    <p>${CODES.length} communes · <b>${fmtU('population', pop)}</b> habitants (${derniere('population') ?? ''})
+    <p>${CODES.length} communes · <b>${fmt(pop)}</b> habitants (${derniere('population') ?? ''})
+      ${phraseDGF(NCPA) ? '· ' + phraseDGF(NCPA) : ''}
       · ${fmtU('superficie_ha', sup)} · ${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : ''}</p>
     <p>${e.themes.length === themesRapport().length ? 'Tous les thèmes' : `${e.themes.length} thème${e.themes.length > 1 ? 's' : ''} sur ${themesRapport().length}`}
       · ${nInd} indicateur${nInd > 1 ? 's' : ''} · valeurs de NCPA, évolution et écarts entre communes.</p>

@@ -2,7 +2,7 @@
    04. SYNTHÈSE — chiffres clés NCPA par thème, consommation d'espaces, couverture
    ========================================================================== */
 const CHIFFRES_CLES = [
-  ['socle', ['population','superficie_ha']],
+  ['socle', ['population','population_dgf','superficie_ha']],
   ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides','densite_haies_ml_ha']],
   ['eau', ['prelev_eau_m3','part_conformite_pc','jours_secheresse_alerte','nitrates_rivieres_p90','phosphore_rivieres_p90','nitrates_nappes_moy']],
   ['littoral', ['part_eaip_sm','km_cote_inec','part_cote_ouvrages','part_cote_recul_1950_2020','part_cote_recul_2000_2020','recul_max_2000_2020','nb_sites_baignade','nb_sites_baignade_excellents']],
@@ -13,6 +13,7 @@ const CHIFFRES_CLES = [
   ['risques', ['nb_catnat','nb_catnat_inondation','part_eaip_ce','part_rga_moyen_fort','nb_cavites','nb_icpe','nb_casias']],
   ['energie', ['conso_elec_mwh','conso_gaz_mwh','conso_petrole_mwh','conso_bois_mwh','puissance_pv_kw','taux_couverture_enr','prod_chaleur_enr_mwh','nb_pac_aerothermie','ges_teqco2','ges_teqco2_hab','ges_orecan_teqco2','ges_orecan_procedes','stock_carbone_tc','flux_carbone_tco2e']],
   ['habitat', ['part_res_secondaires','part_logements_vacants','part_rp_avant_1971','part_rp_fioul','part_dpe_fg','nb_dpe_logements','nb_entreprises_rge']],
+  ['tourisme', ['rapport_pop_dgf_municipale','ecart_pop_dgf_municipale']],
   ['services', ['nb_step','capacite_step_eh','taux_charge_step','part_capacite_step_conforme','nb_step_non_conformes','nb_communes_raccordees']],
   ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','part_vp_rechargeables','part_vp_critair_3plus','part_menages_sans_voiture','nb_lieux_covoiturage','passages_tc_jour','lignes_tc']],
   ['patrimoine', ['nb_monuments_historiques','nb_mh_classes','part_espaces_patrimoniaux','part_abords_mh','part_sites_inscrits','part_logements_espaces_patrimoniaux','part_dpe_fg_espaces_patrimoniaux','nb_lieux_culturels']],

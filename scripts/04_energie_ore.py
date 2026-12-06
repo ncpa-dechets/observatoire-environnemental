@@ -82,7 +82,7 @@ def registre(annee: int) -> pd.DataFrame:
 
 def main():
     pop = pd.read_csv(PROCESSED / "indicateurs.csv", sep=SEP, dtype={"code_insee": str})
-    pop = pop[pop.indicateur == "population"].set_index("code_insee").valeur.astype(float)
+    pop = pop[pop.indicateur == "population"].sort_values("annee").groupby("code_insee").valeur.last().astype(float)
     tous = codes()
 
     # ---------- consommations ----------

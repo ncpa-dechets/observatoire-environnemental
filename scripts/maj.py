@@ -6,8 +6,8 @@ dans l'ordre du fichier, puis les contrôles, la construction du site et les tes
 
 - Une source en échec n'arrête pas les autres : les fichiers de data/processed sont remis dans l'état d'avant ce
   script, ses valeurs déjà publiées restent en place. Un script dont le prérequis a échoué est sauté.
-- Une source déposée à la main (DEPOTS : export ORECAN) est aussi « à faire », sur un poste, quand un fichier plus
-  récent que sa dernière collecte a été déposé.
+- Une source déposée à la main (DEPOTS : export ORECAN, fichier des populations) est aussi « à faire », sur un
+  poste, quand un fichier plus récent que sa dernière collecte a été déposé.
 - Le rapport sorties/rapport_maj.md donne, par script : état, valeurs ajoutées, modifiées ou retirées, plus fortes
   variations de NCPA (repère de vigilance), et la fin du journal en cas d'échec. Journaux complets dans
   sorties/journaux/. Sur GitHub, le rapport s'affiche aussi dans le résumé du job.
@@ -49,7 +49,7 @@ SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "couches"]
 CLE = ["code_insee", "indicateur", "annee"]
 # Sources déposées à la main (pas de téléchargement) : sur un poste, un fichier plus récent que le dernier passage rend
 # le script « à faire ». Pas sur GitHub (variable CI) : un clonage donne à tous les fichiers la date du jour.
-DEPOTS = {"orecan": "data/sources/orecan"}
+DEPOTS = {"orecan": "data/sources/orecan", "referentiel": "data/sources/populations"}
 
 
 # --------------------------------------------------------------------------- configuration et échéances

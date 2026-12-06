@@ -14,7 +14,7 @@ TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la li
 STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées"}
 UNITES = {"%", "EH", "ETP", "MWh", "MWh/hab", "UGB", "classe", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
           "logements", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
-          "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C"}
+          "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C", "×"}
 PREMIERE_ANNEE = 1900
 PIC = 10             # une valeur plus de PIC fois au-dessus de l'année d'avant et de celle d'après est un pic isolé
 

@@ -1,5 +1,5 @@
 nom;script;sources;echeance_jours;apres;lourd;description
-referentiel;01_referentiel_communes.py;geoapi|ign;365;;non;Communes, populations légales, superficies
+referentiel;01_referentiel_communes.py;geoapi|ign|ofgl_dgf;365;;non;Communes, populations légales (séries depuis 2006), population DGF, superficies (fichier de populations déposé à la main)
 zonages;02_zonages_inpn.py;inpn;90;;non;ZNIEFF, Natura 2000, protections fortes (INPN)
 georisques;03_georisques.py;georisques;30;;non;CatNat, ICPE, CASIAS, radon, cavités (Géorisques)
 energie;04_energie_ore.py;ore|odre;90;;non;Électricité et gaz par secteur, production renouvelable

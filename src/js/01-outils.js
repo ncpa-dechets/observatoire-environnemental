@@ -172,6 +172,12 @@ function fmtInd(ind, v){
   return fmt(v, i.d);
 }
 function unite(ind){ const u = IND[ind].u; return (u === 'nb' || u === 'classe') ? '' : u }
+/* « population DGF 2026 : 12 529, soit 3,36 × la population municipale » (fiches, atlas, rapport) */
+function phraseDGF(code){
+  const a = derniere('population_dgf'), p = val('population_dgf', code, a), r = val('rapport_pop_dgf_municipale', code, a);
+  if(p == null) return '';
+  return `population DGF ${a} <b>${fmtU('population_dgf', p)}</b>${r != null ? `, soit ${fmt(r, 2)} × la population municipale` : ''}`;
+}
 function fmtU(ind, v){
   const s = fmtInd(ind, v), u = unite(ind);
   return (s === '—' || !u) ? s : s + ' ' + u;

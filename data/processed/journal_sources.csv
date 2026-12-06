@@ -17,7 +17,7 @@ classement_sonore;2026-12-06;arrêté du 11 septembre 2024;195;https://atom.geo-
 dreal_paysages;2026-12-06;atlas des paysages de Normandie (2024);5;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=c4c91c8c-c3dd-4782-aa7b-c4791ccc349c&dataType=dataset;5 unités paysagères touchent NCPA (couche seulement)
 dreal_zh;2026-12-06;inventaire téléchargé le 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
 eru_steu;2026-12-06;exports ERU 2016–2024;2115;https://www.assainissement.developpement-durable.gouv.fr/pages/data/basededonneesteu.php;"12 stations sur la carte ; conformité réglementaire depuis 2023, nationale avant"
-geoapi;2026-12-06;2023;39;https://geo.api.gouv.fr/communes;
+geoapi;2026-12-06;2006–2023;702;https://geo.api.gouv.fr/communes;"2023 : geo.api ; séries historiques : populations_NCPA_2006_2026.csv"
 georisques;2026-12-04;situation au 2026-12-04;312;https://georisques.gouv.fr/api/v1;27 ICPE localisées
 georisques_aleas;2026-12-06;couches au 2026-12-06;117;"https://www.georisques.gouv.fr/services ; https://mapsref.brgm.fr/wxs/georisques/risques";argiles : niveaux 1, 2
 geovelo;2026-12-04;extraction du 20261201;234;https://static.data.gouv.fr/resources/amenagements-cyclables-france-metropolitaine/20261201-040921/france-20261201.parquet;522 tronçons aménagés sur NCPA + 1 km, 63.1 km dans NCPA
@@ -38,6 +38,7 @@ merimee;2026-12-06;base Mérimée au 2026-12-06;117;https://ministere-culture.s3
 meteofrance;2026-12-06;températures 1950–2025 (Caen-Carpiquet), pluie 1968–2025 (Dozulé);360;https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/MENS/MENSQ_14_….csv.gz;moyenne 1961–1990 : 10.53 °C
 ocsge;2026-12-06;Calvados, millésimes 2020 et 2023, différentiel 2020–2023;468;https://data.geopf.fr/telechargement/resource/OCSGE;différentiel 2025-04-17
 odre;2026-12-06;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
+ofgl_dgf;2026-12-06;exercices 2018–2026;1053;https://data.ofgl.fr/explore/dataset/dotations-communes/;populations_NCPA_2006_2026.csv
 ore;2026-12-06;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
 orecan;2026-12-06;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";478;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
 sdes_parc;2026-12-06;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026

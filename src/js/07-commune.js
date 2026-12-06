@@ -237,6 +237,7 @@ RENDU.commune = function(arg){
   $('fiche-resume').innerHTML = `<h2>${esc(D.communes[code])}</h2>
     <p class="petit" style="margin:0">Code INSEE ${code}<br>
     Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur ' + r('population').sur : ''}<br>
+    ${phraseDGF(code) ? phraseDGF(code).replace(/^p/, 'P') + '<br>' : ''}
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
     Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
     <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;

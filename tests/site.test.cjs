@@ -273,10 +273,14 @@ test('graphiques : composants SVG', () => {
     series: enfants('conso_elec_gaz_mwh').map((id, i) => ({id, lib: id, couleur: PAL_SECTEURS[i]}))})`);
   if(a.run(`enfants('conso_elec_gaz_mwh').some(i => annees(i).some(y => statut(i, NCPA, y)))`)) assert.match(a.run('e.innerHTML'), /valeur partielle/);
   assert.match(a.run(`courbe('conso_elec_mwh')`), /<polyline/);
-  assert.equal(a.run(`courbe('population')`), '');
+  assert.equal(a.run(`courbe('superficie_ha')`), '');
+  assert.match(a.run(`courbe('population')`), /<polyline/);
+  assert.deepEqual(a.json(`[annees('population')[0], annees('population_dgf')[0], annees('rapport_pop_dgf_municipale')[0]]`), [2006, 2018, 2018]);
+  assert.ok(a.json(`val('rapport_pop_dgf_municipale', NCPA)`) > 1);
+  assert.match(a.run(`phraseDGF(NCPA)`), /population DGF \d{4} <b>/);
   const v = a.json(`variation('conso_elec_mwh')`);
   assert.equal(v.debut, 2011); assert.equal(v.fin, DERNIERE('conso_elec_mwh'));
-  assert.equal(a.run(`variation('population')`), null);
+  assert.equal(a.run(`variation('superficie_ha')`), null);
   a.run(`var b = document.createElement('div'); barres100(b, [{lib:'ZNIEFF I', ind:'part_znieff1'}, {lib:'Natura 2000', ind:'part_natura2000'}])`);
   assert.match(a.run('b.innerHTML'), /ZNIEFF I/);
   a.run(`var p = document.createElement('div'); profil(p, '14117', idsPour('aplats'))`);

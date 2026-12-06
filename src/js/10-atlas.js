@@ -72,6 +72,7 @@ function htmlFicheAtlas(code, e){
     <header class="atlas-tete">
       <div><div class="eyebrow">Atlas des communes · NCPA</div><h2>${esc(D.communes[code])}</h2>
         <p class="petit">Code INSEE ${code} · population <b>${fmtU('population', pop)}</b> (${derniere('population') ?? ''}${r ? `, ${r.rang}<sup>e</sup> sur ${r.sur}` : ''})
+          ${phraseDGF(code) ? '· ' + phraseDGF(code) : ''}
           · superficie <b>${fmtU('superficie_ha', sup)}</b> · densité <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p></div>
       <div class="mini-carte atlas-situation">${miniCarteLegere(code)}</div>
     </header>

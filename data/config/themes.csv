@@ -13,6 +13,6 @@ agriculture;Agriculture et sols;RPG (prairies, cultures, retournements), agricul
 nuisances;Nuisances et cadre de vie;Bruit des routes et des voies ferrées (cartes de bruit stratégiques, classement sonore), logements exposés;Bruit|Santé;oui
 habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;oui
 services;Services publics : bâtiments, éclairage, réseaux;Assainissement collectif (stations d'épuration, conformité), bâtiments publics et éclairage à venir;Climat|Eaux|Biodiversité;oui
-tourisme;Tourisme;Hébergement, écolabels, saisonnalité;Climat|Air;non
+tourisme;Tourisme;Population DGF face à la population municipale (résidences secondaires), puis hébergement, écolabels, saisonnalité à venir;Climat|Air;oui
 patrimoine;Patrimoine et paysages;Monuments historiques et leurs abords, sites classés et inscrits, site patrimonial remarquable, logements et DPE en espace protégé, lieux culturels, unités paysagères;Patrimoine|Paysages;oui
-socle;Socle et comparaison;Communes, population, superficie;;oui
+socle;Socle et comparaison;Communes, population municipale et population DGF, superficie;;oui

@@ -1,5 +1,5 @@
 code_source;producteur;jeu;acces;url;licence;rythme
-geoapi;INSEE, via geo.api.gouv.fr (DINUM);Populations légales des communes;API;https://geo.api.gouv.fr/decoupage-administratif/communes;Licence Ouverte 2.0;annuel
+geoapi;INSEE (millésime en vigueur via geo.api.gouv.fr, DINUM);Populations légales des communes : millésime en vigueur, séries historiques depuis 2006 à la géographie en vigueur (fichier déposé dans data/sources/populations);API et fichier;https://geo.api.gouv.fr/decoupage-administratif/communes;Licence Ouverte 2.0;annuel
 ign;IGN;ADMIN EXPRESS, contours communaux;Fichier (copie d'observatoire-epci);https://geoservices.ign.fr/adminexpress;Licence Ouverte 2.0;annuel
 inpn;PatriNat (OFB, MNHN), via la Géoplateforme IGN;Zonages du patrimoine naturel : ZNIEFF, Natura 2000, APPB, réserves, Conservatoire du littoral;WFS data.geopf.fr;https://inpn.mnhn.fr/telechargement/cartes-et-information-geographique;Licence Ouverte 2.0;continu
 georisques;BRGM, MTE, Géorisques;CatNat (GASPAR), risques recensés, installations classées, CASIAS, radon, cavités, mouvements de terrain;API v1;https://www.georisques.gouv.fr/doc-api;Licence Ouverte 2.0;continu
@@ -42,3 +42,4 @@ abf_croisements;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);Logements
 basilic;Ministère de la Culture (DEPS);Base des lieux et équipements culturels (Basilic);Fichier CSV data.gouv.fr;https://www.data.gouv.fr/datasets/61777ddaa9101d073e5506cd;Licence Ouverte 2.0;annuel
 dreal_paysages;DREAL Normandie;Unités paysagères de l'atlas des paysages de Normandie (2024);Archive Atom (geo-ide);https://www.data.gouv.fr/datasets/68559f1897217546a552b636;Licence Ouverte 2.0;ponctuel
 orecan;Atmo Normandie, Biomasse Normandie (ORECAN);Inventaire ORECAN de NCPA, format de rapportage : consommations d'énergie, GES (2005–2023), productions renouvelables (2004–2024);Fichier Excel téléchargé à la main (data/sources/orecan);https://www.orecan.fr/;à préciser (conditions de diffusion d'ORECAN);biennal
+ofgl_dgf;OFGL, d'après la DGCL;Dotations des communes : population DGF (fichier déposé dans data/sources/populations);Fichier;https://data.ofgl.fr/explore/dataset/dotations-communes/;Licence Ouverte 2.0;annuel

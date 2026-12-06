@@ -76,7 +76,8 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Mobilité | voitures particulières 2011–2026, dont électriques ou hybrides rechargeables, part Crit'Air 3 et plus | SDES, parc de véhicules au niveau communal |
 | Nuisances | parts du territoire exposées au bruit des infrastructures (Lden ≥ 55 dB, Ln ≥ 50 dB) et en dépassement des valeurs limites ; logements exposés (BD TOPO) | DDTM du Calvados, cartes de bruit stratégiques 2022 ; IGN, BD TOPO |
 | Nuisances | linéaire de voies classées bruyantes par catégorie, part du territoire en secteur affecté par le bruit | DDTM du Calvados, classement sonore 2024 |
-| Socle | population, superficie | INSEE (geo.api.gouv.fr), IGN |
+| Socle | population municipale 2006–2023 (géographie en vigueur), population DGF 2018–2026, superficie | INSEE (geo.api.gouv.fr et séries historiques), OFGL d'après la DGCL, IGN |
+| Tourisme | population DGF en plus de la population municipale et rapport des deux (exercice N face au millésime N-3), premier repère de l'influence touristique | OFGL, INSEE |
 
 ## Organisation du dépôt
 
@@ -93,7 +94,10 @@ data/
                                partie 6) : unité et composantes concernées
     pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries
     sources.csv                producteurs, jeux, licences
-  sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web) ; orecan/ : export ORECAN
+  sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web) ; populations/ : séries de
+                 population municipale (INSEE, depuis 2006) et de population DGF (OFGL), déposées à la main (format
+                 long : code_insee_actuel;annee;indicateur;population ; le fichier aux années les plus récentes est
+                 lu) ; orecan/ : export ORECAN
                  de NCPA (format de rapportage), téléchargé à la main sur orecan.fr à chaque inventaire (s'il y en a
                  plusieurs, celui qui porte sur les années les plus récentes est lu)
   processed/     VERSIONNÉ
@@ -103,7 +107,7 @@ data/
   raw/           Téléchargements bruts horodatés — ignoré par Git
 scripts/
   commun.py                    référentiel, Lambert 93, écriture au format long, journal, passage des anciens codes INSEE
-  01_referentiel_communes.py   population, superficie
+  01_referentiel_communes.py   populations municipale (séries depuis 2006) et DGF, rapport des deux, superficie
   02_zonages_inpn.py           zonages : parts fusionnées, couches web, GeoPackage
   03_georisques.py             CatNat, risques, ICPE, CASIAS, radon
   04_energie_ore.py            consommations et production d'électricité
@@ -172,12 +176,14 @@ dans le navigateur (http://127.0.0.1:8770) et tourne tant que sa fenêtre reste 
 
 - **Sources** : dernière collecte, prochaine échéance, état (à faire / à jour), dernier passage ; mise à jour des
   sources cochées, des sources échues ou de tout ; journal en direct ; rapport. Un nouvel export ORECAN déposé dans
-  `data/sources/orecan/` fait passer `orecan` « à faire » (sur le poste seulement, pas sur GitHub).
+  `data/sources/orecan/` fait passer `orecan` « à faire », un nouveau fichier de populations dans
+  `data/sources/populations/` fait passer `referentiel` (sur le poste seulement, pas sur GitHub).
 - **Surveillance du dossier** : une modification dans `data/config` ou `src` relance les contrôles de cohérence et
   reconstruit le site (`dist/index.html`, bouton « Ouvrir le site »).
 - **GitHub** : vérifie les nouveautés toutes les 15 min et les récupère sur un clic (puis contrôles et construction) ;
   « Enregistrer et envoyer » récupère d'abord les nouveautés, puis enregistre et envoie `data/processed` et
-  `data/sources/orecan` seulement : un export ORECAN déposé sur le poste part avec les valeurs qu'il a produites, et
+  `data/sources/orecan` et `data/sources/populations` seulement : un fichier déposé sur le poste part avec les
+  valeurs qu'il a produites, et
   la collecte de GitHub le relira. Rien n'est envoyé sans clic.
 - **Mise à jour automatique** (case à cocher, désactivée par défaut) : les sources échues, toutes les heures, tant que
   la console est ouverte. Inutile tant que la collecte mensuelle de GitHub est active : c'est elle qui fait foi,
@@ -296,6 +302,7 @@ Sur un serveur de l'EPCI, la même commande se planifie (Planificateur de tâche
 | Donnée | Producteur | Licence |
 |---|---|---|
 | Populations légales | INSEE, via geo.api.gouv.fr | Licence Ouverte 2.0 |
+| Population DGF | OFGL, d'après la DGCL | Licence Ouverte 2.0 |
 | Contours communaux, orthophotographie | IGN | Licence Ouverte 2.0 |
 | ZNIEFF, Natura 2000, APPB, réserves, Conservatoire du littoral | PatriNat (OFB, MNHN), Géoplateforme | Licence Ouverte 2.0 |
 | CatNat, risques, ICPE, CASIAS, radon, cavités, mouvements de terrain, argiles, EAIP | Géorisques (BRGM, MTE) | Licence Ouverte 2.0 |
