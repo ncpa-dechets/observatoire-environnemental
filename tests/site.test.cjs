@@ -99,6 +99,10 @@ test('un seul onglet « Fiches et rapports » et un choix du type de document su
     assert.match(sec[0], new RegExp(`data-doc="${p}" aria-pressed="true"`));
     assert.equal((sec[0].match(/aria-pressed="true"/g) || []).length, 1);
   }
+  // consigne pour un PDF sans en-têtes ni pieds de page du navigateur, masquée à l'impression
+  for(const p of ['commune','atlas','rapport'])
+    assert.match(html.split(`<section class="page" id="p-${p}">`)[1].split('</section>')[0], /class="conseil-pdf"[^>]*>[^<]*En-têtes et pieds de page/);
+  assert.match(html, /@media print\{\s*[^}]*\.conseil-pdf/);
   const a = app();
   assert.ok(a.run(`ongletDe({dataset: {p: 'commune', groupe: 'commune atlas rapport'}}, 'rapport')`));
   assert.ok(!a.run(`ongletDe({dataset: {p: 'carte'}}, 'rapport')`));

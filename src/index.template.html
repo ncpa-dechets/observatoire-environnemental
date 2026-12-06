@@ -58,6 +58,8 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .titre-page{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .titre-page h1{font-size:24px}
 .titre-page p{margin:4px 0 0;color:var(--ardoise);max-width:820px}
+.titre-page p.conseil-pdf{font-size:12px;margin-top:6px}
+.conseil-pdf::before{content:"PDF · ";font-weight:700;color:var(--encre)}
 .titre-page .droite{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .carte-bloc{background:var(--craie);border:1px solid var(--trait);border-radius:10px;padding:16px 18px;box-shadow:var(--ombre)}
 .carte-bloc h2{font-size:16px;margin-bottom:10px}
@@ -356,7 +358,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 }
 @media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
-  .entete,.filtres,.btn,.actions,.choix-doc,footer .no-print{display:none!important}
+  .entete,.filtres,.btn,.actions,.choix-doc,.conseil-pdf,footer .no-print{display:none!important}
   body{background:#fff}
   .page{display:none!important}.page.on{display:block!important}
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
@@ -507,6 +509,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <div class="eyebrow">Fiche d'une commune</div>
       <h1 id="fiche-titre">Commune</h1>
       <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des 38 communes. Imprimable en PDF depuis le navigateur.</p>
+      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
+        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
     <div class="droite filtres fiche-nav" style="margin:0">
       <label>Rechercher<input id="fiche-recherche" type="search" list="fiche-liste" placeholder="Nom ou code INSEE" autocomplete="off"></label>
@@ -516,7 +520,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
         <label>Commune<select id="fiche-commune"></select></label>
         <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
       </div>
-      <button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
+      <button class="btn" type="button" onclick="window.print()" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
     </div>
   </div>
   <div class="grille g4 fiche-cles" id="fiche-cles"></div>
@@ -556,10 +560,12 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <h1>Atlas des communes</h1>
       <p>Les fiches des communes choisies réunies en un seul document : couverture, sommaire, puis une fiche par commune
         commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
+        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="atlas-resume"></span>
-      <button class="btn" type="button" id="atlas-imprimer">Imprimer / PDF</button>
+      <button class="btn" type="button" id="atlas-imprimer" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
@@ -577,10 +583,12 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <h1>Rapport d'ensemble de l'EPCI</h1>
       <p>Un document pour l'ensemble de NCPA, thème par thème : chiffres clés, graphiques, puis tous les indicateurs avec leur
         évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF ».</p>
+      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
+        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="rapport-resume"></span>
-      <button class="btn" type="button" id="rapport-imprimer">Imprimer / PDF</button>
+      <button class="btn" type="button" id="rapport-imprimer" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="rapport-reglages"></div>
