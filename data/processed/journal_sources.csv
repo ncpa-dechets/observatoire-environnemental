@@ -39,5 +39,6 @@ meteofrance;2026-12-04;températures 1950–2025 (Caen-Carpiquet), pluie 1968–
 ocsge;2026-12-04;Calvados, millésimes 2020 et 2023, différentiel 2020–2023;468;https://data.geopf.fr/telechargement/resource/OCSGE;
 odre;2026-12-03;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
 ore;2026-12-03;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
+orecan;2026-12-06;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";478;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
 sdes_parc;2026-12-04;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026
 vigieau;2026-12-04;restrictions 2010–2026 (au 2026-12-04);1326;https://www.data.gouv.fr/api/1/datasets/662a5e2cd71b24df5e9a0827/;

@@ -52,11 +52,12 @@ const GRAPHES_THEME = {
     {titre: 'Jours chauds (plus de 25 °C)', ind: 'jours_chauds_25'}],
   air: [{titre: 'Émissions d\'oxydes d\'azote (NOx)', ind: 'emissions_nox_t'}, {titre: 'Émissions de particules fines (PM2,5)', ind: 'emissions_pm25_t'}],
 };
+const DECOMPOSITION = {conso_enaf_ha: 'destination', ges_orecan_teqco2: 'secteur', ges_teqco2: 'secteur', prod_chaleur_enr_mwh: 'filière'};
 function graphesTheme(t){
   const propres = (GRAPHES_THEME[t] || []).filter(g=>g.dessin || (IND[g.ind] && annees(g.ind).length > 1)).map(g=>g.dessin ? g
     : {titre: g.titre, dessin: el=>histogramme(el, g.ind, annees(g.ind).map(x=>({x, y: val(g.ind, NCPA, x), s: statut(g.ind, NCPA, x)})))});
   const decomposes = IDS.filter(i=>IND[i].t === t && !IND[i].parent && enfants(i).length && annees(enfants(i)[0]).length > 1)
-    .map(i=>({titre: `${IND[i].l}, par ${i === 'conso_enaf_ha' ? 'destination' : i.startsWith('conso_') ? 'secteur' : 'usage'}`,
+    .map(i=>({titre: `${IND[i].l}, par ${DECOMPOSITION[i] || (i.startsWith('conso_') ? 'secteur' : 'usage')}`,
       dessin: el=>empileParent(el, i)}));
   return [...decomposes, ...propres];
 }

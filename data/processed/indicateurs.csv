@@ -4312,6 +4312,354 @@ code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unit
 14724;Varaville;Énergie et gaz à effet de serre;Climat;ENR2.1;taux_couverture_enr;2025;2.818;%;;ODRÉ (RTE, Enedis, Agence ORE);2026-12-03
 14743;Victot-en-Auge;Énergie et gaz à effet de serre;Climat;ENR2.1;taux_couverture_enr;2025;0;%;;ODRÉ (RTE, Enedis, Agence ORE);2026-12-03
 200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;taux_couverture_enr;2025;0.644;%;;ODRÉ (RTE, Enedis, Agence ORE);2026-12-03
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2005;821000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2008;842000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2010;831000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2012;785000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2014;781000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2015;825000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2018;792000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2019;768000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2021;785000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_mwh;2023;711000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2005;356000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2008;358000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2010;353000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2012;335000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2014;351000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2015;442000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2018;378000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2019;374000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2021;373000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_routier_mwh;2023;356000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2005;363000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2008;368000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2010;363000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2012;357000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2014;358000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2015;312000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2018;337000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2019;322000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2021;334000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_industrie_mwh;2023;294000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2005;70000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2008;75000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2010;71000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2012;58000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2014;43000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2015;43000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2018;48000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2019;45000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2021;42000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;RES3.3;conso_petrole_residentiel_mwh;2023;34000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2005;20000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2008;28000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2010;31000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2012;22000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2014;16000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2015;15000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2018;18000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2019;16000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2021;23000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_tertiaire_mwh;2023;15000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2005;12000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2008;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2010;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2012;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2014;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2015;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2018;11000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2019;11000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2021;13000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_petrole_agriculture_mwh;2023;12000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2005;33000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2008;31000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2010;38000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2012;36000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2014;38000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2015;42000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2018;44000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2019;44000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2021;45000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;conso_bois_mwh;2023;45000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2005;69000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2008;100000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2010;74000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2012;57000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2014;74000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2015;74000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2018;75000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2019;78000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2021;73000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_enr_mwh;2023;82000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2005;2000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2008;12000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2010;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2012;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2014;6000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2015;9000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2018;11000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2019;7000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2021;2000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;conso_autres_non_enr_mwh;2023;15000;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2004;34696.63;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2005;33689.55;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2006;33710.15;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2007;31864.39;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2008;33138.17;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2009;35505.9;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2010;43290.32;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2011;35433.13;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2012;42421.43;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2013;43857.55;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2014;44223.67;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2015;48701.9;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2016;53578.56;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2017;50931.95;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2018;52558.29;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2019;53624.94;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2020;51540.64;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2021;57154.48;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2022;56382.61;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2023;55786.69;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;prod_chaleur_enr_mwh;2024;57028.74;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2004;34689.91;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2005;33341.05;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2006;32817.23;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2007;30352.64;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2008;30574.15;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2009;31775.42;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2010;38164.04;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2011;31081.97;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2012;35773.47;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2013;37526.51;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2014;38203.12;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2015;41841.83;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2016;45373.67;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2017;42775.28;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2018;43706.63;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2019;43834.67;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2020;42006.56;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2021;44699.86;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2022;45576.26;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2023;44530.35;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;chaleur_bois_dom_mwh;2024;45640.04;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2004;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2005;148.19;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2006;437.33;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2007;770.92;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2008;1521.42;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2009;2175.27;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2010;3139.53;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2011;2628.94;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2012;3319.13;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2013;3719.89;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2014;3644.92;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2015;4375.51;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2016;5340.63;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2017;5506.5;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2018;6191.74;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2019;7091.94;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2020;7197.93;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2021;8784.08;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2022;8320.71;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2023;8707.55;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_aerothermie_mwh;2024;9253.91;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2004;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2005;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2006;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2007;43;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2008;50;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2009;67;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2010;70;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2011;124;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2012;1459;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2013;637;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2014;545;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2015;477;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2016;636;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2017;489;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2018;405;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2019;429;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2020;228;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2021;1400;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2022;535;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2023;714;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;chaleur_bois_coll_mwh;2024;342;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2004;0;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2005;164.34;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2006;416.18;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2007;655.95;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2008;944.43;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2009;1165.23;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2010;1586.59;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2011;1254.87;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2012;1513.71;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2013;1610.91;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2014;1449.62;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2015;1602.85;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2016;1808.96;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2017;1725.48;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2018;1810.38;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2019;1818.14;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2020;1651.48;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2021;1807.17;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2022;1471.07;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2023;1341.26;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_geothermie_mwh;2024;1289.98;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2004;6.72;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2005;35.97;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2006;39.41;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2007;41.88;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2008;48.17;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2009;322.98;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2010;330.16;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2011;343.35;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2012;356.12;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2013;363.24;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2014;381.01;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2015;404.71;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2016;419.3;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2017;435.69;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2018;444.54;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2019;451.19;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2020;456.67;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2021;463.37;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2022;479.57;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2023;493.53;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;chaleur_solaire_th_mwh;2024;502.81;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2004;5463;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2005;5379;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2006;5295;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2007;5209;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2008;5122;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2009;5139;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2010;5236;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2011;5202;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2012;5260;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2013;5222;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2014;5412;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2015;5486;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2016;5421;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2017;5399;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2018;5384;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2019;5393;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2020;5359;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2021;5243;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2022;5159;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2023;5121;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.1;nb_foyers_bois;2024;5115;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2004;0;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2005;51;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2006;131;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2007;235;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2008;372;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2009;491;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2010;625;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2011;698;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2012;762;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2013;806;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2014;965;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2015;1114;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2016;1194;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2017;1355;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2018;1485;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2019;1657;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2020;1799;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2021;1919;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2022;2032;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2023;2227;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;nb_pac_aerothermie;2024;2308;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2004;0;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2005;0;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2006;0;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2007;1;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2008;1;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2009;1;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2010;1;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2011;2;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2012;2;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2013;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2014;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2015;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2016;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2017;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2018;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2019;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2020;4;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2021;4;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2022;4;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2023;4;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR1.4;nb_chaufferies_bois;2024;4;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2004;19.2;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2005;102.76;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2006;112.6;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2007;119.65;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2008;137.62;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2009;922.81;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2010;943.3;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2011;980.99;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2012;1017.49;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2013;1037.83;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2014;1088.59;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2015;1156.32;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2016;1198.01;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2017;1244.84;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2018;1270.13;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2019;1289.11;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2020;1304.78;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2021;1323.92;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2022;1370.21;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2023;1410.08;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;surface_solaire_th_m2;2024;1436.6;m²;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2009;1.12;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2010;23.85;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2011;82.43;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2012;113.28;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2013;155.5;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2014;192.77;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2015;232.47;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2016;303.93;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2017;375.61;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2018;408.16;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2019;470.43;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2020;444.9;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2021;631.37;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2022;684.74;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2023;829.69;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;prod_pv_orecan_mwh;2024;1174.03;MWh;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2009;0;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2010;40;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2011;100;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2012;140;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2013;180;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2014;200;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2015;220;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2016;310;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2017;410;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2018;450;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2019;520;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2020;560;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2021;750;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2022;820;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2023;1130;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.1;puissance_pv_orecan_kw;2024;2060;kW;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2009;3;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2010;17;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2011;38;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2012;43;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2013;52;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2014;57;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2015;59;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2016;61;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2017;74;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2018;86;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2019;100;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2020;113;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2021;130;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2022;147;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2023;194;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;ENR2.3;nb_installations_pv_orecan;2024;280;nb;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
 14009;Amfreville;Occupation du sol et artificialisation;Sols;;conso_enaf_ha;2011;2.9029;ha;;Cerema;2026-12-03
 14009;Amfreville;Occupation du sol et artificialisation;Sols;;conso_enaf_ha;2012;0.1708;ha;;Cerema;2026-12-03
 14009;Amfreville;Occupation du sol et artificialisation;Sols;;conso_enaf_ha;2013;0.592;ha;;Cerema;2026-12-03
@@ -25948,6 +26296,136 @@ code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unit
 14724;Varaville;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;11.899;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
 14743;Victot-en-Auge;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;27.562;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
 200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_teqco2_hab;2016;16.292;t éq. CO₂/hab;;CITEPA, ADEME;2026-12-04
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2005;592330;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2008;618400;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2010;589033;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2012;564867;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2014;561496;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2015;548121;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2018;563141;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2019;545765;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2021;550179;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_teqco2;2023;502013;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2005;55157;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2008;54472;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2010;56568;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2012;53920;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2014;45131;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2015;46825;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2018;46676;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2019;49416;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2021;45623;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_residentiel;2023;36520;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2005;13619;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2008;16492;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2010;19614;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2012;15696;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2014;11461;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2015;12052;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2018;16124;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2019;16093;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2021;16219;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_tertiaire;2023;12939;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2005;97726;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2008;102513;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2010;101507;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2012;96786;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2014;101971;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2015;128951;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2018;110199;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2019;109012;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2021;108533;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_routier;2023;103855;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2005;58;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2008;60;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2010;54;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2012;58;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2014;56;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2015;56;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2018;48;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2019;48;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2021;52;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_autres_transports;2023;44;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2005;52444;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2008;52990;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2010;47890;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2012;49357;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2014;49624;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2015;48666;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2018;46592;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2019;46215;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2021;46338;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_agriculture;2023;46168;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2005;373068;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2008;391657;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2010;363192;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2012;348812;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2014;353036;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2015;311385;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2018;343262;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2019;324795;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2021;332898;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_industrie;2023;302282;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2005;258;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2008;216;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2010;208;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2012;238;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2014;217;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2015;186;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2018;240;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2019;186;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2021;516;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_dechets;2023;205;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2005;209842;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2008;223439;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2010;206654;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2012;199215;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2014;199003;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2015;175018;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2018;194034;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2019;185510;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2021;186650;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_procedes;2023;167416;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2005;535418;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2008;560071;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2010;533360;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2012;507886;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2014;505772;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2015;493321;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2018;510875;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2019;495607;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2021;501001;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_co2;2023;453488;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2005;33073;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2008;32530;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2010;31156;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2012;30113;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2014;30494;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2015;30751;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2018;29412;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2019;28991;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2021;27738;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_ch4;2023;27170;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2005;18867;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2008;19465;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2010;16031;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2012;18157;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2014;18418;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2015;17173;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2018;17412;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2019;16606;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2021;17523;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_n2o;2023;18050;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2005;4972;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2008;6334;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2010;8486;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2012;8711;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2014;6812;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2015;6876;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2018;5442;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2019;4561;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2021;3917;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
+200065563;NCPA;Énergie et gaz à effet de serre;Climat;;ges_orecan_fluores;2023;3305;t éq. CO₂;;Atmo Normandie, Biomasse Normandie (ORECAN);2026-12-06
 14009;Amfreville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0.024;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
 14012;Angerville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;61.707;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05
 14024;Auberville;Nuisances et cadre de vie;Bruit;;part_bruit_lden55;2022;0;%;;DDTM du Calvados, IGN (BD TOPO);2026-12-05

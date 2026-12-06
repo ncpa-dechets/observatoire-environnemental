@@ -55,9 +55,10 @@ function histogramme(conteneur, ind, points, refs = []){
   });
 }
 
-/* échelle d'affichage : les MWh passent en GWh au-delà de 10 000 */
+/* échelle d'affichage : les MWh passent en GWh, les tonnes en kilotonnes, au-delà de 10 000 */
+const ECHELLES = {'MWh': 'GWh', 't éq. CO₂': 'kt éq. CO₂'};
 function echelleAxe(unite, max){
-  return unite === 'MWh' && max >= 10000 ? {div:1000, u:'GWh'} : {div:1, u:unite};
+  return ECHELLES[unite] && max >= 10000 ? {div:1000, u:ECHELLES[unite]} : {div:1, u:unite};
 }
 
 /* barres empilées par année ; series : [{id, lib, couleur}] lues pour `code` ; refs comme histogramme */
@@ -106,7 +107,8 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
 }
 
 /* séries empilables d'un indicateur décomposé (secteurs, destinations), palette fixe par famille */
-const PAL_ENFANTS = {conso_elec_gaz_mwh: PAL_SECTEURS, conso_enaf_ha: PAL_DESTINATIONS};
+const PAL_ENFANTS = {conso_elec_gaz_mwh: PAL_SECTEURS, conso_enaf_ha: PAL_DESTINATIONS, ges_orecan_teqco2: PAL_GES,
+  prod_chaleur_enr_mwh: PAL_CHALEUR, conso_petrole_mwh: [PAL_GES[2], PAL_GES[5], PAL_GES[0], PAL_GES[1], PAL_GES[4]]};
 function seriesEnfants(ind){
   const pal = PAL_ENFANTS[ind] || PAL_SECTEURS;
   return enfants(ind).map((id, i)=>({id, lib: IND[id].c, couleur: pal[i % pal.length]}));

@@ -35,8 +35,11 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [x] Climat observé (Météo-France) ; air : émissions de polluants d'Atmo Normandie ; GES : inventaire CITEPA 2016
 - [ ] Climat : projections DRIAS / TRACC (pas d'accès automatisable repéré) ; air : indice ATMO quotidien
-- [ ] GES : inventaire d'ORECAN (plus récent, par secteur) à demander. Industrie de Ranville confirmée par l'EES :
-  cimenterie Calcia, 57 % des GES en 2014, 98 % du SO2, combustibles non conventionnels 39 %
+- [x] ORECAN (export de janvier 2026, déposé à la main) : seulement ce que les autres sources n'ont pas : produits pétroliers,
+  bois et autres énergies, chaleur renouvelable, historiques GES (2005–2023) et photovoltaïque. CITEPA, Agence ORE, Atmo et
+  ODRÉ restent les sources de référence. Industrie de Ranville : 60 % des GES en 2023, procédés hors combustion 33 %
+- [ ] ORECAN : vérifier les conditions de diffusion (licence) ; années douteuses à signaler (2015 transport routier,
+  2019 répartition des secteurs de l'électricité) ; année de référence 2014 de l'EES à reprendre dans l'inventaire actuel
 - [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
 - [x] Mobilité : aménagements cyclables (Geovelo, MOB2.1–2.2), domicile-travail INSEE (MOB1.3)
 - [x] Mobilité, suite : GTFS régional (MOB4.3)

@@ -671,3 +671,27 @@ test('rapport NCPA : thèmes au choix, contenu, réglages dans l’adresse', () 
   a.run(`RENDU.rapport('', {sans: 'cles,graphiques,tableaux'})`);
   assert.match(a.node('rapport-doc').innerHTML, /Cocher au moins un contenu/);
 });
+
+test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et photovoltaïque, NCPA seulement', () => {
+  const a = app();
+  const ids = Object.keys(DATA.indicateurs).filter(i => /^(conso_petrole|conso_bois|conso_autres|prod_chaleur|chaleur_|nb_foyers_bois|nb_pac|nb_chaufferies|surface_solaire|prod_pv_orecan|puissance_pv_orecan|nb_installations_pv_orecan|ges_orecan)/.test(i));
+  assert.equal(ids.length, 35);
+  ids.forEach(i => assert.equal(a.run(`communal('${i}')`), false, i));
+  // les détails se somment au total, chaque année
+  for(const p of ['ges_orecan_teqco2', 'prod_chaleur_enr_mwh', 'conso_petrole_mwh']){
+    for(const y of a.json(`annees('${p}')`)){
+      const s = a.run(`enfants('${p}').reduce((t, i) => t + (val(i, NCPA, ${y}) || 0), 0)`);
+      assert.ok(Math.abs(s - a.run(`val('${p}', NCPA, ${y})`)) <= 1, `${p} ${y}`);
+    }
+  }
+  assert.equal(a.json(`annees('ges_orecan_teqco2')[0]`), 2005);
+  assert.equal(a.json(`annees('prod_chaleur_enr_mwh')[0]`), 2004);
+  // les sources déjà en place ne bougent pas : CITEPA 2016 par commune, ODRÉ par commune
+  assert.deepEqual(a.json(`annees('ges_teqco2')`), [2016]);
+  assert.equal(a.run(`communal('puissance_pv_kw')`), true);
+  // synthèse : deux graphiques, axe des GES en kilotonnes
+  a.run(`RENDU.synthese('', {})`);
+  assert.match(a.node('graph-ges').innerHTML, /<svg[\s\S]*kt éq\. CO₂/);
+  assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
+  assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
+});

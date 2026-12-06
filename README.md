@@ -58,6 +58,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Agriculture | surface et part en agriculture biologique déclarées à la PAC (2019–2023, 2025) | Agence Bio, IGN (RPG) |
 | Agriculture | exploitations, SAU (2010, 2020), cheptel en UGB, emplois agricoles, par commune du siège | Agreste, recensement agricole 2020 |
 | Énergie | émissions de gaz à effet de serre 2016 par secteur et par habitant (ordre de grandeur) | CITEPA, inventaire territorialisé (ADEME) |
+| Énergie | NCPA seulement : consommation de produits pétroliers par secteur, de bois-énergie et des autres énergies (2005–2023) ; chaleur renouvelable par filière, foyers bois, pompes à chaleur, chaufferies, capteurs solaires (2004–2024) ; historiques des GES par secteur et par gaz, procédés industriels (2005–2023) et du photovoltaïque (2004–2024) | ORECAN (Atmo Normandie, Biomasse Normandie), export déposé à la main |
 | Énergie | stock de carbone des sols, de la biomasse et des produits bois par occupation du sol, par hectare (2023) ; séquestration nette annuelle 2013–2023 (forêts, changements d'occupation, produits bois), par hectare | ADEME, outil ALDO |
 | Services | stations d'épuration en service, capacité, charge maximale, taux de charge, stations non conformes, part de la capacité conforme (2016–) ; communes raccordées (NCPA) | Portail de l'assainissement collectif (base ERU) |
 | Patrimoine | monuments historiques classés et inscrits ; parts du territoire dans les abords des monuments, en site classé, en site inscrit, en SPR et dans leur union (secteur ABF) | Mérimée (ministère de la Culture), Géoportail de l'urbanisme (servitudes AC1, AC2, AC4) |
@@ -90,7 +91,8 @@ data/
                                partie 6) : unité et composantes concernées
     pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries
     sources.csv                producteurs, jeux, licences
-  sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web)
+  sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web) ; orecan/ : export ORECAN
+                 de NCPA (format de rapportage), téléchargé à la main sur orecan.fr et remplacé à chaque inventaire
   processed/     VERSIONNÉ
     indicateurs.csv            format long : code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unite;statut;source;date_collecte
     journal_sources.csv        date de collecte, millésime, nombre de lignes par source
@@ -126,6 +128,7 @@ scripts/
   26_carbone_aldo.py           stocks et flux de carbone des sols, forêts et produits bois (ADEME, ALDO)
   27_assainissement.py         stations d'épuration : capacité, charge, conformité, communes raccordées (base ERU)
   28_patrimoine.py             monuments historiques, espaces protégés (ABF), logements et DPE, lieux culturels, paysages
+  29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et PV
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants

@@ -1,0 +1,166 @@
+"""
+Inventaire ORECAN (Atmo Normandie, Biomasse Normandie) : ce que les autres sources de l'observatoire ne donnent pas.
+
+L'export « format de rapportage ORECAN » de NCPA est téléchargé à la main sur le site d'ORECAN et déposé dans
+data/sources/orecan/ (le plus récent est lu). Il n'existe qu'à la maille de l'EPCI : valeurs pour NCPA seulement
+(agrégation « territoire »).
+
+On n'en prend que ce qui manquait, sans remplacer les sources déjà en place :
+- Consommation des énergies que l'Agence ORE ne suit pas (2005–2023, climat réel) : produits pétroliers par secteur
+  (carburants, fioul), bois-énergie, autres énergies renouvelables (biocarburants, biomasse industrielle) et non
+  renouvelables (combustibles de substitution). L'électricité et le gaz restent ceux de l'Agence ORE.
+- Chaleur renouvelable (2004–2024) par filière, nombre d'équipements, surface de solaire thermique : ODRÉ ne suit
+  que l'électricité.
+- Historique des GES par secteur, par gaz, et part des procédés industriels (2005–2023), à côté de l'inventaire
+  CITEPA 2016 qui reste la référence communale : conventions différentes (électricité imputée aux secteurs
+  utilisateurs, production d'énergie exclue, comme dans les PCAET).
+- Historique du photovoltaïque (2004–2024), à côté du registre ODRÉ (état au 31/12/2025, par commune).
+Les polluants ne sont pas repris : ce sont ceux d'Atmo Normandie, déjà collectés.
+
+Usage : python scripts/29_orecan.py
+"""
+import pandas as pd
+
+from commun import SIREN_NCPA, SOURCES, ecrire_indicateurs, journal, resume
+
+DOSSIER = SOURCES / "orecan"
+ONGLETS = {"enr": "Production EnR", "conso": "Consommation", "ges": "Émissions de Gaz"}
+
+PETROLE = {"Transport routier": "conso_petrole_routier_mwh", "Industrie hors branche énergie": "conso_petrole_industrie_mwh",
+           "Résidentiel": "conso_petrole_residentiel_mwh", "Tertiaire": "conso_petrole_tertiaire_mwh",
+           "Agriculture": "conso_petrole_agriculture_mwh"}
+AUTRES_ENERGIES = {"Bois-énergie": "conso_bois_mwh", "Autres énergies renouvelables": "conso_autres_enr_mwh",
+                   "Autres énergies non renouvelables": "conso_autres_non_enr_mwh"}
+DEJA_SUIVIES = {"Electricité", "Gaz Naturel"}             # Agence ORE
+
+CHALEUR = {"Bois domestique": "chaleur_bois_dom_mwh", "Aérothermie": "chaleur_aerothermie_mwh",
+           "Bois collectif et industriel": "chaleur_bois_coll_mwh", "Géothermie": "chaleur_geothermie_mwh",
+           "Solaire thermique": "chaleur_solaire_th_mwh"}
+EQUIPEMENTS = {"Bois domestique": "nb_foyers_bois", "Aérothermie": "nb_pac_aerothermie",
+               "Bois collectif et industriel": "nb_chaufferies_bois"}
+PV = "Solaire Photovoltaïque"
+
+SECTEURS_GES = {"Résidentiel": "ges_orecan_residentiel", "Tertiaire": "ges_orecan_tertiaire",
+                "Transport routier": "ges_orecan_routier", "Transport non routier": "ges_orecan_autres_transports",
+                "Agriculture": "ges_orecan_agriculture", "Industrie hors branche énergie": "ges_orecan_industrie",
+                "Déchets": "ges_orecan_dechets"}
+GAZ = {"CO2": "ges_orecan_co2", "CH4": "ges_orecan_ch4", "N2O": "ges_orecan_n2o",
+       "HFC": "ges_orecan_fluores", "PFC": "ges_orecan_fluores", "SF6": "ges_orecan_fluores", "NF3": "ges_orecan_fluores"}
+
+
+def export() -> tuple[pd.ExcelFile, str]:
+    fichiers = sorted(DOSSIER.glob("*.xlsx"), key=lambda f: f.stat().st_mtime)
+    if not fichiers:
+        raise SystemExit(f"ORECAN : aucun export dans {DOSSIER} (à télécharger sur orecan.fr, format de rapportage)")
+    x = pd.ExcelFile(fichiers[-1])
+    return x, fichiers[-1].name
+
+
+def onglet(x: pd.ExcelFile, debut: str) -> pd.DataFrame:
+    noms = [s for s in x.sheet_names if s.startswith(debut)]
+    if len(noms) != 1:
+        raise SystemExit(f"ORECAN : onglet « {debut}… » introuvable ({x.sheet_names})")
+    t = pd.read_excel(x, noms[0])
+    if set(t.Code.astype(str)) != {SIREN_NCPA}:
+        raise SystemExit(f"ORECAN : l'onglet {noms[0]} ne porte pas sur NCPA ({sorted(set(t.Code.astype(str)))})")
+    return t
+
+
+def millesime(x: pd.ExcelFile) -> str:
+    m = pd.read_excel(x, x.sheet_names[0], header=None)
+    for _, r in m.iterrows():
+        v = [c for c in r if pd.notna(c)]
+        if len(v) >= 2 and str(v[0]).startswith("Référence de l'inventaire"):
+            return str(v[1])
+    return "version non lue"
+
+
+def lignes_serie(serie: pd.Series, ind: str, facteur: float = 1.0) -> list[dict]:
+    return [{"code_insee": SIREN_NCPA, "indicateur": ind, "annee": int(a), "valeur": float(v) * facteur}
+            for a, v in serie.items()]
+
+
+def consommation(t: pd.DataFrame) -> list[dict]:
+    v = t.columns[-1]
+    if "GWh" not in v:
+        raise SystemExit(f"ORECAN : unité de consommation inattendue « {v} »")
+    inconnues = set(t.Combustible) - DEJA_SUIVIES - set(AUTRES_ENERGIES) - {"Produits pétroliers"}
+    if inconnues:
+        raise SystemExit(f"ORECAN : énergies non prévues {sorted(inconnues)}")
+    ans = sorted(t.Annee.unique())
+    lignes = []
+    p = t[t.Combustible == "Produits pétroliers"].pivot_table(index="Annee", columns="Activite", values=v, aggfunc="sum")
+    p = p.reindex(ans).fillna(0)
+    hors = [s for s in p.columns if s not in PETROLE and p[s].abs().sum() > 0]
+    if hors:
+        raise SystemExit(f"ORECAN : produits pétroliers dans des secteurs non prévus {hors}")
+    lignes += lignes_serie(p.sum(axis=1), "conso_petrole_mwh", 1000)
+    for s, ind in PETROLE.items():
+        lignes += lignes_serie(p[s] if s in p else pd.Series(0, index=ans), ind, 1000)
+    for c, ind in AUTRES_ENERGIES.items():
+        lignes += lignes_serie(t[t.Combustible == c].groupby("Annee")[v].sum().reindex(ans).fillna(0), ind, 1000)
+    return lignes
+
+
+def renouvelables(t: pd.DataFrame) -> list[dict]:
+    t = t[t.Annee.notna()].copy()
+    ans = sorted(t.Annee.unique())
+    hors = t[~t.Filiere.isin(CHALEUR) & (t["Production chaleur"] > 0)].Filiere.unique()
+    if len(hors):
+        raise SystemExit(f"ORECAN : chaleur renouvelable d'une filière non prévue {sorted(hors)}")
+    if (t["Production injection"] > 0).any():
+        raise SystemExit("ORECAN : biométhane injecté, non prévu (ajouter un indicateur)")
+    autres_elec = t[(t.Filiere != PV) & (t["Production électrique"] > 0)].Filiere.unique()
+    if len(autres_elec):
+        raise SystemExit(f"ORECAN : électricité renouvelable hors photovoltaïque {sorted(autres_elec)} (ajouter un indicateur)")
+    f = t.set_index(["Filiere", "Annee"])
+
+    def col(filiere, champ):
+        return f.loc[filiere][champ].reindex(ans).fillna(0) if filiere in f.index.get_level_values(0) else pd.Series(0, index=ans)
+
+    lignes = lignes_serie(t.groupby("Annee")["Production chaleur"].sum().reindex(ans), "prod_chaleur_enr_mwh")
+    for fil, ind in CHALEUR.items():
+        lignes += lignes_serie(col(fil, "Production chaleur"), ind)
+    for fil, ind in EQUIPEMENTS.items():
+        lignes += lignes_serie(col(fil, "Nombre installations"), ind)
+    lignes += lignes_serie(col("Solaire thermique", "Surface (m²)"), "surface_solaire_th_m2")
+    pv = f.loc[PV]
+    pv = pv[pv["Nombre installations"] > 0]                   # années avant la première installation : rien à suivre
+    lignes += lignes_serie(pv["Production électrique"], "prod_pv_orecan_mwh")
+    lignes += lignes_serie(pv["Puissance électrique (MW)"], "puissance_pv_orecan_kw", 1000)
+    lignes += lignes_serie(pv["Nombre installations"], "nb_installations_pv_orecan")
+    return lignes
+
+
+def ges(t: pd.DataFrame) -> list[dict]:
+    if set(t.Activite) - set(SECTEURS_GES):
+        raise SystemExit(f"ORECAN : secteurs de GES non prévus {sorted(set(t.Activite) - set(SECTEURS_GES))}")
+    if set(t.Polluant) - set(GAZ):
+        raise SystemExit(f"ORECAN : gaz non prévus {sorted(set(t.Polluant) - set(GAZ))}")
+    ans = sorted(t.Annee.unique())
+    lignes = lignes_serie(t.groupby("Annee").GES.sum(), "ges_orecan_teqco2")
+    s = t.pivot_table(index="Annee", columns="Activite", values="GES", aggfunc="sum").reindex(ans).fillna(0)
+    for sec, ind in SECTEURS_GES.items():
+        lignes += lignes_serie(s[sec] if sec in s else pd.Series(0, index=ans), ind)
+    g = t.assign(ind=t.Polluant.map(GAZ)).pivot_table(index="Annee", columns="ind", values="GES", aggfunc="sum")
+    g = g.reindex(ans).fillna(0)
+    for ind in dict.fromkeys(GAZ.values()):
+        lignes += lignes_serie(g[ind] if ind in g else pd.Series(0, index=ans), ind)
+    proc = t[(t.Activite == "Industrie hors branche énergie") & (t.Combustible == "Hors combustion")]
+    lignes += lignes_serie(proc.groupby("Annee").GES.sum().reindex(ans).fillna(0), "ges_orecan_procedes")
+    return lignes
+
+
+def main():
+    x, nom = export()
+    conso, enr, g = (onglet(x, ONGLETS[k]) for k in ("conso", "enr", "ges"))
+    lignes = consommation(conso) + renouvelables(enr) + ges(g)
+    df = ecrire_indicateurs(lignes, "orecan")
+    journal("orecan", f"{millesime(x)} ; consommation et GES {conso.Annee.min()}–{conso.Annee.max()}, "
+                      f"EnR {int(enr.Annee.min())}–{int(enr.Annee.max())}",
+            len(lignes), "https://www.orecan.fr/", f"export {nom} déposé à la main, maille EPCI")
+    resume(df, "orecan")
+
+
+if __name__ == "__main__":
+    main()
