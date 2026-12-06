@@ -9,6 +9,7 @@ production d'électricité (registre national, ODRÉ).
 Usage : python scripts/04_energie_ore.py   (après 01_referentiel_communes.py)
 """
 import json
+import re
 
 import pandas as pd
 
@@ -17,9 +18,10 @@ from commun import (AUJOURDHUI, PROCESSED, RAW, SEP, SIREN_NCPA, code_actuel, co
 
 ORE = ("https://opendata.agenceore.fr/data-fair/api/v1/datasets/"
        "consommation-annuelle-d-electricite-et-gaz-par-commune/lines")
-REGISTRE_ID = "registre-national-installation-production-stockage-electricite-agrege-311225"
-REGISTRE = f"https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/{REGISTRE_ID}/records"
-MILLESIME_REGISTRE = 2025       # situation au 31 décembre 2025
+# registre national au 31 décembre, un jeu ODRÉ par année (…-agrege-3112AA) : le plus récent est lu dans le catalogue
+CATALOGUE_ODRE = "https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets"
+PREFIXE_REGISTRE = "registre-national-installation-production-stockage-electricite-agrege"
+REGISTRE_REPLI = 2025           # millésime connu, si le catalogue ne répond pas
 FILIERES_ENR = {"SOLAI", "EOLIE", "HYDLQ", "BIOEN", "MARIN", "GEOTH"}
 SECTEURS = {"RESIDENTIEL": "residentiel", "TERTIAIRE": "tertiaire", "INDUSTRIE": "industrie",
             "AGRICULTURE": "agriculture", "INCONNU": "non_affecte"}   # code_grand_secteur → suffixe
@@ -45,10 +47,30 @@ def consommations() -> pd.DataFrame:
     return d
 
 
-def registre() -> pd.DataFrame:
+def millesime_registre() -> int:
+    """Dernière année du registre au 31 décembre publiée sur ODRÉ."""
+    try:
+        r = get_json(CATALOGUE_ODRE, {"where": f'startswith(dataset_id, "{PREFIXE_REGISTRE}-3112")',
+                                      "select": "dataset_id", "limit": 100})
+        annees = [2000 + int(m.group(1)) for d in r["results"]
+                  if (m := re.fullmatch(rf"{PREFIXE_REGISTRE}-3112(\d\d)", d["dataset_id"]))]
+    except (SystemExit, KeyError) as e:
+        print(f"  ODRÉ : catalogue illisible ({e}), registre de repli {REGISTRE_REPLI}")
+        return REGISTRE_REPLI
+    if not annees:
+        print(f"  ODRÉ : aucun registre au 31 décembre dans le catalogue, repli {REGISTRE_REPLI}")
+        return REGISTRE_REPLI
+    return max(annees)
+
+
+def url_registre(annee: int) -> str:
+    return f"{CATALOGUE_ODRE}/{PREFIXE_REGISTRE}-3112{annee % 100:02d}/records"
+
+
+def registre(annee: int) -> pd.DataFrame:
     lignes, debut = [], 0
     while True:
-        r = get_json(REGISTRE, {"where": f'codeepci="{SIREN_NCPA}"', "limit": 100, "offset": debut})
+        r = get_json(url_registre(annee), {"where": f'codeepci="{SIREN_NCPA}"', "limit": 100, "offset": debut})
         lignes += r["results"]
         debut += 100
         if debut >= r["total_count"]:
@@ -111,7 +133,8 @@ def main():
     resume(df, "ore")
 
     # ---------- production ----------
-    reg = registre()
+    an_reg = millesime_registre()
+    reg = registre(an_reg)
     enr = reg[reg.codefiliere.isin(FILIERES_ENR)].copy()
     sans_commune = enr.codeinseecommune.isna().sum()
     enr["codeinseecommune"] = enr.codeinseecommune.fillna(SIREN_NCPA)   # rattachées au seul total NCPA
@@ -134,10 +157,10 @@ def main():
                        "taux_couverture_enr": prod / conso * 100 if conso else None}.items():
             statut = ("dont non localisées" if c == SIREN_NCPA and sans_commune and ind != "taux_couverture_enr"
                       else "")
-            lignes.append({"code_insee": c, "indicateur": ind, "annee": MILLESIME_REGISTRE, "valeur": v,
+            lignes.append({"code_insee": c, "indicateur": ind, "annee": an_reg, "valeur": v,
                            "statut": statut})
     df = ecrire_indicateurs(lignes, "odre")
-    journal("odre", "31/12/2025", len(lignes), REGISTRE,
+    journal("odre", f"31/12/{an_reg}", len(lignes), url_registre(an_reg),
             f"{len(enr)} lignes renouvelables, {sans_commune} sans commune (rattachées au total NCPA)")
     resume(df, "odre")
 

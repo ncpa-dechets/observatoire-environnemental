@@ -61,7 +61,7 @@ def effectif(df: pd.DataFrame, **dims) -> pd.DataFrame:
 def main():
     df = observations()
     if set(df.code_insee) != set(codes()):
-        raise SystemExit(f"Melodi : {df.code_insee.nunique()} communes sur 38")
+        raise SystemExit(f"Melodi : {df.code_insee.nunique()} communes sur {len(codes())}")
     rp = effectif(df, OCS="DW_MAIN")
     tot = effectif(df)
     series = {

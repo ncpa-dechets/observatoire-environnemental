@@ -28,7 +28,7 @@ import geopandas as gpd
 import pandas as pd
 
 from commun import (AUJOURDHUI, LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, session, contours_2154,
-                    ecrire_indicateurs, get_json, journal, resume)
+                    ecrire_indicateurs, journal, resume, wfs_pages)
 
 WFS = "https://data.geopf.fr/wfs/ows"
 PAGE = 5000
@@ -53,26 +53,26 @@ def couches_disponibles() -> dict[int, str]:
     return dict(sorted(couches.items()))
 
 
+def cle_de_tri(typename: str) -> str:
+    """Attribut d'ordre stable des parcelles : id_parcel jusqu'en 2024, puis îlot et numéro de parcelle."""
+    r = session.get(WFS, params={"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "DescribeFeatureType",
+                                 "TYPENAMES": typename}, timeout=120)
+    r.raise_for_status()
+    champs = set(re.findall(r'name="(\w+)"', r.text))
+    if "id_parcel" in champs:
+        return "id_parcel"
+    if {"num_ilot", "num_parcel"} <= champs:
+        return "num_ilot,num_parcel"
+    raise SystemExit(f"RPG {typename} : aucun identifiant de parcelle pour trier la lecture ({sorted(champs)})")
+
+
 def parcelles(annee: int, typename: str, emprise, derniere: bool) -> gpd.GeoDataFrame:
     """Toutes les parcelles de l'emprise, page par page ; copie locale réutilisée sauf pour la dernière campagne."""
     f = DOSSIER / f"rpg_{annee}.geojson"
     if not f.exists() or derniere:
         bbox = f"{emprise[0]:.0f},{emprise[1]:.0f},{emprise[2]:.0f},{emprise[3]:.0f},urn:ogc:def:crs:EPSG::2154"
-        base = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": typename,
-                "SRSNAME": "EPSG:2154", "BBOX": bbox}
-        r = session.get(WFS, params={**base, "RESULTTYPE": "hits"}, timeout=120)
-        r.raise_for_status()
-        attendu = int(re.search(r'numberMatched="(\d+)"', r.text).group(1))
-        entites, vus = [], set()
-        while len(vus) < attendu:
-            page = get_json(WFS, {**base, "OUTPUTFORMAT": "application/json", "COUNT": PAGE,
-                                  "STARTINDEX": len(entites)})["features"]
-            if not page:
-                break
-            entites += page
-            vus |= {e["id"] for e in page}
-        if len(vus) != attendu or len(entites) != attendu:
-            raise SystemExit(f"RPG {annee} : {len(vus)} parcelles distinctes lues sur {attendu}")
+        params = {"TYPENAMES": typename, "SRSNAME": "EPSG:2154", "BBOX": bbox}
+        entites = wfs_pages(WFS, params, page=PAGE, tri=cle_de_tri(typename))
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps({"type": "FeatureCollection", "features": entites}), encoding="utf-8")
     g = gpd.read_file(f)
@@ -114,7 +114,7 @@ def croisement(avant: gpd.GeoDataFrame, apres: gpd.GeoDataFrame, contours, min_h
 def artificialisation_ocsge(contours) -> gpd.GeoDataFrame:
     """Surfaces devenues artificialisées entre 2020 et 2023 (différentiel OCS GE, règles de 06_ocsge.py)."""
     oc = importlib.import_module("06_ocsge")
-    f = oc.gpkg(oc.DIFF, "DIFF_*.gpkg")
+    f = oc.gpkg(oc.catalogue()[0], "DIFF_*.gpkg")      # différentiel le plus récent, comme 06_ocsge.py
     g = gpd.read_file(f, bbox=tuple(contours.total_bounds))
     cols = {oc.colonne(g, "cs_2020"): "cs20", oc.colonne(g, "us_2020"): "us20",
             oc.colonne(g, "cs_2023"): "cs23", oc.colonne(g, "us_2023"): "us23"}

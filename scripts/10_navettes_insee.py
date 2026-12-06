@@ -39,7 +39,7 @@ def observations() -> pd.DataFrame:
 def main():
     df = observations()
     if set(df.code_insee) != set(codes()):
-        raise SystemExit(f"Melodi : {df.code_insee.nunique()} communes sur 38")
+        raise SystemExit(f"Melodi : {df.code_insee.nunique()} communes sur {len(codes())}")
     total = df[(df.TRANS == "_T") & (df.WORK_AREA == "_T")].pivot_table(index="code_insee", columns="TIME_PERIOD",
                                                                           values="v", aggfunc="sum")
     total.loc[SIREN_NCPA] = total.sum()

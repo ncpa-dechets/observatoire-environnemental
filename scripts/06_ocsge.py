@@ -5,6 +5,11 @@ Archives 7z de la Géoplateforme (≈ 140 Mo par millésime), téléchargées da
 décompressées avec 7-Zip (`7z`, présent sur les exécuteurs GitHub ; sous Windows, C:/Program Files/7-Zip).
 Seule l'emprise de NCPA est lue. Les polygones sont découpés par les contours communaux en Lambert 93.
 
+Les indicateurs sont définis pour les millésimes 2020 et 2023 (artif_2020_2023_ha…). Le catalogue de la Géoplateforme
+est lu à chaque collecte : le différentiel le plus récent publié pour 2020–2023 est pris (il peut être republié
+corrigé, à une nouvelle date), et un millésime plus récent que 2023 est signalé dans la sortie et le journal, sans être
+exploité : il faudra déclarer ses indicateurs.
+
 Artificialisation au sens du décret n° 2023-1096 (nomenclature de l'annexe) :
 - couvertures artificialisées : CS1.1.1.1 bâti, CS1.1.1.2 zones imperméables, CS1.1.2.1 matériaux minéraux,
   CS1.1.2.2 matériaux composites ;
@@ -14,6 +19,7 @@ Imperméabilisé : CS1.1.1.1 et CS1.1.1.2.
 
 Usage : python scripts/06_ocsge.py   (après 01_referentiel_communes.py)
 """
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -21,13 +27,16 @@ from pathlib import Path
 import geopandas as gpd
 import pandas as pd
 
+import requests
+
 from commun import (LAMBERT93, PROCESSED, RAW, SEP, SIREN_NCPA, contours_2154, ecrire_indicateurs, journal,
-                    resume, telecharger)
+                    resume, session, telecharger)
 
 BASE = "https://data.geopf.fr/telechargement/download/OCSGE"
 MILLESIMES = {2020: "OCS-GE_2-0__GPKG_LAMB93_D014_2020-01-01",
               2023: "OCS-GE_2-0__GPKG_LAMB93_D014_2023-01-01"}
-DIFF = "OCS-GE_2-0_DIFF-2020-2023_GPKG_LAMB93_D014_2025-04-17"
+DIFF_REPLI = "OCS-GE_2-0_DIFF-2020-2023_GPKG_LAMB93_D014_2025-04-17"
+CATALOGUE = "https://data.geopf.fr/telechargement/resource/OCSGE"
 DOSSIER = RAW / "ocsge"
 
 CS_ARTIF = {"CS1.1.1.1", "CS1.1.1.2", "CS1.1.2.1", "CS1.1.2.2"}
@@ -35,6 +44,23 @@ CS_IMPERMEABLE = {"CS1.1.1.1", "CS1.1.1.2"}
 HERBACE = "CS2.2.1"
 US_ARTIF_SI_HERBACE = ("US2", "US3", "US5", "US235", "US4", "US6.1", "US6.2")
 US_AGRICOLE = "US1.1"
+
+
+def catalogue() -> tuple[str, list[int]]:
+    """(différentiel 2020–2023 le plus récent, millésimes du Calvados plus récents que 2023) d'après la Géoplateforme."""
+    try:
+        r = session.get(CATALOGUE, params={"zone": "D014"}, timeout=120)
+        r.raise_for_status()
+    except requests.RequestException as e:
+        print(f"  OCS GE : catalogue illisible ({e}), différentiel de repli {DIFF_REPLI}")
+        return DIFF_REPLI, []
+    noms = set(re.findall(r"OCS-GE_[\w-]+?_D014_\d{4}-\d{2}-\d{2}", r.text))
+    diffs = sorted((n for n in noms if "_DIFF-2020-2023_GPKG_" in n), key=lambda n: n[-10:])
+    recents = sorted({int(m.group(1)) for n in noms if (m := re.fullmatch(r"OCS-GE_[\d-]+__GPKG_LAMB93_D014_(\d{4})-01-01", n))
+                      and int(m.group(1)) > max(MILLESIMES)})
+    if not diffs:
+        print(f"  OCS GE : différentiel 2020–2023 absent du catalogue, repli {DIFF_REPLI}")
+    return (diffs[-1] if diffs else DIFF_REPLI), recents
 
 
 def septzip() -> str:
@@ -129,7 +155,10 @@ def main():
                 lignes.append({"code_insee": c, "indicateur": part, "annee": annee,
                                "valeur": s[c] / sup[c] * 100})
 
-    f = gpkg(DIFF, "DIFF_*.gpkg")
+    diff, recents = catalogue()
+    if recents:
+        print(f"  OCS GE : millésime(s) {recents} publié(s) pour le Calvados, non exploité(s) : déclarer leurs indicateurs")
+    f = gpkg(diff, "DIFF_*.gpkg")
     g = lire_emprise(f, emprise)
     cols = {colonne(g, "cs_2020"): "cs20", colonne(g, "us_2020"): "us20",
             colonne(g, "cs_2023"): "cs23", colonne(g, "us_2023"): "us23"}
@@ -143,8 +172,9 @@ def main():
     ajouter("agri_artif_2020_2023_ha", 2023, d[nouv & (d.us20 == US_AGRICOLE)].groupby("code_insee").ha.sum())
 
     df = ecrire_indicateurs(lignes, "ocsge")
-    journal("ocsge", "Calvados, millésimes 2020 et 2023, différentiel 2020–2023", len(lignes),
-            "https://data.geopf.fr/telechargement/resource/OCSGE")
+    journal("ocsge", "Calvados, millésimes 2020 et 2023, différentiel 2020–2023", len(lignes), CATALOGUE,
+            f"différentiel {diff[-10:]}" + (f" ; millésime(s) {', '.join(map(str, recents))} publié(s), non exploité(s)"
+                                            if recents else ""))
     resume(df, "ocsge")
 
 

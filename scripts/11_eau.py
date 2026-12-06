@@ -11,7 +11,8 @@ Eau : prélèvements (BNPE), qualité de l'eau distribuée, sécheresse (VigiEau
   souterraines (SOU) et superficielles (SUP). Un jour compte au niveau le plus fort des trois. L'historique depuis 2010
   (≈ 12 Go décompressés) n'est relu qu'avec --historique ; sinon, seule l'année en cours est recalculée et les années
   passées déjà publiées sont conservées. NCPA : la commune la plus touchée (maximum).
-- Baignade : Cerema, outil TACCT, qualité des sites de baignade calculée sur les saisons 2021–2024.
+- Baignade : Cerema, outil TACCT, qualité des sites de baignade calculée sur les quatre dernières saisons (2021–2024
+  à ce jour), lues dans la couverture temporelle du jeu sur data.gouv.fr.
 
 Couche web : couches/baignade.geojson.
 
@@ -33,6 +34,8 @@ BNPE = "https://hubeau.eaufrance.fr/api/v1/prelevements/chroniques"
 EAU_POTABLE = "https://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/resultats_dis"
 VIGIEAU = "https://www.data.gouv.fr/api/1/datasets/662a5e2cd71b24df5e9a0827/"
 BAIGNADE = "https://www.data.gouv.fr/fr/datasets/r/833d4876-0c41-4eba-b812-20da666e5e77"
+JEU_BAIGNADE = "https://www.data.gouv.fr/api/1/datasets/6a4f5905ef02591989cb8cf9/"
+SAISONS_REPLI = (2021, 2024)    # saisons du classement connu, si la couverture du jeu est illisible
 PREMIERE_BNPE, PREMIERE_EAU_POTABLE = 2012, 2020
 USAGES = {"AEP": "aep", "IRR": "irr", "IND": "ind"}          # le reste (barrages, canaux…) → « autre »
 NIVEAUX = {"vigilance": 1, "alerte": 2, "alerte_renforcee": 3, "crise": 4}
@@ -190,7 +193,18 @@ def secheresse(historique: bool):
 
 
 # ---------------------------------------------------------------- baignade
+def saisons_baignade() -> tuple[int, int]:
+    """Saisons sur lesquelles la qualité est calculée : couverture temporelle déclarée du jeu sur data.gouv.fr."""
+    try:
+        t = get_json(JEU_BAIGNADE)["temporal_coverage"]
+        return int(t["start"][:4]), int(t["end"][:4])
+    except (SystemExit, KeyError, TypeError, ValueError) as e:
+        print(f"  Baignade : couverture du jeu illisible ({e}), saisons de repli {SAISONS_REPLI}")
+        return SAISONS_REPLI
+
+
 def baignade():
+    debut, fin = saisons_baignade()
     f = telecharger(BAIGNADE, DOSSIER / "baignade_tacct.csv")
     b = pd.read_csv(f, sep=";", dtype=str)
     b = b[b.code_geographique.isin(codes())]
@@ -198,8 +212,8 @@ def baignade():
     exc = par_commune(b[b.qualite == "Excellent"].groupby("code_geographique").size())
     lignes = []
     for c in nb.index:
-        lignes += [{"code_insee": c, "indicateur": "nb_sites_baignade", "annee": 2024, "valeur": nb[c]},
-                   {"code_insee": c, "indicateur": "nb_sites_baignade_excellents", "annee": 2024, "valeur": exc[c]}]
+        lignes += [{"code_insee": c, "indicateur": "nb_sites_baignade", "annee": fin, "valeur": nb[c]},
+                   {"code_insee": c, "indicateur": "nb_sites_baignade_excellents", "annee": fin, "valeur": exc[c]}]
     df = ecrire_indicateurs(lignes, "baignade")
     entites = [{"type": "Feature",
                 "geometry": {"type": "Point", "coordinates": [round(float(r.longitude), 5), round(float(r.latitude), 5)]},
@@ -209,7 +223,7 @@ def baignade():
                for r in b.itertuples()]
     (COUCHES / "baignade.geojson").write_text(json.dumps({"type": "FeatureCollection", "features": entites},
                                                         ensure_ascii=False), encoding="utf-8")
-    journal("baignade", "qualité calculée sur les saisons 2021–2024", len(lignes), BAIGNADE, f"{len(b)} sites")
+    journal("baignade", f"qualité calculée sur les saisons {debut}–{fin}", len(lignes), BAIGNADE, f"{len(b)} sites")
     resume(df, "baignade")
 
 

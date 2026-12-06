@@ -31,7 +31,7 @@ def parc() -> pd.DataFrame:
     df = pd.read_csv(io.StringIO(r.content.decode("utf-8")), sep=";", dtype={"COMMUNE_CODE": str})
     df["code_insee"] = df.COMMUNE_CODE.map(code_actuel)
     if df.code_insee.isna().any() or set(df.code_insee) != set(codes()):
-        raise SystemExit(f"Parc : {df.code_insee.nunique()} communes sur 38")
+        raise SystemExit(f"Parc : {df.code_insee.nunique()} communes sur {len(codes())}")
     return df
 
 

@@ -28,6 +28,7 @@ COUCHES = PROCESSED / "couches"
 SORTIES = RACINE / "sorties"
 
 SIREN_NCPA = "200065563"
+NB_COMMUNES = 38          # garde-fou du référentiel : à changer avec communes_ncpa.csv (fusion de communes)
 NOM_NCPA = "NCPA"
 LAMBERT93 = "EPSG:2154"
 SEP = ";"
@@ -52,9 +53,9 @@ def lire_csv(chemin: Path, **kw) -> pd.DataFrame:
 
 
 def communes() -> pd.DataFrame:
-    """Les 38 communes : code_insee, nom_commune."""
+    """Les communes de NCPA : code_insee, nom_commune."""
     c = pd.read_csv(CONFIG / "communes_ncpa.csv", dtype=str)
-    if len(c) != 38 or c.code_insee.duplicated().any():
+    if len(c) != NB_COMMUNES or c.code_insee.duplicated().any():
         raise SystemExit(f"Référentiel communal invalide : {len(c)} lignes")
     return c[["code_insee", "nom_commune"]]
 
@@ -98,12 +99,12 @@ def code_actuel(code: str) -> str | None:
 
 
 def contours_2154():
-    """Contours IGN pleins des 38 communes, en Lambert 93."""
+    """Contours IGN pleins des communes de NCPA, en Lambert 93."""
     import geopandas as gpd
     g = gpd.read_file(SOURCES / "communes.geojson")[["code_insee", "geometry"]]
     g = g[g.code_insee.isin(codes())].to_crs(LAMBERT93)
-    if len(g) != 38:
-        raise SystemExit(f"Contours : {len(g)} communes rattachées sur 38")
+    if len(g) != len(codes()):
+        raise SystemExit(f"Contours : {len(g)} communes rattachées sur {len(codes())}")
     g["geometry"] = g.geometry.make_valid()
     return g.reset_index(drop=True)
 

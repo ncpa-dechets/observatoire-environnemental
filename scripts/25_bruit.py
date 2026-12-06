@@ -14,15 +14,14 @@ point intérieur tombe dans la zone : une approche, les CBS ne publiant la popul
 
 Usage : python scripts/25_bruit.py   (après 01_referentiel_communes.py)
 """
-import re
 import zipfile
 
 import geopandas as gpd
 import pandas as pd
 import shapely
 
-from commun import (LAMBERT93, RAW, SIREN_NCPA, session, contours_2154, ecrire_couche, ecrire_indicateurs,
-                    get_json, journal, parts_surface, resume, telecharger)
+from commun import (LAMBERT93, RAW, SIREN_NCPA, contours_2154, ecrire_couche, ecrire_indicateurs, journal,
+                    parts_surface, resume, telecharger, wfs_pages)
 
 ATOM = ("https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource"
         "?id=fr-120066022-orphan-{}&dataType=datasetAggregate")
@@ -58,21 +57,10 @@ def logements_bdtopo(emprise) -> gpd.GeoDataFrame:
     """Bâtiments de la BD TOPO qui comptent au moins un logement, en points intérieurs (Lambert 93)."""
     b = emprise
     filtre = f"nombre_de_logements>0 AND BBOX(geometrie,{b[0]:.0f},{b[1]:.0f},{b[2]:.0f},{b[3]:.0f},'EPSG:2154')"
-    base = {"SERVICE": "WFS", "VERSION": "2.0.0", "REQUEST": "GetFeature", "TYPENAMES": "BDTOPO_V3:batiment",
-            "SRSNAME": "EPSG:2154", "CQL_FILTER": filtre}
-    r = session.get(WFS, params=base | {"RESULTTYPE": "hits"}, timeout=120)
-    r.raise_for_status()
-    annonce = int(re.search(r'numberMatched="(\d+)"', r.text).group(1))
-    entites, debut = [], 0
-    while debut < annonce:
-        lot = get_json(WFS, base | {"OUTPUTFORMAT": "application/json", "COUNT": PAGE, "STARTINDEX": debut,
-                                    "SORTBY": "cleabs", "PROPERTYNAME": "cleabs,nombre_de_logements,geometrie"})
-        entites += lot["features"]
-        debut += PAGE
-        print(f"  BD TOPO : {len(entites)} / {annonce} bâtiments")
-    if len(entites) != annonce:
-        raise SystemExit(f"BD TOPO : {len(entites)} bâtiments reçus sur {annonce} annoncés")
-    g = gpd.GeoDataFrame.from_features(entites, crs=LAMBERT93).drop_duplicates("cleabs")
+    entites = wfs_pages(WFS, {"TYPENAMES": "BDTOPO_V3:batiment", "SRSNAME": "EPSG:2154", "CQL_FILTER": filtre,
+                              "PROPERTYNAME": "cleabs,nombre_de_logements,geometrie"}, page=PAGE, tri="cleabs")
+    print(f"  BD TOPO : {len(entites)} bâtiments avec logements")
+    g = gpd.GeoDataFrame.from_features(entites, crs=LAMBERT93)
     g["geometry"] = g.geometry.representative_point()
     g["logements"] = pd.to_numeric(g.nombre_de_logements).fillna(0)
     return g
