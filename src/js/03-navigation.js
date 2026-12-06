@@ -4,6 +4,9 @@
    ========================================================================== */
 const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'];
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
+/* un onglet peut réunir plusieurs pages (data-groupe) : « Fiches et rapports » = fiche commune, atlas, rapport NCPA,
+   choisies en haut de page (.choix-doc) */
+const ongletDe = (b, page)=>b.dataset.p === page || (b.dataset.groupe || '').split(' ').includes(page);
 
 function lireAdresse(){
   const h = decodeURIComponent((typeof location !== 'undefined' ? location.hash : '').slice(1));
@@ -27,7 +30,7 @@ function memoriser(page, arg = '', params = {}){
 function afficher(){
   const {page, arg, params} = lireAdresse();
   document.querySelectorAll('.page').forEach(s=>s.classList.toggle('on', s.id === 'p-' + page));
-  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on', b.dataset.p === page));
+  document.querySelectorAll('#onglets button').forEach(b=>b.classList.toggle('on', ongletDe(b, page)));
   /* la page carte occupe tout l'écran sous l'en-tête */
   document.body.classList.toggle('plein-ecran', page === 'carte');
   hauteurEntete();
@@ -40,7 +43,12 @@ function hauteurEntete(){
 }
 function demarrer(){
   window.addEventListener('resize', hauteurEntete);
-  document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>aller(b.dataset.p)));
+  /* la fiche rouvre la dernière commune consultée */
+  const allerDoc = p=>aller(p, p === 'commune' ? FICHE_CODE : '');
+  document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>allerDoc(b.dataset.p)));
+  document.querySelectorAll('.choix-doc button').forEach(b=>b.addEventListener('click', ()=>{
+    if(b.getAttribute('aria-pressed') !== 'true') allerDoc(b.dataset.doc);
+  }));
   window.addEventListener('hashchange', afficher);
   $('copier-lien').addEventListener('click', ()=>{
     const b = $('copier-lien');

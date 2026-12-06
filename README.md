@@ -15,15 +15,17 @@ pour NCPA, et les restitue dans une page unique :
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
-- **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,
-  tous les indicateurs face à NCPA et à la médiane des communes, et sous chaque thème un encadré « À l'échelle de
-  NCPA » pour les valeurs qui n'existent pas à la commune (climat, air, raccordement), imprimable ;
-- **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
-  sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
-  réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
-- **Rapport NCPA** : un rapport d'ensemble de l'EPCI imprimable en PDF : couverture, sommaire, puis un chapitre par
-  thème retenu (chiffres clés, graphiques, tableau de tous les indicateurs avec évolution et communes extrêmes), sources ;
-  réglages dans l'adresse (`#rapport?themes=sols,eau&sans=graphiques,communes`) ;
+- **Fiches et rapports** : un seul onglet pour les trois documents, choisis en haut de page (fiche d'une commune,
+  atlas de plusieurs communes, rapport d'ensemble NCPA) ; chacun garde son adresse (`#commune/14117`, `#atlas`, `#rapport`) :
+  - **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,
+    tous les indicateurs face à NCPA et à la médiane des communes, et sous chaque thème un encadré « À l'échelle de
+    NCPA » pour les valeurs qui n'existent pas à la commune (climat, air, raccordement), imprimable ;
+  - **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
+    sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
+    réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
+  - **Rapport NCPA** : un rapport d'ensemble de l'EPCI imprimable en PDF : couverture, sommaire, puis un chapitre par
+    thème retenu (chiffres clés, graphiques, tableau de tous les indicateurs avec évolution et communes extrêmes), sources ;
+    réglages dans l'adresse (`#rapport?themes=sols,eau&sans=graphiques,communes`) ;
 - **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
   25 indicateurs de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.

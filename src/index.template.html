@@ -230,6 +230,14 @@ i.zero{background:#FBFAF7}
 .bascule button{font-size:12px;border:0;background:var(--craie);color:var(--ardoise);padding:4px 10px;cursor:pointer}
 .bascule button+button{border-left:1px solid var(--trait)}
 .bascule button[aria-pressed="true"]{background:var(--vert-clair);color:var(--encre);font-weight:600}
+/* choix du type de document (fiche, atlas, rapport) en haut des trois pages */
+.choix-doc{display:flex;flex-wrap:wrap;width:max-content;max-width:100%;border:1px solid var(--trait);border-radius:8px;overflow:hidden;margin:0 0 18px;background:var(--craie)}
+.choix-doc button{font-size:13.5px;border:0;background:none;color:var(--ardoise);padding:7px 16px;cursor:pointer}
+.choix-doc button+button{border-left:1px solid var(--trait)}
+.choix-doc button:hover{color:var(--encre)}
+.choix-doc button[aria-pressed="true"]{background:var(--vert-clair);color:var(--encre);font-weight:600;cursor:default}
+.choix-doc button:focus-visible{outline:2px solid var(--rouge);outline-offset:-2px}
+@media (max-width:620px){.choix-doc{width:auto}.choix-doc button{flex:1 1 100%}.choix-doc button+button{border-left:0;border-top:1px solid var(--trait)}}
 .deplier{border:0;background:none;cursor:pointer;color:var(--ardoise);font-size:12px;padding:0 6px 0 0;width:18px}
 tr.enfant td:first-child{padding-left:30px}
 tr.enfant b{font-weight:500}
@@ -348,7 +356,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 }
 @media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{display:none}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
-  .entete,.filtres,.btn,.actions,footer .no-print{display:none!important}
+  .entete,.filtres,.btn,.actions,.choix-doc,footer .no-print{display:none!important}
   body{background:#fff}
   .page{display:none!important}.page.on{display:block!important}
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
@@ -392,9 +400,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <button data-p="synthese" class="on">Synthèse</button>
     <button data-p="carte">Carte</button>
     <button data-p="indicateurs">Indicateurs</button>
-    <button data-p="commune">Fiche commune</button>
-    <button data-p="atlas">Atlas</button>
-    <button data-p="rapport">Rapport NCPA</button>
+    <button data-p="commune" data-groupe="commune atlas rapport">Fiches et rapports</button>
     <button data-p="pcaet">Suivi du PCAET</button>
     <button data-p="sources">Sources et méthode</button>
   </nav>
@@ -493,9 +499,12 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 
 <!-- ============ FICHE COMMUNE ============ -->
 <section class="page" id="p-commune">
+  <div class="choix-doc" role="group" aria-label="Type de document">
+    <button type="button" data-doc="commune" aria-pressed="true">Fiche d'une commune</button><button type="button" data-doc="atlas" aria-pressed="false" title="Les fiches de plusieurs communes en un seul document">Atlas de plusieurs communes</button><button type="button" data-doc="rapport" aria-pressed="false" title="Un document d'ensemble pour NCPA, thème par thème">Rapport d'ensemble NCPA</button>
+  </div>
   <div class="titre-page">
     <div>
-      <div class="eyebrow">Fiche commune</div>
+      <div class="eyebrow">Fiche d'une commune</div>
       <h1 id="fiche-titre">Commune</h1>
       <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des 38 communes. Imprimable en PDF depuis le navigateur.</p>
     </div>
@@ -508,7 +517,6 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
         <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
       </div>
       <button class="btn" type="button" onclick="window.print()">Imprimer / PDF</button>
-      <button class="btn" type="button" onclick="aller('atlas')" title="Les fiches de plusieurs communes en un seul document">Atlas des communes</button>
     </div>
   </div>
   <div class="grille g4 fiche-cles" id="fiche-cles"></div>
@@ -539,9 +547,12 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 
 <!-- ============ ATLAS ============ -->
 <section class="page" id="p-atlas">
+  <div class="choix-doc" role="group" aria-label="Type de document">
+    <button type="button" data-doc="commune" aria-pressed="false">Fiche d'une commune</button><button type="button" data-doc="atlas" aria-pressed="true" title="Les fiches de plusieurs communes en un seul document">Atlas de plusieurs communes</button><button type="button" data-doc="rapport" aria-pressed="false" title="Un document d'ensemble pour NCPA, thème par thème">Rapport d'ensemble NCPA</button>
+  </div>
   <div class="titre-page">
     <div>
-      <div class="eyebrow">Atlas</div>
+      <div class="eyebrow">Atlas de plusieurs communes</div>
       <h1>Atlas des communes</h1>
       <p>Les fiches des communes choisies réunies en un seul document : couverture, sommaire, puis une fiche par commune
         commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
@@ -549,7 +560,6 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="atlas-resume"></span>
       <button class="btn" type="button" id="atlas-imprimer">Imprimer / PDF</button>
-      <button class="btn" type="button" onclick="aller('rapport')" title="Un document d'ensemble pour NCPA, thème par thème">Rapport NCPA</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
@@ -558,9 +568,12 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 
 <!-- ============ RAPPORT NCPA ============ -->
 <section class="page" id="p-rapport">
+  <div class="choix-doc" role="group" aria-label="Type de document">
+    <button type="button" data-doc="commune" aria-pressed="false">Fiche d'une commune</button><button type="button" data-doc="atlas" aria-pressed="false" title="Les fiches de plusieurs communes en un seul document">Atlas de plusieurs communes</button><button type="button" data-doc="rapport" aria-pressed="true" title="Un document d'ensemble pour NCPA, thème par thème">Rapport d'ensemble NCPA</button>
+  </div>
   <div class="titre-page">
     <div>
-      <div class="eyebrow">Rapport NCPA</div>
+      <div class="eyebrow">Rapport d'ensemble NCPA</div>
       <h1>Rapport d'ensemble de l'EPCI</h1>
       <p>Un document pour l'ensemble de NCPA, thème par thème : chiffres clés, graphiques, puis tous les indicateurs avec leur
         évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF ».</p>
@@ -568,7 +581,6 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="rapport-resume"></span>
       <button class="btn" type="button" id="rapport-imprimer">Imprimer / PDF</button>
-      <button class="btn" type="button" onclick="aller('atlas')" title="Les fiches de plusieurs communes en un seul document">Atlas des communes</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="rapport-reglages"></div>

@@ -89,6 +89,21 @@ test('chaque page se rend sans erreur', () => {
   assert.match(a.node('pcaet-p92').innerHTML, /Surfaces totales artificialisées/);
 });
 
+test('un seul onglet « Fiches et rapports » et un choix du type de document sur ses trois pages', () => {
+  assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, 6);
+  assert.match(html, /data-p="commune" data-groupe="commune atlas rapport">Fiches et rapports</);
+  assert.doesNotMatch(html, /data-p="(atlas|rapport)"/);
+  for(const p of ['commune','atlas','rapport']){
+    const sec = html.match(new RegExp(`<section class="page" id="p-${p}">\\s*<div class="choix-doc"[\\s\\S]*?</div>`));
+    assert.ok(sec, `choix absent en haut de ${p}`);
+    assert.match(sec[0], new RegExp(`data-doc="${p}" aria-pressed="true"`));
+    assert.equal((sec[0].match(/aria-pressed="true"/g) || []).length, 1);
+  }
+  const a = app();
+  assert.ok(a.run(`ongletDe({dataset: {p: 'commune', groupe: 'commune atlas rapport'}}, 'rapport')`));
+  assert.ok(!a.run(`ongletDe({dataset: {p: 'carte'}}, 'rapport')`));
+});
+
 test('PCAET : codes uniques, indicateurs liés connus, 25 indicateurs p. 92', () => {
   const codes = DATA.actions.map(x => x.code);
   assert.equal(new Set(codes).size, codes.length);
