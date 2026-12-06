@@ -1,0 +1,17 @@
+libelle;indicateur_lie;annee;valeur;unite;source;page_ees;remarque
+Consommation d'énergie finale;;2014;1458;GWh;ORECAN;152;Toutes énergies, transport non routier compris, soit 45 MWh/hab
+Consommation d'électricité et de gaz (hors transport non routier);conso_elec_gaz_mwh;2014;404000;MWh;ORECAN, CRAC Enedis;156;Électricité 268 GWh et gaz naturel 136 GWh, lus sur le graphique
+Production d'énergies renouvelables;;2016;42;GWh;ORECAN;158;3 % de la consommation, à 96 % du bois-énergie des ménages
+Production photovoltaïque;;2016;240;MWh;ORECAN;158;Quelques installations sur le territoire
+Émissions de gaz à effet de serre;ges_teqco2;2014;613000;t éq. CO₂;ORECAN, PROSPER;165;Transport non routier compris. L'observatoire suit l'inventaire CITEPA 2016
+Émissions de GES par habitant;ges_teqco2_hab;2014;20;t éq. CO₂/hab;ORECAN;165;16,7 t/hab hors transport non routier, le plus élevé du Calvados
+Émissions de GES de l'industrie;ges_industrie;2014;349000;t éq. CO₂;ORECAN;165;57 % des émissions. Les combustibles non conventionnels de l'industrie font 39 % des émissions hors transport non routier
+Émissions de GES du transport routier;ges_routier;2014;94000;t éq. CO₂;ORECAN;165;15 % des émissions
+Émissions d'oxydes d'azote (NOx);emissions_nox_t;2014;1171;t;ORECAN;139;38 kg/hab (Calvados : 17). Industrie 51 %, transport routier 40 % (A13)
+Émissions d'ammoniac (NH3);emissions_nh3_t;2014;464;t;ORECAN;144;Agriculture
+Émissions de COVNM;emissions_covnm_t;2014;335;t;ORECAN;140;Industrie, puis résidentiel (bois-énergie)
+Émissions de particules PM10;emissions_pm10_t;2014;183;t;ORECAN;144;Transport routier, industrie, résidentiel, agriculture
+Émissions de particules fines PM2,5;emissions_pm25_t;2014;121;t;ORECAN;141;Résidentiel, transport routier, industrie
+Émissions de dioxyde de soufre (SO2);emissions_so2_t;2014;493;t;ORECAN;141;98 % de l'industrie (cimenterie de Ranville), +91 % depuis 2005
+Stock de carbone des sols, de la biomasse et des produits bois;stock_carbone_tc;2018;1909499;t C;ADEME, outil ALDO (version 2018);171;7 001 495 t éq. CO₂ dans l'EES, converties en carbone (× 12/44). Prairies 68 %, haies 4 %
+Séquestration nette de carbone;flux_carbone_tco2e;2018;9278;t éq. CO₂/an;ADEME, outil ALDO (version 2018);172;1,6 % des émissions de GES. Forêt principal puits, haies non évaluées

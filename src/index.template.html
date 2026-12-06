@@ -244,6 +244,10 @@ tr.enfant b{font-weight:500}
 .action{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:4px 12px;padding:8px 0;border-top:1px solid #EEEBE4;font-size:13.5px}
 .action:first-of-type{border-top:0}
 .action .ind{grid-column:2 / 4;display:flex;flex-wrap:wrap;gap:6px}
+.action .rem,.action .vig{grid-column:2 / 4}
+.action .vig{font-size:12.5px;color:var(--ardoise)}
+.action .vig summary{cursor:pointer;color:var(--encre);font-weight:600}
+.tag-ees{background:#F3EEDD;color:#6B5A1E;border:1px solid #E2D7B0}
 .lien-ind{font-size:12.5px;background:var(--vert-clair);border:1px solid #DDE1CF;border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--encre)}
 .lien-ind:hover{border-color:var(--vert-fonce)}
 .lien-ind b{color:var(--vert-fonce)}
@@ -529,8 +533,9 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Suivi du PCAET</div>
       <h1>Actions du PCAET et données de suivi</h1>
-      <p>Table des actions reliées à une donnée (sélection du plan de démarrage). Les statuts d'avancement et les cibles
-        seront renseignés à partir des cahiers 1 et 2 et du bilan à 3 ans.</p>
+      <p>Actions du plan de démarrage, complétées par l'annexe de l'évaluation environnementale stratégique (cahier 1,
+        version projet de juin 2019). Les actions ajoutées d'après l'EES restent à confirmer avec le cahier 3. Les statuts
+        d'avancement et les cibles seront renseignés à partir du cahier 2 et du bilan à 3 ans.</p>
     </div>
   </div>
   <div class="grille g4" id="pcaet-tuiles"></div>
@@ -541,13 +546,22 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   <div class="filtres">
     <label>Axe<select id="pc-axe"></select></label>
     <label>Disponibilité<select id="pc-dispo"><option value="">Toutes</option><option value="O">O · données ouvertes</option><option value="P">P · en partie ouvertes</option><option value="D">D · à demander</option><option value="I">I · données NCPA</option></select></label>
-    <label>Affichage<select id="pc-filtre"><option value="">Toutes les actions</option><option value="phare">Actions-phares</option><option value="ind">Avec un indicateur dans l'observatoire</option></select></label>
+    <label>Affichage<select id="pc-filtre"><option value="">Toutes les actions</option><option value="phare">Actions-phares</option><option value="ind">Avec un indicateur dans l'observatoire</option><option value="vig">Avec des points de vigilance (EES)</option><option value="ees">Ajoutées d'après l'EES 2019</option></select></label>
     <span class="compte" id="pc-compte"></span>
   </div>
   <div class="grille g2" id="pcaet-axes"></div>
   <div class="carte-bloc" style="margin-top:14px">
     <h2>Les 25 indicateurs environnementaux du PCAET (p. 92)</h2>
+    <p class="petit muted">Dispositif de suivi de l'évaluation environnementale stratégique (cahier 1, partie 6) :
+      suivi annuel ou au moins tous les trois ans par le comité technique du PCAET.</p>
     <div id="pcaet-p92"></div>
+  </div>
+  <div class="carte-bloc" style="margin-top:14px">
+    <h2>État de départ du PCAET (2014–2016)</h2>
+    <p class="petit muted">Valeurs de l'état initial de l'EES (ORECAN 2014, énergies renouvelables 2016, outil ALDO).
+      Ce sont des repères : les méthodes diffèrent de celles des sources suivies par l'observatoire (Atmo Normandie,
+      inventaire CITEPA 2016, ALDO actuel). Ces valeurs ne sont donc pas ajoutées aux séries.</p>
+    <div id="pcaet-etat0"></div>
   </div>
 </section>
 

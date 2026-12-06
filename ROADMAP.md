@@ -4,11 +4,16 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 ## Phase 0 — Décembre 2026 : cadrage
 
-- [ ] Récupérer les cahiers 1 (diagnostic) et 2 (stratégie), la version approuvée du PCAET et le bilan à 3 ans (2025)
+- [x] Cahier 1 récupéré : c'est l'évaluation environnementale stratégique (SDEC ENERGIE, version projet de juin 2019),
+  état initial, incidences et mesures ERC, dispositif de suivi (source du tableau p. 92), annexe des actions
+- [ ] Récupérer le diagnostic, les cahiers 2 (stratégie) et 3 (plan d'actions), la version approuvée du PCAET et le bilan à 3 ans (2025)
 - [ ] Note de cadrage (objectifs, public, porteur) à faire valider
 - [ ] Contacter le SDEC ENERGIE et le SYVEDAC pour les données de suivi
 - [x] Table des actions du PCAET (`data/config/pcaet_actions.csv`, 37 actions reliées à une donnée) et référentiel des 38 communes
-- [ ] Reconstruire la table complète des actions (doublon ADAP2.2, DE1.1 cité mais absent, MOB1.1–1.2, ENR1.3, RES3.2 manquants)
+- [x] Table des actions complétée d'après l'annexe de l'EES : 68 actions ajoutées (105 en tout, 122 annoncées), rien de
+  supprimé ni renuméroté
+- [ ] Confirmer avec le cahier 3 les actions « EES 2019 (projet) », l'axe de AM1 et AGRI1, et les écarts de numérotation
+  (ECO3.1, MOB2.2, MOB3.1)
 - [ ] Inventorier les scripts existants réutilisables (mobilité, eau, urbanisme, déchets)
 
 ## Phase 1 — Janvier 2027 : socle et prototype
@@ -30,7 +35,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [x] Climat observé (Météo-France) ; air : émissions de polluants d'Atmo Normandie ; GES : inventaire CITEPA 2016
 - [ ] Climat : projections DRIAS / TRACC (pas d'accès automatisable repéré) ; air : indice ATMO quotidien
-- [ ] GES : inventaire d'ORECAN (plus récent, par secteur) à demander ; vérifier l'industrie de Ranville (CITEPA 2016)
+- [ ] GES : inventaire d'ORECAN (plus récent, par secteur) à demander. Industrie de Ranville confirmée par l'EES :
+  cimenterie Calcia, 57 % des GES en 2014, 98 % du SO2, combustibles non conventionnels 39 %
 - [x] Mobilité : bornes de recharge (IRVE, MOB3.1), lieux de covoiturage (BNLC, MOB1.4)
 - [x] Mobilité : aménagements cyclables (Geovelo, MOB2.1–2.2), domicile-travail INSEE (MOB1.3)
 - [x] Mobilité, suite : GTFS régional (MOB4.3)
@@ -60,7 +66,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 ## Phase 3 — Avril 2027 : suivi du PCAET et exports
 
-- [ ] Statuts d'avancement, cibles du cahier 2, état de départ du cahier 1 dans `pcaet_actions.csv`
+- [x] État de départ du cahier 1 (`pcaet_etat_initial.csv`) et points de vigilance de l'EES dans l'onglet PCAET
+- [ ] Statuts d'avancement et cibles du cahier 2 dans `pcaet_actions.csv`
 - [ ] Indicateurs face aux cibles, avancement par axe
 - [ ] Comparaison Calvados / Normandie quand la source le permet
 - [x] Atlas des communes imprimable (page `#atlas`)

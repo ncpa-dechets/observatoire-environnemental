@@ -77,8 +77,11 @@ data/
     themes.csv                 17 thèmes du plan × composantes PCAET
     collecte.csv               un script de collecte par ligne : sources, échéance en jours, prérequis, poids
     indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, agrégation, représentation)
-    pcaet_actions.csv          actions du PCAET reliées à une donnée
-    pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92
+    pcaet_actions.csv          actions du PCAET : plan de démarrage, complété par l'annexe de l'EES 2019 (colonne
+                               origine, à confirmer avec le cahier 3), points de vigilance ERC de l'EES
+    pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92 (dispositif de suivi de l'EES,
+                               partie 6) : unité et composantes concernées
+    pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries
     sources.csv                producteurs, jeux, licences
   sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web)
   processed/     VERSIONNÉ

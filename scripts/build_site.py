@@ -72,10 +72,15 @@ def donnees() -> dict:
         "statuts": statuts,
         "actions": [{"code": a.code, "axe": int(a.axe), "axe_l": a.axe_libelle, "l": a.libelle,
                      "phare": a.phare == "oui", "src": a.donnee_source, "dispo": a.dispo,
-                     "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut}
+                     "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut,
+                     "ees": a.origine.startswith("EES"), "vig": a.vigilance_ees, "rem": a.remarque}
                     for a in lire_csv(CONFIG / "pcaet_actions.csv").itertuples()],
-        "p92": [{"l": p.libelle, "src": p.source, "dispo": p.dispo, "ind": [i for i in p.indicateur_lie.split("|") if i], "rem": p.remarque}
+        "p92": [{"l": p.libelle, "u": p.unite, "comp": [c for c in p.composantes.split("|") if c],
+                 "src": p.source, "dispo": p.dispo, "ind": [i for i in p.indicateur_lie.split("|") if i], "rem": p.remarque}
                 for p in lire_csv(CONFIG / "pcaet_indicateurs_p92.csv").itertuples()],
+        "etat0": [{"l": e.libelle, "ind": e.indicateur_lie, "a": e.annee, "v": float(e.valeur), "u": e.unite,
+                   "src": e.source, "p": e.page_ees, "rem": e.remarque}
+                  for e in lire_csv(CONFIG / "pcaet_etat_initial.csv").itertuples()],
         "sources": sources,
     }
 

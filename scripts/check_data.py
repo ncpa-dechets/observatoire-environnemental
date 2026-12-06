@@ -138,6 +138,18 @@ def main() -> int:
     p92 = lire_csv(CONFIG / "pcaet_indicateurs_p92.csv")
     if len(p92) != 25:
         erreurs.append(f"indicateurs p. 92 : {len(p92)} lignes au lieu de 25")
+    comp_ees = {"Climat", "Eaux", "Sols", "Biodiversité", "Paysages", "Patrimoine", "Santé", "Air", "Bruit", "Risques"}
+    inconnues = {c for x in p92.composantes for c in x.split("|") if c} - comp_ees
+    if inconnues:
+        erreurs.append(f"indicateurs p. 92 : composantes inconnues {sorted(inconnues)}")
+    if set(actions.origine) - {"plan de démarrage", "EES 2019 (projet)"}:
+        erreurs.append(f"actions : origine inconnue {sorted(set(actions.origine))}")
+    etat = lire_csv(CONFIG / "pcaet_etat_initial.csv")
+    lies = {i for i in etat.indicateur_lie if i}
+    if lies - set(defs.index):
+        erreurs.append(f"état initial lié à des indicateurs inconnus : {sorted(lies - set(defs.index))}")
+    if (pd.to_numeric(etat.valeur, errors="coerce").isna()).any():
+        erreurs.append("état initial : valeurs non numériques")
 
     for f in COUCHES.glob("*.geojson"):
         try:
