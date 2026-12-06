@@ -56,6 +56,9 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Énergie | émissions de gaz à effet de serre 2016 par secteur et par habitant (ordre de grandeur) | CITEPA, inventaire territorialisé (ADEME) |
 | Énergie | stock de carbone des sols, de la biomasse et des produits bois par occupation du sol, par hectare (2023) ; séquestration nette annuelle 2013–2023 (forêts, changements d'occupation, produits bois), par hectare | ADEME, outil ALDO |
 | Services | stations d'épuration en service, capacité, charge maximale, taux de charge, stations non conformes, part de la capacité conforme (2016–) ; communes raccordées (NCPA) | Portail de l'assainissement collectif (base ERU) |
+| Patrimoine | monuments historiques classés et inscrits ; parts du territoire dans les abords des monuments, en site classé, en site inscrit, en SPR et dans leur union (secteur ABF) | Mérimée (ministère de la Culture), Géoportail de l'urbanisme (servitudes AC1, AC2, AC4) |
+| Patrimoine | logements (BD TOPO) et DPE situés en espace protégé, part des DPE F-G en espace protégé | IGN, ADEME |
+| Patrimoine | lieux culturels : bibliothèques, cinémas, librairies et presse, autres ; unités paysagères (couche) | Basilic (ministère de la Culture), atlas des paysages (DREAL Normandie) |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées, prairies (croisement avec le RPG 2020) et terres agricoles | IGN, OCS GE du Calvados, RPG |
@@ -118,6 +121,7 @@ scripts/
   25_bruit.py                  cartes de bruit stratégiques, classement sonore, logements exposés (BD TOPO)
   26_carbone_aldo.py           stocks et flux de carbone des sols, forêts et produits bois (ADEME, ALDO)
   27_assainissement.py         stations d'épuration : capacité, charge, conformité, communes raccordées (base ERU)
+  28_patrimoine.py             monuments historiques, espaces protégés (ABF), logements et DPE, lieux culturels, paysages
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
@@ -199,6 +203,7 @@ python scripts/24_climat_air_ges.py
 python scripts/25_bruit.py               # 22 Mo d'archives la première fois, ≈ 1 min (BD TOPO)
 python scripts/26_carbone_aldo.py
 python scripts/27_assainissement.py      # un export ERU par année depuis 2016, ≈ 1 min
+python scripts/28_patrimoine.py          # Mérimée ≈ 100 Mo et Basilic ≈ 50 Mo la première fois, ≈ 2 min (BD TOPO)
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -307,6 +312,10 @@ Sur un serveur de l'EPCI, la même commande se planifie (Planificateur de tâche
 | Inventaire de GES territorialisé | CITEPA, ADEME | Licence Ouverte 2.0 |
 | Stocks et flux de carbone (ALDO) | ADEME, d'après CITEPA, GIS Sol, IGN | Licence Ouverte 2.0 |
 | Stations de traitement des eaux usées (base ERU) | Ministère de la Transition écologique | Licence Ouverte 2.0 |
+| Immeubles protégés au titre des monuments historiques (Mérimée) | Ministère de la Culture | Licence Ouverte 2.0 |
+| Servitudes d'utilité publique AC1, AC2, AC4 | Géoportail de l'urbanisme | Licence Ouverte 2.0 |
+| Base des lieux et équipements culturels (Basilic) | Ministère de la Culture (DEPS) | Licence Ouverte 2.0 |
+| Unités paysagères de Normandie | DREAL Normandie | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

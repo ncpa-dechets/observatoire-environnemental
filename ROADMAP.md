@@ -56,6 +56,11 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
 - [x] Séquestration carbone : stocks et flux ALDO par commune (ADEME), cercles signés sur la carte
 - [x] Assainissement collectif : stations d'épuration de la base ERU 2016– (capacité, charge, conformité, raccordements)
+- [x] Patrimoine et paysages : monuments historiques (Mérimée), abords, sites classés et inscrits, SPR (servitudes GPU),
+  logements et DPE en espace protégé (secteur ABF), lieux culturels (Basilic), unités paysagères (DREAL). Écartés :
+  Maisons des Illustres et jardins remarquables (aucun dans NCPA), sous-unités paysagères (non définies sur NCPA)
+- [ ] Patrimoine, suite : installations solaires en secteur ABF (registre ODRÉ agrégé ; cadastre solaire Soleil 14 à
+  demander au SDEC ENERGIE) ; zones de présomption de prescription archéologique (DRAC, non diffusées)
 - [ ] Assainissement non collectif et indicateurs de service (SISPEA : P301.3 conformité ANC, D301.0, P204.3, P205.3) :
   NCPA est l'unique service, valeurs en agrégation `territoire`. Les extractions de data.ofb.fr répondent 403 aux
   téléchargements automatisés : fichier à déposer à la main ou rapport annuel (RPQS) de NCPA

@@ -26,3 +26,4 @@ climat_air_ges;24_climat_air_ges.py;meteofrance|atmo_normandie|citepa_igt;30;;no
 bruit;25_bruit.py;cbs_bruit|classement_sonore;365;;non;Bruit des infrastructures, logements exposés
 carbone;26_carbone_aldo.py;ademe_aldo;365;;non;Stocks et flux de carbone des sols et forêts (ALDO)
 assainissement;27_assainissement.py;eru_steu;90;;non;Stations d'épuration : capacité, charge, conformité, communes raccordées
+patrimoine;28_patrimoine.py;merimee|gpu_sup|abf_croisements|basilic|dreal_paysages;90;;oui;Monuments historiques, abords, sites, SPR, logements et DPE en espace protégé, lieux culturels, paysages (≈ 150 Mo)

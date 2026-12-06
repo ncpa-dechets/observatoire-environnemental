@@ -21,9 +21,11 @@ SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
 DIST = RACINE / "dist"
 MAPLIBRE = "maplibre-gl-5.6.0"
-ORDRE_COUCHES = ["zones_humides", "znieff2", "znieff1", "natura2000", "protection_forte", "bruit_lden",
+ORDRE_COUCHES = ["unites_paysageres", "zones_humides", "znieff2", "znieff1", "natura2000", "protection_forte", "bruit_lden",
                  "amenagements_cyclables", "classement_sonore",
-                 "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "rge", "arrets_tc", "irve", "covoiturage"]
+                 "sites_proteges", "abords_mh", "spr",
+                 "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "rge", "arrets_tc", "irve", "covoiturage",
+                 "monuments_historiques", "lieux_culture"]
 
 
 def num(x: str):

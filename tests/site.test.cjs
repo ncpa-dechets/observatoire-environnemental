@@ -443,7 +443,7 @@ test('carte : thème puis indicateur, couches regroupées par thème', () => {
   // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
   const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
   const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'nuisances', 'habitat', 'services']);
+  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'nuisances', 'habitat', 'services', 'patrimoine']);
   assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
   // le panneau rend les deux listes
   a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);
@@ -599,4 +599,24 @@ test('assainissement : stations comptées dans leur commune, couche et raccordem
   assert.ok(st.length >= a.run(`val('nb_step', NCPA)`));
   assert.ok(st.every(x => ['conforme', 'non_conforme', 'inconnue'].includes(x.properties.cat)));
   assert.match(a.run(`DEF_COUCHES.step.infobulle(${JSON.stringify(st[0].properties)})`), /Communes de NCPA raccordées/);
+});
+
+test('patrimoine : monuments, espaces protégés en union, couches', () => {
+  const a = app();
+  const somme = id => a.run(`valeursCommunes('${id}').reduce((t, x) => t + (x[1] || 0), 0)`);
+  for(const id of ['nb_monuments_historiques', 'nb_lieux_culturels', 'logements_espaces_patrimoniaux', 'nb_dpe_espaces_patrimoniaux'])
+    assert.equal(somme(id), a.run(`val('${id}', NCPA)`), id);
+  assert.equal(a.run(`val('nb_mh_classes', NCPA) + val('nb_mh_inscrits', NCPA)`), a.run(`val('nb_monuments_historiques', NCPA)`));
+  // l'union des espaces protégés couvre au moins chacune de ses familles, sans dépasser leur somme
+  const u = a.run(`val('part_espaces_patrimoniaux', NCPA)`);
+  const fam = ['part_abords_mh', 'part_sites_classes', 'part_sites_inscrits', 'part_spr'].map(i => a.run(`val('${i}', NCPA)`));
+  assert.ok(fam.every(x => x <= u + 0.01) && u <= fam.reduce((t, x) => t + x, 0) + 0.01);
+  const mh = COUCHES.monuments_historiques.features;
+  assert.equal(mh.length, a.run(`val('nb_monuments_historiques', NCPA)`));
+  assert.ok(mh.every(x => ['classe', 'inscrit'].includes(x.properties.cat)));
+  assert.match(a.run(`DEF_COUCHES.monuments_historiques.infobulle(${JSON.stringify(mh[0].properties)})`), /notice Mérimée/);
+  for(const k of ['abords_mh', 'sites_proteges', 'spr', 'unites_paysageres', 'lieux_culture'])
+    assert.ok(COUCHES[k]?.features.length > 0, k);
+  const cats = new Set(COUCHES.unites_paysageres.features.map(x => x.properties.cat));
+  assert.ok([...cats].every(c => c in a.json('DEF_COUCHES.unites_paysageres.couleurs')));
 });

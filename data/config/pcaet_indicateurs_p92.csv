@@ -5,7 +5,7 @@ Surfaces de prairies artificialisées;ha;Climat|Eaux|Sols|Biodiversité|Paysages
 Surfaces de terres agricoles artificialisées;ha;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;OCS GE + fichiers fonciers;O;agri_artif_2020_2023_ha;Différentiel OCS GE 2020–2023, usage agricole en 2020
 Prairies converties en terres agricoles;ha;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;RPG;O;prairies_retournees_ha;Prairies permanentes d'une campagne PAC cultivées la suivante, depuis 2016
 Évolution du linéaire de haies bocagères;m;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;BD Haie (IGN) + OCS GE;O;lineaire_haies_km|densite_haies_ml_ha;État actuel (Dispositif de suivi des bocages), l'évolution demandera un second millésime
-Installations solaires en secteur ABF;nb;Patrimoine;Registre des installations × périmètres des monuments historiques;P;;Le registre agrège les petites installations : croisement à l'adresse impossible
+Installations solaires en secteur ABF;nb;Patrimoine;Registre des installations × périmètres des monuments historiques;P;part_espaces_patrimoniaux|part_logements_espaces_patrimoniaux;Le registre agrège les petites installations : croisement à l'adresse impossible. En attendant, l'observatoire mesure le secteur ABF (espaces protégés au titre du patrimoine) et les logements qui s'y trouvent
 Chaufferies bois par gamme de puissance;nb;Santé|Air;ORECAN;P;;Prévu en phase 2
 Haies plantées par NCPA;m;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;;Gabarit d'import interne
 Surfaces plantées;ha;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;;Gabarit d'import interne

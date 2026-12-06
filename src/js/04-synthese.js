@@ -15,6 +15,7 @@ const CHIFFRES_CLES = [
   ['habitat', ['part_res_secondaires','part_logements_vacants','part_rp_avant_1971','part_rp_fioul','part_dpe_fg','nb_dpe_logements','nb_entreprises_rge']],
   ['services', ['nb_step','capacite_step_eh','taux_charge_step','part_capacite_step_conforme','nb_step_non_conformes','nb_communes_raccordees']],
   ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','part_vp_rechargeables','part_vp_critair_3plus','part_menages_sans_voiture','nb_lieux_covoiturage','passages_tc_jour','lignes_tc']],
+  ['patrimoine', ['nb_monuments_historiques','nb_mh_classes','part_espaces_patrimoniaux','part_abords_mh','part_sites_inscrits','part_logements_espaces_patrimoniaux','part_dpe_fg_espaces_patrimoniaux','nb_lieux_culturels']],
 ];
 
 function tuile(ind){

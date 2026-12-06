@@ -29077,3 +29077,666 @@ code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unit
 200065563;NCPA;Services publics : bâtiments, éclairage, réseaux;Eaux;RES1.1;nb_communes_raccordees;2022;22;nb;;Ministère de la Transition écologique, portail de l'assainissement collectif;2026-12-06
 200065563;NCPA;Services publics : bâtiments, éclairage, réseaux;Eaux;RES1.1;nb_communes_raccordees;2023;22;nb;;Ministère de la Transition écologique, portail de l'assainissement collectif;2026-12-06
 200065563;NCPA;Services publics : bâtiments, éclairage, réseaux;Eaux;RES1.1;nb_communes_raccordees;2024;22;nb;;Ministère de la Transition écologique, portail de l'assainissement collectif;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;3;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;7;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;5;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;3;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_monuments_historiques;2026;42;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_mh_classes;2026;10;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;3;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;5;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;4;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;3;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;1;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;2;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;0;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_mh_inscrits;2026;32;nb;;Ministère de la Culture (base Mérimée, POP);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;1.448;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0.009;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;8.794;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;24.559;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;14.998;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0.335;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;22.875;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;35.034;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;17.663;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;3.278;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;4.693;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;12.527;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;4.964;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;12.377;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;32.484;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;16.409;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;42.883;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;15.466;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0.17;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;16.531;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;29.011;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0.005;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0.988;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;9.074;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;15.772;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;ENR2.1;part_abords_mh;2026;10.128;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14012;Angerville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14024;Auberville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;40.186;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14045;Basseneville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14046;Bavent;Patrimoine et paysages;Paysages;;part_sites_classes;2026;1.311;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14110;Brucourt;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14117;Cabourg;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14229;Dozulé;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0.002;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14246;Escoville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Paysages;;part_sites_classes;2026;5.869;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14308;Goustranville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14316;Grangues;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14329;Heuland;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14338;Houlgate;Patrimoine et paysages;Paysages;;part_sites_classes;2026;1.716;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0.004;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14499;Petiville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14530;Ranville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;8.262;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14698;Touffréville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14724;Varaville;Patrimoine et paysages;Paysages;;part_sites_classes;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_classes;2026;1.376;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+200065563;NCPA;Patrimoine et paysages;Paysages;;part_sites_classes;2026;1.1;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.88;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14012;Angerville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14024;Auberville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14045;Basseneville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14046;Bavent;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;99.742;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14110;Brucourt;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.094;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14117;Cabourg;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;99.713;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14229;Dozulé;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.468;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.002;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14246;Escoville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14308;Goustranville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.007;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14316;Grangues;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.013;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14329;Heuland;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.011;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14338;Houlgate;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.004;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14499;Petiville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;44.178;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14530;Ranville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.028;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14698;Touffréville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14724;Varaville;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;0.02;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+200065563;NCPA;Patrimoine et paysages;Paysages;;part_sites_inscrits;2026;7.002;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;part_spr;2026;27.909;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;part_spr;2026;0.009;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;part_spr;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;part_spr;2026;0.538;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;2.328;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;40.186;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;9.071;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;99.803;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;14.998;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.094;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;28.196;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;99.756;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;35.043;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;17.663;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;3.732;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;4.695;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;16.677;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;4.964;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.007;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;12.39;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;32.484;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;16.416;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;43.075;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;15.47;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.004;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.17;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;53.447;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;8.262;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;29.011;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.028;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.005;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0.988;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;9.074;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;15.792;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;ENR2.1;part_espaces_patrimoniaux;2026;16.932;%;;Géoportail de l'urbanisme (servitudes d'utilité publique), via la Géoplateforme IGN;2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;16;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;1;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;158;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;176;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;165;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;4070;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;97;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;2614;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;42;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;5;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;7;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;90;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;21;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;45;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;68;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;1165;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;151;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;2;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;79;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;9;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;17;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;2;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;0;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;13;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;11;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;HAB1.1;logements_espaces_patrimoniaux;2026;9024;logements;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;2.925;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0.25;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;21.323;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;100;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;58.099;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;50.723;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;100;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;77.109;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;29.371;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0.538;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;2.602;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;18.293;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;11.864;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;59.211;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;36.957;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;28.147;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;6.281;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0.93;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;50.641;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;1.21;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;27.869;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;2.941;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;1.127;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;10.092;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;HAB1.1;part_logements_espaces_patrimoniaux;2026;33.122;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;6;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;1;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;59;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;39;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;27;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;1365;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;33;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;1913;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;15;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;11;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;2;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;8;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;18;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;402;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;33;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;13;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;3;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;3;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;0;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;2;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;HAB1.1;nb_dpe_espaces_patrimoniaux;2026;3953;nb;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;66.667;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;18.644;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;33.333;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;11.111;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;20.22;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;30.303;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;14.271;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;26.667;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;27.778;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;19.154;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;3.03;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;38.462;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;33.333;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;0;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;HAB1.1;part_dpe_fg_espaces_patrimoniaux;2026;17.278;%;;Géoportail de l'urbanisme, IGN (BD TOPO), ADEME (DPE);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;3;nb;;Ministère de la Culture (DEPS);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;5;nb;;Ministère de la Culture (DEPS);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;3;nb;;Ministère de la Culture (DEPS);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_lieux_culturels;2026;21;nb;;Ministère de la Culture (DEPS);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_bibliotheques;2026;9;nb;;Ministère de la Culture (DEPS);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_cinemas;2026;3;nb;;Ministère de la Culture (DEPS);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;1;nb;;Ministère de la Culture (DEPS);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_librairies;2026;7;nb;;Ministère de la Culture (DEPS);2026-12-06
+14009;Amfreville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14012;Angerville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14024;Auberville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14045;Basseneville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14046;Bavent;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14070;Beuvron-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14106;Bréville-les-Monts;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14110;Brucourt;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14117;Cabourg;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14198;Cresseveuille;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14203;Cricqueville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14225;Dives-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06
+14227;Douville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14229;Dozulé;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14231;Beaufour-Druval;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14246;Escoville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14305;Gonneville-sur-Mer;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14306;Gonneville-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14308;Goustranville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14316;Grangues;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14328;Hérouvillette;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14329;Heuland;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14335;Hotot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14338;Houlgate;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14409;Merville-Franceville-Plage;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14494;Périers-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14499;Petiville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14524;Putot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14530;Ranville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14550;Rumesnil;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14598;Saint-Jouin;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14606;Saint-Léger-Dubosq;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14657;Saint-Samson;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14660;Saint-Vaast-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14665;Sallenelles;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14698;Touffréville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14724;Varaville;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+14743;Victot-en-Auge;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;0;nb;;Ministère de la Culture (DEPS);2026-12-06
+200065563;NCPA;Patrimoine et paysages;Patrimoine;;nb_autres_lieux_culturels;2026;2;nb;;Ministère de la Culture (DEPS);2026-12-06

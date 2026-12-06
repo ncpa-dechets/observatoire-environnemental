@@ -92,6 +92,22 @@ const DEF_COUCHES = {
     infobulle:p=>`<b>${esc(p.nom && p.nom !== 'NC' ? p.nom : 'Lieu de covoiturage')}</b> · ${esc(p.type || '')}`
       + `${p.places != null ? ` · ${p.places} place${p.places > 1 ? 's' : ''}` : ' · places non déclarées'}`
       + (p.adresse ? `<br><span class="muted">${esc(p.adresse)}</span>` : '')},
+  unites_paysageres:{l:'Unités paysagères (atlas DREAL 2024)', c:'#8C877E', t:'patrimoine', opacite:0.22,
+    couleurs:{'03':'#00869E', '04':'#7B57B0', '07':'#4F8F2A', '08':'#B88A12', '10':'#C4502E'},
+    libelles:{'03':'Littoral du Bessin à la Dives', '04':'Littoral de la Dives à la Touques', '07':'Plateaux et vallées du Pays d’Auge',
+      '08':'Marais de la Dives et coteaux', '10':'Plaine de Caen'}},
+  abords_mh:{l:'Abords des monuments historiques', c:'#C2741A', t:'patrimoine'},
+  sites_proteges:{l:'Sites classés et inscrits', c:'#4F8F2A', t:'patrimoine', opacite:0.25,
+    couleurs:{classe:'#2E6B1F', inscrit:'#9FB27F'}, libelles:{classe:'Site classé', inscrit:'Site inscrit'}},
+  spr:{l:'Site patrimonial remarquable', c:'#7B57B0', t:'patrimoine', opacite:0.25},
+  monuments_historiques:{l:'Monuments historiques', c:'#B91E27', t:'patrimoine', points:true,
+    couleurs:{classe:'#B91E27', inscrit:'#E9A84C'}, libelles:{classe:'Classé (au moins en partie)', inscrit:'Inscrit'},
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}${p.siecle ? ` <span class="muted">${esc(p.siecle)}</span>` : ''}`
+      + `<br>${esc(p.protection || '')}${lienFiche(p.url, 'notice Mérimée')}`},
+  lieux_culture:{l:'Lieux culturels', c:'#00869E', t:'patrimoine', points:true,
+    couleurs:{bibliotheque:'#00869E', cinema:'#C4502E', librairie:'#B88A12', autre:'#7B57B0'},
+    libelles:{bibliotheque:'Bibliothèque', cinema:'Cinéma', librairie:'Librairie, presse', autre:'Autre (spectacle, musée)'},
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br><span class="muted">${[p.type, p.label].filter(Boolean).map(esc).join(' · ')}</span>`},
 };
 const DEF_SURFACE = p=>`<b>${esc(p.nom_site)}</b> · ${esc(p.type)}${lienFiche(p.url_fiche, 'fiche INPN')}`;
 const COULEURS_COUCHES = Object.fromEntries(Object.entries(DEF_COUCHES).map(([k, d])=>[k, d.c]));
