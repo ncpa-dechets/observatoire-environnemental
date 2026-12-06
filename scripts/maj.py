@@ -6,6 +6,8 @@ dans l'ordre du fichier, puis les contrôles, la construction du site et les tes
 
 - Une source en échec n'arrête pas les autres : les fichiers de data/processed sont remis dans l'état d'avant ce
   script, ses valeurs déjà publiées restent en place. Un script dont le prérequis a échoué est sauté.
+- Une source déposée à la main (DEPOTS : export ORECAN) est aussi « à faire », sur un poste, quand un fichier plus
+  récent que sa dernière collecte a été déposé.
 - Le rapport sorties/rapport_maj.md donne, par script : état, valeurs ajoutées, modifiées ou retirées, plus fortes
   variations de NCPA (repère de vigilance), et la fin du journal en cas d'échec. Journaux complets dans
   sorties/journaux/. Sur GitHub, le rapport s'affiche aussi dans le résumé du job.
@@ -45,6 +47,9 @@ MARGE_JOURS = 5            # un script mensuel lancé le 3 de chaque mois reste 
 DELAI_SCRIPT_S = 40 * 60          # sous le délai du job (60 min) : un script bloqué laisse le temps d'enregistrer les autres
 SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "couches"]
 CLE = ["code_insee", "indicateur", "annee"]
+# Sources déposées à la main (pas de téléchargement) : sur un poste, un fichier plus récent que le dernier passage rend
+# le script « à faire ». Pas sur GitHub (variable CI) : un clonage donne à tous les fichiers la date du jour.
+DEPOTS = {"orecan": "data/sources/orecan"}
 
 
 # --------------------------------------------------------------------------- configuration et échéances
@@ -70,13 +75,36 @@ def etats(c: pd.DataFrame) -> pd.DataFrame:
     f = PROCESSED / "journal_sources.csv"
     j = lire_csv(f).set_index("code_source").date_collecte if f.exists() else pd.Series(dtype=str)
     aujourd_hui = date.today()
-    derniere, echu = [], []
+    passages = lire_resultat().get("scripts", {})
+    derniere, echu, depot = [], [], []
     for r in c.itertuples():
         dates = [j.get(s) for s in r.sources]
         d = None if any(not x for x in dates) else min(date.fromisoformat(x) for x in dates)
+        nouveau = depot_nouveau(r.nom, d, passages.get(r.nom) or {})
         derniere.append(d)
-        echu.append(d is None or (aujourd_hui - d).days >= r.echeance_jours - MARGE_JOURS)
-    return c.assign(derniere=derniere, echu=echu)
+        depot.append(nouveau)
+        echu.append(d is None or nouveau or (aujourd_hui - d).days >= r.echeance_jours - MARGE_JOURS)
+    return c.assign(derniere=derniere, echu=echu, depot_nouveau=depot)
+
+
+def depot_nouveau(nom: str, derniere: date | None, passage: dict) -> bool:
+    """Un fichier déposé à la main (DEPOTS) après la dernière collecte réussie de ce script."""
+    if nom not in DEPOTS or derniere is None or os.environ.get("CI"):
+        return False
+    fichiers = [f for f in (RACINE / DEPOTS[nom]).glob("*") if f.is_file() and not f.name.startswith(("~$", "."))]
+    if not fichiers:
+        return False
+    repere = datetime.combine(derniere, datetime.min.time())
+    if passage.get("date") and passage.get("etat") in ("à jour", "inchangé"):
+        repere = max(repere, datetime.fromisoformat(passage["date"]))
+    return max(f.stat().st_mtime for f in fichiers) > repere.timestamp()
+
+
+def lire_resultat() -> dict:
+    try:
+        return json.loads(RESULTAT.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
 
 
 def afficher_liste(c: pd.DataFrame):
@@ -84,7 +112,7 @@ def afficher_liste(c: pd.DataFrame):
     for r in c.itertuples():
         d = r.derniere.isoformat() if r.derniere else "jamais"
         print(f"{r.nom:<22} {d:<18} {r.echeance_jours:>6} j  {'à faire' if r.echu else 'à jour'}"
-              f"{'  (lourd)' if r.lourd == 'oui' else ''}")
+              f"{'  (lourd)' if r.lourd == 'oui' else ''}{'  (nouveau fichier déposé)' if r.depot_nouveau else ''}")
 
 
 # --------------------------------------------------------------------------- exécution
@@ -274,10 +302,7 @@ def main() -> int:
     RAPPORT.parent.mkdir(parents=True, exist_ok=True)
     RAPPORT.write_text(texte, encoding="utf-8")
     # dernier passage de chaque script, gardé d'une mise à jour à l'autre (lu par la console locale)
-    try:
-        passages = json.loads(RESULTAT.read_text(encoding="utf-8")).get("scripts", {})
-    except (OSError, ValueError):
-        passages = {}
+    passages = lire_resultat().get("scripts", {})
     passages |= {r["nom"]: {"etat": r["etat"], "date": debut.isoformat(timespec="seconds"), "duree": r.get("duree", ""),
                             **{k: v for k, v in (r.get("chg") or {}).items() if k != "variations"}}
                  for r in resultats}

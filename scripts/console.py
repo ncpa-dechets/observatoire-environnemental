@@ -4,9 +4,11 @@ Console locale de l'observatoire : une page dans le navigateur qui suit le dossi
 - État de chaque source (dernière collecte, échéance, dernier résultat), d'après collecte.csv, le journal des sources
   et sorties/derniere_maj.json.
 - Mise à jour à la demande (sources cochées, sources échues ou tout), journal en direct, rapport.
-- Surveillance du dossier : un changement dans data/config, src ou data/interne reconstruit le site (dist/index.html).
+- Surveillance du dossier : un changement dans data/config ou src relance les contrôles et reconstruit le site
+  (dist/index.html).
 - Dépôt GitHub : vérifie les nouveautés toutes les 15 min, les récupère sur demande ; enregistre et envoie les données
-  sur demande seulement (la collecte mensuelle reste celle de GitHub).
+  (data/processed et les fichiers déposés à la main, comme l'export ORECAN) sur demande seulement (la collecte
+  mensuelle reste celle de GitHub).
 - Option « automatique » : lance les sources échues quand le poste est allumé (désactivée par défaut).
 
 N'écoute que sur 127.0.0.1. Aucune dépendance en plus de celles des scripts.
@@ -34,7 +36,9 @@ from commun import RACINE, SORTIES
 PAGE = Path(__file__).with_name("console.html")
 DIST = RACINE / "dist"
 REGLAGES = SORTIES / "console.json"
-SURVEILLES = [RACINE / "data" / "config", RACINE / "src", RACINE / "data" / "interne"]
+SURVEILLES = [RACINE / "data" / "config", RACINE / "src"]
+# envoyés sur GitHub par « Enregistrer et envoyer » : les données produites et les fichiers déposés à la main
+PUBLIES = ["data/processed", *maj.DEPOTS.values()]
 PAS_SURVEILLANCE_S = 3
 ATTENTE_STABLE_S = 2           # une rafale d'enregistrements ne déclenche qu'une construction
 PAS_GIT_S = 15 * 60
@@ -135,7 +139,7 @@ def lire_git(fetch: bool = False):
         ETAT_GIT["en_avance"], ETAT_GIT["en_retard"] = avance, retard
     lignes = git("status", "--porcelain")[1].splitlines()
     chemins = [l[3:] for l in lignes if l.strip()]
-    ETAT_GIT["donnees_modifiees"] = [c for c in chemins if c.startswith("data/processed")]
+    ETAT_GIT["donnees_modifiees"] = [c for c in chemins if c.strip('"').startswith(tuple(PUBLIES))]
     ETAT_GIT["autres_modifies"] = len(chemins) - len(ETAT_GIT["donnees_modifiees"])
 
 
@@ -153,31 +157,43 @@ def empreinte() -> dict:
 
 
 SURVEILLANCE = {"dernier_changement": None, "fichiers": [], "construction": None, "en_attente": False}
+CONSTRUIT_A = [0.0]        # fin de la dernière construction réussie (horloge monotone) : changements vus avant, pris en compte
+CONTROLE_ET_CONSTRUCTION = [[sys.executable, "check_data.py"], [sys.executable, "build_site.py"]]
+
+
+def site_construit(code: int):
+    if code == 0:
+        CONSTRUIT_A[0] = time.monotonic()
 
 
 def construire(motif: str):
     def fini(code):
+        site_construit(code)
         SURVEILLANCE["construction"] = {"date": datetime.now().isoformat(timespec="seconds"),
                                        "ok": code == 0, "motif": motif}
-    return TACHE.lancer("construction du site", [[sys.executable, "build_site.py"]], fini)
+    return TACHE.lancer("contrôles et construction du site", CONTROLE_ET_CONSTRUCTION, fini)
 
 
 def boucle_surveillance():
-    avant, change_a, modifies = empreinte(), None, set()
+    avant, change_a, modifies = empreinte(), None, {}          # fichier modifié → moment où il a été vu
     while True:
         time.sleep(PAS_SURVEILLANCE_S)
         maintenant = empreinte()
         diff = {p for p in maintenant.keys() | avant.keys() if maintenant.get(p) != avant.get(p)}
         avant = maintenant
         if diff:
-            change_a, modifies = time.monotonic(), modifies | diff
+            change_a = time.monotonic()
+            modifies |= dict.fromkeys(diff, change_a)
             SURVEILLANCE["dernier_changement"] = datetime.now().isoformat(timespec="seconds")
+        # déjà dans le site : une construction (récupération GitHub, mise à jour…) a fini après qu'ils ont été vus
+        modifies = {p: t for p, t in modifies.items() if t > CONSTRUIT_A[0]}
+        if modifies:
             SURVEILLANCE["fichiers"] = sorted(str(Path(p).relative_to(RACINE)).replace("\\", "/") for p in modifies)[:12]
         SURVEILLANCE["en_attente"] = bool(modifies)
         if modifies and time.monotonic() - change_a >= ATTENTE_STABLE_S and not TACHE.en_cours:
             noms = ", ".join(sorted(Path(p).name for p in modifies)[:4])
             if construire(f"modification : {noms}{'…' if len(modifies) > 4 else ''}"):
-                modifies = set()
+                modifies = {}
 
 
 def boucle_git():
@@ -219,7 +235,8 @@ def etat() -> dict:
                          if r.derniere else None)
             sources.append({"nom": r.nom, "description": r.description, "derniere": r.derniere.isoformat() if r.derniere else None,
                             "echeance": r.echeance_jours, "prochaine": prochaine, "echu": bool(r.echu),
-                            "lourd": r.lourd == "oui", "apres": r.apres, "resultat": res})
+                            "lourd": r.lourd == "oui", "apres": r.apres, "resultat": res,
+                            "depot": maj.DEPOTS.get(r.nom), "depot_nouveau": bool(r.depot_nouveau)})
     except SystemExit as e:
         erreur = str(e)
     site = DIST / "index.html"
@@ -249,7 +266,11 @@ def action(chemin: str, corps: dict) -> tuple[int, dict]:
         if corps.get("sans_lourds"):
             args.append("--sans-lourds")
         libelle = "tout" if corps.get("tout") else ", ".join(corps.get("sources") or []) or "sources échues"
-        ok = TACHE.lancer(f"mise à jour ({libelle})", [args], lambda code: lire_git())
+        def fini(code):
+            if code in (0, 2) and not corps.get("sans_site"):     # maj.py a reconstruit le site après ses contrôles
+                site_construit(0)
+            lire_git()
+        ok = TACHE.lancer(f"mise à jour ({libelle})", [args], fini)
         return (202, {"ok": True}) if ok else (409, {"ok": False, "message": "Une tâche est déjà en cours."})
     if chemin == "/api/construire":
         return (202, {"ok": True}) if construire("demande") else (409, {"ok": False, "message": "Une tâche est déjà en cours."})
@@ -263,8 +284,10 @@ def action(chemin: str, corps: dict) -> tuple[int, dict]:
     if chemin == "/api/git/recuperer":
         if TACHE.en_cours:
             return 409, {"ok": False, "message": "Une tâche est en cours."}
-        ok = TACHE.lancer("récupération depuis GitHub", [[GIT, "pull", "--ff-only"], [sys.executable, "build_site.py"]],
-                          lambda code: lire_git())
+        def fini(code):
+            site_construit(code)
+            lire_git()
+        ok = TACHE.lancer("récupération depuis GitHub", [[GIT, "pull", "--ff-only"], *CONTROLE_ET_CONSTRUCTION], fini)
         return (202, {"ok": True}) if ok else (409, {"ok": False, "message": "Une tâche est déjà en cours."})
     if chemin == "/api/git/publier":
         lire_git()
@@ -273,8 +296,8 @@ def action(chemin: str, corps: dict) -> tuple[int, dict]:
         message = f"Mise à jour des données ({date.today().isoformat()}, poste local)"
         ok = TACHE.lancer("enregistrement et envoi des données", [
             [GIT, "pull", "--ff-only"],              # d'abord les nouveautés de GitHub : jamais d'écrasement
-            [GIT, "add", "data/processed"],
-            [GIT, "commit", "-m", message, "--", "data/processed"],
+            [GIT, "add", "--", *PUBLIES],
+            [GIT, "commit", "-m", message, "--", *PUBLIES],
             [GIT, "push"]], lambda code: lire_git())
         return (202, {"ok": True}) if ok else (409, {"ok": False, "message": "Une tâche est déjà en cours."})
     return 404, {"ok": False, "message": "Action inconnue"}

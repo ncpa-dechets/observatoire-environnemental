@@ -167,13 +167,13 @@ function rendreSources(e){
     const res = !r ? '<span class="muted petit">—</span>'
       : r.etat === 'échec' ? pastille('p-echec', 'échec')
       : r.etat === 'sauté' ? pastille('p-neutre', 'sauté')
-      : `${pastille(r.etat === 'à jour' ? 'p-ok' : 'p-neutre', r.etat)}${r.etat === 'à jour' ? ` <span class="muted petit">${r.modifiees + r.ajoutees} val.</span>` : ''}`;
+      : `${pastille(r.etat === 'à jour' ? 'p-ok' : 'p-neutre', r.etat)}${r.etat === 'à jour' ? ` <span class="muted petit">${(r.ajoutees || 0) + (r.modifiees || 0) + (r.retirees || 0)} val.</span>` : ''}`;
     const quand = r && r.date ? `<br><span class="muted petit">${heure(r.date)}</span>` : '';
     return `<tr class="${COCHES.has(x.nom) ? 'selection' : ''}">
       <td><input type="checkbox" data-nom="${esc(x.nom)}" ${COCHES.has(x.nom) ? 'checked' : ''} aria-label="${esc(x.nom)}"></td>
-      <td class="nom"><b>${esc(x.nom)}</b>${x.lourd ? '<span class="tag">lourd</span>' : ''}${x.apres ? `<span class="tag">après ${esc(x.apres)}</span>` : ''}<small>${esc(x.description)}</small></td>
+      <td class="nom"><b>${esc(x.nom)}</b>${x.lourd ? '<span class="tag">lourd</span>' : ''}${x.apres ? `<span class="tag">après ${esc(x.apres)}</span>` : ''}${x.depot ? `<span class="tag" title="fichier à déposer dans ${esc(x.depot)}">dépôt manuel</span>` : ''}<small>${esc(x.description)}</small></td>
       <td>${jour(x.derniere)}</td>
-      <td class="muted">${x.prochaine ? jour(x.prochaine) : 'dès que possible'}<br><span class="petit">tous les ${x.echeance} j</span></td>
+      <td class="muted">${x.depot_nouveau ? '<b>nouveau fichier déposé</b>' : x.prochaine ? jour(x.prochaine) : 'dès que possible'}<br><span class="petit">tous les ${x.echeance} j</span></td>
       <td>${x.echu ? pastille('p-faire', 'à faire') : pastille('p-ok', 'à jour')}</td>
       <td>${res}${quand}</td></tr>`;
   }).join('');
@@ -189,7 +189,7 @@ function rendreGit(g){
       (mise à jour mensuelle, corrections…)<small>Branche ${esc(g.branche)} · ${verif}</small></div>
       <button class="btn principal" data-git="recuperer" ${occupe}>Récupérer</button></div>`;
   if(g.donnees_modifiees.length) html += `<div class="bandeau alerte"><div class="texte"><b>Données mises à jour sur ce poste</b>, pas encore envoyées
-      sur GitHub (${g.donnees_modifiees.length} fichier${g.donnees_modifiees.length > 1 ? 's' : ''})<small>L'envoi récupère d'abord les nouveautés de GitHub, puis enregistre <code>data/processed</code> seulement.</small></div>
+      sur GitHub (${g.donnees_modifiees.length} fichier${g.donnees_modifiees.length > 1 ? 's' : ''})<small>L'envoi récupère d'abord les nouveautés de GitHub, puis enregistre <code>data/processed</code> et les fichiers déposés à la main (export ORECAN) seulement.</small></div>
       <button class="btn attention" data-git="publier" ${occupe}>Enregistrer et envoyer</button></div>`;
   if(g.en_avance) html += `<div class="bandeau alerte"><div class="texte">${g.en_avance} enregistrement${g.en_avance > 1 ? 's' : ''} local${g.en_avance > 1 ? 'aux' : ''} pas encore envoyé${g.en_avance > 1 ? 's' : ''} sur GitHub
       <small>À envoyer depuis GitHub Desktop ou en ligne de commande (git push).</small></div></div>`;
@@ -299,7 +299,8 @@ const sansLourds = ()=>$('sans-lourds').checked;
 $('b-selection').addEventListener('click', ()=>poster('/api/maj', {sources:[...COCHES], sans_lourds:sansLourds()}).then(()=>{ COCHES.clear() }));
 $('b-echues').addEventListener('click', ()=>poster('/api/maj', {sans_lourds:sansLourds()}));
 $('b-tout').addEventListener('click', ()=>{
-  if(confirm('Relancer les 25 scripts ? Environ 1 Go de téléchargements et une heure de collecte.')) poster('/api/maj', {tout:true, sans_lourds:sansLourds()});
+  const n = ETAT.sources.filter(x=>!(sansLourds() && x.lourd)).length;
+  if(confirm(`Relancer les ${n} scripts ?${sansLourds() ? ' (gros téléchargements écartés)' : ' Environ 1 Go de téléchargements et une heure de collecte.'}`)) poster('/api/maj', {tout:true, sans_lourds:sansLourds()});
 });
 $('b-construire').addEventListener('click', ()=>poster('/api/construire'));
 $('auto').addEventListener('change', ev=>poster('/api/reglages', {auto:ev.target.checked}));

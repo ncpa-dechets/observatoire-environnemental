@@ -2,8 +2,9 @@
 Inventaire ORECAN (Atmo Normandie, Biomasse Normandie) : ce que les autres sources de l'observatoire ne donnent pas.
 
 L'export « format de rapportage ORECAN » de NCPA est téléchargé à la main sur le site d'ORECAN et déposé dans
-data/sources/orecan/ (le plus récent est lu). Il n'existe qu'à la maille de l'EPCI : valeurs pour NCPA seulement
-(agrégation « territoire »).
+data/sources/orecan/ (celui qui porte sur les années les plus récentes est lu). Il n'existe qu'à la maille de
+l'EPCI : valeurs pour NCPA seulement (agrégation « territoire »). Un nouvel export déposé fait passer le script
+« à faire » dans la console, et « Enregistrer et envoyer » l'envoie sur GitHub avec les données.
 
 On n'en prend que ce qui manquait, sans remplacer les sources déjà en place :
 - Consommation des énergies que l'Agence ORE ne suit pas (2005–2023, climat réel) : produits pétroliers par secteur
@@ -19,6 +20,8 @@ Les polluants ne sont pas repris : ce sont ceux d'Atmo Normandie, déjà collect
 
 Usage : python scripts/29_orecan.py
 """
+import hashlib
+
 import pandas as pd
 
 from commun import SIREN_NCPA, SOURCES, ecrire_indicateurs, journal, resume
@@ -48,12 +51,31 @@ GAZ = {"CO2": "ges_orecan_co2", "CH4": "ges_orecan_ch4", "N2O": "ges_orecan_n2o"
        "HFC": "ges_orecan_fluores", "PFC": "ges_orecan_fluores", "SF6": "ges_orecan_fluores", "NF3": "ges_orecan_fluores"}
 
 
+def derniers_millesimes(x: pd.ExcelFile) -> tuple[int, ...]:
+    """Dernière année de chaque onglet lu : sert à choisir l'export le plus récent par son contenu."""
+    return tuple(int(pd.read_excel(x, s, usecols=["Annee"]).Annee.max())
+                 for k in ("conso", "enr", "ges") for s in x.sheet_names if s.startswith(ONGLETS[k]))
+
+
 def export() -> tuple[pd.ExcelFile, str]:
-    fichiers = sorted(DOSSIER.glob("*.xlsx"), key=lambda f: f.stat().st_mtime)
+    """L'export qui porte sur les années les plus récentes.
+
+    Choix par le contenu, pas par la date du fichier : après un clonage (GitHub), tous les fichiers ont la même date.
+    Deux exports différents couvrant les mêmes années (version corrigée) : on ne devine pas, il faut retirer l'ancien.
+    """
+    fichiers = sorted(f for f in DOSSIER.glob("*.xlsx") if not f.name.startswith("~$"))
     if not fichiers:
         raise SystemExit(f"ORECAN : aucun export dans {DOSSIER} (à télécharger sur orecan.fr, format de rapportage)")
-    x = pd.ExcelFile(fichiers[-1])
-    return x, fichiers[-1].name
+    lus = {f: pd.ExcelFile(f) for f in fichiers}
+    cles = {f: derniers_millesimes(x) for f, x in lus.items()}
+    plus_recente = max(cles.values())
+    retenus = [f for f in fichiers if cles[f] == plus_recente]
+    if len({hashlib.sha256(f.read_bytes()).hexdigest() for f in retenus}) > 1:
+        raise SystemExit(f"ORECAN : exports différents sur les mêmes années ({', '.join(f.name for f in retenus)}) : "
+                         f"retirer l'ancien de {DOSSIER}")
+    if len(fichiers) > 1:
+        print(f"ORECAN : {len(fichiers)} exports, lu {retenus[0].name} (années les plus récentes)")
+    return lus[retenus[0]], retenus[0].name
 
 
 def onglet(x: pd.ExcelFile, debut: str) -> pd.DataFrame:

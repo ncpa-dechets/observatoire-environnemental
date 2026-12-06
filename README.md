@@ -94,7 +94,8 @@ data/
     pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries
     sources.csv                producteurs, jeux, licences
   sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web) ; orecan/ : export ORECAN
-                 de NCPA (format de rapportage), téléchargé à la main sur orecan.fr et remplacé à chaque inventaire
+                 de NCPA (format de rapportage), téléchargé à la main sur orecan.fr à chaque inventaire (s'il y en a
+                 plusieurs, celui qui porte sur les années les plus récentes est lu)
   processed/     VERSIONNÉ
     indicateurs.csv            format long : code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unite;statut;source;date_collecte
     journal_sources.csv        date de collecte, millésime, nombre de lignes par source
@@ -170,11 +171,14 @@ Double-cliquer **`console.bat`** à la racine du dossier cloné (ou `python scri
 dans le navigateur (http://127.0.0.1:8770) et tourne tant que sa fenêtre reste ouverte. Elle n'écoute que ce poste.
 
 - **Sources** : dernière collecte, prochaine échéance, état (à faire / à jour), dernier passage ; mise à jour des
-  sources cochées, des sources échues ou de tout ; journal en direct ; rapport.
-- **Surveillance du dossier** : une modification dans `data/config`, `src` ou `data/interne` reconstruit le site
-  (`dist/index.html`, bouton « Ouvrir le site »).
-- **GitHub** : vérifie les nouveautés toutes les 15 min et les récupère sur un clic ; « Enregistrer et envoyer »
-  récupère d'abord les nouveautés, puis enregistre et envoie `data/processed` seulement. Rien n'est envoyé sans clic.
+  sources cochées, des sources échues ou de tout ; journal en direct ; rapport. Un nouvel export ORECAN déposé dans
+  `data/sources/orecan/` fait passer `orecan` « à faire » (sur le poste seulement, pas sur GitHub).
+- **Surveillance du dossier** : une modification dans `data/config` ou `src` relance les contrôles de cohérence et
+  reconstruit le site (`dist/index.html`, bouton « Ouvrir le site »).
+- **GitHub** : vérifie les nouveautés toutes les 15 min et les récupère sur un clic (puis contrôles et construction) ;
+  « Enregistrer et envoyer » récupère d'abord les nouveautés, puis enregistre et envoie `data/processed` et
+  `data/sources/orecan` seulement : un export ORECAN déposé sur le poste part avec les valeurs qu'il a produites, et
+  la collecte de GitHub le relira. Rien n'est envoyé sans clic.
 - **Mise à jour automatique** (case à cocher, désactivée par défaut) : les sources échues, toutes les heures, tant que
   la console est ouverte. Inutile tant que la collecte mensuelle de GitHub est active : c'est elle qui fait foi,
   la console sert au suivi, aux mises à jour ponctuelles et à l'aperçu.
