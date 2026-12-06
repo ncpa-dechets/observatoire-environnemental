@@ -46,7 +46,7 @@ def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
                 erreurs.append(f"{ind} : seuils absents ou non croissants « {r.seuils} »")
             elif r.libelles_seuils and len(r.libelles_seuils.split("|")) != len(s) + 1:
                 erreurs.append(f"{ind} : {len(s) + 1} libellés de seuils attendus")
-        if r.palette not in ("", "sequentielle", "divergente"):
+        if r.palette not in ("", "sequentielle", "divergente", "divergente_inverse"):
             erreurs.append(f"{ind} : palette « {r.palette} » inconnue")
         if r.parent:
             if r.parent not in defs.index:
@@ -91,7 +91,7 @@ def main() -> int:
         erreurs.append("valeurs non numériques")
     d = d.assign(v=v)
     pct = d[d.unite == "%"]
-    hors = pct[(pct.v < 0) | ((pct.v > 100.0001) & (pct.indicateur != "rythme_enaf_vs_ref"))]
+    hors = pct[(pct.v < 0) | ((pct.v > 100.0001) & ~pct.indicateur.isin(["rythme_enaf_vs_ref", "taux_charge_step"]))]
     if len(hors):
         erreurs.append(f"parts hors de [0, 100] : {hors[['code_insee', 'indicateur', 'v']].values.tolist()[:5]}")
     if (d[d.unite.isin(["nb", "ha", "MWh", "kW", "hab", "km", "m³", "j", "t", "t éq. CO₂", "mg/L", "mm"])].v < 0).any():

@@ -41,7 +41,8 @@ function classes(valeurs, opts = {}){
   const {methode = 'jenks', seuils = [], libelles = [], palette = 'sequentielle', k: K = SEQ.length} = opts;
   const v = valeurs.filter(x=>x != null && !isNaN(x)).sort((a, b)=>a - b);
   if(!v.length) return [];
-  const pal = palette === 'divergente' ? DIV : SEQ;
+  /* divergente_inverse : une valeur élevée est favorable (séquestration), les verts en haut */
+  const pal = palette === 'divergente' ? DIV : palette === 'divergente_inverse' ? [...DIV].reverse() : SEQ;
 
   if(methode === 'seuils' && seuils.length){
     /* une classe par intervalle, même vide : la légende garde tous les libellés */

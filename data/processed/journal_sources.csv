@@ -1,4 +1,5 @@
 code_source;date_collecte;millesime;nb_lignes;url;remarque
+ademe_aldo;2026-12-06;stocks 2023, flux 2013–2023;585;https://data.ademe.fr/data-fair/api/v1/datasets/aldo-stocks-de-carbone;"5 communes en déstockage net ; codes 2018 rattachés : 14300"
 ademe_dpe;2026-12-04;DPE du 1er juillet 2021 au 2026-12-04 (données du 2026-12-02);78;https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant;10135 DPE de logements, dont 1533 classés F ou G
 ademe_rge;2026-12-04;au 1er janvier, 2016–2026 (historique au 2026-12-04);819;https://data.ademe.fr/data-fair/api/v1/datasets/historique-rge/lines;22 établissements RGE dans NCPA à la date de collecte
 agence_bio;2026-12-04;campagnes 2019, 2020, 2021, 2022, 2023, 2025;468;"https://www.data.gouv.fr/datasets/616d6531c2951bbe8bd97771 ; https://data.geopf.fr/wfs/ows";"Agence Bio jusqu'en 2023, attribut bio du RPG de l'IGN ensuite ; 2024 non publiée"
@@ -12,6 +13,7 @@ cerema;2026-12-03;flux 2011–2024 (au 1er janvier 2025);3510;https://static.dat
 citepa_igt;2026-12-04;inventaire territorialisé 2016;390;https://data.ademe.fr/data-fair/api/v1/datasets/igt-pouvoir-de-rechauffement-global/lines;anciennes communes rattachées : 14300
 classement_sonore;2026-12-05;arrêté du 11 septembre 2024;195;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=fr-120066022-orphan-623ebbce-94b4-4f71-bd6e-effa6dbc834d&dataType=datasetAggregate;233 tronçons classés dans l'emprise
 dreal_zh;2026-12-04;inventaire au 2026-12-04;156;https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource?id=be433f7d-cb7a-426a-92c5-491a6a155a62&dataType=dataset;3788 polygones de zones humides dans l'emprise
+eru_steu;2026-12-06;exports ERU 2016–2024;2115;https://www.assainissement.developpement-durable.gouv.fr/pages/data/basededonneesteu.php;"12 stations sur la carte ; conformité réglementaire depuis 2023, nationale avant"
 geoapi;2026-12-03;2023;39;https://geo.api.gouv.fr/communes;
 georisques;2026-12-04;situation au 2026-12-04;312;https://georisques.gouv.fr/api/v1;27 ICPE localisées
 georisques_aleas;2026-12-04;couches au 2026-12-04;117;"https://www.georisques.gouv.fr/services ; https://mapsref.brgm.fr/wxs/georisques/risques";argiles : niveaux 1, 2

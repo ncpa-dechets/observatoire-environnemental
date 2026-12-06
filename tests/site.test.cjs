@@ -443,7 +443,7 @@ test('carte : thème puis indicateur, couches regroupées par thème', () => {
   // couches : un groupe par thème, dans l'ordre des thèmes, compteur des couches affichées
   const h = a.run(`htmlCouches(etatCarte({couches:'irve,icpe'}))`);
   const groupes = [...h.matchAll(/data-groupe="([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'nuisances', 'habitat']);
+  assert.deepEqual(groupes, ['biodiversite', 'eau', 'littoral', 'risques', 'mobilite', 'nuisances', 'habitat', 'services']);
   assert.match(h, /Mobilité <span class="muted petit">· 1 affichée/);
   // le panneau rend les deux listes
   a.run(`ETAT = etatCarte({ind:'nb_pdc_irve'}); panneauCarte()`);
@@ -495,7 +495,15 @@ test('climat, air, GES : valeurs de NCPA seulement, hors carte et hors fiche com
   }
   assert.ok(!a.json(`idsCarte()`).some(i => territoriaux.includes(i)));
   assert.equal(a.run(`etatCarte({ind:'temp_moyenne_c'}).ind`), 'population');
-  assert.doesNotMatch(a.run(`htmlTableaux('14117')`), /Température moyenne|Oxydes d'azote/);
+  // fiche commune : jamais dans les tableaux de la commune, seulement dans l'encadré « À l'échelle de NCPA »
+  const fiche = a.run(`htmlTableaux('14117')`);
+  const horsEncadre = fiche.replace(/<div class="echelle-ncpa">[\s\S]*?<\/div>/g, '');
+  assert.doesNotMatch(horsEncadre, /Température moyenne|oxydes d(&#39;|')azote/i);
+  assert.match(fiche, /id="fiche-t-climat"[\s\S]*?<div class="echelle-ncpa">[\s\S]*?Température moyenne annuelle/);
+  assert.match(fiche, /id="fiche-t-air"[\s\S]*?<div class="echelle-ncpa">[\s\S]*?oxydes d(&#39;|')azote/i);
+  assert.doesNotMatch(fiche, /<tr class="cliquable" data-ind="temp_moyenne_c"/);
+  // l'atlas propose aussi ces thèmes
+  assert.ok(a.json(`themesAtlas()`).includes('climat'));
   // détail : courbe NCPA, pas de bouton carte ni de classement des communes
   a.run(`detailIndicateur('ecart_temp_1961_1990')`);
   const d = a.node('detail-ind').innerHTML;
@@ -552,4 +560,43 @@ test('atlas : couverture, sommaire, une fiche par commune, réglages dans l’ad
   assert.deepEqual(a.json(`adresseAtlas(etatAtlas({}))`), {com: '', themes: '', sans: ''});
   a.run(`RENDU.atlas('', {com: 'aucune'})`);
   assert.match(a.node('atlas-doc').innerHTML, /Cocher au moins une commune/);
+});
+
+test('carbone (ALDO) : stock détaillé, flux signé, cercles signés', () => {
+  const a = app();
+  const stock = a.run(`val('stock_carbone_tc', NCPA)`);
+  const detail = a.run(`enfants('stock_carbone_tc').reduce((t, i) => t + val(i, NCPA), 0)`);
+  assert.ok(Math.abs(detail - stock) / stock < 0.001, `détail ${detail} ≠ stock ${stock}`);
+  assert.equal(a.json(`valeursCommunes('stock_carbone_tc').filter(x => x[1] != null).length`), 38);
+  // flux = forêts + changements d'occupation + produits bois ; au moins une commune déstocke
+  const f = id => a.run(`val('${id}', NCPA)`);
+  assert.ok(Math.abs(f('flux_carbone_forets_tco2e') + f('flux_carbone_changements_tco2e') + f('flux_carbone_produits_bois_tco2e') - f('flux_carbone_tco2e')) < 1);
+  const neg = a.json(`valeursCommunes('flux_carbone_tco2e').filter(x => x[1] < 0).map(x => x[0])`);
+  assert.ok(neg.length > 0);
+  // cercles signés : un flux négatif garde un cercle, de la couleur « émission », légende à deux entrées
+  assert.ok(a.run(`signe('flux_carbone_tco2e')`) && !a.run(`signe('stock_carbone_tc')`));
+  assert.ok(a.run(`rayon('flux_carbone_tco2e', val('flux_carbone_tco2e', '${neg[0]}'))`) > 0);
+  const leg = a.run(`htmlLegende(etatCarte({ind:'flux_carbone_tco2e'}))`);
+  assert.match(leg, /Émission nette/);
+  assert.match(leg, /Séquestration nette/);
+  // par hectare : palette divergente inversée, les verts pour la séquestration
+  const cl = a.json(`classesInd('flux_carbone_tco2e_ha')`);
+  assert.equal(cl[cl.length - 1].couleur, '#3F5F2C');
+});
+
+test('assainissement : stations comptées dans leur commune, couche et raccordements', () => {
+  const a = app();
+  const somme = id => a.run(`valeursCommunes('${id}').reduce((t, x) => t + (x[1] || 0), 0)`);
+  for(const id of ['nb_step', 'capacite_step_eh', 'charge_max_step_eh', 'nb_step_non_conformes'])
+    assert.equal(somme(id), a.run(`val('${id}', NCPA)`), id);
+  const taux = a.run(`val('taux_charge_step', NCPA)`);
+  assert.ok(Math.abs(taux - a.run(`val('charge_max_step_eh', NCPA) / val('capacite_step_eh', NCPA) * 100`)) < 0.1);
+  // communes sans station : capacité 0, taux absent (absence ≠ zéro)
+  const sans = a.json(`valeursCommunes('capacite_step_eh').filter(x => x[1] === 0).map(x => x[0])`);
+  assert.ok(sans.length > 0 && a.run(`val('taux_charge_step', '${sans[0]}')`) === null);
+  assert.equal(a.run(`IND.nb_communes_raccordees.agr`), 'territoire');
+  const st = COUCHES.step.features;
+  assert.ok(st.length >= a.run(`val('nb_step', NCPA)`));
+  assert.ok(st.every(x => ['conforme', 'non_conforme', 'inconnue'].includes(x.properties.cat)));
+  assert.match(a.run(`DEF_COUCHES.step.infobulle(${JSON.stringify(st[0].properties)})`), /Communes de NCPA raccordées/);
 });

@@ -48,6 +48,15 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Nuisances : bruit des infrastructures (CBS 4e échéance, classement sonore 2024), logements exposés (BD TOPO)
 - [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS ; pollution lumineuse
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
+- [x] Séquestration carbone : stocks et flux ALDO par commune (ADEME), cercles signés sur la carte
+- [x] Assainissement collectif : stations d'épuration de la base ERU 2016– (capacité, charge, conformité, raccordements)
+- [ ] Assainissement non collectif et indicateurs de service (SISPEA : P301.3 conformité ANC, D301.0, P204.3, P205.3) :
+  NCPA est l'unique service, valeurs en agrégation `territoire`. Les extractions de data.ofb.fr répondent 403 aux
+  téléchargements automatisés : fichier à déposer à la main ou rapport annuel (RPQS) de NCPA
+- [ ] Hydrologie (Hub'Eau, repérée le 6/12/2026) : bras de l'Ancre à Cricqueville (I221361001, débits mensuels depuis
+  1969 : QMNA, module), Dives au Mesnil-Mauger (I205103002, 1993–) et Laizon à Croissanville (I220382002, 2000–) en
+  amont ; nappe à Hérouvillette (01206X0013/P, 2018–) ; assecs ONDE (API en erreur 500 ce jour-là). Valeurs `territoire`
+  et stations sur la carte
 
 ## Phase 3 — Avril 2027 : suivi du PCAET et exports
 
@@ -113,6 +122,11 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **Atmo Normandie** : une couche WFS par année d'inventaire (`emi_normandie_epci_<année>`), sans GES ; les années
   sont lues dans les capacités du service.
 - **CITEPA 2016** : codes communaux d'avant les fusions (Gerrots 14300) : rattachés par les prédécesseurs du COG.
+- **ALDO (data-fair ADEME)** : codes communaux ADMIN EXPRESS 2018 (Gerrots 14300) ; le stock total inclut les produits
+  bois de la récolte locale ; dans l'export, flux positif = séquestration. Le millésime est lu dans la description du jeu.
+- **Base ERU** : pas de fichier en ligne, le formulaire poste vers `/controllers/GetDataExportSteuHandler.php` (CSV
+  séparé par « | ») ; une année non publiée renvoie une erreur 500. Colonnes de conformité renommées en 2023
+  (conformité réglementaire au lieu de nationale).
 - **Séparateur `;`** : un point-virgule dans un libellé ou une lecture de `indicateurs_def.csv` décale les colonnes.
 - **Bruit (geo-ide DDTM 14)** : les archives Atom `datasetAggregate` regroupent une couche par dossier ; on les repère
   par la fin du nom de fichier (`INFRA_A_LD_4EME_ECH_S_014`…), les couches « INFRA » réunissent routes et fer. Les

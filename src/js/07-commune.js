@@ -106,13 +106,33 @@ function htmlDistinctions(code){
       parmi les 3 valeurs extrêmes des communes renseignées. Une valeur élevée n'est pas forcément favorable.</p>`;
 }
 
+/* thèmes des tableaux de la fiche et de l'atlas : au moins un indicateur avec une valeur, communal ou non (hors socle) */
+const themesTableaux = ()=>[...new Set(IDS.filter(i=>annees(i).length).map(i=>IND[i].t))].filter(t=>t !== 'socle' && THEME[t]);
+
+/* indicateurs connus pour NCPA seulement : encadré à part, pour ne pas les lire comme une valeur de la commune */
+function htmlEchelleNcpa(t){
+  const ids = IDS.filter(i=>IND[i].t === t && !IND[i].parent && !communal(i) && annees(i).length);
+  if(!ids.length) return '';
+  return `<div class="echelle-ncpa"><p class="petit"><b>À l'échelle de NCPA</b> <span class="muted">· non disponible par commune
+    (station de mesure, inventaire ou service intercommunal)</span></p><table><tbody>`
+    + ids.map(i=>{
+      const a = derniere(i);
+      return `<tr><td><a href="${esc(adresse('indicateurs', '', {ind: i}))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
+        <td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
+        <td class="evol-cell">${evolution(i, NCPA)}</td><td class="n">${a}</td></tr>`;
+    }).join('') + '</tbody></table></div>';
+}
+
 /* opts.themes : thèmes retenus (tous par défaut) ; opts.ancres = false : sans id (l'atlas répète les tableaux) */
 function htmlTableaux(code, opts = {}){
   let h = '';
-  [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle' && (!opts.themes || opts.themes.includes(t))).forEach(t=>{
-    h += `<h3${opts.ancres === false ? ` class="atlas-theme"` : ` id="fiche-t-${t}"`} style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3><table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
+  themesTableaux().filter(t=>!opts.themes || opts.themes.includes(t)).forEach(t=>{
+    const ids = IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent && communal(i) && annees(i).length);
+    h += `<h3${opts.ancres === false ? ` class="atlas-theme"` : ` id="fiche-t-${t}"`} style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3>`;
+    if(!ids.length){ h += htmlEchelleNcpa(t); return }
+    h += `<table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
       <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
-    IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent && communal(i)).forEach(i=>{
+    ids.forEach(i=>{
       const a = derniere(i), rg = rangDe(i, code, a);
       h += `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
         <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
@@ -122,7 +142,7 @@ function htmlTableaux(code, opts = {}){
         <td class="n">${rg ? rg.rang + ' / ' + rg.sur : '—'}</td>
         <td class="n">${a}</td></tr>`;
     });
-    h += '</tbody></table>';
+    h += '</tbody></table>' + htmlEchelleNcpa(t);
   });
   return h + `<p class="petit muted" style="margin:10px 0 0">Rang : 1 = valeur la plus élevée des communes renseignées.
     Évolution : de la première à la dernière année disponible pour la commune (en points pour les parts).
@@ -131,7 +151,7 @@ function htmlTableaux(code, opts = {}){
 
 function htmlSommaire(){
   const b = (id, l)=>`<button type="button" data-cible="${id}">${esc(l)}</button>`;
-  const themes = [...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle');
+  const themes = themesTableaux();
   return `<h3>Synthèse</h3>${b('fiche-cles', 'Chiffres clés')}${b('fiche-distinct', 'Ce qui la distingue')}${b('fiche-b-profil', 'Profil')}
     <h3>Graphiques</h3>${b('fiche-b-energie', 'Électricité et gaz')}${b('fiche-b-enaf', 'Espaces consommés')}
     <h3>Indicateurs par thème</h3>${themes.map(t=>b('fiche-t-' + t, THEME[t].l)).join('')}`;

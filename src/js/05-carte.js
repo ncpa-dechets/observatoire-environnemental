@@ -84,6 +84,7 @@ function htmlLegende(e){
     const absentes = valeursCommunes(e.cercles, e.an_c).filter(x=>x[1] == null).length;
     h += `<div class="bloc"><b class="titre">${titreInd(e.cercles, e.an_c)}</b>`
       + (svgCercles(e.cercles) || '<span>Aucune valeur positive</span>')
+      + (signe(e.cercles) ? ['pos', 'neg'].map(k=>`<div class="classe"><i style="background:${COULEURS_SIGNE[k]};border-radius:50%"></i>${esc(libellesSigne(e.cercles)[k])}</div>`).join('') : '')
       + (absentes ? `<div>${absentes} commune${absentes > 1 ? 's' : ''} sans donnée</div>` : '')
       + ncpaInd(e.cercles, e.an_c) + '</div>';
   }
@@ -398,7 +399,7 @@ function ajouteCouches(){
       'circle-blur':['min', 0.5, ['/', 4, ['max', ['get','_r'], 1]]], 'circle-translate':[1.5, 2]}}, avant);
   LMAP.addLayer({id:'cercles', type:'circle', source:'centres', filter:['>',['get','_r'],0],
     layout:{'circle-sort-key':['-', 0, ['get','_r']]},
-    paint:{'circle-radius':['get','_r'], 'circle-color':COULEUR_CERCLES, 'circle-opacity':0.55,
+    paint:{'circle-radius':['get','_r'], 'circle-color':['coalesce', ['get','_c'], COULEUR_CERCLES], 'circle-opacity':0.55,
       'circle-stroke-color':'#FFFFFF', 'circle-stroke-width':1.2}}, avant);
   /* lignes (aménagements cyclables) : couleur par catégorie, au-dessus des aplats et sous les cercles */
   Object.keys(COUCHES).filter(estLignes).forEach(k=>{
@@ -518,7 +519,11 @@ function dessineCarte(){
     f.properties._fill = e.aplats ? couleurDe(v, CLASSES) : ZERO;
     f.properties._absent = !!e.aplats && v == null;
   });
-  PTS.features.forEach(f=>{ f.properties._r = e.cercles ? rayon(e.cercles, val(e.cercles, f.properties.code_insee, e.an_c)) : 0 });
+  PTS.features.forEach(f=>{
+    const v = e.cercles ? val(e.cercles, f.properties.code_insee, e.an_c) : null;
+    f.properties._r = e.cercles ? rayon(e.cercles, v) : 0;
+    f.properties._c = e.cercles && signe(e.cercles) ? COULEURS_SIGNE[v < 0 ? 'neg' : 'pos'] : COULEUR_CERCLES;
+  });
   LMAP.getSource('communes').setData(GEO);
   LMAP.getSource('centres').setData(PTS);
   const ortho = e.fond === 'ortho';
@@ -587,6 +592,7 @@ function lignesLegende(e){
     const absentes = valeursCommunes(e.cercles, e.an_c).filter(v=>v[1] == null).length;
     lignes.push({t:'titre', s:`${IND[e.cercles].c}${unite(e.cercles) ? ' (' + unite(e.cercles) + ')' : ''}, ${e.an_c}`});
     if(vs.length) lignes.push({t:'cercles', vs, h:2 * rayon(e.cercles, vs[0]) + 6});
+    if(signe(e.cercles)) ['pos', 'neg'].forEach(k=>lignes.push({t:'classe', c:COULEURS_SIGNE[k], s:libellesSigne(e.cercles)[k]}));
     if(absentes) lignes.push({t:'texte', s:`${absentes} commune${absentes > 1 ? 's' : ''} sans donnée`});
     lignes.push({t:'texte', s:ncpa(e.cercles, e.an_c)});
   }

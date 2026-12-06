@@ -11,8 +11,9 @@ const CHIFFRES_CLES = [
   ['sols', ['part_artif','part_impermeable','conso_enaf_2011_2020_ha','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref','part_conso_enaf','prairies_artif_2020_2023_ha']],
   ['agriculture', ['part_rpg_territoire','part_prairies_perm','part_cultures','prairies_retournees_ha','part_bio','nb_exploitations','sau_exploitations_ha','ugb_total']],
   ['risques', ['nb_catnat','nb_catnat_inondation','part_eaip_ce','part_rga_moyen_fort','nb_cavites','nb_icpe','nb_casias']],
-  ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr','ges_teqco2','ges_teqco2_hab']],
+  ['energie', ['conso_elec_mwh','conso_gaz_mwh','puissance_pv_kw','taux_couverture_enr','ges_teqco2','ges_teqco2_hab','stock_carbone_tc','flux_carbone_tco2e']],
   ['habitat', ['part_res_secondaires','part_logements_vacants','part_rp_avant_1971','part_rp_fioul','part_dpe_fg','nb_dpe_logements','nb_entreprises_rge']],
+  ['services', ['nb_step','capacite_step_eh','taux_charge_step','part_capacite_step_conforme','nb_step_non_conformes','nb_communes_raccordees']],
   ['mobilite', ['part_navettes_voiture','part_travail_commune','km_cyclable','nb_pdc_irve','pdc_irve_1000hab','part_vp_rechargeables','part_vp_critair_3plus','part_menages_sans_voiture','nb_lieux_covoiturage','passages_tc_jour','lignes_tc']],
 ];
 

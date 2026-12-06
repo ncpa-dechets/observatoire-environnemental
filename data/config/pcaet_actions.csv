@@ -13,7 +13,7 @@ MOB4.1;2;Mobilité;Pôle multimodal Dives-Cabourg;oui;GTFS + fréquentation gare
 MOB4.3;2;Mobilité;Desserte train et bus;non;GTFS Région;O;passages_tc_jour|nb_arrets_tc|lignes_tc|passages_tc_1000hab;à renseigner
 TPUB1.1;3;Services publics;Efficacité énergétique des bâtiments publics;oui;SDEC ENERGIE (diagnostic intercommunal);D;;à renseigner
 TPUB1.3;3;Services publics;Électricité verte;non;SDEC ENERGIE;D;;à renseigner
-RES1.1;3;Services publics;Schéma d'assainissement;oui;NCPA + portail assainissement collectif;P;;à renseigner
+RES1.1;3;Services publics;Schéma d'assainissement;oui;NCPA + portail assainissement collectif (base ERU), SISPEA pour l'ANC;P;nb_step|capacite_step_eh|taux_charge_step|part_capacite_step_conforme|nb_communes_raccordees;à renseigner
 RES2.1;3;Services publics;Éclairage public;non;SDEC ENERGIE, communes;D;;à renseigner
 RES2.2;3;Services publics;Coupure nocturne de l'éclairage;non;SDEC ENERGIE, communes;D;;à renseigner
 DE1.2;3;Services publics;Compostage;non;NCPA, SYVEDAC, SINOE;I;;à renseigner

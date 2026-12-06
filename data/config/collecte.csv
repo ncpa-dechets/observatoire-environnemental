@@ -24,3 +24,5 @@ rge;22_rge.py;ademe_rge;30;;non;Entreprises RGE
 transports;23_transports_gtfs.py;gtfs_normandie;30;;oui;Desserte en transports en commun (GTFS, ≈ 50 Mo)
 climat_air_ges;24_climat_air_ges.py;meteofrance|atmo_normandie|citepa_igt;30;;non;Climat observé, polluants, GES
 bruit;25_bruit.py;cbs_bruit|classement_sonore;365;;non;Bruit des infrastructures, logements exposés
+carbone;26_carbone_aldo.py;ademe_aldo;365;;non;Stocks et flux de carbone des sols et forêts (ALDO)
+assainissement;27_assainissement.py;eru_steu;90;;non;Stations d'épuration : capacité, charge, conformité, communes raccordées

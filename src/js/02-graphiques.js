@@ -219,7 +219,8 @@ function classement(conteneur, ind, annee, selection, opts = {}){
   const lignes = valeursCommunes(ind, annee).filter(x=>x[1] != null).sort((a, b)=>b[1] - a[1]);
   const absentes = CODES.length - lignes.length;
   if(!lignes.length){ conteneur.innerHTML = '<p class="muted petit">Aucune valeur communale.</p>'; return }
-  const max = Math.max(...lignes.map(x=>x[1])) || 1;
+  /* valeurs négatives (flux de carbone) : l'axe part du minimum, les tiges partent de 0 */
+  const min = Math.min(0, ...lignes.map(x=>x[1])), max = Math.max(0, ...lignes.map(x=>x[1])) || (min < 0 ? 0 : 1);
   const parSomme = IND[ind].agr === 'somme' || IND[ind].agr === 'distinct';
   const ref = parSomme ? mediane(lignes.map(x=>x[1])) : val(ind, NCPA, annee);
   const refLib = parSomme ? 'médiane des communes' : 'NCPA';
@@ -233,17 +234,18 @@ function classement(conteneur, ind, annee, selection, opts = {}){
   const k0 = opts.compact;
   const W = k0 ? 348 : 520, G = k0 ? 156 : 150, Dr = k0 ? 54 : 56, L = W - G - Dr, pas = k0 ? 23 : 18, H = vues.length * pas + 8;
   const fs = k0 ? 12.5 : 11.5, fv = k0 ? 12 : 11, rc = k0 ? 5 : 4.5;
-  const X = v=>G + v / max * L;
+  const X = v=>G + (v - min) / (max - min || 1) * L, X0 = X(0);
   let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Classement des communes : ${esc(IND[ind].c)}">`;
   vues.forEach(([c, v], k)=>{
     const y = 10 + k * pas, sel = c === selection, st = statut(ind, c, annee);
     let lib = `${debut + k + 1}. ${D.communes[c]}`;
     if(k0 && lib.length > 22) lib = lib.slice(0, 21) + '…';
     svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" fill="${sel ? '#B91E27' : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}><title>${esc(D.communes[c])}</title>${esc(lib)}</text>`
-      + `<line x1="${G}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="${k0 ? 2.5 : 2}"/>`
+      + `<line x1="${X0.toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="${k0 ? 2.5 : 2}"/>`
       + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="${rc}" fill="${sel ? '#B91E27' : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
-      + `<text x="${(X(v) + 8).toFixed(1)}" y="${y + 4}" font-size="${fv}" fill="${sel ? '#B91E27' : '#5F6B6D'}" ${sel ? 'font-weight="700"' : ''}>${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
+      + `<text x="${((v < 0 ? X0 : X(v)) + 8).toFixed(1)}" y="${y + 4}" font-size="${fv}" fill="${sel ? '#B91E27' : '#5F6B6D'}" ${sel ? 'font-weight="700"' : ''}>${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
   });
+  if(min < 0) svg += `<line x1="${X0.toFixed(1)}" x2="${X0.toFixed(1)}" y1="2" y2="${H - 2}" stroke="#9AA3A4"/>`;
   if(ref != null) svg += `<line x1="${X(ref).toFixed(1)}" x2="${X(ref).toFixed(1)}" y1="2" y2="${H - 2}" stroke="#1B211F" stroke-opacity=".55" stroke-dasharray="3 3"/>`;
   svg += '</svg>';
   const tout = vues.length < lignes.length && !opts.centre

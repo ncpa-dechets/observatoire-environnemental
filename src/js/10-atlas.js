@@ -7,8 +7,8 @@
 let ATLAS_PRET = false;
 const ATLAS_BLOCS = {distinct: 'Ce qui distingue la commune', profil: 'Profil parmi les 38 communes', tableaux: 'Tableaux des indicateurs'};
 
-/* thèmes qui ont au moins un indicateur communal (ceux des tableaux de la fiche) */
-const themesAtlas = ()=>[...new Set(IDS.filter(communal).map(i=>IND[i].t))].filter(t=>t !== 'socle');
+/* thèmes des tableaux de la fiche (indicateurs communaux, ou de NCPA seulement dans l'encadré) */
+const themesAtlas = ()=>themesTableaux();
 
 function etatAtlas(params = {}){
   const liste = (txt, permis)=>txt === undefined ? [...permis] : String(txt).split(',').filter(x=>permis.includes(x));

@@ -6,12 +6,18 @@
    ========================================================================== */
 const R_MAX = 30;                      /* rayon en px de la plus grande valeur communale */
 const VMAX = {};
+/* cercles signés (palette divergente sur un indicateur en cercles, ex. flux de carbone) : surface ∝ |valeur|,
+   couleur selon le signe ; libelles_seuils donne « libellé négatif|libellé positif » */
+const signe = ind=>IND[ind]?.rep === 'cercles' && IND[ind]?.pal === 'divergente';
+const COULEURS_SIGNE = {neg:'#C2741A', pos:'#4F8F2A'};
+const libellesSigne = ind=>{ const l = IND[ind]?.libSeuils || []; return {neg: l[0] || 'Valeur négative', pos: l[1] || 'Valeur positive'} };
 
 function vmaxInd(ind){
   if(!(ind in VMAX)){
     /* communes seulement : la ligne NCPA n'est pas cartographiée */
     let m = 0;
-    CODES.forEach(c=>Object.values(D.valeurs[ind]?.[c] || {}).forEach(v=>{ if(v != null && v > m) m = v }));
+    const s = signe(ind);
+    CODES.forEach(c=>Object.values(D.valeurs[ind]?.[c] || {}).forEach(v=>{ if(v != null && (s ? Math.abs(v) : v) > m) m = s ? Math.abs(v) : v }));
     VMAX[ind] = m;
   }
   return VMAX[ind];
@@ -19,6 +25,7 @@ function vmaxInd(ind){
 
 function rayon(ind, v){
   const m = vmaxInd(ind);
+  if(v != null && signe(ind)) v = Math.abs(v);
   return v == null || isNaN(v) || v <= 0 || !m ? 0 : R_MAX * Math.sqrt(v / m);
 }
 

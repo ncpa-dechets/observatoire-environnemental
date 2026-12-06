@@ -9,13 +9,14 @@ pour NCPA, et les restitue dans une page unique :
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
-  entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, évolution du trait de côte (un point
+  entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, stations d'épuration, évolution du trait de côte (un point
   tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies (images en ligne) ; fond Positron ou orthophoto IGN ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
 - **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,
-  tous les indicateurs face à NCPA et à la médiane des communes, imprimable ;
+  tous les indicateurs face à NCPA et à la médiane des communes, et sous chaque thème un encadré « À l'échelle de
+  NCPA » pour les valeurs qui n'existent pas à la commune (climat, air, raccordement), imprimable ;
 - **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
   sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
   réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
@@ -53,6 +54,8 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Agriculture | surface et part en agriculture biologique déclarées à la PAC (2019–2023, 2025) | Agence Bio, IGN (RPG) |
 | Agriculture | exploitations, SAU (2010, 2020), cheptel en UGB, emplois agricoles, par commune du siège | Agreste, recensement agricole 2020 |
 | Énergie | émissions de gaz à effet de serre 2016 par secteur et par habitant (ordre de grandeur) | CITEPA, inventaire territorialisé (ADEME) |
+| Énergie | stock de carbone des sols, de la biomasse et des produits bois par occupation du sol, par hectare (2023) ; séquestration nette annuelle 2013–2023 (forêts, changements d'occupation, produits bois), par hectare | ADEME, outil ALDO |
+| Services | stations d'épuration en service, capacité, charge maximale, taux de charge, stations non conformes, part de la capacité conforme (2016–) ; communes raccordées (NCPA) | Portail de l'assainissement collectif (base ERU) |
 | Énergie | consommations d'électricité et de gaz 2011–2025, par secteur (résidentiel, tertiaire, industrie, agriculture, non affecté), par habitant, part résidentielle ; photovoltaïque, puissance et production renouvelables, couverture | Agence ORE, registre national (ODRÉ) |
 | Occupation du sol | consommation d'ENAF annuelle 2011–2024 et par destination (habitat, activité, mixte, infrastructures, inconnue), référence ZAN, rythme depuis 2021 | Cerema |
 | Occupation du sol | surfaces et parts artificialisées et imperméabilisées 2020 et 2023 ; artificialisation et désartificialisation 2020–2023, dont formations herbacées, prairies (croisement avec le RPG 2020) et terres agricoles | IGN, OCS GE du Calvados, RPG |
@@ -110,6 +113,8 @@ scripts/
   23_transports_gtfs.py        desserte en transports en commun (GTFS régional)
   24_climat_air_ges.py         climat observé (Météo-France), émissions de polluants (Atmo Normandie), GES (CITEPA)
   25_bruit.py                  cartes de bruit stratégiques, classement sonore, logements exposés (BD TOPO)
+  26_carbone_aldo.py           stocks et flux de carbone des sols, forêts et produits bois (ADEME, ALDO)
+  27_assainissement.py         stations d'épuration : capacité, charge, conformité, communes raccordées (base ERU)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
@@ -189,6 +194,8 @@ python scripts/22_rge.py
 python scripts/23_transports_gtfs.py     # ≈ 50 Mo (GTFS régional) à chaque fois
 python scripts/24_climat_air_ges.py
 python scripts/25_bruit.py               # 22 Mo d'archives la première fois, ≈ 1 min (BD TOPO)
+python scripts/26_carbone_aldo.py
+python scripts/27_assainissement.py      # un export ERU par année depuis 2016, ≈ 1 min
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -207,7 +214,7 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
    | `decoupage` | vide (Jenks), `quantiles`, `seuils` | méthode de classes par défaut des aplats |
    | `seuils` | ex. `25\|50\|100\|200` | bornes de référence, croissantes (avec `decoupage=seuils`) |
    | `libelles_seuils` | un libellé par classe (n + 1), séparés par `\|` | légende des classes de référence |
-   | `palette` | vide (séquentielle) ou `divergente` | divergente quand une cible sépare « dans la trajectoire » et « au-delà » |
+   | `palette` | vide (séquentielle), `divergente` ou `divergente_inverse` | divergente quand une cible sépare « dans la trajectoire » et « au-delà » ; inverse quand une valeur élevée est favorable ; sur un indicateur en `cercles`, `divergente` fait des cercles signés (surface ∝ valeur absolue, couleur selon le signe, `libelles_seuils` = « négatif\|positif ») |
    | `parent` | identifiant d'un indicateur | détail d'un total (secteur, destination) : même représentation, somme des détails = parent |
 2. Écrire un script `NN_<source>.py` qui produit des lignes `{code_insee, indicateur, annee, valeur, statut}` et appelle
    `ecrire_indicateurs()` puis `journal()` (voir `03_georisques.py`, le plus simple).
@@ -235,10 +242,14 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
 - **Codes INSEE actuels.** Un ancien code est rattaché à sa commune nouvelle via les successions du COG (API INSEE),
   jamais par le nom (ex. 14300 → 14743 dans les consommations d'énergie 2011–2017).
 - **Surfaces en Lambert 93**, zonages d'une même famille fusionnés avant tout calcul de part.
+- **Échelle.** Une valeur communale quand la source la donne. Un équipement qui sert plusieurs communes (station
+  d'épuration, ouvrage de prélèvement) est compté dans sa commune d'implantation, jamais recopié sur les communes
+  desservies ; la carte en donne la liste. Une donnée publiée pour l'EPCI, une station de mesure ou un service
+  intercommunal reste en agrégation `territoire`.
 - **Agrégat NCPA** : somme (effectifs, volumes), recalcul sur le territoire (parts, ratios), maximum (classes, point
   de mesure le plus dégradé). Agrégation `territoire` : valeur connue pour NCPA seulement (station météo, inventaire
-  publié par EPCI) ; ces indicateurs restent hors de la carte et de la fiche commune, la synthèse et le tableau des
-  indicateurs montrent leur évolution.
+  publié par EPCI) ; ces indicateurs restent hors de la carte, la synthèse et le tableau des indicateurs montrent leur
+  évolution, la fiche commune et l'atlas les rappellent dans un encadré « À l'échelle de NCPA ».
 - **Absence ≠ zéro.** Le secret statistique est marqué `partiel` ; le total NCPA de production inclut les installations
   que le registre ne localise pas (`dont non localisées`).
 - **Rien n'est construit sans contrôle** : codes, doublons, bornes des parts, cohérence NCPA / communes, journal complet.
@@ -291,6 +302,8 @@ Sur un serveur de l'EPCI, la même commande se planifie (Planificateur de tâche
 | Données climatologiques | Météo-France | Licence Ouverte 2.0 |
 | Émissions de polluants atmosphériques | Atmo Normandie | ODbL |
 | Inventaire de GES territorialisé | CITEPA, ADEME | Licence Ouverte 2.0 |
+| Stocks et flux de carbone (ALDO) | ADEME, d'après CITEPA, GIS Sol, IGN | Licence Ouverte 2.0 |
+| Stations de traitement des eaux usées (base ERU) | Ministère de la Transition écologique | Licence Ouverte 2.0 |
 | Fond de carte Positron | OpenFreeMap, © contributeurs OpenStreetMap | ODbL |
 | MapLibre GL JS | MapLibre | BSD-3-Clause (`vendor/LICENSE-maplibre.txt`) |
 

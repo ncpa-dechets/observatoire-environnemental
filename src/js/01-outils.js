@@ -72,6 +72,17 @@ const DEF_COUCHES = {
       return `<b>${esc(p.commune)}</b> · ${esc(p.milieu || '')}<br>1950–2020 : <b>${t(p.taux_1950_2020)}</b> · 2000–2020 : <b>${t(p.taux_2000_2020)}</b> · 2010–2020 : <b>${t(p.taux_2010_2020)}</b>`
         + '<br><span class="muted">Cerema, INEC 2026 (− : recul)</span>';
     }},
+  step:{l:'Stations d’épuration', c:'#2A6F7F', t:'services', points:true,
+    couleurs:{conforme:'#2A6F7F', non_conforme:'#B91E27', inconnue:'#8C877E'},
+    libelles:{conforme:'Conforme (équipement et performance)', non_conforme:'Non conforme', inconnue:'Conformité inconnue'},
+    infobulle:p=>{
+      const conf = {conforme:'conforme', non_conforme:'<b>non conforme</b>', inconnue:'inconnue'};
+      return `<b>${esc(p.nom)}</b> · ${esc(p.commune)}${p.hors_ncpa ? ' <span class="muted">(hors NCPA)</span>' : ''}`
+        + `<br>Capacité <b>${fmt(p.capacite)} EH</b> · charge maximale ${fmt(p.charge)} EH${p.taux != null ? ` (<b>${p.taux} %</b>)` : ''} <span class="muted">${p.annee}</span>`
+        + `<br>Équipement ${conf[p.equipement]} · performance ${conf[p.performance]}${p.cause ? ` <span class="muted">(${esc(p.cause)})</span>` : ''}`
+        + `<br>Communes de NCPA raccordées : ${p.raccordees.length ? p.raccordees.map(esc).join(', ') : 'aucune'}${p.autres_communes ? ` <span class="muted">+ ${p.autres_communes} hors NCPA</span>` : ''}`
+        + `<br><span class="muted">${[p.filiere, p.mise_en_service ? 'en service depuis ' + p.mise_en_service : '', p.exploitant].filter(Boolean).map(esc).join(' · ')}</span>`;
+    }},
   rge:{l:'Entreprises RGE', c:'#7B57B0', t:'habitat', points:true,
     infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br><span class="muted">${(p.domaines || []).map(esc).join(' · ')}</span>`},
   arrets_tc:{l:'Arrêts de transport en commun', c:'#1B211F', t:'mobilite', points:true,

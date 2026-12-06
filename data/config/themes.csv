@@ -6,13 +6,13 @@ littoral;Littoral et mer;Submersion marine, érosion du trait de côte (INEC), b
 risques;Risques naturels et technologiques;CatNat, zones inondables, argiles, cavités, installations classées, sites pollués, radon;Risques|Santé;oui
 climat;Climat et adaptation;Observations Météo-France (température, chaleur, gel, pluie), projections DRIAS à venir;Climat;oui
 air;Qualité de l'air;Inventaire des émissions de polluants (Atmo Normandie);Air|Santé|Climat;oui
-energie;Énergie et gaz à effet de serre;Consommations d'électricité et de gaz, production renouvelable, émissions de GES;Climat|Air;oui
+energie;Énergie et gaz à effet de serre;Consommations d'électricité et de gaz, production renouvelable, émissions de GES, stocks et séquestration de carbone (ALDO);Climat|Air;oui
 mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;oui
 dechets;Déchets et économie circulaire;Tonnages, points d'apport volontaire, SINOE;Sols|Climat|Santé;non
 agriculture;Agriculture et sols;RPG (prairies, cultures, retournements), agriculture biologique, recensement agricole 2020;Sols|Biodiversité|Eaux;oui
 nuisances;Nuisances et cadre de vie;Bruit des routes et des voies ferrées (cartes de bruit stratégiques, classement sonore), logements exposés;Bruit|Santé;oui
 habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;oui
-services;Services publics : bâtiments, éclairage, réseaux;Bâtiments publics, éclairage, assainissement;Climat|Eaux|Biodiversité;non
+services;Services publics : bâtiments, éclairage, réseaux;Assainissement collectif (stations d'épuration, conformité), bâtiments publics et éclairage à venir;Climat|Eaux|Biodiversité;oui
 tourisme;Tourisme;Hébergement, écolabels, saisonnalité;Climat|Air;non
 patrimoine;Patrimoine et paysages;Sites classés, monuments historiques, paysages;Patrimoine|Paysages;non
 socle;Socle et comparaison;Communes, population, superficie;;oui
