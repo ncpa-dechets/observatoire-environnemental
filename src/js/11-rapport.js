@@ -5,6 +5,7 @@
    Réglages dans l'adresse : #rapport?themes=sols,eau&sans=graphiques   (themes absent = tous)
    ========================================================================== */
 let RAPPORT_PRET = false;
+let RAPPORT_GRAPHES = [];   /* graphiques du document en cours, dessinés en place après insertion (infobulles) */
 const RAPPORT_BLOCS = {cles: 'Chiffres clés', graphiques: 'Graphiques', tableaux: 'Tableau de tous les indicateurs',
   communes: 'Dispersion entre communes (plus faible, médiane, plus forte)', sources: 'Sources des données'};
 
@@ -61,11 +62,17 @@ function graphesTheme(t){
       dessin: el=>empileParent(el, i)}));
   return [...decomposes, ...propres];
 }
-/* dessin dans un conteneur détaché, rendu en texte (comme le profil de l'atlas) */
+/* emplacement vide : le graphique y est dessiné une fois le document inséré (dessinerGraphesRapport),
+   pour garder les infobulles de survol, que la seule copie du dessin en texte perdrait */
 function htmlGraphe(g){
-  const el = document.createElement('div');
-  g.dessin(el);
-  return `<div class="rapport-graphe"><h3>${esc(g.titre)}</h3><div class="graph">${el.innerHTML}</div></div>`;
+  RAPPORT_GRAPHES.push(g);
+  return `<div class="rapport-graphe"><h3>${esc(g.titre)}</h3><div class="graph" data-graphe="${RAPPORT_GRAPHES.length - 1}"></div></div>`;
+}
+function dessinerGraphesRapport(){
+  document.querySelectorAll('#rapport-doc .graph[data-graphe]').forEach(el=>{
+    const g = RAPPORT_GRAPHES[+el.dataset.graphe];
+    if(g) g.dessin(el);
+  });
 }
 
 /* ---------- tableau d'un thème ---------- */
@@ -157,6 +164,7 @@ function htmlSourcesRapport(e){
 
 function rendreRapport(e){
   $('rapport-reglages').innerHTML = htmlReglagesRapport(e);
+  RAPPORT_GRAPHES = [];
   const blocsTheme = ['cles', 'graphiques', 'tableaux'].some(b=>e.blocs.includes(b));
   $('rapport-resume').textContent = e.themes.length
     ? `${e.themes.length} thème${e.themes.length > 1 ? 's' : ''} · environ ${2 + e.themes.length * (e.blocs.includes('graphiques') ? 2 : 1) + (e.blocs.includes('sources') ? 1 : 0)} pages A4`
@@ -164,6 +172,7 @@ function rendreRapport(e){
   $('rapport-doc').innerHTML = !e.themes.length ? '<p class="muted">Cocher au moins un thème pour composer le rapport.</p>'
     : !blocsTheme ? '<p class="muted">Cocher au moins un contenu (chiffres clés, graphiques ou tableau).</p>'
     : htmlCouvertureRapport(e) + e.themes.map(t=>htmlThemeRapport(t, e)).join('') + (e.blocs.includes('sources') ? htmlSourcesRapport(e) : '');
+  dessinerGraphesRapport();
 }
 
 function preparerRapport(){

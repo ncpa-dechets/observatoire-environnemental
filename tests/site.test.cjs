@@ -667,6 +667,13 @@ test('rapport NCPA : thèmes au choix, contenu, réglages dans l’adresse', () 
   assert.match(doc, /Plus forte/); assert.match(doc, /class="rapport-qui"/);
   // graphiques : énergie par secteur, ENAF par destination
   assert.match(doc, /Électricité et gaz[^<]*, par secteur|par secteur/);
+  // chaque graphique a son emplacement, dessiné en place après insertion (infobulles de survol conservées)
+  const places = (doc.match(/<div class="graph" data-graphe="\d+"><\/div>/g) || []).length;
+  assert.ok(places > 0); assert.equal(places, a.run(`RAPPORT_GRAPHES.length`));
+  for(let i = 0; i < places; i++){
+    const svg = a.run(`(() => { const el = document.createElement('div'); RAPPORT_GRAPHES[${i}].dessin(el); return el.innerHTML })()`);
+    assert.match(svg, /<svg|class="barre100"/, `graphique ${i} vide`);
+  }
   assert.match(a.node('rapport-reglages').innerHTML, /data-champ="theme" value="sols" checked/);
   // tous les indicateurs d'un thème, détails compris
   a.run(`RENDU.rapport('', {themes: 'energie,inconnu', sans: 'communes,sources'})`);
