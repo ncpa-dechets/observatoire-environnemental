@@ -32,8 +32,11 @@ button,select,input{font:inherit}
 
 /* ---------- en-tête ---------- */
 .entete{position:sticky;top:0;z-index:50;background:var(--craie);border-top:4px solid var(--rouge);
-  border-bottom:1px solid var(--trait)}
+  border-bottom:2px solid var(--vert)}
 .entete-1{display:flex;align-items:center;gap:22px;padding:10px 30px 4px;max-width:1440px;margin:0 auto}
+.logo{display:block;flex:none;line-height:0}
+.logo img{height:44px;width:auto;display:block}
+.entete-1 .sep{width:1px;align-self:stretch;margin:4px 0;background:var(--trait)}
 .marque{line-height:1.2}
 .marque b{display:block;font-size:16px;font-weight:600}
 .marque span{font-size:12px;color:var(--ardoise)}
@@ -72,15 +75,36 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .g-detail{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start}
 
 /* tuiles chiffres clés */
-.tuile{background:var(--craie);border:1px solid var(--trait);border-radius:10px;padding:13px 15px;
-  display:flex;flex-direction:column;gap:3px;min-height:124px;cursor:pointer;transition:border-color .15s}
-.tuile:hover{border-color:var(--vert)}
+.tuile{position:relative;background:var(--craie);border:1px solid var(--trait);border-radius:10px;padding:13px 15px;
+  display:flex;flex-direction:column;gap:3px;min-height:124px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.tuile:hover{border-color:var(--vert);box-shadow:var(--ombre)}
+.tuile:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+/* bande de couleur du thème (synthèse) */
+.theme-bloc .tuile{border-left:4px solid var(--t, var(--trait))}
+.theme-bloc .tuile:hover{border-left-color:var(--t, var(--vert))}
+/* destination du clic, visible sans survol */
+.tuile .vers{position:absolute;top:9px;right:11px;font-size:11px;color:var(--ardoise);opacity:.7;white-space:nowrap}
+.tuile .vers::after{content:" ›"}
+.tuile:hover .vers,.tuile:focus-visible .vers{color:var(--rouge);opacity:1}
+.tuile:has(.vers) .lib{padding-right:62px}
 .tuile .lib{font-size:12.5px;color:var(--ardoise);line-height:1.3}
 .tuile .val{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.1}
 .tuile .val small{font-size:13px;font-weight:400;color:var(--ardoise);margin-left:3px}
 .tuile .meta{font-size:11.5px;color:var(--ardoise);margin-top:auto}
-.theme-tete{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px}
+.theme-tete{display:flex;align-items:baseline;gap:10px;margin:22px 0 8px;scroll-margin-top:calc(var(--h-entete, 92px) + 12px)}
 .theme-tete h2{font-size:17px}
+.theme-tete h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--t, var(--vert));
+  margin-right:8px;vertical-align:1px}
+/* sommaire de la synthèse */
+.sommaire-themes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
+.sommaire-themes button{font-size:12.5px;cursor:pointer;background:var(--craie);color:var(--encre);border:1px solid var(--trait);
+  border-radius:20px;padding:3px 11px 3px 9px;display:inline-flex;align-items:center;gap:6px}
+.sommaire-themes button i{width:8px;height:8px;border-radius:2px;background:var(--t, var(--vert))}
+.sommaire-themes button:hover{border-color:var(--t, var(--vert));background:var(--sable)}
+.sommaire-themes button:focus-visible{outline:2px solid var(--rouge);outline-offset:1px}
+#synthese-graphes{scroll-margin-top:calc(var(--h-entete, 92px) + 12px)}
+/* bandeau d'identité, à l'impression seulement */
+.entete-impression{display:none}
 .puce-comp{display:inline-block;font-size:11px;padding:1px 8px;border-radius:10px;background:var(--vert-clair);
   color:var(--vert-fonce);border:1px solid #DDE1CF;margin:1px 2px 1px 0;white-space:nowrap}
 
@@ -357,9 +381,16 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   main,.entete-1,nav.onglets{padding-left:14px;padding-right:14px}
 }
 @media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{margin-left:0;width:100%}.actions button{flex:1}
+  .entete-1{flex-wrap:wrap;gap:8px 14px}.logo img{height:34px;width:auto}.entete-1 .sep{display:none}
   #fiche-contenu table,#atlas-doc table,#rapport-doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
-  .entete,.filtres,.btn,.actions,.choix-doc,.conseil-pdf,footer .no-print{display:none!important}
+  .entete,.filtres,.btn,.actions,.choix-doc,.conseil-pdf,footer .no-print,.sommaire-themes,.tuile .vers{display:none!important}
+  .entete-impression{display:flex!important;align-items:center;gap:14px;padding:0 0 8px;margin:0 0 12px;border-bottom:2px solid var(--vert);
+    break-after:avoid;font-size:10pt;color:var(--ardoise)}
+  .entete-impression img{height:13mm;width:auto}
+  .entete-impression b{display:block;color:var(--encre);font-size:11pt}
+  .entete-impression span:last-child{margin-left:auto;text-align:right}
+  .tuile:has(.vers) .lib{padding-right:0}
   body{background:#fff}
   .page{display:none!important}.page.on{display:block!important}
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
@@ -392,6 +423,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 <body>
 <header class="entete">
   <div class="entete-1">
+    <a class="logo" href="#synthese" title="Retour à la synthèse"><img src="@@LOGO@@" alt="Normandie Cabourg Pays d'Auge — communauté de communes" width="122" height="44"></a>
+    <span class="sep" aria-hidden="true"></span>
     <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · <span data-compte="communes">38</span> communes · données ouvertes</span></div>
     <span class="badge-v0" title="Première esquisse : sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
     <div class="actions">
@@ -410,6 +443,11 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 </header>
 
 <main>
+<div class="entete-impression" aria-hidden="true">
+  <img src="@@LOGO@@" alt="">
+  <span><b>Observatoire environnemental</b>Normandie-Cabourg-Pays d'Auge · données ouvertes</span>
+  <span id="impression-date"></span>
+</div>
 <!-- ============ SYNTHÈSE ============ -->
 <section class="page on" id="p-synthese">
   <div class="titre-page">
@@ -421,7 +459,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     </div>
   </div>
   <div id="synthese-tuiles"></div>
-  <div class="grille g2" style="margin-top:18px">
+  <div class="theme-tete" id="synthese-graphes"><h2>Graphiques de synthèse</h2></div>
+  <div class="grille g2">
     <div class="carte-bloc">
       <div class="bloc-tete"><h2>Consommation d'électricité et de gaz</h2>
         <div class="bascule" role="group" aria-label="Décomposition" id="energie-vue">

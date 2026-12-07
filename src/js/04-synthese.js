@@ -19,6 +19,15 @@ const CHIFFRES_CLES = [
   ['patrimoine', ['nb_monuments_historiques','nb_mh_classes','part_espaces_patrimoniaux','part_abords_mh','part_sites_inscrits','part_logements_espaces_patrimoniaux','part_dpe_fg_espaces_patrimoniaux','nb_lieux_culturels']],
 ];
 
+/* couleur de famille des thèmes : bande des tuiles et sommaire de la synthèse */
+const COULEUR_THEME = {
+  socle:'#5F6B6D',
+  biodiversite:'#5E6B45', sols:'#5E6B45', agriculture:'#5E6B45',
+  eau:'#2A6F7F', littoral:'#2A6F7F',
+  climat:'#C27A2C', air:'#C27A2C', energie:'#C27A2C',
+  risques:'#B91E27',
+  habitat:'#7A5A86', tourisme:'#7A5A86', services:'#7A5A86', mobilite:'#7A5A86', patrimoine:'#7A5A86',
+};
 function tuile(ind){
   if(!IND[ind]) return '';
   const a = derniere(ind), v = val(ind, NCPA, a);
@@ -27,7 +36,8 @@ function tuile(ind){
     <span class="lib">${esc(IND[ind].l)}</span>
     <span class="val">${nombre}${u && nombre !== '—' ? `<small>${esc(u)}</small>` : ''}</span>
     ${evolution(ind)}
-    <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span></div>`;
+    <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span>
+    <span class="vers" aria-hidden="true">${communal(ind) ? 'Carte' : 'Évolution'}</span></div>`;
 }
 /* courbe (NCPA par défaut) et variation depuis le début de la série (règles dans variation()) */
 function evolution(ind, code = NCPA){
@@ -51,11 +61,18 @@ function grapheEnergie(vue){
 }
 
 RENDU.synthese = function(){
-  $('synthese-tuiles').innerHTML = CHIFFRES_CLES.map(([t, ids])=>{
+  const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
+  const sommaire = `<nav class="sommaire-themes" aria-label="Aller au thème">${CHIFFRES_CLES.map(([t])=>
+      `<button type="button" data-cible="theme-${t}"${teinte(t)}><i></i>${esc(THEME[t].l)}</button>`).join('')}
+    <button type="button" data-cible="synthese-graphes"><i></i>Graphiques</button></nav>`;
+  $('synthese-tuiles').innerHTML = sommaire + CHIFFRES_CLES.map(([t, ids])=>{
     const th = THEME[t];
-    return `<div class="theme-tete"><h2>${esc(th.l)}</h2>${th.comp.map(c=>`<span class="puce-comp">${esc(c)}</span>`).join('')}</div>
-      <div class="grille g4">${ids.map(tuile).join('')}</div>`;
+    return `<div class="theme-bloc"${teinte(t)}><div class="theme-tete" id="theme-${t}"><h2>${esc(th.l)}</h2>${th.comp.map(c=>`<span class="puce-comp">${esc(c)}</span>`).join('')}</div>
+      <div class="grille g4">${ids.map(tuile).join('')}</div></div>`;
   }).join('');
+  document.querySelectorAll('.sommaire-themes button').forEach(b=>b.addEventListener('click', ()=>{
+    const c = $(b.dataset.cible); if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
+  }));
   document.querySelectorAll('#synthese-tuiles .tuile').forEach(el=>{
     const i = el.dataset.ind, go = ()=>communal(i) ? aller('carte', '', {ind: i}) : aller('indicateurs', '', {ind: i});
     if(!communal(i)) el.title = 'Voir l\'évolution (valeur de NCPA seulement)';

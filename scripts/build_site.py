@@ -8,6 +8,7 @@ Sortie  : dist/index.html (seuls les fonds de carte demandent internet)
 
 Usage : python scripts/build_site.py
 """
+import base64
 from datetime import datetime, timezone
 import json
 import os
@@ -148,6 +149,7 @@ def main() -> int:
     css_vendor = (VENDOR / f"{MAPLIBRE}.css").read_text(encoding="utf-8")
     js_vendor = (VENDOR / f"{MAPLIBRE}.js").read_text(encoding="utf-8")
     modules = sorted((SRC / "js").glob("[0-9]*.js"))
+    logo = "data:image/png;base64," + base64.b64encode((SRC / "assets" / "logo-ncpa.png").read_bytes()).decode()
     app = "\n".join(m.read_text(encoding="utf-8") for m in modules)
 
     scripts = (
@@ -163,7 +165,8 @@ def main() -> int:
     )
     html = (gabarit
             .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS 5.6.0 */\n{css_vendor}\n</style>")
-            .replace("<!-- @@SCRIPTS@@ -->", scripts))
+            .replace("<!-- @@SCRIPTS@@ -->", scripts)
+            .replace("@@LOGO@@", logo))
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text(html, encoding="utf-8")
     print(f"dist/index.html : {len(html.encode()) / 1024:.0f} Ko, {len(modules)} modules, version {build['version']}")
