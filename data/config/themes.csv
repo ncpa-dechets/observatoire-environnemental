@@ -1,5 +1,5 @@
 id;theme;contenu;composantes;couvert_v0
-biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, mares, haies;Biodiversité|Paysages;oui
+biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, mares, haies, habitats naturels (CarHab);Biodiversité|Paysages;oui
 sols;Occupation du sol et artificialisation;OCS GE, consommation d'espaces naturels, agricoles et forestiers;Sols|Biodiversité|Climat;oui
 eau;Eau;Qualité des rivières, des nappes et de l'eau du robinet, prélèvements, sécheresse;Eaux|Santé;oui
 littoral;Littoral et mer;Submersion marine, érosion du trait de côte (INEC), baignade;Risques|Climat|Santé;oui

@@ -3,7 +3,7 @@
    ========================================================================== */
 const CHIFFRES_CLES = [
   ['socle', ['population','population_dgf','superficie_ha']],
-  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides','densite_haies_ml_ha']],
+  ['biodiversite', ['part_znieff1','part_znieff2','part_natura2000','part_protection_forte','part_zones_humides','part_carhab_semi_naturels','densite_haies_ml_ha']],
   ['eau', ['prelev_eau_m3','part_conformite_pc','jours_secheresse_alerte','nitrates_rivieres_p90','phosphore_rivieres_p90','nitrates_nappes_moy']],
   ['littoral', ['part_eaip_sm','km_cote_inec','part_cote_ouvrages','part_cote_recul_1950_2020','part_cote_recul_2000_2020','recul_max_2000_2020','nb_sites_baignade','nb_sites_baignade_excellents']],
   ['climat', ['temp_moyenne_c','ecart_temp_1961_1990','jours_chauds_25','jours_gel','cumul_pluie_mm']],

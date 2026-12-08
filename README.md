@@ -10,7 +10,7 @@ pour NCPA, et les restitue dans une page unique :
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
   entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, stations d'épuration, évolution du trait de côte (un point
-  tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies (images en ligne) ; fond Positron ou orthophoto IGN ;
+  tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies et habitats naturels CarHab (images en ligne) ; fond Positron ou orthophoto IGN ;
   option « Aucune analyse » (`ind=aucun`) : limites communales seules sur le fond, pour lire les couches de points ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
@@ -44,6 +44,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Biodiversité | parts du territoire en ZNIEFF I, ZNIEFF II, Natura 2000, protection forte ; nombre de sites | PatriNat / INPN, WFS Géoplateforme |
 | Biodiversité | zones humides inventoriées (part, surface, dont dégradées), milieux fortement prédisposés | DREAL Normandie |
 | Biodiversité | linéaire et densité de haies | IGN, OFB (Dispositif de suivi des bocages) |
+| Biodiversité | parts du territoire en habitats naturels et semi-naturels (prairies et pelouses, fourrés, forêts de feuillus, eau), dont sur sol humide ; surface | PatriNat (OFB, MNHN), CarHab, WFS Géoplateforme |
 | Eau | volumes prélevés 2012– par usage (eau potable, irrigation, industrie, autres) ; conformité de l'eau du robinet 2020– ; jours en restriction sécheresse 2010– | BNPE et contrôle sanitaire (Hub'Eau), VigiEau |
 | Eau | nitrates et phosphore dans les cours d'eau (percentile 90), nitrates dans les nappes, 2000– | Naïades et ADES (Hub'Eau) |
 | Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
@@ -136,6 +137,7 @@ scripts/
   27_assainissement.py         stations d'épuration : capacité, charge, conformité, communes raccordées (base ERU)
   28_patrimoine.py             monuments historiques, espaces protégés (ABF), logements et DPE, lieux culturels, paysages
   29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et PV
+  30_carhab.py                 habitats naturels et semi-naturels (CarHab)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
@@ -223,6 +225,7 @@ python scripts/25_bruit.py               # 22 Mo d'archives la première fois, �
 python scripts/26_carbone_aldo.py
 python scripts/27_assainissement.py      # un export ERU par année depuis 2016, ≈ 1 min
 python scripts/28_patrimoine.py          # Mérimée ≈ 100 Mo et Basilic ≈ 50 Mo la première fois, ≈ 2 min (BD TOPO)
+python scripts/30_carhab.py              # ≈ 115 Mo (WFS) à chaque fois, ≈ 2 min
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+

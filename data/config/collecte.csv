@@ -28,3 +28,4 @@ carbone;26_carbone_aldo.py;ademe_aldo;365;;non;Stocks et flux de carbone des sol
 assainissement;27_assainissement.py;eru_steu;90;;non;Stations d'épuration : capacité, charge, conformité, communes raccordées
 patrimoine;28_patrimoine.py;merimee|gpu_sup|abf_croisements|basilic|dreal_paysages;90;;oui;Monuments historiques, abords, sites, SPR, logements et DPE en espace protégé, lieux culturels, paysages (≈ 150 Mo)
 orecan;29_orecan.py;orecan;365;;non;Inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et photovoltaïque (export déposé à la main)
+carhab;30_carhab.py;carhab;365;;oui;Habitats naturels et semi-naturels (CarHab, ≈ 115 Mo)

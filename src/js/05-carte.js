@@ -189,8 +189,9 @@ function premierInd(theme){ return idsCarte().find(i=>IND[i].t === theme) }
 /* sous la case cochée : catégories d'une couche de lignes, ou remarque (zoom minimal…) */
 function sousLegende(k){
   const d = DEF_COUCHES[k] || {};
-  if(d.couleurs) return `<div class="sous-legende">${Object.entries(d.couleurs).map(([c, x])=>`<span><i style="background:${x}"></i>${esc((d.libelles || {})[c] || c)}</span>`).join('')}</div>`;
-  return d.note ? `<div class="sous-legende muted">${esc(d.note)}</div>` : '';
+  const note = d.note ? `<div class="sous-legende muted">${esc(d.note)}</div>` : '';
+  if(d.couleurs) return `<div class="sous-legende">${Object.entries(d.couleurs).map(([c, x])=>`<span><i style="background:${x}"></i>${esc((d.libelles || {})[c] || c)}</span>`).join('')}</div>` + note;
+  return note;
 }
 
 /* pastille de légende d'une couche selon sa nature */

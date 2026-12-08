@@ -26,6 +26,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] **Chantier 2** — OCS GE (Calvados, 2020, 2023 + différentiel) : surfaces artificialisées et imperméabilisées, formations herbacées et terres agricoles artificialisées (4 indicateurs de la p. 92)
 - [x] OCS GE × RPG : prairies artificialisées 2020–2023, prairies converties en terres agricoles (2 indicateurs de la p. 92)
 - [x] Zones humides et milieux prédisposés (DREAL Normandie), couche sur la carte
+- [x] Habitats naturels et semi-naturels (CarHab, PatriNat) : parts par grand type d'habitat et sur sol humide, couche en images sur la carte
 
 ## Phase 2 — Février–mars 2027 : élargissement
 
