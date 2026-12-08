@@ -153,7 +153,7 @@ def main() -> int:
     app = "\n".join(m.read_text(encoding="utf-8") for m in modules)
 
     scripts = (
-        f"<script>\n/* MapLibre GL JS 5.6.0 — BSD-3-Clause */\n{js_vendor}\n</script>\n"
+        f"<script>\n/* MapLibre GL JS 5.6.0, BSD-3-Clause */\n{js_vendor}\n</script>\n"
         "<script>\n"
         f"const DATA = {js(donnees())};\n"
         f"const GEO_COMMUNES = {js(geo)};\n"

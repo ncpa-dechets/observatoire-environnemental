@@ -1,5 +1,5 @@
 /* ==========================================================================
-   01c. CERCLES — symboles proportionnels (valeurs absolues)
+   01c. CERCLES : symboles proportionnels (valeurs absolues)
    Surface proportionnelle à la valeur ; échelle fixe par indicateur, toutes années
    confondues, pour que l'évolution se lise ; taille fixe à l'écran (légende juste
    à tout niveau de zoom).

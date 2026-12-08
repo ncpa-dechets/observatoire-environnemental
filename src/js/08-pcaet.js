@@ -1,12 +1,12 @@
 /* ==========================================================================
-   08. SUIVI DU PCAET — actions par axe, disponibilité des données, indicateurs p. 92, état de départ
+   08. SUIVI DU PCAET : actions par axe, disponibilité des données, indicateurs p. 92, état de départ
    ========================================================================== */
 const FPC = {axe:'', dispo:'', filtre:''};
 
 function lienIndicateur(i){
   if(!IND[i]) return '';
   const a = derniere(i);
-  return `<a class="lien-ind" href="${esc(adresse('indicateurs', '', {ind: i}))}" data-ind="${i}" title="${esc(IND[i].l)} — voir le détail">${esc(IND[i].c)} : <b>${fmtU(i, val(i, NCPA, a))}</b> <span class="muted">${a}</span></a>`;
+  return `<a class="lien-ind" href="${esc(adresse('indicateurs', '', {ind: i}))}" data-ind="${i}" title="${esc(IND[i].l)} : voir le détail">${esc(IND[i].c)} : <b>${fmtU(i, val(i, NCPA, a))}</b> <span class="muted">${a}</span></a>`;
 }
 
 function barreDispo(liste){
@@ -43,7 +43,7 @@ RENDU.pcaet = function(){
   listeActions();
 
   $('pcaet-p92').innerHTML = `<table><thead><tr><th>Indicateur</th><th>Unité</th><th>Composantes concernées</th><th>Source possible</th><th>Disponibilité</th><th>Dans l'observatoire</th></tr></thead><tbody>`
-    + D.p92.map(p=>`<tr><td>${esc(p.l)}</td><td class="petit">${esc(p.u)}</td><td class="petit">${p.comp.map(esc).join(', ') || '<span class="muted">—</span>'}</td><td class="petit">${esc(p.src)}</td><td><span class="tag dispo-${p.dispo}">${p.dispo}</span> <span class="petit muted">${LIB_DISPO[p.dispo]}</span></td>
+    + D.p92.map(p=>`<tr><td>${esc(p.l)}</td><td class="petit">${esc(p.u)}</td><td class="petit">${p.comp.map(esc).join(', ') || '<span class="muted">n.d.</span>'}</td><td class="petit">${esc(p.src)}</td><td><span class="tag dispo-${p.dispo}">${p.dispo}</span> <span class="petit muted">${LIB_DISPO[p.dispo]}</span></td>
       <td class="petit">${p.ind.some(i=>IND[i]) ? p.ind.filter(i=>IND[i]).map(lienIndicateur).join('') + '<br>' : ''}<span class="muted">${esc(p.rem)}</span></td></tr>`).join('')
     + '</tbody></table>';
   etatDepart();

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   01b. CLASSES — découpage des aplats (valeurs relatives)
+   01b. CLASSES : découpage des aplats (valeurs relatives)
    Seuils naturels (Jenks) par défaut, quantiles, ou seuils de référence déclarés
    dans indicateurs_def.csv. Une classe « 0 » à part, distincte de « donnée absente ».
    Une classe = {min, max, couleur, zero?, lib?} ; une valeur appartient à la plus haute

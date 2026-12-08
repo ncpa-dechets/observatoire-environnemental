@@ -1,5 +1,5 @@
 /* ==========================================================================
-   09. SOURCES ET MÉTHODE — journal des sources, règles de calcul, vigilance
+   09. SOURCES ET MÉTHODE : journal des sources, règles de calcul, vigilance
    ========================================================================== */
 RENDU.sources = function(){
   const nbInd = id=>IDS.filter(i=>IND[i].src === id).length;

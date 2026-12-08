@@ -1,5 +1,5 @@
 /* ==========================================================================
-   04. SYNTHÈSE — chiffres clés NCPA par thème, consommation d'espaces, couverture
+   04. SYNTHÈSE : chiffres clés NCPA par thème, consommation d'espaces, couverture
    ========================================================================== */
 const CHIFFRES_CLES = [
   ['socle', ['population','population_dgf','superficie_ha']],
@@ -34,7 +34,7 @@ function tuile(ind){
   const [nombre, u] = [fmtInd(ind, v), unite(ind)];
   return `<div class="tuile" role="link" tabindex="0" data-ind="${ind}" title="Voir sur la carte">
     <span class="lib">${esc(IND[ind].l)}</span>
-    <span class="val">${nombre}${u && nombre !== '—' ? `<small>${esc(u)}</small>` : ''}</span>
+    <span class="val">${nombre}${u && nombre !== 'n.d.' ? `<small>${esc(u)}</small>` : ''}</span>
     ${evolution(ind)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span>
     <span class="vers" aria-hidden="true">${communal(ind) ? 'Carte' : 'Évolution'}</span></div>`;

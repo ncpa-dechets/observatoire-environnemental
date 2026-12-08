@@ -1,5 +1,5 @@
 /* ==========================================================================
-   01. OUTILS — accès aux données, formats, palettes, exports
+   01. OUTILS : accès aux données, formats, palettes, exports
    DATA vient de build_site.py : valeurs[indicateur][code][année] = nombre | null
    ========================================================================== */
 'use strict';
@@ -85,7 +85,7 @@ const DEF_COUCHES = {
     couleurs:{recul:'#B91E27', stable:'#B88A12', avancee:'#1E9E5A', ouvrage:'#5C5F5A', manquant:'#C9C5BC'},
     libelles:{recul:'Recul', stable:'Non perceptible', avancee:'Avancée', ouvrage:'Ouvrages (côte fixée)', manquant:'Traits de côte manquants'},
     infobulle:p=>{
-      const t = v=>v == null ? '—' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 2)} m/an`;
+      const t = v=>v == null ? 'n.d.' : `${v > 0 ? '+' : v < 0 ? '−' : ''}${fmt(Math.abs(v), 2)} m/an`;
       return `<b>${esc(p.commune)}</b> · ${esc(p.milieu || '')}<br>1950–2020 : <b>${t(p.taux_1950_2020)}</b> · 2000–2020 : <b>${t(p.taux_2000_2020)}</b> · 2010–2020 : <b>${t(p.taux_2010_2020)}</b>`
         + '<br><span class="muted">Cerema, INEC 2026 (− : recul)</span>';
     }},
@@ -173,14 +173,14 @@ function rangDe(ind, code, annee = derniere(ind)){
 
 const NF = {};
 function fmt(v, d = 0){
-  if(v == null || isNaN(v)) return '—';
+  if(v == null || isNaN(v)) return 'n.d.';
   NF[d] = NF[d] || new Intl.NumberFormat('fr-FR', {minimumFractionDigits:d, maximumFractionDigits:d});
   return NF[d].format(v);
 }
 function fmtInd(ind, v){
   const i = IND[ind];
   if(!i) return fmt(v);
-  if(i.u === 'classe') return v == null ? '—' : 'classe ' + fmt(v);
+  if(i.u === 'classe') return v == null ? 'n.d.' : 'classe ' + fmt(v);
   return fmt(v, i.d);
 }
 function unite(ind){ const u = IND[ind].u; return (u === 'nb' || u === 'classe') ? '' : u }
@@ -192,7 +192,7 @@ function phraseDGF(code){
 }
 function fmtU(ind, v){
   const s = fmtInd(ind, v), u = unite(ind);
-  return (s === '—' || !u) ? s : s + ' ' + u;
+  return (s === 'n.d.' || !u) ? s : s + ' ' + u;
 }
 const EXPLICATION_STATUT = {
   'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",

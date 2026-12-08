@@ -1,5 +1,5 @@
 /* ==========================================================================
-   02. GRAPHIQUES — histogramme, barres empilées, courbes, barres 100 %, profil, sucettes (SVG)
+   02. GRAPHIQUES : histogramme, barres empilées, courbes, barres 100 %, profil, sucettes (SVG)
    Une série, une couleur ; repères nommés directement ; infobulle au survol.
    ========================================================================== */
 function infobulle(conteneur){
@@ -98,7 +98,7 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
     c.addEventListener('mousemove', ()=>{
       const i = +c.dataset.i, a = ans[i], box = c.getBoundingClientRect(), ref = conteneur.getBoundingClientRect();
       const lignes = series.slice().reverse().map(s=>{ const v = val(s.id, code, a);
-        return `<i style="display:inline-block;width:9px;height:9px;background:${s.couleur};margin-right:4px"></i>${esc(s.lib)} : ${v == null ? '—' : fmt(v / ech.div, ech.div > 1 ? 1 : IND[s.id].d)}${statut(s.id, code, a) ? '*' : ''}` });
+        return `<i style="display:inline-block;width:9px;height:9px;background:${s.couleur};margin-right:4px"></i>${esc(s.lib)} : ${v == null ? 'n.d.' : fmt(v / ech.div, ech.div > 1 ? 1 : IND[s.id].d)}${statut(s.id, code, a) ? '*' : ''}` });
       tip.montre(box.left - ref.left + box.width/2, Math.max(16, y(tot[i]) * ref.width / W),
         `<b>${a}</b> · total ${fmt(tot[i] / ech.div, ech.div > 1 ? 1 : 0)} ${esc(ech.u)}<br>${lignes.join('<br>')}`);
     });

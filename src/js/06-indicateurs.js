@@ -1,5 +1,5 @@
 /* ==========================================================================
-   06. INDICATEURS — tableau filtrable, détail par commune et évolution, export long
+   06. INDICATEURS : tableau filtrable, détail par commune et évolution, export long
    ========================================================================== */
 /* ouverts : indicateurs parents dont les détails (secteurs, destinations) sont dépliés */
 const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:'', ouverts:new Set()};
@@ -33,9 +33,9 @@ function ligneIndicateur(i, nbEnfants, enfant){
       <td>${pli}<b>${esc(enfant ? d.c : d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
       <td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
       <td class="n">${a}</td>
-      <td class="n">${vals.length ? fmtInd(i, Math.min(...vals)) : '—'}</td>
+      <td class="n">${vals.length ? fmtInd(i, Math.min(...vals)) : 'n.d.'}</td>
       <td class="n">${fmtInd(i, mediane(vals))}</td>
-      <td class="n">${vals.length ? fmtInd(i, Math.max(...vals)) : '—'}</td>
+      <td class="n">${vals.length ? fmtInd(i, Math.max(...vals)) : 'n.d.'}</td>
       <td class="petit">${d.comp && !enfant ? `<span class="puce-comp">${esc(d.comp)}</span>` : ''}${d.act ? `<span class="code">${esc(d.act)}</span>` : ''}</td></tr>`;
 }
 
@@ -77,7 +77,7 @@ function detailIndicateur(i){
   el.innerHTML = `<div class="eyebrow">${esc(THEME[d.t].l)}</div><h2 style="margin:2px 0 6px">${esc(d.l)}</h2>
     <p class="petit" style="margin:0 0 4px"><b>Calcul</b> : ${esc(d.calc)}.</p>
     ${d.lect ? `<p class="petit" style="margin:0 0 4px"><b>Lecture</b> : ${esc(d.lect)}.</p>` : ''}
-    <p class="petit muted" style="margin:0 0 8px">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.p)}</a>` : esc(s.p || '')} · collecté le ${esc(s.collecte || '—')}
+    <p class="petit muted" style="margin:0 0 8px">Source : ${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.p)}</a>` : esc(s.p || '')} · collecté le ${esc(s.collecte || 'n.d.')}
       ${actions.length ? ' · Actions PCAET : ' + actions.map(x=>`<b>${x.code}</b>`).join(', ') : ''}</p>
     ${communal(i) ? '<div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" id="det-carte" type="button">Voir sur la carte</button></div>'
       : '<p class="petit muted" style="margin:0 0 10px">Valeur connue pour l\'ensemble de NCPA seulement : pas de carte ni de détail par commune.</p>'}

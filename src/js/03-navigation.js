@@ -1,5 +1,5 @@
 /* ==========================================================================
-   03. NAVIGATION — une adresse par page, réglages compris
+   03. NAVIGATION : une adresse par page, réglages compris
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
 const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'];
@@ -51,7 +51,7 @@ const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs
   rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode'};
 function titrePage(page){
   const t = page === 'commune' && typeof FICHE_CODE !== 'undefined' && FICHE_CODE ? `Fiche ${D.communes[FICHE_CODE]}` : TITRES[page];
-  document.title = `${t ? t + ' — ' : ''}Observatoire environnemental — NCPA`;
+  document.title = `${t ? t + ' · ' : ''}Observatoire environnemental · NCPA`;
 }
 function hauteurEntete(){
   const e = document.querySelector('.entete'), r = document.documentElement;

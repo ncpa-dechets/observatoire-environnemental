@@ -1,5 +1,5 @@
 /* ==========================================================================
-   07. FICHE COMMUNE — tous les indicateurs face à NCPA et à la médiane des communes
+   07. FICHE COMMUNE : tous les indicateurs face à NCPA et à la médiane des communes
    Chiffres clés, ce qui distingue la commune, profil, barres empilées, tableaux par thème avec évolution ;
    mini-carte en SVG (projection plate corrigée de la latitude), sans fond, cliquable ; sommaire et colonne collante.
    Navigation : liste, recherche, boutons ◀ ▶ et flèches du clavier. Toute ligne mène à la carte de l'indicateur.
@@ -76,7 +76,7 @@ function tuileCommune(ind, code){
   const [nombre, u] = [fmtInd(ind, v), unite(ind)];
   return `<div class="tuile" role="link" tabindex="0" data-ind="${ind}" title="Voir sur la carte">
     <span class="lib">${esc(IND[ind].l)}</span>
-    <span class="val">${nombre}${u && nombre !== '—' ? `<small>${esc(u)}</small>` : ''}</span>
+    <span class="val">${nombre}${u && nombre !== 'n.d.' ? `<small>${esc(u)}</small>` : ''}</span>
     ${repere(v, ref, volume ? 'médiane des communes' : 'NCPA', fmtU(ind, ref))}
     ${evolution(ind, code)}
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, code, a))}</span></div>`;
@@ -153,7 +153,7 @@ function htmlTableaux(code, opts = {}){
         <td class="evol-cell">${evolution(i, code)}</td>
         <td class="n">${fmtInd(i, val(i, NCPA, a))}</td>
         <td class="n">${fmtInd(i, mediane(valeursCommunes(i, a).map(x=>x[1])))}</td>
-        <td class="n">${rg ? rg.rang + ' / ' + rg.sur : '—'}</td>
+        <td class="n">${rg ? rg.rang + ' / ' + rg.sur : 'n.d.'}</td>
         <td class="n">${a}</td></tr>`;
     });
     h += '</tbody></table>' + htmlEchelleNcpa(t);
@@ -239,7 +239,7 @@ RENDU.commune = function(arg){
     Population : <b>${fmtU('population', pop)}</b> (${derniere('population')}), ${r('population') ? r('population').rang + 'e sur ' + r('population').sur : ''}<br>
     ${phraseDGF(code) ? phraseDGF(code).replace(/^p/, 'P') + '<br>' : ''}
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
-    Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p>
+    Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : 'n.d.'}</b></p>
     <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;
   $('fiche-sommaire').innerHTML = htmlSommaire();
 

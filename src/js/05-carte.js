@@ -1,5 +1,5 @@
 /* ==========================================================================
-   05. CARTE — MapLibre GL, plein écran
+   05. CARTE : MapLibre GL, plein écran
    Un indicateur à la fois, dessiné selon sa nature : relatif en aplats, absolu en cercles proportionnels.
    Fond : OpenFreeMap Positron par défaut, orthophoto IGN en bascule.
    Hors connexion, le fond se replie sur un aplat neutre : communes et couches,
@@ -116,9 +116,9 @@ function htmlTiroir(code, e, zones = []){
   let h = `<div class="tiroir-tete"><div><div class="eyebrow">Commune</div><h2>${esc(D.communes[code] || code)}</h2></div>
     <button type="button" id="tiroir-fermer" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>
     <div class="tiroir-ind"><b class="tiroir-lib">${esc(IND[ind].l)}</b>
-      <div class="valeur">${n}${u && n !== '—' ? `<small>${esc(u)}</small>` : ''} ${badgeStatut(statut(ind, code, a))}</div>
+      <div class="valeur">${n}${u && n !== 'n.d.' ? `<small>${esc(u)}</small>` : ''} ${badgeStatut(statut(ind, code, a))}</div>
       <div class="petit muted">${metaInd(ind, a)}</div>
-      <table class="tiroir-reperes"><tr><td>Rang parmi les communes</td><td>${r ? `<b>${r.rang}</b> / ${r.sur}` : '—'}</td></tr>
+      <table class="tiroir-reperes"><tr><td>Rang parmi les communes</td><td>${r ? `<b>${r.rang}</b> / ${r.sur}` : 'n.d.'}</td></tr>
         <tr><td>NCPA</td><td><b class="rouge">${fmtU(ind, val(ind, NCPA, a))}</b></td></tr>
         <tr><td>Médiane des communes</td><td>${fmtU(ind, med)}</td></tr></table></div>`;
   if(evol) h += `<div class="tiroir-bloc"><div class="tiroir-titre">Évolution ${annees(ind)[0]}–${derniere(ind)}</div>${evol}</div>`;
@@ -135,7 +135,7 @@ function htmlTiroirSimple(code, zones = []){
     <table class="tiroir-reperes"><tr><td>Code INSEE</td><td>${esc(code)}</td></tr>
       <tr><td>Population (${derniere('population') ?? ''})</td><td><b>${fmtU('population', pop)}</b></td></tr>
       <tr><td>Superficie</td><td>${fmtU('superficie_ha', sup)}</td></tr>
-      <tr><td>Densité</td><td>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</td></tr></table>`;
+      <tr><td>Densité</td><td>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : 'n.d.'}</td></tr></table>`;
   if(zones.length) h += `<div class="tiroir-zones"><b>Sous le point cliqué</b><ul class="serre">${zones.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
   else h += '<p class="petit muted" style="margin:10px 0 0">Afficher des couches (zonages, points) puis cliquer dessus pour leur détail.</p>';
   return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
@@ -181,7 +181,7 @@ function optionsTheme(choisi){
 }
 function optionsInd(choisi){
   return idsCarte().filter(i=>IND[i].t === IND[choisi].t)
-    .map(i=>`<option value="${i}" ${i === choisi ? 'selected' : ''}>${IND[i].parent ? '— ' : ''}${esc(IND[i].l)}</option>`).join('');
+    .map(i=>`<option value="${i}" ${i === choisi ? 'selected' : ''}>${IND[i].parent ? '  · ' : ''}${esc(IND[i].l)}</option>`).join('');
 }
 /* premier indicateur d'un thème : celui qu'on affiche quand on change de thème */
 function premierInd(theme){ return idsCarte().find(i=>IND[i].t === theme) }
@@ -214,8 +214,20 @@ function pictoCouche(k){
   return `background:${c}33;border:2px solid ${c}`;
 }
 
-/* couches regroupées par thème, dans l'ordre des thèmes ; un groupe replié le reste tant que la page est ouverte */
-const GROUPES_REPLIES = new Set();
+/* couches regroupées par thème, dans l'ordre des thèmes. Groupes repliés par défaut ; s'ouvrent d'eux-mêmes :
+   le groupe du thème de l'indicateur affiché et ceux des thèmes voisins, et tout groupe dont une couche est affichée.
+   Un groupe ouvert ou fermé à la main le reste jusqu'au prochain changement de thème. */
+const COUCHES_VOISINES = {
+  sols:['biodiversite'], agriculture:['biodiversite'], eau:['services', 'littoral'], littoral:['risques'],
+  risques:['littoral'], energie:['habitat'],
+  tourisme:['littoral', 'patrimoine'], habitat:['patrimoine'],
+};
+const GROUPES_MANUELS = new Map();      /* groupe → ouvert (true) ou fermé (false) à la main */
+const groupesDuTheme = t=>t ? [t, ...(COUCHES_VOISINES[t] || [])] : [];
+function groupeOuvert(g, e, actives){
+  if(GROUPES_MANUELS.has(g)) return GROUPES_MANUELS.get(g);
+  return actives > 0 || groupesDuTheme(e.ind && IND[e.ind]?.t).includes(g);
+}
 function htmlCouches(e){
   const ordre = D.themes.map(t=>t.id);
   const groupes = [...new Set(clesCouches().map(k=>DEF_COUCHES[k]?.t || 'autre'))]
@@ -223,7 +235,7 @@ function htmlCouches(e){
   return groupes.map(g=>{
     const ks = clesCouches().filter(k=>(DEF_COUCHES[k]?.t || 'autre') === g);
     const actives = ks.filter(k=>e.couches.has(k)).length;
-    return `<details class="groupe-couches" data-groupe="${g}" ${GROUPES_REPLIES.has(g) ? '' : 'open'}>
+    return `<details class="groupe-couches" data-groupe="${g}" ${groupeOuvert(g, e, actives) ? 'open' : ''}>
       <summary>${esc(THEME[g]?.l || 'Autres couches')}${actives ? ` <span class="muted petit">· ${actives} affichée${actives > 1 ? 's' : ''}</span>` : ''}</summary>`
       + ks.map(k=>`<label class="couche">
       <input type="checkbox" data-champ="couche" value="${k}" ${e.couches.has(k) ? 'checked' : ''}>
@@ -304,17 +316,23 @@ function ecouteurs(){
   $('carte-panneau-corps').addEventListener('change', ev=>{
     const t = ev.target, ch = t.dataset && t.dataset.champ;
     if(!ch) return;
-    if(ch === 'theme'){ const i = t.value ? premierInd(t.value) : 'aucun'; if(i) reglerCarte({ind: i}); return }
+    if(ch === 'theme'){
+      const i = t.value ? premierInd(t.value) : 'aucun';
+      if(i){ GROUPES_MANUELS.clear(); reglerCarte({ind: i}) }
+      return;
+    }
     if(ch === 'couche'){
       const s = new Set(ETAT.couches); t.checked ? s.add(t.value) : s.delete(t.value);
       reglerCarte({couches: [...s].join(',') || 'aucune'});
     } else reglerCarte({[ch]: t.value});
   });
-  /* « toggle » ne remonte pas : écouté en capture pour mémoriser les groupes de couches repliés */
-  $('carte-panneau-corps').addEventListener('toggle', ev=>{
-    const g = ev.target && ev.target.dataset && ev.target.dataset.groupe;
-    if(g) ev.target.open ? GROUPES_REPLIES.delete(g) : GROUPES_REPLIES.add(g);
-  }, true);
+  /* « toggle » ne remonte pas : écouté en capture. Seuls les clics de l'utilisateur sur l'en-tête comptent comme
+     choix manuel (le navigateur émet aussi « toggle » quand le panneau est redessiné avec un groupe ouvert) */
+  $('carte-panneau-corps').addEventListener('click', ev=>{
+    const s = ev.target.closest && ev.target.closest('summary');
+    const d = s && s.parentElement;
+    if(d && d.dataset && d.dataset.groupe) GROUPES_MANUELS.set(d.dataset.groupe, !d.open);
+  });
   $('carte-fond').addEventListener('click', ev=>{
     const f = ev.target.closest && ev.target.closest('button[data-fond]');
     if(f && f.dataset.fond !== ETAT.fond) reglerCarte({fond: f.dataset.fond});

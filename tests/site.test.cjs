@@ -237,9 +237,9 @@ test('carte : légende et tiroir', () => {
   assert.match(T, /Cabourg/); assert.match(T, /#commune\/14117/); assert.match(T, /<b>\d+<\/b> \/ 38/);
   assert.match(T, /Médiane des communes/);
   assert.match(a.run(`htmlTiroir('14117', etatCarte({ind:'conso_elec_mwh'}), [])`), new RegExp(`Évolution 2011–${DERNIERE('conso_elec_mwh')}[^]*<polyline`));
-  // commune sans valeur : aucune exception, tiret
+  // commune sans valeur : aucune exception, « n.d. »
   const code = a.run(`CODES.find(c => val('conso_gaz_mwh', c) == null) || ''`);
-  if(code) assert.match(a.run(`htmlTiroir('${code}', etatCarte({ind:'conso_gaz_mwh'}), [])`), /—/);
+  if(code) assert.match(a.run(`htmlTiroir('${code}', etatCarte({ind:'conso_gaz_mwh'}), [])`), /n\.d\./);
   // partiel signalé
   const p = a.run(`CODES.find(c => statut('conso_elec_mwh', c)) || ''`);
   if(p) assert.match(a.run(`htmlTiroir('${p}', etatCarte({ind:'conso_elec_mwh'}), [])`), /partiel/);
@@ -540,7 +540,7 @@ test('eau, littoral, RGE, transports : indicateurs communaux et couches par cat�
   assert.ok(COUCHES.rge?.features.length > 0);
   assert.match(a.run(`DEF_COUCHES.rge.infobulle(COUCHES.rge.features[0].properties)`), /<b>/);
   assert.match(a.run(`DEF_COUCHES.erosion_cotiere.infobulle({commune:'Cabourg', milieu:'Plages', taux_1950_2020:0.4, taux_2000_2020:-0.25, taux_2010_2020:null})`),
-    /\+0,40 m\/an.*−0,25 m\/an.*—/);
+    /\+0,40 m\/an.*−0,25 m\/an.*n\.d\./);
   // pastille d'une couche de points à catégories : un disque partagé entre ses couleurs
   assert.match(a.run(`pictoCouche('arrets_tc')`), /conic-gradient/);
 });

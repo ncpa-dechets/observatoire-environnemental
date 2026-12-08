@@ -1,5 +1,5 @@
 /* ==========================================================================
-   10. ATLAS — les fiches de plusieurs communes en un document imprimable (PDF depuis le navigateur)
+   10. ATLAS : les fiches de plusieurs communes en un document imprimable (PDF depuis le navigateur)
    Couverture, sommaire, puis une fiche par commune : situation, chiffres clés, distinctions, profil,
    tableaux des thèmes retenus. Réglages dans l'adresse :
    #atlas?com=14117,14225&themes=sols,eau&sans=profil   (com et themes absents = tout)
@@ -73,7 +73,7 @@ function htmlFicheAtlas(code, e){
       <div><div class="eyebrow">Atlas des communes · NCPA</div><h2>${esc(D.communes[code])}</h2>
         <p class="petit">Code INSEE ${code} · population <b>${fmtU('population', pop)}</b> (${derniere('population') ?? ''}${r ? `, ${r.rang}<sup>e</sup> sur ${r.sur}` : ''})
           ${phraseDGF(code) ? '· ' + phraseDGF(code) : ''}
-          · superficie <b>${fmtU('superficie_ha', sup)}</b> · densité <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : '—'}</b></p></div>
+          · superficie <b>${fmtU('superficie_ha', sup)}</b> · densité <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : 'n.d.'}</b></p></div>
       <div class="mini-carte atlas-situation">${miniCarteLegere(code)}</div>
     </header>
     <div class="grille g4 fiche-cles">${FICHE_CLES.map(i=>tuileCommune(i, code).replace(' role="link" tabindex="0"', '')).join('')}</div>

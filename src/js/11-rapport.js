@@ -1,5 +1,5 @@
 /* ==========================================================================
-   11. RAPPORT NCPA — rapport d'ensemble de l'EPCI, imprimable (PDF depuis le navigateur)
+   11. RAPPORT NCPA : rapport d'ensemble de l'EPCI, imprimable (PDF depuis le navigateur)
    Couverture, sommaire, puis un chapitre par thème retenu : chiffres clés, graphiques, tableau de tous les
    indicateurs (valeur NCPA, évolution, dispersion entre communes), et en fin de document les sources.
    Réglages dans l'adresse : #rapport?themes=sols,eau&sans=graphiques   (themes absent = tous)
@@ -85,7 +85,7 @@ function extremeCommunes(ind, a, sens){
   return {v, code: qui[0], autres: qui.length - 1};
 }
 function celluleExtreme(ind, x){
-  if(!x) return '<td class="n">—</td>';
+  if(!x) return '<td class="n">n.d.</td>';
   return `<td class="n">${fmtInd(ind, x.v)}<span class="rapport-qui">${esc(D.communes[x.code])}${x.autres ? ` (+ ${x.autres})` : ''}</span></td>`;
 }
 function htmlTableauRapport(t, e){
@@ -159,7 +159,7 @@ function htmlSourcesRapport(e){
     <p class="petit muted">Sources des indicateurs des thèmes retenus. Licence Ouverte 2.0 sauf mention contraire.</p>
     <table class="rapport-sources"><thead><tr><th>Producteur</th><th>Jeu de données</th><th>Millésime</th><th>Collecte</th></tr></thead><tbody>`
     + sources.map(s=>`<tr><td><b>${esc(s.p)}</b></td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.jeu)}</a>` : esc(s.jeu)}</td>
-      <td class="petit">${esc(s.millesime)}</td><td class="petit">${esc(s.collecte) || '—'}</td></tr>`).join('')
+      <td class="petit">${esc(s.millesime)}</td><td class="petit">${esc(s.collecte) || 'n.d.'}</td></tr>`).join('')
     + '</tbody></table></section>';
 }
 
