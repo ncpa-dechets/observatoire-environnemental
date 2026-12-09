@@ -26,8 +26,10 @@ pour NCPA, et les restitue dans une page unique :
   - **Rapport NCPA** : un rapport d'ensemble de l'EPCI imprimable en PDF : couverture, sommaire, puis un chapitre par
     thème retenu (chiffres clés, graphiques, tableau de tous les indicateurs avec évolution et communes extrêmes), sources ;
     réglages dans l'adresse (`#rapport?themes=sols,eau&sans=graphiques,communes`) ;
-- **Suivi du PCAET** : actions reliées à une donnée, par axe, disponibilité des données (O / P / D / I),
-  25 indicateurs de la page 92 ;
+- **Suivi du PCAET** : trajectoires des objectifs chiffrés (énergie, GES, polluants) face aux séries de
+  l'observatoire ; 97 fiches actions du cahier 4 par axe et objectif opérationnel (porteur, coût, échéance, indicateurs
+  de suivi prévus), reliées à une donnée quand elle existe ; disponibilité des données (O / P / D / I) ; 25 indicateurs
+  de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
 
 Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe&com=14117`,
@@ -92,8 +94,12 @@ data/
     themes.csv                 17 thèmes du plan × composantes PCAET
     collecte.csv               un script de collecte par ligne : sources, échéance en jours, prérequis, poids
     indicateurs_def.csv        définition de chaque indicateur (thème, composante, action, unité, agrégation, représentation)
-    pcaet_actions.csv          actions du PCAET : plan de démarrage, complété par l'annexe de l'EES 2019 (colonne
-                               origine, à confirmer avec le cahier 3), points de vigilance ERC de l'EES
+    pcaet_actions.csv          les 97 actions du cahier 4 (projet 2025) : libellé court, action-phare, données de
+                               suivi, disponibilité, indicateurs liés, statut, points de vigilance ERC de l'EES
+    pcaet_fiches.csv           contenu des fiches du cahier 4, extrait par scripts/pcaet_fiches.py (à relancer à la
+                               main sur la version approuvée) : porteur, partenaires, coût, échéance, indicateurs de suivi
+    pcaet_cibles.csv           objectifs chiffrés (référence, 2030, 2050) reliés à un indicateur ; révisés en 2023
+                               quand ils le sont, provisoires jusqu'à l'approbation
     pcaet_indicateurs_p92.csv  les 25 indicateurs environnementaux de la page 92 (dispositif de suivi de l'EES,
                                partie 6) : unité et composantes concernées
     pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries

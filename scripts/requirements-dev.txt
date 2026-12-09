@@ -1,3 +1,5 @@
 # Outils de développement : tests des fonctions communes (python -m pytest tests/)
 -r requirements.txt
 pytest>=8,<10
+# Extraction ponctuelle des fiches du cahier 4 du PCAET (scripts/pcaet_fiches.py)
+pymupdf>=1.24

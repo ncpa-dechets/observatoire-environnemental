@@ -6,14 +6,19 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 - [x] Cahier 1 récupéré : c'est l'évaluation environnementale stratégique (SDEC ENERGIE, version projet de juin 2019),
   état initial, incidences et mesures ERC, dispositif de suivi (source du tableau p. 92), annexe des actions
-- [ ] Récupérer le diagnostic, les cahiers 2 (stratégie) et 3 (plan d'actions), la version approuvée du PCAET et le bilan à 3 ans (2025)
+- [x] Projet de PCAET soumis à la consultation (juin 2025) : cahier 3 (stratégie, encore celle de 2019), cahier 4
+  (plan d'actions, 97 fiches), synthèse et note de comparaison des stratégies 2019 et 2023 (objectifs révisés)
+- [ ] Récupérer la version approuvée du PCAET (délibération de l'automne 2025), le cahier 3 révisé, le bilan à 3 ans et
+  l'avancement des actions
 - [ ] Note de cadrage (objectifs, public, porteur) à faire valider
 - [ ] Contacter le SDEC ENERGIE et le SYVEDAC pour les données de suivi
 - [x] Table des actions du PCAET (`data/config/pcaet_actions.csv`, 37 actions reliées à une donnée) et référentiel des 38 communes
 - [x] Table des actions complétée d'après l'annexe de l'EES : 68 actions ajoutées (105 en tout, 122 annoncées), rien de
   supprimé ni renuméroté
-- [ ] Confirmer avec le cahier 3 les actions « EES 2019 (projet) », l'axe de AM1 et AGRI1, et les écarts de numérotation
-  (ECO3.1, MOB2.2, MOB3.1)
+- [x] Actions recalées sur le cahier 4 (97 fiches, 20 actions-phares, numérotation du cahier 4) : MOB2.2 et MOB2.3,
+  MOB5.1 et MOB5.2, DYN1.2 et DYN1.3 échangées ; MOB3.2, ECO3.2 et ECO3.3 ajoutées ; AM1 et AGRI1 dans l'axe 6. Les
+  10 actions de 2019 sans fiche propre sont regroupées dans une autre (remarque de la fiche d'accueil), aucune n'est
+  abandonnée
 - [ ] Inventorier les scripts existants réutilisables (mobilité, eau, urbanisme, déchets)
 
 ## Phase 1 — Janvier 2027 : socle et prototype
@@ -81,8 +86,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 ## Phase 3 — Avril 2027 : suivi du PCAET et exports
 
 - [x] État de départ du cahier 1 (`pcaet_etat_initial.csv`) et points de vigilance de l'EES dans l'onglet PCAET
-- [ ] Statuts d'avancement et cibles du cahier 2 dans `pcaet_actions.csv`
-- [ ] Indicateurs face aux cibles, avancement par axe
+- [x] Objectifs chiffrés (`pcaet_cibles.csv`) et trajectoires dans l'onglet PCAET : consommation d'énergie, production
+  renouvelable, GES, procédés industriels, 6 polluants
+- [ ] Remplacer les objectifs révisés provisoires par ceux de la version approuvée
+- [ ] Statuts d'avancement des actions avec les services (modèle de tableau à remplir), avancement par axe
 - [ ] Comparaison Calvados / Normandie quand la source le permet
 - [x] Atlas des communes imprimable (page `#atlas`)
 - [ ] Export XLSX ; atlas QGIS branché sur le GeoPackage
@@ -164,3 +171,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **Éclairage (Cerema)** : GeoPackage national de 114 Mo ; un filtre attributaire à distance (`where`) le parcourt
   en entier (plus de 3 min), la lecture par `bbox` utilise l'index spatial (≈ 45 s). L'URL porte la date de dépôt :
   la changer à chaque mise à jour. Codes `changes_EP` d'après le rapport technique (HT : hors tache lumineuse).
+- **Cahier 4 du PCAET** : `find_tables` de PyMuPDF perd ou dédouble des fiches selon sa version (1.28 et 2.0
+  diffèrent) ; `pcaet_fiches.py` lit les lignes de texte par position. Trois mises en page de fiche (4 colonnes, colonne
+  « Action », déclinaison par commune), intitulés parfois collés au titre. ADAP1.4, DE1.1 et ECO3.2 sont imprimées deux
+  fois (renvoi « Cf. axe ») : le premier exemplaire est gardé. La fiche ENR1.5 reprend par erreur le descriptif de ECO3.2.
+- **Objectifs du PCAET** : les inventaires ont été révisés depuis la stratégie (ammoniac de 2014 : 464 t dans le PCAET,
+  245 t aujourd'hui). Les objectifs sont appliqués en pourcentage à la valeur actuelle de l'année de référence. La note
+  de comparaison de 2025 mêle baisses et niveaux visés (« −321 kt » est le niveau de 2050, −48 %).

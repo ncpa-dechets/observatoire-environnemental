@@ -7,6 +7,8 @@ l'EPCI : valeurs pour NCPA seulement (agrégation « territoire »). Un nouvel e
 « à faire » dans la console, et « Enregistrer et envoyer » l'envoie sur GitHub avec les données.
 
 On n'en prend que ce qui manquait, sans remplacer les sources déjà en place :
+- Les totaux de consommation d'énergie finale et de production renouvelable : ce sont les grandeurs des objectifs
+  chiffrés du PCAET (data/config/pcaet_cibles.csv).
 - Consommation des énergies que l'Agence ORE ne suit pas (2005–2023, climat réel) : produits pétroliers par secteur
   (carburants, fioul), bois-énergie, autres énergies renouvelables (biocarburants, biomasse industrielle) et non
   renouvelables (combustibles de substitution). L'électricité et le gaz restent ceux de l'Agence ORE.
@@ -110,7 +112,7 @@ def consommation(t: pd.DataFrame) -> list[dict]:
     if inconnues:
         raise SystemExit(f"ORECAN : énergies non prévues {sorted(inconnues)}")
     ans = sorted(t.Annee.unique())
-    lignes = []
+    lignes = lignes_serie(t.groupby("Annee")[v].sum().reindex(ans), "conso_energie_orecan_mwh", 1000)   # objectifs PCAET
     p = t[t.Combustible == "Produits pétroliers"].pivot_table(index="Annee", columns="Activite", values=v, aggfunc="sum")
     p = p.reindex(ans).fillna(0)
     hors = [s for s in p.columns if s not in PETROLE and p[s].abs().sum() > 0]
@@ -140,7 +142,9 @@ def renouvelables(t: pd.DataFrame) -> list[dict]:
     def col(filiere, champ):
         return f.loc[filiere][champ].reindex(ans).fillna(0) if filiere in f.index.get_level_values(0) else pd.Series(0, index=ans)
 
-    lignes = lignes_serie(t.groupby("Annee")["Production chaleur"].sum().reindex(ans), "prod_chaleur_enr_mwh")
+    total = t.groupby("Annee")[["Production électrique", "Production chaleur", "Production injection"]].sum().sum(axis=1)
+    lignes = lignes_serie(total.reindex(ans), "prod_enr_orecan_mwh")                                    # objectifs PCAET
+    lignes += lignes_serie(t.groupby("Annee")["Production chaleur"].sum().reindex(ans), "prod_chaleur_enr_mwh")
     for fil, ind in CHALEUR.items():
         lignes += lignes_serie(col(fil, "Production chaleur"), ind)
     for fil, ind in EQUIPEMENTS.items():

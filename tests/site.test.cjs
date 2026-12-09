@@ -118,6 +118,23 @@ test('PCAET : codes uniques, indicateurs liés connus, 25 indicateurs p. 92', ()
   assert.equal(DATA.p92.length, 25);
 });
 
+test('PCAET : fiches du cahier 4 et objectifs chiffrés reliés à des séries', () => {
+  assert.equal(DATA.actions.length, 97);
+  DATA.actions.forEach(x => assert.ok(x.titre && x.mo !== undefined, `${x.code} sans fiche`));
+  assert.equal(DATA.actions.filter(x => x.phare).length, 20);
+  const inds = [...new Set(DATA.cibles.map(c => c.ind))];
+  DATA.cibles.forEach(c => {
+    assert.ok(DATA.indicateurs[c.ind], c.ind);
+    assert.ok(DATA.valeurs[c.ind][DATA.ncpa][c.a0] != null, `${c.ind} : pas de valeur en ${c.a0}`);
+  });
+  const a = app();
+  a.run(`RENDU.pcaet('', {})`);
+  const cartes = a.node('pcaet-cibles').innerHTML;
+  assert.equal((cartes.match(/class="carte-bloc trajectoire"/g) || []).length, inds.length);
+  assert.match(cartes, /révisé en 2023, provisoire/);
+  assert.doesNotMatch(cartes + a.node('pcaet-axes').innerHTML, /—|NaN|undefined/);
+});
+
 test('sémiologie : représentation cohérente avec la règle d\'agrégation', () => {
   for(const [id, i] of Object.entries(DATA.indicateurs)){
     assert.ok(['cercles','aplats'].includes(i.rep), `${id} : rep ${i.rep}`);

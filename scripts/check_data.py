@@ -186,8 +186,20 @@ def main() -> int:
     inconnues = {c for x in p92.composantes for c in x.split("|") if c} - comp_ees
     if inconnues:
         erreurs.append(f"indicateurs p. 92 : composantes inconnues {sorted(inconnues)}")
-    if set(actions.origine) - {"plan de démarrage", "EES 2019 (projet)"}:
+    if set(actions.origine) - {"cahier 4 (projet 2025)"}:
         erreurs.append(f"actions : origine inconnue {sorted(set(actions.origine))}")
+    fiches = lire_csv(CONFIG / "pcaet_fiches.csv")
+    if set(actions.code) != set(fiches.code):
+        erreurs.append(f"actions et fiches du cahier 4 différentes : {sorted(set(actions.code) ^ set(fiches.code))}")
+    rattachees = {i for i in defs.id_action_pcaet if i}
+    if rattachees - set(actions.code):
+        erreurs.append(f"indicateurs rattachés à des actions inconnues : {sorted(rattachees - set(actions.code))}")
+    cibles = lire_csv(CONFIG / "pcaet_cibles.csv")
+    if set(cibles.indicateur) - set(defs.index):
+        erreurs.append(f"objectifs PCAET liés à des indicateurs inconnus : {sorted(set(cibles.indicateur) - set(defs.index))}")
+    for col in ("annee_ref", "annee", "valeur", "evolution"):
+        if pd.to_numeric(cibles[col], errors="coerce").isna().any():
+            erreurs.append(f"objectifs PCAET : {col} non numérique")
     etat = lire_csv(CONFIG / "pcaet_etat_initial.csv")
     lies = {i for i in etat.indicateur_lie if i}
     if lies - set(defs.index):

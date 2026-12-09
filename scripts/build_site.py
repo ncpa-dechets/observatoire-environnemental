@@ -34,8 +34,20 @@ def num(x: str):
     return None if x == "" else float(x)
 
 
+def fiche(fiches, code: str) -> dict:
+    """Contenu de la fiche action du cahier 4 (titre complet, porteur, coût, échéance, indicateurs de suivi…)."""
+    if code not in fiches.index:
+        return {}
+    f = fiches.loc[code]
+    liste = lambda x: [i.strip() for i in x.split("|") if i.strip()]
+    return {"titre": f.libelle, "obj": f.objectif_op, "mo": f.maitre_ouvrage, "part": f.partenaires, "cout": f.cout,
+            "ech": f.echeance, "sect": liste(f.secteurs), "cib": f.cibles, "suivi": liste(f.indicateurs_suivi),
+            "imp": liste(f.impacts), "benef": f.autres_benefices, "desc": f.descriptif, "page": int(f.page)}
+
+
 def donnees() -> dict:
     defs = definitions()
+    fiches = lire_csv(CONFIG / "pcaet_fiches.csv").set_index("code")
     themes = lire_csv(CONFIG / "themes.csv")
     v = lire_csv(PROCESSED / "indicateurs.csv")
 
@@ -77,8 +89,13 @@ def donnees() -> dict:
         "actions": [{"code": a.code, "axe": int(a.axe), "axe_l": a.axe_libelle, "l": a.libelle,
                      "phare": a.phare == "oui", "src": a.donnee_source, "dispo": a.dispo,
                      "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut,
-                     "ees": a.origine.startswith("EES"), "vig": a.vigilance_ees, "rem": a.remarque}
+                     "vig": a.vigilance_ees, "rem": a.remarque, **fiche(fiches, a.code)}
                     for a in lire_csv(CONFIG / "pcaet_actions.csv").itertuples()],
+        "cibles": [{"g": c.groupe, "l": c.libelle, "ind": c.indicateur, "a0": int(c.annee_ref),
+                    "v0": float(c.valeur_ref) if c.valeur_ref else None, "a": int(c.annee), "v": float(c.valeur),
+                    "evol": float(c.evolution), "u": c.unite, "version": c.version, "src": c.source,
+                    "rem": c.remarque}
+                   for c in lire_csv(CONFIG / "pcaet_cibles.csv").itertuples()],
         "p92": [{"l": p.libelle, "u": p.unite, "comp": [c for c in p.composantes.split("|") if c],
                  "src": p.source, "dispo": p.dispo, "ind": [i for i in p.indicateur_lie.split("|") if i], "rem": p.remarque}
                 for p in lire_csv(CONFIG / "pcaet_indicateurs_p92.csv").itertuples()],
