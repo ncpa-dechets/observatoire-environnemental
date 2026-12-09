@@ -274,7 +274,7 @@ function classement(conteneur, ind, annee, selection, opts = {}){
   const tout = vues.length < lignes.length && !opts.centre
     ? `<button class="btn" type="button" data-tout style="margin-top:4px">Tout afficher (${lignes.length})</button>` : '';
   conteneur.innerHTML = `<p class="petit muted" style="margin:0 0 4px">Repère (tirets) : ${refLib}, ${fmtU(ind, ref)}.${absentes ? ` ${absentes} commune(s) sans valeur.` : ''}${opts.centre ? ` Rang ${debut + 1} à ${debut + vues.length} sur ${lignes.length}.` : ''}</p>`
-    + svg + tout + (vues.some(([c])=>statut(ind, c, annee)) ? '<p class="petit muted">* valeur partielle (secret statistique).</p>' : '');
+    + svg + tout + noteStatuts(vues.map(([c])=>statut(ind, c, annee)));
   const b = conteneur.querySelector && conteneur.querySelector('[data-tout]');
   if(b) b.addEventListener('click', ()=>classement(conteneur, ind, annee, selection, {}));
 }

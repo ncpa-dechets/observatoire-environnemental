@@ -10,7 +10,7 @@ pour NCPA, et les restitue dans une page unique :
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
   entreprises RGE, sites de baignade, stations de mesure de la qualité de l'eau, stations d'épuration, évolution du trait de côte (un point
-  tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies et habitats naturels CarHab (images en ligne) ; fond Positron ou orthophoto IGN ;
+  tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies et habitats naturels CarHab (images en ligne), réservoirs et corridors de la trame verte et bleue (SRCE 2014), changements d'éclairage public détectés par satellite ; fond Positron ou orthophoto IGN ;
   option « Aucune analyse » (`ind=aucun`) : limites communales seules sur le fond, pour lire les couches de points ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
@@ -45,6 +45,8 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Biodiversité | zones humides inventoriées (part, surface, dont dégradées), milieux fortement prédisposés | DREAL Normandie |
 | Biodiversité | linéaire et densité de haies | IGN, OFB (Dispositif de suivi des bocages) |
 | Biodiversité | parts du territoire en habitats naturels et semi-naturels (prairies et pelouses, fourrés, forêts de feuillus, eau), dont sur sol humide ; surface | PatriNat (OFB, MNHN), CarHab, WFS Géoplateforme |
+| Biodiversité | trame verte et bleue : part et surface en réservoir de biodiversité, parts en corridor bleu, vert et fragile | DREAL Normandie, SRCE de 2014 repris par le SRADDET |
+| Biodiversité | espèces observées sur dix ans glissants (toutes, oiseaux, plantes, insectes) et nombre d'observations, 2015– | GBIF, API occurrence/search sur le contour des communes |
 | Eau | volumes prélevés 2012– par usage (eau potable, irrigation, industrie, autres) ; conformité de l'eau du robinet 2020– ; jours en restriction sécheresse 2010– | BNPE et contrôle sanitaire (Hub'Eau), VigiEau |
 | Eau | nitrates et phosphore dans les cours d'eau (percentile 90), nitrates dans les nappes, 2000– | Naïades et ADES (Hub'Eau) |
 | Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
@@ -77,6 +79,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Mobilité | voitures particulières 2011–2026, dont électriques ou hybrides rechargeables, part Crit'Air 3 et plus | SDES, parc de véhicules au niveau communal |
 | Nuisances | parts du territoire exposées au bruit des infrastructures (Lden ≥ 55 dB, Ln ≥ 50 dB) et en dépassement des valeurs limites ; logements exposés (BD TOPO) | DDTM du Calvados, cartes de bruit stratégiques 2022 ; IGN, BD TOPO |
 | Nuisances | linéaire de voies classées bruyantes par catégorie, part du territoire en secteur affecté par le bruit | DDTM du Calvados, classement sonore 2024 |
+| Nuisances | radiance nocturne moyenne vue par satellite 2014–2025 ; communes qui éteignent l'éclairage public en cœur de nuit (NCPA) | Cerema, cartographie nationale des pratiques d'éclairage nocturne (VIIRS) |
 | Socle | population municipale 2006–2023 (géographie en vigueur), population DGF 2018–2026, superficie | INSEE (geo.api.gouv.fr et séries historiques), OFGL d'après la DGCL, IGN |
 | Tourisme | population DGF en plus de la population municipale et rapport des deux (exercice N face au millésime N-3), premier repère de l'influence touristique | OFGL, INSEE |
 
@@ -226,6 +229,9 @@ python scripts/26_carbone_aldo.py
 python scripts/27_assainissement.py      # un export ERU par année depuis 2016, ≈ 1 min
 python scripts/28_patrimoine.py          # Mérimée ≈ 100 Mo et Basilic ≈ 50 Mo la première fois, ≈ 2 min (BD TOPO)
 python scripts/30_carhab.py              # ≈ 115 Mo (WFS) à chaque fois, ≈ 2 min
+python scripts/31_trame_verte_bleue.py   # ≈ 47 Mo la première fois (archives Atom)
+python scripts/32_especes_gbif.py        # ≈ 900 requêtes à l'API GBIF, ≈ 10 min
+python scripts/33_eclairage_nocturne.py  # lecture à distance du GeoPackage du Cerema, ≈ 1 min
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+

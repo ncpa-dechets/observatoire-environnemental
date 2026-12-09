@@ -47,7 +47,7 @@ function evolution(ind, code = NCPA){
   const dec = v.unite === '' ? 0 : Math.abs(e) < 10 ? 1 : 0;
   const partiel = v.annees.some(a=>statut(ind, code, a));
   const titre = [v.k > 1 ? `Moyenne ${v.periodeFin} comparée à la moyenne ${v.periode} (${v.k} années publiées chacune)` : '',
-    partiel ? 'Une des années comparées est une valeur partielle (secret statistique) : la variation est indicative' : '']
+    partiel ? `Une des années comparées a un statut particulier (${[...new Set(v.annees.map(a=>statut(ind, code, a)).filter(Boolean).map(s=>NOTE_STATUT[s] || s))].join(', ')}) : la variation est indicative` : '']
     .filter(Boolean).join('. ');
   return c + `<span class="evol"${titre ? ` title="${esc(titre)}."` : ''}>`
     + `${signe}${fmt(Math.abs(e), dec)}${v.unite ? ' ' + esc(v.unite) : ''} depuis ${v.periode}${partiel ? '*' : ''}</span>`;

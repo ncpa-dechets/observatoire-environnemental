@@ -22,7 +22,8 @@ SRC = RACINE / "src"
 VENDOR = RACINE / "vendor"
 DIST = RACINE / "dist"
 MAPLIBRE = "maplibre-gl-5.6.0"
-ORDRE_COUCHES = ["unites_paysageres", "zones_humides", "znieff2", "znieff1", "natura2000", "protection_forte", "bruit_lden",
+ORDRE_COUCHES = ["eclairage_nocturne", "unites_paysageres", "tvb_corridors", "zones_humides", "znieff2", "znieff1",
+                 "tvb_reservoirs", "natura2000", "protection_forte", "bruit_lden",
                  "amenagements_cyclables", "classement_sonore",
                  "sites_proteges", "abords_mh", "spr",
                  "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "rge", "arrets_tc", "irve", "covoiturage",

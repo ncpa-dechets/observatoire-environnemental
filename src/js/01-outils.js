@@ -60,6 +60,14 @@ const DEF_COUCHES = {
     couleurs:{'1':'#6E1423', '2':'#B91E27', '3':'#D9762B', '4':'#E9A84C', '5':'#C9B98A'},
     libelles:{'1':'Catégorie 1 (300 m)', '2':'Catégorie 2 (250 m)', '3':'Catégorie 3 (100 m)', '4':'Catégorie 4 (30 m)', '5':'Catégorie 5 (10 m)'},
     infobulle:p=>`<b>${esc(p.nom || p.type)}</b> · ${esc(p.type)} de catégorie ${esc(p.cat)}<br><span class="muted">secteur affecté de ${p.largeur} m de part et d'autre · classement sonore 2024</span>`},
+  eclairage_nocturne:{l:'Éclairage public la nuit (changements détectés)', c:'#E0B13A', t:'nuisances', opacite:0.45,
+    note:'dernier changement détecté par satellite',
+    couleurs:{E:'#1F2D50', R:'#6A7FB5', A:'#E0B13A', D:'#E8772E', X:'#BDB8AE', HT:'#EFECE6'},
+    libelles:{E:'Extinction en cœur de nuit', R:'Extinction partielle ou rénovation', A:'Abandon de l\'extinction ou extension',
+      D:'Extension du parc', X:'Aucun changement détecté', HT:'Non étudiée (trop peu éclairée)'},
+    infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(DEF_COUCHES.eclairage_nocturne.libelles[p.cat] || '')}`
+      + (p.detail ? `<br>${esc(p.detail)}` : '')
+      + `<br><span class="muted">Radiance ${p.radiance != null ? fmt(p.radiance, 2) + ' nW/cm²/sr' : 'n.d.'} en ${p.annee} · Cerema, satellite VIIRS</span>`},
   haies:{l:'Haies (bocage)', c:'#4F8F2A', t:'biodiversite', tuiles:WMS_GEOPF('HAIES.BOCAGES'), minzoom:11, note:'visibles en zoomant',
     attribution:'© IGN, OFB – Dispositif de suivi des bocages'},
   /* légende : les classes de CarHab présentes dans NCPA, couleurs de la légende officielle (Carhab_legende_hexagone) */
@@ -74,6 +82,16 @@ const DEF_COUCHES = {
       obs:'Milieu ouvert, sol basique et sec', fah:'Forêt, sol acide et humide', fam:'Forêt, sol acide et mésique',
       fbh:'Forêt, sol basique et humide', fbm:'Forêt, sol basique et mésique', fbs:'Forêt, sol basique et sec',
       eau:'Milieu aquatique', min:'Milieu minéral', cult:'Habitat cultivé'}},
+  tvb_reservoirs:{l:'Réservoirs de biodiversité (SRCE 2014)', c:'#2E6B1F', t:'biodiversite', opacite:0.3,
+    couleurs:{humide:'#2A7FB8', littoral:'#00A0A0', boise:'#2E6B1F', ouvert:'#B5A33B'},
+    libelles:{humide:'Milieux humides', littoral:'Milieux littoraux', boise:'Milieux boisés', ouvert:'Milieux ouverts'},
+    infobulle:p=>`<b>${esc(p.nom_site)}</b><br><span class="muted">${esc(p.type)}, repris par le SRADDET</span>`},
+  tvb_corridors:{l:'Corridors écologiques (SRCE 2014)', c:'#6BAF4F', t:'biodiversite', opacite:0.22,
+    note:'matrices verte et bleue au 1/100 000',
+    couleurs:{B1:'#2A7FB8', B2:'#9CC8E6', V1:'#4F8F2A', V2:'#A6CB84', V3:'#D9E8C9'},
+    libelles:{B1:'Corridor bleu fragile', B2:'Corridor bleu robuste', V1:'Corridor vert fragile', V2:'Corridor vert robuste',
+      V3:'Corridor vert très robuste'},
+    infobulle:p=>`<b>${esc(p.nom_site)}</b><br><span class="muted">${esc(p.type)}</span>`},
   baignade:{l:'Sites de baignade', c:'#00869E', t:'littoral', points:true,
     infobulle:p=>`<b>${esc(p.nom)}</b> · baignade en ${esc(p.type)} · qualité <b>${esc((p.qualite || '').toLowerCase())}</b> <span class="muted">(saisons 2021–2024)</span>`},
   stations_eau:{l:'Stations de mesure de la qualité de l\'eau', c:'#00869E', t:'eau', points:true,
@@ -197,9 +215,16 @@ function fmtU(ind, v){
 const EXPLICATION_STATUT = {
   'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",
   'année en cours': "L'année n'est pas terminée : le décompte s'arrête à la date de collecte.",
-  'provisoire': "Valeur provisoire : la source la révise pendant plusieurs années (parc de véhicules, mis à jour avec les contrôles techniques).",
+  'provisoire': "Valeur provisoire : la source la révise pendant plusieurs années (parc de véhicules, mis à jour avec les contrôles techniques ; observations naturalistes, publiées avec retard).",
   'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes."
 };
+/* note sous un classement : le sens de l'astérisque selon les statuts présents (secret statistique, valeur provisoire…) */
+const NOTE_STATUT = {'partiel':'valeur partielle (secret statistique)', 'provisoire':'valeur provisoire', 'année en cours':'année en cours',
+  'dont non localisées':'total avec des installations non localisées'};
+function noteStatuts(statuts){
+  const s = [...new Set(statuts.filter(Boolean))];
+  return s.length ? `<p class="petit muted">* ${s.map(x=>esc(NOTE_STATUT[x] || x)).join(' ; ')}.</p>` : '';
+}
 function badgeStatut(s){
   return s ? `<span class="statut" title="${esc(EXPLICATION_STATUT[s] || s)}">${esc(s)}</span>` : '';
 }

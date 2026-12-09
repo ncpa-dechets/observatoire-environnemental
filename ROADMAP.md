@@ -46,6 +46,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Mobilité, suite : GTFS régional (MOB4.3)
 - [ ] Mobilité, suite : stationnements vélo ; fréquentation des gares (MOB4.1)
 - [x] Haies (Dispositif de suivi des bocages, ENR1.2), affichées en images sur la carte
+- [x] Trame verte et bleue : réservoirs et corridors des SRCE de 2014 (DREAL), couches sur la carte
+- [ ] Trame verte et bleue, suite : basculer sur la cartographie mise à jour par la Région (étude de 2026, non publiée) ; trame noire régionale
+- [x] Espèces observées par commune (GBIF) : toutes, oiseaux, plantes, insectes, et effort d'observation sur dix ans glissants
+- [ ] Mares : inventaire PRAM du CEN Normandie (accès sur compte et demande, BD TOPO trop lacunaire : 2 mares sur NCPA), action ADAP4.4
 - [x] Habitat : logements INSEE (résidences secondaires, vacance, avant 1971, fioul), DPE ADEME (part F-G) ; ménages sans voiture
 - [x] Parc de voitures particulières SDES 2011– (rechargeables, Crit'Air 3 et plus, MOB3.1)
 - [x] Risques : cavités, mouvements de terrain, exposition aux argiles, enveloppes des inondations (EAIP cours d'eau et submersion)
@@ -56,7 +60,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
 - [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
 - [x] Nuisances : bruit des infrastructures (CBS 4e échéance, classement sonore 2024), logements exposés (BD TOPO)
-- [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS ; pollution lumineuse
+- [x] Pollution lumineuse : radiance VIIRS 2014–2025 et changements d'éclairage détectés (Cerema), RES2.2
+- [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
 - [x] Séquestration carbone : stocks et flux ALDO par commune (ADEME), cercles signés sur la carte
 - [x] Assainissement collectif : stations d'épuration de la base ERU 2016– (capacité, charge, conformité, raccordements)
@@ -150,3 +155,12 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
   par la fin du nom de fichier (`INFRA_A_LD_4EME_ECH_S_014`…), les couches « INFRA » réunissent routes et fer. Les
   logements exposés viennent de la BD TOPO (`CQL_FILTER` sur `nombre_de_logements>0`, pages de 5 000 triées par
   `cleabs`, total vérifié sur `numberMatched`).
+- **SRCE (geo-ide DREAL)** : réservoirs pour toute la Normandie, corridors pour l'ex-Basse-Normandie seulement ; les
+  corridors sont la vectorisation des matrices verte et bleue et couvrent 83 % de NCPA : la classe `CD_SYM` (B1, V1
+  fragiles) est plus parlante que la simple présence.
+- **GBIF** : le paramètre `geometry` attend un WKT dont l'anneau extérieur tourne dans le sens trigonométrique (sinon
+  le polygone est lu comme son complément) ; un filtre sur `coordinateUncertaintyInMeters` exclut les observations
+  qui ne la déclarent pas (la moitié), d'où son absence. Les années récentes continuent de se remplir.
+- **Éclairage (Cerema)** : GeoPackage national de 114 Mo ; un filtre attributaire à distance (`where`) le parcourt
+  en entier (plus de 3 min), la lecture par `bbox` utilise l'index spatial (≈ 45 s). L'URL porte la date de dépôt :
+  la changer à chaque mise à jour. Codes `changes_EP` d'après le rapport technique (HT : hors tache lumineuse).

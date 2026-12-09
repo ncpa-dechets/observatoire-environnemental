@@ -46,7 +46,7 @@ RES1.1;3;Services publics;Schéma d'assainissement;oui;NCPA + portail assainisse
 RES1.2;3;Services publics;Récupération de chaleur des collecteurs d'eaux usées;non;NCPA;I;;à renseigner;EES 2019 (projet);;
 RES1.3;3;Services publics;Renouvellement des canalisations d'eau potable;non;Syndicats d'eau, SISPEA;P;;à renseigner;EES 2019 (projet);;
 RES2.1;3;Services publics;Éclairage public;non;SDEC ENERGIE, communes;D;;à renseigner;plan de démarrage;;
-RES2.2;3;Services publics;Coupure nocturne de l'éclairage;non;SDEC ENERGIE, communes;D;;à renseigner;plan de démarrage;;
+RES2.2;3;Services publics;Coupure nocturne de l'éclairage;non;SDEC ENERGIE, communes, Cerema (VIIRS);P;radiance_nocturne|nb_communes_extinction;à renseigner;plan de démarrage;;
 RES3.1;3;Services publics;Réseau de chaleur sur la ZA de Dives-sur-Mer;non;NCPA, SDEC ENERGIE;I;;à renseigner;EES 2019 (projet);Bois-énergie : particules, camions de livraison, qualité architecturale des chaufferies, gestion durable de la ressource. ERC : chaudières et filtres performants, bois sec, silos dimensionnés, implantation en secteur urbanisé;
 RES3.2;3;Services publics;Investissements sur les réseaux de distribution d'énergie;non;Enedis, GRDF, SDEC ENERGIE;D;;à renseigner;EES 2019 (projet);Transformateurs et lignes à intégrer dans le paysage;
 RES3.3;3;Services publics;Raccordement au gaz en substitution du fioul;non;GRDF, Agence ORE;P;conso_petrole_residentiel_mwh;à renseigner;EES 2019 (projet);;

@@ -1,5 +1,5 @@
 id;theme;contenu;composantes;couvert_v0
-biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, mares, haies, habitats naturels (CarHab);Biodiversité|Paysages;oui
+biodiversite;Biodiversité et milieux naturels;ZNIEFF, Natura 2000, protections fortes, zones humides, haies, habitats naturels (CarHab), trame verte et bleue (SRCE), espèces observées (GBIF), mares à venir;Biodiversité|Paysages;oui
 sols;Occupation du sol et artificialisation;OCS GE, consommation d'espaces naturels, agricoles et forestiers;Sols|Biodiversité|Climat;oui
 eau;Eau;Qualité des rivières, des nappes et de l'eau du robinet, prélèvements, sécheresse;Eaux|Santé;oui
 littoral;Littoral et mer;Submersion marine, érosion du trait de côte (INEC), baignade;Risques|Climat|Santé;oui
@@ -10,7 +10,7 @@ energie;Énergie et gaz à effet de serre;Consommations d'électricité et de ga
 mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;oui
 dechets;Déchets et économie circulaire;Tonnages, points d'apport volontaire, SINOE;Sols|Climat|Santé;non
 agriculture;Agriculture et sols;RPG (prairies, cultures, retournements), agriculture biologique, recensement agricole 2020;Sols|Biodiversité|Eaux;oui
-nuisances;Nuisances et cadre de vie;Bruit des routes et des voies ferrées (cartes de bruit stratégiques, classement sonore), logements exposés;Bruit|Santé;oui
+nuisances;Nuisances et cadre de vie;Bruit des routes et des voies ferrées (cartes de bruit stratégiques, classement sonore), logements exposés, pollution lumineuse et extinction de l'éclairage;Bruit|Santé;oui
 habitat;Habitat et précarité énergétique;DPE, rénovation, résidences secondaires;Climat|Santé|Patrimoine;oui
 services;Services publics : bâtiments, éclairage, réseaux;Assainissement collectif (stations d'épuration, conformité), bâtiments publics et éclairage à venir;Climat|Eaux|Biodiversité;oui
 tourisme;Tourisme;Population DGF face à la population municipale (résidences secondaires), puis hébergement, écolabels, saisonnalité à venir;Climat|Air;oui
