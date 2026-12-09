@@ -288,9 +288,28 @@ tr.enfant b{font-weight:500}
 .obj-op{font-size:12px;font-weight:700;color:var(--vert-fonce);margin:10px 0 2px;padding-top:6px;border-top:1px solid var(--trait)}
 .axe-bloc h2 + .obj-op{border-top:0;margin-top:4px}
 .trajectoire h3{margin:2px 0 6px;font-size:15px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
-.trajectoire svg{width:100%;height:auto;display:block}
 .trajectoire .objectifs{margin:4px 0;padding-left:18px}
-.trajectoire .trait{display:inline-block;width:24px;vertical-align:middle;margin-right:5px}
+.traj-chiffres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--trait);border:1px solid var(--trait);
+  border-radius:8px;overflow:hidden;margin:4px 0 12px}
+.traj-chiffres div{background:var(--sable);padding:7px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.traj-chiffres span{font-size:11px;color:var(--ardoise);letter-spacing:.02em}
+.traj-chiffres b{font-size:17px;line-height:1.2;color:var(--encre);white-space:nowrap}
+.traj-chiffres small{font-size:11px;color:var(--ardoise)}
+.etat-ok-txt{color:#3F5F2A!important}.etat-ecart-txt{color:var(--rouge)!important}
+.traj-graph{outline:none;border-radius:6px;touch-action:pan-y}
+.traj-graph:focus-visible{box-shadow:0 0 0 2px var(--rouge-clair)}
+.traj-graph svg{overflow:visible}
+.traj-graph .traj-zone{cursor:crosshair}
+.traj-graph .traj-curseur{transition:opacity .12s;pointer-events:none}
+.traj-graph .traj-val{font-size:12px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.traj-graph .traj-note{font-size:10px;fill:#A29C90;letter-spacing:.06em;text-transform:uppercase}
+.traj-graph .infobulle{transform:translate(-50%,-100%);white-space:nowrap;line-height:1.5;padding:7px 10px;
+  box-shadow:0 4px 14px rgba(27,33,31,.18)}
+.traj-graph .infobulle i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.traj-graph .infobulle i.tirets{background:repeating-linear-gradient(90deg,#F2A3A7 0 4px,transparent 4px 6px)}
+.traj-graph .infobulle .gris{color:#B8C0C1;font-size:11px}
+.traj-legende svg{vertical-align:middle;margin-right:6px}
+@media (max-width:620px){.traj-chiffres b{font-size:14px;white-space:normal}.traj-chiffres div{padding:6px 7px}}
 .etat-traj{font-size:11px;font-weight:700;border-radius:10px;padding:2px 8px}
 .etat-ok{background:#E3EEDC;color:#3F5F2A}.etat-ecart{background:var(--rouge-clair);color:var(--rouge)}
 .lien-ind{display:inline-block;text-decoration:none;font-size:12.5px;background:var(--vert-clair);border:1px solid #DDE1CF;border-radius:6px;padding:2px 8px;cursor:pointer;color:var(--encre)}

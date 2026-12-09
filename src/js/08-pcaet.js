@@ -41,29 +41,118 @@ function trajectoire(ind){
   return {C, obs, ref, pts, aFin, vFin, attendu, ok, plancher, evolObs: (vFin / ref - 1) * 100};
 }
 
-function graphiqueTrajectoire(ind, t){
-  const W = 420, H = 196, g = {h:20, d:20, b:24, gauche:44};
+/* valeur de la trajectoire visée à l'année a (ligne brisée entre la référence et les objectifs), null avant la référence */
+function surTrajectoire(t, a){
+  if(a < t.pts[0][0]) return null;
+  for(let i = 1; i < t.pts.length; i++){
+    const [a0, v0] = t.pts[i - 1], [a1, v1] = t.pts[i];
+    if(a <= a1) return v0 + (v1 - v0) * (a - a0) / (a1 - a0);
+  }
+  return t.pts[t.pts.length - 1][1];
+}
+
+/* Graphique d'une trajectoire : série constatée (aire et trait bleu-vert), trajectoire visée (tirets rouges, objectifs
+   cerclés et chiffrés), écart à la dernière année connue (segment vert ou rouge entre la valeur et le repère).
+   Au survol (souris, doigt ou flèches du clavier), un curseur suit les années et l'infobulle donne constaté, visé et écart. */
+function graphiqueTrajectoire(conteneur, ind, t){
+  const W = 560, H = 236, g = {h:22, d:18, b:26, gauche:40};
   const xMin = Math.min(t.obs[0][0], t.C[0].a0), xMax = Math.max(...t.C.map(c=>c.a));
   const brut = Math.max(...t.obs.map(p=>p[1]), ...t.pts.map(p=>p[1]));
   const e = echelleAxe(IND[ind].u, brut);
   /* graduations rondes : pas de 1, 2 ou 5 × 10^n, environ quatre intervalles */
   const p10 = 10 ** Math.floor(Math.log10(brut / e.div / 4)), pas = [1, 2, 5, 10].map(k=>k * p10).find(k=>brut / e.div / k <= 4.5);
-  const max = Math.ceil(brut / e.div / pas) * pas, grad = Array.from({length: max / pas + 1}, (_, i)=>i * pas);
+  const max = Math.ceil(brut / e.div / pas) * pas, grad = Array.from({length: Math.round(max / pas) + 1}, (_, i)=>i * pas);
   const x = a=>g.gauche + (a - xMin) / (xMax - xMin) * (W - g.gauche - g.d);
   const y = v=>H - g.b - v / e.div / max * (H - g.h - g.b);
-  const dec = pas < 1 ? 1 : 0, f = v=>fmt(v / e.div, max < 100 ? 1 : 0) + ' ' + e.u;
-  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IND[ind].l)} : série et objectifs du PCAET">`;
-  s += `<g class="axe"><text x="2" y="10">${esc(e.u)}</text></g>`;
-  s += grad.map(v=>`<line class="grille-l" x1="${g.gauche}" x2="${W - g.d}" y1="${y(v * e.div)}" y2="${y(v * e.div)}"/>`
-    + `<g class="axe"><text x="${g.gauche - 6}" y="${y(v * e.div) + 4}" text-anchor="end">${fmt(v, dec)}</text></g>`).join('');
+  const dec = pas < 1 ? 1 : 0, dv = max < 100 ? 1 : 0;
+  const nb = v=>fmt(v / e.div, dv), f = v=>nb(v) + ' ' + e.u;
+  const P = pts=>pts.map(([a, v])=>`${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+  const BLEU = '#2A6F7F', ROUGE = '#B91E27', VERT = '#4F7A35', id = 'tr-' + ind.replace(/\W/g, '');
+  const y0 = y(0), [aF, vF] = [t.aFin, t.vFin];
+
+  let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IND[ind].l)} : série constatée et trajectoire visée par le PCAET">
+    <defs><linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${BLEU}" stop-opacity=".22"/><stop offset="1" stop-color="${BLEU}" stop-opacity="0"/></linearGradient></defs>`;
+  /* années à venir : fond légèrement teinté */
+  s += `<rect x="${x(aF).toFixed(1)}" y="${g.h - 6}" width="${(W - g.d - x(aF)).toFixed(1)}" height="${(y0 - g.h + 6).toFixed(1)}" fill="#F7F5F0" rx="4"/>`
+    + `<text class="traj-note" x="${(W - g.d - 4).toFixed(1)}" y="${g.h + 5}" text-anchor="end">années à venir</text>`;
+  s += grad.map(v=>`<line class="grille-l" x1="${g.gauche}" x2="${W - g.d}" y1="${y(v * e.div).toFixed(1)}" y2="${y(v * e.div).toFixed(1)}"${v ? ' stroke-dasharray="2 3"' : ''}/>`
+    + `<g class="axe"><text x="${g.gauche - 7}" y="${(y(v * e.div) + 3.5).toFixed(1)}" text-anchor="end">${fmt(v, dec)}</text></g>`).join('');
+  s += `<g class="axe"><text x="${g.gauche - 7}" y="${g.h - 11}" text-anchor="start" style="font-weight:600">${esc(e.u)}</text></g>`;
+  s += `<line x1="${g.gauche}" x2="${W - g.d}" y1="${y0}" y2="${y0}" stroke="#C9C4B8"/>`;
   for(let a = Math.ceil(xMin / 10) * 10; a <= xMax; a += 10)
-    s += `<g class="axe"><text x="${x(a)}" y="${H - g.b + 15}" text-anchor="middle">${a}</text></g>`;
-  /* trajectoire visée (tirets rouges) puis série constatée (trait plein) */
-  s += `<polyline points="${t.pts.map(([a, v])=>`${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#B91E27" stroke-width="1.6" stroke-dasharray="5 4"/>`;
-  s += t.pts.slice(1).map(([a, v], i)=>`<circle cx="${x(a)}" cy="${y(v)}" r="4.5" fill="#fff" stroke="#B91E27" stroke-width="2"><title>Objectif ${a} : ${f(v)} (${t.C[i].evol > 0 ? '+' : ''}${fmt(t.C[i].evol, t.C[i].evol % 1 ? 1 : 0)} % par rapport à ${t.C[i].a0})</title></circle>`).join('');
-  s += `<polyline points="${t.obs.map(([a, v])=>`${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ')}" fill="none" stroke="#2A6F7F" stroke-width="2.2"/>`;
-  s += t.obs.map(([a, v])=>`<circle cx="${x(a)}" cy="${y(v)}" r="2.6" fill="#2A6F7F"><title>${a} : ${f(v)}</title></circle>`).join('');
-  return s + '</svg>';
+    s += `<line x1="${x(a)}" x2="${x(a)}" y1="${y0}" y2="${y0 + 4}" stroke="#C9C4B8"/><g class="axe"><text x="${x(a)}" y="${H - g.b + 17}" text-anchor="middle">${a}</text></g>`;
+
+  /* série constatée : aire dégradée sous le trait */
+  s += `<polygon points="${x(t.obs[0][0]).toFixed(1)},${y0} ${P(t.obs)} ${x(aF).toFixed(1)},${y0}" fill="url(#${id})"/>`;
+  /* trajectoire visée */
+  s += `<polyline points="${P(t.pts)}" fill="none" stroke="${ROUGE}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" opacity=".85"/>`;
+  /* écart à la dernière année connue */
+  const coulEcart = t.ok ? VERT : ROUGE;
+  s += `<line x1="${x(aF)}" x2="${x(aF)}" y1="${y(vF).toFixed(1)}" y2="${y(t.attendu).toFixed(1)}" stroke="${coulEcart}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
+    + `<path d="M${x(aF)},${(y(t.attendu) - 4).toFixed(1)}l4,4l-4,4l-4,-4z" fill="#fff" stroke="${ROUGE}" stroke-width="1.5"/>`;
+  s += `<polyline points="${P(t.obs)}" fill="none" stroke="${BLEU}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s += t.obs.slice(0, -1).map(([a, v])=>`<circle cx="${x(a).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${BLEU}" stroke="#fff" stroke-width="1"/>`).join('');
+  /* dernière valeur : point appuyé, chiffre du côté opposé à la trajectoire */
+  const dessus = vF >= t.attendu;
+  s += `<circle cx="${x(aF)}" cy="${y(vF).toFixed(1)}" r="4.5" fill="${BLEU}" stroke="#fff" stroke-width="2"/>`
+    + `<text class="traj-val" x="${x(aF)}" y="${(y(vF) + (dessus ? -10 : 19)).toFixed(1)}" text-anchor="middle" fill="${BLEU}">${nb(vF)}</text>`;
+  /* objectifs : anneau et valeur, posée du côté libre de la ligne (au-dessus si elle monte, en dessous si elle descend) */
+  t.pts.slice(1).forEach(([a, v], i)=>{
+    const monte = v >= t.pts[i][1], dernier = i === t.pts.length - 2;
+    s += `<circle cx="${x(a).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="#fff" stroke="${ROUGE}" stroke-width="2.2"/>`
+      + `<text class="traj-val" x="${(x(a) + (dernier ? 6 : 0)).toFixed(1)}" y="${(y(v) + (monte ? -11 : 20)).toFixed(1)}" text-anchor="${dernier ? 'end' : 'middle'}" fill="${ROUGE}">${nb(v)}</text>`;
+  });
+  /* curseur de survol */
+  s += `<g class="traj-curseur" style="opacity:0"><line y1="${g.h - 6}" y2="${y0}" stroke="#1B211F" stroke-opacity=".35" stroke-dasharray="2 2"/>
+    <circle class="c-obs" r="5" fill="${BLEU}" stroke="#fff" stroke-width="2"/><circle class="c-vise" r="4.5" fill="#fff" stroke="${ROUGE}" stroke-width="2"/></g>`;
+  s += `<rect class="traj-zone" x="${g.gauche}" y="0" width="${W - g.gauche - g.d}" height="${y0}" fill="transparent"/></svg>`;
+
+  conteneur.innerHTML = s;
+  conteneur.tabIndex = 0;
+  const svg = conteneur.querySelector('svg'), cur = svg.querySelector('.traj-curseur'), tip = infobulle(conteneur);
+  const obs = new Map(t.obs);
+  /* années lisibles : celles des inventaires, puis chaque année à venir jusqu'au dernier objectif */
+  const ANS = [...t.obs.map(p=>p[0])];
+  for(let a = aF + 1; a <= xMax; a++) ANS.push(a);
+  const proche = a=>ANS.reduce((m, b)=>Math.abs(b - a) < Math.abs(m - a) ? b : m, ANS[0]);
+  const signe = v=>(v > 0 ? '+' : v < 0 ? '−' : '') + fmt(Math.abs(v) / e.div, dv);
+  let an = null;
+  const montre = a=>{
+    an = a = proche(a);
+    const vo = obs.get(a), vv = surTrajectoire(t, a), cible = t.C.find(c=>c.a === a);
+    const X = x(a), lignes = [];
+    if(vo != null) lignes.push(`<i style="background:${BLEU}"></i>Constaté : <b>${f(vo)}</b>`);
+    if(vv != null) lignes.push(`<i class="tirets"></i>${cible ? 'Objectif' : 'Trajectoire'} : <b>${f(vv)}</b>${cible ? ` <span class="gris">(${cible.evol > 0 ? '+' : ''}${fmt(cible.evol, cible.evol % 1 ? 1 : 0)} % / ${cible.a0})</span>` : ''}`);
+    if(vo != null && vv != null && a > t.pts[0][0]){
+      const d = vo - vv, ok = t.plancher ? d >= 0 : d <= 0;
+      lignes.push(`<span style="color:${ok ? '#A9D18E' : '#F2A3A7'}">Écart : <b>${signe(d)} ${esc(e.u)}</b> (${d > 0 ? '+' : ''}${fmt(d / vv * 100, 1)} %)</span>`);
+    }
+    if(a > aF && vo == null && !cible) lignes.push('<span class="gris">repère en ligne droite, le PCAET ne fixe pas d\'étape</span>');
+    cur.style.opacity = 1;
+    cur.querySelector('line').setAttribute('x1', X); cur.querySelector('line').setAttribute('x2', X);
+    const co = cur.querySelector('.c-obs'), cv = cur.querySelector('.c-vise');
+    co.style.display = vo != null ? '' : 'none'; co.setAttribute('cx', X); co.setAttribute('cy', y(vo ?? 0));
+    cv.style.display = vv != null ? '' : 'none'; cv.setAttribute('cx', X); cv.setAttribute('cy', y(vv ?? 0));
+    const k = svg.getBoundingClientRect().width / W, haut = Math.min(...[vo, vv].filter(v=>v != null).map(y), y0);
+    tip.montre(X * k, haut * k - 8, `<b>${a}</b><br>${lignes.join('<br>')}`);
+    /* l'infobulle reste dans la carte */
+    const b = conteneur.querySelector('.infobulle'), l = b.offsetWidth / 2, lc = conteneur.clientWidth;
+    b.style.left = Math.max(l, Math.min(lc - l, X * k)) + 'px';
+  };
+  const cache = ()=>{ cur.style.opacity = 0; tip.cache(); an = null };
+  svg.querySelector('.traj-zone').addEventListener('pointermove', ev=>{
+    const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * W / r.width;
+    montre(xMin + (px - g.gauche) / (W - g.gauche - g.d) * (xMax - xMin));
+  });
+  svg.querySelector('.traj-zone').addEventListener('pointerleave', cache);
+  conteneur.addEventListener('blur', cache);
+  conteneur.addEventListener('keydown', ev=>{
+    const pas = {ArrowLeft: -1, ArrowRight: 1, Home: -1e4, End: 1e4}[ev.key];
+    if(pas == null) return;
+    ev.preventDefault();
+    const i = an == null ? ANS.indexOf(aF) : Math.max(0, Math.min(ANS.length - 1, ANS.indexOf(an) + pas));
+    montre(ANS[i]);
+  });
 }
 
 function cartesTrajectoires(){
@@ -81,10 +170,16 @@ function cartesTrajectoires(){
     return `<div class="carte-bloc trajectoire">
       <div class="eyebrow">${GROUPES[c0.g] || ''}</div>
       <h3>${esc(c0.l)} <span class="etat-traj etat-${etat[0]}">${etat[1]}</span></h3>
-      ${graphiqueTrajectoire(ind, t)}
-      <div class="legende"><span><span class="trait" style="border-top:2px solid #2A6F7F"></span>${esc(IND[ind].c)} (observatoire)</span>
-        <span><span class="trait" style="border-top:2px dashed #B91E27"></span>Trajectoire visée</span></div>
-      <p class="petit">Constaté : <b>${signe(t.evolObs)}</b> entre ${c0.a0} et ${t.aFin} (${f(t.vFin)}). Repère ${t.aFin} sur la ligne droite vers ${t.C[0].a} : ${f(t.attendu)}.</p>
+      <div class="traj-chiffres">
+        <div><span>Constaté en ${t.aFin}</span><b style="color:#2A6F7F">${f(t.vFin)}</b><small>${signe(t.evolObs)} depuis ${c0.a0}</small></div>
+        <div><span>Repère ${t.aFin}</span><b>${f(t.attendu)}</b><small>ligne droite vers ${t.C[0].a}</small></div>
+        <div><span>Écart au repère</span><b class="etat-${etat[0]}-txt">${t.vFin - t.attendu > 0 ? '+' : ''}${f(t.vFin - t.attendu)}</b><small>${signe((t.vFin / t.attendu - 1) * 100)}</small></div>
+      </div>
+      <div class="graph traj-graph" data-traj="${ind}"></div>
+      <div class="legende traj-legende">
+        <span><svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke="#2A6F7F" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="5" r="2.6" fill="#2A6F7F"/></svg>${esc(IND[ind].c)} (observatoire)</span>
+        <span><svg width="26" height="12" aria-hidden="true"><line x1="1" x2="25" y1="6" y2="6" stroke="#B91E27" stroke-width="1.6" stroke-dasharray="5 3"/><circle cx="13" cy="6" r="4" fill="#fff" stroke="#B91E27" stroke-width="2"/></svg>Trajectoire et objectifs</span>
+        <span><svg width="12" height="16" aria-hidden="true"><line x1="6" x2="6" y1="2" y2="14" stroke="${t.ok ? '#4F7A35' : '#B91E27'}" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>Écart au repère</span></div>
       <ul class="petit objectifs">${objectifs}</ul>
       <p class="petit muted">Départ : ${c0.v0 != null ? `${fmt(c0.v0, c0.v0 % 1 ? 1 : 0)} ${esc(c0.u)} en ${c0.a0} dans le PCAET, ` : ''}${f(t.ref)} dans la série actuelle.
         Objectif ${revisee ? '<b>révisé en 2023, provisoire jusqu\'à l\'approbation</b>' : 'de 2019, non révisé dans la note de 2025'}. ${esc(c0.src)}.</p>
@@ -104,6 +199,7 @@ RENDU.pcaet = function(){
   ].map(([l, v, m])=>`<div class="tuile" style="cursor:default"><span class="lib">${l}</span><span class="val">${v}</span><span class="meta">${m}</span></div>`).join('');
 
   $('pcaet-cibles').innerHTML = cartesTrajectoires();
+  $('pcaet-cibles').querySelectorAll('[data-traj]').forEach(el=>graphiqueTrajectoire(el, el.dataset.traj, trajectoire(el.dataset.traj)));
 
   $('pcaet-dispo').innerHTML = `<h3 style="margin-top:0">Actions (${A.length})</h3>${barreDispo(A)}
     <h3>Indicateurs environnementaux de la page 92 (${D.p92.length})</h3>${barreDispo(D.p92)}`;
