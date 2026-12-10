@@ -37,8 +37,9 @@ PAGE = Path(__file__).with_name("console.html")
 DIST = RACINE / "dist"
 REGLAGES = SORTIES / "console.json"
 SURVEILLES = [RACINE / "data" / "config", RACINE / "src"]
-# envoyés sur GitHub par « Enregistrer et envoyer » : les données produites et les fichiers déposés à la main
-PUBLIES = ["data/processed", *maj.DEPOTS.values()]
+# envoyés sur GitHub par « Enregistrer et envoyer » : les données produites et les fichiers déposés à la main, sauf
+# les dépôts privés (classeur des données internes)
+PUBLIES = ["data/processed", *(d for n, d in maj.DEPOTS.items() if n not in maj.PRIVES)]
 PAS_SURVEILLANCE_S = 3
 ATTENTE_STABLE_S = 2           # une rafale d'enregistrements ne déclenche qu'une construction
 PAS_GIT_S = 15 * 60

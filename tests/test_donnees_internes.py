@@ -374,3 +374,12 @@ def test_reprise_aller_retour(env):
     donnees_internes.generer(env.depot / "suite.xlsx", 2026, av, ch)
     assert imp.main() == 0
     assert {x.name: x.read_bytes() for x in env.processed.iterdir()} == premier
+
+
+def test_console_n_envoie_pas_le_classeur():
+    """Le classeur déposé (lignes non validées, noms d'agents) ne part jamais sur GitHub, et un chemin ignoré par Git
+    passé à `git add` ferait échouer tout l'envoi."""
+    import console
+    import maj
+    assert "data/sources/internes" in maj.DEPOTS.values()           # surveillé : un dépôt rend le script « à faire »
+    assert not any(p.startswith("data/sources/internes") for p in console.PUBLIES)

@@ -51,6 +51,9 @@ CLE = ["code_insee", "indicateur", "annee"]
 # le script « à faire ». Pas sur GitHub (variable CI) : un clonage donne à tous les fichiers la date du jour.
 DEPOTS = {"orecan": "data/sources/orecan", "referentiel": "data/sources/populations",
           "internes": "data/sources/internes"}
+# Dépôts qui ne quittent jamais le poste (lignes non validées, noms d'agents ; ignorés par Git) : seules les valeurs
+# validées qu'ils produisent dans data/processed sont envoyées.
+PRIVES = {"internes"}
 
 
 # --------------------------------------------------------------------------- configuration et échéances

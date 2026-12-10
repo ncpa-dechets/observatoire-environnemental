@@ -63,7 +63,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Agriculture, suite : couche des prairies permanentes sur la carte ; recensement 2030 ; séries 2000–2010 par commune (archives Agreste hors ligne)
 - [x] RGE (HAB3.2), série au 1er janvier depuis 2016
 - [ ] Indicateurs NCPA : picanes (RGE ALTI × RPG × OCS GE), marais de la Dives (périmètre de la charte), postes électriques inondables
-- [ ] Gabarit Excel d'import des données internes (17 indicateurs de la p. 92), hors dépôt public tant que non validées
+- [x] Classeur de suivi des données internes (134 indicateurs : ceux des fiches du cahier 4 et les 17 de la p. 92) :
+  généré, rempli à plusieurs, seules les lignes validées sont importées ; le classeur reste hors du dépôt
 - [x] Nuisances : bruit des infrastructures (CBS 4e échéance, classement sonore 2024), logements exposés (BD TOPO)
 - [x] Pollution lumineuse : radiance VIIRS 2014–2025 et changements d'éclairage détectés (Cerema), RES2.2
 - [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS
@@ -89,7 +90,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Objectifs chiffrés (`pcaet_cibles.csv`) et trajectoires dans l'onglet PCAET : consommation d'énergie, production
   renouvelable, GES, procédés industriels, 6 polluants
 - [ ] Remplacer les objectifs révisés provisoires par ceux de la version approuvée
-- [ ] Statuts d'avancement des actions avec les services (modèle de tableau à remplir), avancement par axe
+- [x] Statuts d'avancement des actions avec les services (feuille « Avancement » du classeur de suivi), avancement par axe
+- [ ] Première campagne de saisie avec les chargés de mission
 - [ ] Comparaison Calvados / Normandie quand la source le permet
 - [x] Atlas des communes imprimable (page `#atlas`)
 - [ ] Export XLSX ; atlas QGIS branché sur le GeoPackage
