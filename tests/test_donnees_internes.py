@@ -326,3 +326,51 @@ def test_import_idempotent(env):
     premier = {f.name: f.read_bytes() for f in env.processed.iterdir()}
     assert imp.main() == 0
     assert {f.name: f.read_bytes() for f in env.processed.iterdir()} == premier
+
+
+# --------------------------------------------------------------------------- reprise d'une campagne
+def feuille(f, nom):
+    ws = openpyxl.load_workbook(f)[nom]
+    cols = [c.value for c in ws[1]]
+    return [dict(zip(cols, r)) for r in ws.iter_rows(min_row=2, values_only=True)]
+
+
+def test_reprise_depuis_classeur(env):
+    f = remplir(env, actions={"HAB1.1": {"Avancement": "En cours", "Commentaire": "Permanences"}},
+                chiffres=[{"Identifiant": TERRITOIRE, "Valeur": 12, "Service": "Habitat"}])
+    av, ch, _ = donnees_internes.lire_classeur(f)
+    g = donnees_internes.generer(env.tmp / "suite.xlsx", 2026, av, ch)
+    a = {x["Code"]: x for x in feuille(g, "Avancement")}
+    assert (a["HAB1.1"]["Avancement"], a["HAB1.1"]["Commentaire"], a["HAB1.1"]["Validé"]) == ("En cours", "Permanences", None)
+    c = feuille(g, "Chiffres")
+    assert [(x["Année"], x["Valeur"], x["Service"]) for x in c if x["Identifiant"] == TERRITOIRE] == [
+        (2025, 12, "Habitat"), (2026, None, None)]
+    assert {x["Identifiant"] for x in c if x["Année"] == 2026} == set(donnees_internes.indicateurs_internes().index)
+    assert len([x for x in c if x["Année"] == 2025]) == 1          # les lignes vides de 2025 ne sont pas recopiées
+
+
+def test_reprise_etat_publie(env):
+    remplir(env, actions={"HAB1.1": {"Avancement": "Réalisée", "Mis à jour le": datetime(2026, 6, 1), "Validé": "oui"}},
+            chiffres=[oui(TERRITOIRE, 12, **{"Estimation ?": "oui"}), oui(SOMME, 3, commune="Cabourg")])
+    assert imp.main() == 0
+    av, ch = donnees_internes.etat_publie()
+    g = donnees_internes.generer(env.tmp / "suite.xlsx", 2026, av, ch)
+    a = {x["Code"]: x for x in feuille(g, "Avancement")}
+    assert (a["HAB1.1"]["Avancement"], a["HAB1.1"]["Validé"]) == ("Réalisée", "oui")
+    assert a["HAB1.1"]["Mis à jour le"].date().isoformat() == "2026-06-01"
+    c = [(x["Identifiant"], x["Commune"], x["Valeur"], x["Estimation ?"], x["Validé"])
+         for x in feuille(g, "Chiffres") if x["Année"] == 2025]
+    assert sorted(c) == [(SOMME, "Cabourg", 3, None, "oui"),       # la somme NCPA « partiel » n'est pas une saisie
+                         (TERRITOIRE, donnees_internes.COMMUNE_NCPA, 12, "oui", "oui")]
+
+
+def test_reprise_aller_retour(env):
+    f = remplir(env, actions={"HAB1.1": {"Avancement": "En cours", "Commentaire": "x", "Validé": "oui"}},
+                chiffres=[oui(TERRITOIRE, 12), oui(SOMME, 3, commune="Cabourg"), oui(SOMME, 250, annee=2024)])
+    assert imp.main() == 0
+    premier = {x.name: x.read_bytes() for x in env.processed.iterdir()}
+    f.unlink()
+    av, ch = donnees_internes.etat_publie()
+    donnees_internes.generer(env.depot / "suite.xlsx", 2026, av, ch)
+    assert imp.main() == 0
+    assert {x.name: x.read_bytes() for x in env.processed.iterdir()} == premier

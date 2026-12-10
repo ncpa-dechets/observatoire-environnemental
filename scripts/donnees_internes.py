@@ -138,8 +138,32 @@ def _listes(wb, noms_communes: list[str]) -> dict[str, str]:
             "territoire": f'"{COMMUNE_NCPA}"'}       # liste d'un seul choix, écrite dans la règle
 
 
-def generer(destination: Path, annee: int) -> Path:
-    """Écrit le classeur de la campagne `annee` (année des chiffres demandés) et renvoie son chemin."""
+def _lignes_chiffres(defs: pd.DataFrame, annee: int, chiffres: pd.DataFrame | None) -> list[dict]:
+    """Lignes de « Chiffres » : pour chaque indicateur, les lignes déjà saisies (valeur renseignée), puis une ligne
+    vide pour l'année de la campagne si elle n'y est pas ; les saisies d'indicateurs inconnus à la fin."""
+    saisies = [] if chiffres is None else [
+        {c: (None if isinstance(v, float) and v != v else v) for c, v in x.items()}
+        for x in chiffres.to_dict("records") if x.get("Valeur") is not None and x.get("Valeur") == x.get("Valeur")]
+    par_id = {}
+    for x in saisies:
+        par_id.setdefault(x.get("Identifiant"), []).append(x)
+    ordre = lambda x: (x.get("Année") or 0, x.get("Commune") not in (None, COMMUNE_NCPA), str(x.get("Commune")))
+    lignes = []
+    for ind, d in defs.iterrows():
+        genere = {"Code action": d.id_action_pcaet, "Indicateur": d.libelle, "Unité": d.unite, "Identifiant": ind}
+        deja = sorted(par_id.pop(ind, []), key=ordre)
+        lignes += [x | genere for x in deja]
+        if not any(x.get("Année") == annee and x.get("Commune") in (None, COMMUNE_NCPA) for x in deja):
+            lignes.append(genere | {"Année": annee, "Commune": COMMUNE_NCPA})
+    return lignes + [x for reste in par_id.values() for x in reste]
+
+
+def generer(destination: Path, annee: int, avancement: pd.DataFrame | None = None,
+            chiffres: pd.DataFrame | None = None) -> Path:
+    """Écrit le classeur de la campagne `annee` (année des chiffres demandés) et renvoie son chemin.
+
+    `avancement` et `chiffres` : lignes déjà saisies (colonnes des feuilles, comme les rend lire_classeur ou
+    etat_publie), recopiées dans le nouveau classeur."""
     wb = Workbook()
     mode = wb.active
     mode.title = FEUILLES["mode"]
@@ -156,8 +180,11 @@ def generer(destination: Path, annee: int) -> Path:
     f = _listes(wb, noms)
 
     _entete(av, COLS_AVANCEMENT, GENERES_AV, "B2")
+    reprises = {} if avancement is None else {
+        x["Code"]: {c: v for c, v in x.items() if c not in GENERES_AV and v is not None and v == v}
+        for x in avancement.to_dict("records")}
     for i, r in enumerate(lignes_actions().to_dict("records"), start=2):
-        _ligne(av, i, COLS_AVANCEMENT, r, GENERES_AV)
+        _ligne(av, i, COLS_AVANCEMENT, reprises.get(r["Code"], {}) | r, GENERES_AV)
     _liste(av, COLS_AVANCEMENT, "Service", f["service"], libre=True)
     _liste(av, COLS_AVANCEMENT, "Avancement", f["avancement"])
     _liste(av, COLS_AVANCEMENT, "Validé", f["oui_non"])
@@ -171,10 +198,10 @@ def generer(destination: Path, annee: int) -> Path:
     commune_ncpa = DataValidation(type="list", formula1=f["territoire"], allow_blank=True)
     col_commune = _colonne(COLS_CHIFFRES, "Commune")
     defs = indicateurs_internes()
-    for i, (ind, d) in enumerate(defs.iterrows(), start=2):
-        _ligne(ch, i, COLS_CHIFFRES, {"Code action": d.id_action_pcaet, "Indicateur": d.libelle, "Unité": d.unite,
-                                      "Identifiant": ind, "Année": annee, "Commune": COMMUNE_NCPA}, GENERES_CH)
-        (commune_tout if d.agregation == "somme" else commune_ncpa).add(f"{col_commune}{i}")
+    for i, x in enumerate(_lignes_chiffres(defs, annee, chiffres), start=2):
+        _ligne(ch, i, COLS_CHIFFRES, x, GENERES_CH)
+        somme = x.get("Identifiant") in defs.index and defs.loc[x["Identifiant"], "agregation"] == "somme"
+        (commune_tout if somme else commune_ncpa).add(f"{col_commune}{i}")
     ch.add_data_validation(commune_tout)
     ch.add_data_validation(commune_ncpa)
     _liste(ch, COLS_CHIFFRES, "Service", f["service"], libre=True)
@@ -242,13 +269,46 @@ def lire_classeur(chemin: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return av, ch, meta
 
 
+def etat_publie() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Avancement et chiffres publiés, au format des feuilles (« Validé » = oui), pour repartir d'un classeur neuf.
+    Pour un indicateur saisi par commune, la ligne NCPA calculée (somme) n'est pas une saisie : seules les communes
+    sont reprises."""
+    import commun
+    av = pd.DataFrame(columns=COLS_AVANCEMENT)
+    if AVANCEMENT_CSV.exists():
+        a = lire_csv(AVANCEMENT_CSV)
+        av = pd.DataFrame({"Code": a.code, "Service": a.service.replace("", None), "Avancement": a.avancement,
+                           "Commentaire": a.commentaire.replace("", None),
+                           "Mis à jour le": [datetime.fromisoformat(x) if x else None for x in a.mis_a_jour],
+                           "Validé": "oui"})
+    defs = indicateurs_internes()
+    d = lire_csv(commun.PROCESSED / "indicateurs.csv")
+    d = d[d.indicateur.isin(defs.index) & (d.valeur != "")]
+    noms = dict(communes().values) | {commun.SIREN_NCPA: COMMUNE_NCPA}
+    lignes = []
+    for (ind, a), g in d.groupby(["indicateur", "annee"]):
+        com = g[g.code_insee != commun.SIREN_NCPA]
+        for x in (com if len(com) else g).itertuples():
+            v = float(x.valeur)
+            lignes.append({"Identifiant": ind, "Année": int(a), "Commune": noms[x.code_insee],
+                           "Valeur": int(v) if v.is_integer() else v,
+                           "Estimation ?": "oui" if x.statut == "estimée" else None, "Validé": "oui"})
+    return av, pd.DataFrame(lignes, columns=COLS_CHIFFRES)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Classeur de suivi des données internes de NCPA")
     sous = ap.add_subparsers(dest="commande", required=True)
     g = sous.add_parser("generer", help="écrit un classeur vierge pour une campagne")
     g.add_argument("--annee", type=int, default=date.today().year - 1, help="année des chiffres demandés")
+    g.add_argument("--depuis", type=Path, help="classeur rempli de la campagne précédente, recopié (validé ou non) ; "
+                                               "sans cette option, on repart de ce qui est publié")
     args = ap.parse_args(argv)
-    f = generer(SORTIES / f"donnees_internes_{date.today().isoformat()}.xlsx", args.annee)
+    if args.depuis:
+        av, ch, _ = lire_classeur(args.depuis)
+    else:
+        av, ch = etat_publie()
+    f = generer(SORTIES / f"donnees_internes_{date.today().isoformat()}.xlsx", args.annee, av, ch)
     print(f"Classeur écrit : {f}")
     return 0
 
