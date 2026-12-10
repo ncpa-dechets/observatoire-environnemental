@@ -2,7 +2,8 @@
    08. SUIVI DU PCAET : trajectoires des objectifs chiffrés, actions par axe (fiches du cahier 4),
    disponibilité des données, indicateurs p. 92, état de départ
    ========================================================================== */
-const FPC = {axe:'', dispo:'', filtre:''};
+const FPC = {axe:'', dispo:'', filtre:'', av:''};
+const etatAv = a=>a.av ? a.av.s : 'à renseigner';
 
 function lienIndicateur(i){
   if(!IND[i]) return '';
@@ -16,6 +17,15 @@ function barreDispo(liste){
   return `<div class="empile" role="img" aria-label="Répartition par disponibilité">${parts.map(([k, v])=>
       `<div class="dispo-${k}" style="flex:${v};${k === 'P' ? 'color:#222' : ''}" title="${LIB_DISPO[k]} : ${v}">${v}</div>`).join('')}</div>
     <div class="legende">${parts.map(([k, v])=>`<span><i class="dispo-${k}"></i><b style="color:#1B211F">${k}</b> · ${LIB_DISPO[k]} : ${v} (${fmt(v / n * 100)} %)</span>`).join('')}</div>`;
+}
+
+/* Avancement des actions : états validés dans le classeur de suivi ; « à renseigner » sinon */
+function barreAvancement(liste, legende = true){
+  const n = liste.length || 1;
+  const parts = Object.keys(LIB_AV).map(k=>[k, liste.filter(a=>etatAv(a) === k).length]).filter(x=>x[1]);
+  return `<div class="empile${legende ? '' : ' mini'}" role="img" aria-label="Répartition par avancement">${parts.map(([k, v])=>
+      `<div class="av-${LIB_AV[k]}" style="flex:${v}" title="${esc(k)} : ${v}">${legende ? v : ''}</div>`).join('')}</div>`
+    + (legende ? `<div class="legende">${parts.map(([k, v])=>`<span><i class="av-${LIB_AV[k]}"></i>${esc(k)} : ${v} (${fmt(v / n * 100)} %)</span>`).join('')}</div>` : '');
 }
 
 /* Porteur de l'action : la Communauté de communes (en rouge dans le cahier 4) ou les communes et autres acteurs */
@@ -202,6 +212,7 @@ RENDU.pcaet = function(){
   $('pcaet-cibles').querySelectorAll('[data-traj]').forEach(el=>graphiqueTrajectoire(el, el.dataset.traj, trajectoire(el.dataset.traj)));
 
   $('pcaet-dispo').innerHTML = `<h3 style="margin-top:0">Actions (${A.length})</h3>${barreDispo(A)}
+    <h3>Avancement des actions</h3>${barreAvancement(A)}
     <h3>Indicateurs environnementaux de la page 92 (${D.p92.length})</h3>${barreDispo(D.p92)}`;
 
   const axes = [...new Map(A.map(a=>[a.axe, a.axe_l])).entries()];
@@ -212,6 +223,7 @@ RENDU.pcaet = function(){
     sel.addEventListener('change', e=>maj('axe', e.target.value));
     $('pc-dispo').addEventListener('change', e=>maj('dispo', e.target.value));
     $('pc-filtre').addEventListener('change', e=>maj('filtre', e.target.value));
+    $('pc-av').addEventListener('change', e=>maj('av', e.target.value));
   }
   listeActions();
 
@@ -254,21 +266,22 @@ function listeActions(){
   const A = D.actions.filter(a=>(!FPC.axe || a.axe === +FPC.axe) && (!FPC.dispo || a.dispo === FPC.dispo)
     && (FPC.filtre !== 'phare' || a.phare) && (FPC.filtre !== 'ind' || a.ind.some(i=>IND[i]))
     && (FPC.filtre !== 'ncpa' || porteNCPA(a)) && (FPC.filtre !== 'autres' || !porteNCPA(a))
-    && (FPC.filtre !== 'vig' || a.vig));
+    && (FPC.filtre !== 'vig' || a.vig) && (!FPC.av || etatAv(a) === FPC.av));
   $('pc-compte').textContent = `${A.length} action${A.length > 1 ? 's' : ''}`;
   const axes = [...new Map(A.map(a=>[a.axe, a.axe_l])).entries()];
   $('pcaet-axes').innerHTML = axes.map(([n, l])=>{
     let obj = null;
-    return `<div class="carte-bloc axe-bloc"><div class="eyebrow">Axe ${n}</div><h2>${esc(l)}</h2>`
+    return `<div class="carte-bloc axe-bloc"><div class="eyebrow">Axe ${n}</div><h2>${esc(l)}</h2>${barreAvancement(D.actions.filter(a=>a.axe === n), false)}`
     + A.filter(a=>a.axe === n).map(a=>{
         const titreObj = a.obj && a.obj !== obj ? `<div class="obj-op">${esc(a.obj)}</div>` : '';
         obj = a.obj;
         return `${titreObj}<div class="action">
         <span class="code"><b>${a.code}</b>${a.phare ? ' <span class="phare" title="Action-phare">★</span>' : ''}</span>
         <span>${esc(a.l)}<br><span class="petit muted">${esc(a.mo || '')}${a.ech ? ' · ' + esc(a.ech) : ''}</span></span>
-        <span style="text-align:right"><span class="tag dispo-${a.dispo}" title="${LIB_DISPO[a.dispo]}">${a.dispo}</span><br><span class="petit muted">${esc(a.statut)}</span></span>
+        <span style="text-align:right"><span class="tag dispo-${a.dispo}" title="${LIB_DISPO[a.dispo]}">${a.dispo}</span><br><span class="tag av-${LIB_AV[etatAv(a)]}">${esc(etatAv(a))}</span></span>
         ${a.ind.some(i=>IND[i]) ? `<span class="ind">${a.ind.map(lienIndicateur).join('')}</span>` : ''}
         ${a.rem ? `<span class="rem petit muted">${esc(a.rem)}</span>` : ''}
+        ${a.av && (a.av.c || a.av.d) ? `<span class="rem petit">${esc(a.av.c)}${a.av.d ? ` <span class="muted">· mis à jour le ${dateFr(a.av.d)}${a.av.srv ? ', ' + esc(a.av.srv) : ''}</span>` : ''}</span>` : ''}
         <span class="rem petit"><span class="muted">Données de suivi : ${esc(a.src)}</span></span>
         ${detailFiche(a)}
         ${a.vig ? `<details class="vig"><summary>Points de vigilance (EES)</summary>${esc(a.vig)}</details>` : ''}

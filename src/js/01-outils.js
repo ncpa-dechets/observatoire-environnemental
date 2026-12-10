@@ -169,6 +169,9 @@ const idCouche = k=>estPoints(k) ? 'z-' + k + '-points' : estLignes(k) ? 'z-' + 
 const clesCouches = ()=>[...Object.keys(COUCHES), ...Object.keys(DEF_COUCHES).filter(k=>estTuiles(k) && !COUCHES[k])];
 const coucheConnue = k=>!!(COUCHES[k] || estTuiles(k));
 const LIB_DISPO = {O:'Données ouvertes', P:'En partie ouvertes', D:'À demander à un partenaire', I:'Données NCPA'};
+/* avancement des actions saisi par les services (classeur de suivi, lignes validées) → classe CSS */
+const LIB_AV = {'Pas commencée':'pas-commencee', 'En cours':'en-cours', 'Réalisée':'realisee', 'Abandonnée':'abandonnee',
+  'Reportée':'reportee', 'à renseigner':'vide'};
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 const $ = id => document.getElementById(id);

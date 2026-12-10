@@ -119,6 +119,31 @@ test('PCAET : codes uniques, indicateurs liés connus, 25 indicateurs p. 92', ()
   assert.equal(DATA.p92.length, 25);
 });
 
+test('PCAET : avancement des actions affiché (données internes validées)', () => {
+  const a = app();
+  a.run(`RENDU.pcaet('', {}); D.actions[0].av = {s:'En cours', c:'Deux permanences par mois', d:'2026-11-30', srv:'Habitat'}; listeActions()`);
+  const h = a.node('pcaet-axes').innerHTML;
+  assert.match(h, /av-en-cours/);
+  assert.match(h, /Deux permanences par mois/);
+  assert.match(h, /30\/11\/2026/);
+  assert.match(h, /à renseigner/);                       // les autres actions
+  assert.ok(DATA.actions.every(x => 'av' in x), 'chaque action porte son avancement (ou null)');
+});
+
+test('PCAET : répartition et filtre par avancement', () => {
+  const a = app();
+  a.run(`RENDU.pcaet('', {}); D.actions[0].av = {s:'En cours', c:'', d:'', srv:''}; D.actions[1].av = {s:'Réalisée', c:'', d:'', srv:''}`);
+  const b = a.run('barreAvancement(D.actions)');
+  assert.match(b, /En cours : 1/);
+  assert.match(b, /Réalisée : 1/);
+  assert.match(b, new RegExp(`à renseigner : ${DATA.actions.filter(x => !x.av).length - 2}`));
+  a.run(`FPC.av = 'En cours'; listeActions()`);
+  assert.equal(a.node('pc-compte').textContent, '1 action');
+  a.run(`FPC.av = ''; listeActions()`);
+  assert.equal(a.node('pc-compte').textContent, '97 actions');
+  assert.match(html, /<select id="pc-av">/);
+});
+
 test('PCAET : fiches du cahier 4 et objectifs chiffrés reliés à des séries', () => {
   assert.equal(DATA.actions.length, 97);
   DATA.actions.forEach(x => assert.ok(x.titre && x.mo !== undefined, `${x.code} sans fiche`));
