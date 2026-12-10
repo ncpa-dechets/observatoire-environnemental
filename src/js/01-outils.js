@@ -14,6 +14,20 @@ const ACTION = Object.fromEntries(D.actions.map(a=>[a.code,a]));
 const IDS = Object.keys(IND);
 /* indicateur connu par commune ; « territoire » : valeur de NCPA seulement (station météo, inventaire par EPCI) */
 const communal = i=>IND[i]?.agr !== 'territoire';
+/* indicateur à catégories (spécialisation agricole) : la valeur est un code, sans rang, médiane ni total NCPA ;
+   seuils = codes, libSeuils = libellés, pal = couleurs, dans le même ordre (indicateurs_def.csv) */
+const estCategoriel = i=>IND[i]?.rep === 'categories';
+function categorie(ind, v){
+  const i = IND[ind], k = v == null ? -1 : i.seuils.indexOf(v);
+  return k < 0 ? null : {code: v, lib: i.libSeuils[k], couleur: i.pal[k]};
+}
+/* « Bovin mixte (11 communes), Polyculture, polyélevage (10)… » : les n catégories les plus fréquentes */
+function resumeCategories(ind, annee = derniere(ind), n = 2){
+  const cl = classesCategories(ind, annee);
+  return cl.slice(0, n).map((c, k)=>`${esc(c.lib)} (${c.n}${k ? '' : ' communes'})`).join(', ') + (cl.length > n ? '…' : '');
+}
+/* pastille de couleur d'une catégorie, devant son libellé */
+const pastille = c=>`<i class="pastille" style="background:${c}"></i>`;
 
 /* une teinte, du clair au foncé (variables --seq-* du gabarit) */
 const SEQ = ['#EEF1E6','#CFD8B8','#9FB27F','#6B8A4E','#3F5F2C'];
@@ -184,7 +198,7 @@ function mediane(xs){
 }
 function rangDe(ind, code, annee = derniere(ind)){
   const v = val(ind, code, annee);
-  if(v == null) return null;
+  if(v == null || estCategoriel(ind)) return null;
   const tous = valeursCommunes(ind, annee).map(x=>x[1]).filter(x=>x!=null);
   return {rang: tous.filter(x=>x > v).length + 1, sur: tous.length};
 }
@@ -198,10 +212,11 @@ function fmt(v, d = 0){
 function fmtInd(ind, v){
   const i = IND[ind];
   if(!i) return fmt(v);
+  if(i.rep === 'categories') return categorie(ind, v)?.lib || 'n.d.';
   if(i.u === 'classe') return v == null ? 'n.d.' : 'classe ' + fmt(v);
   return fmt(v, i.d);
 }
-function unite(ind){ const u = IND[ind].u; return (u === 'nb' || u === 'classe') ? '' : u }
+function unite(ind){ const u = IND[ind].u; return (u === 'nb' || u === 'classe' || u === 'catégorie') ? '' : u }
 /* « population DGF 2026 : 12 529, soit 3,36 × la population municipale » (fiches, atlas, rapport) */
 function phraseDGF(code){
   const a = derniere('population_dgf'), p = val('population_dgf', code, a), r = val('rapport_pop_dgf_municipale', code, a);
@@ -216,11 +231,12 @@ const EXPLICATION_STATUT = {
   'partiel': "Valeur incomplète : secret statistique (consommations) ou donnée non déclarée par la source (places de covoiturage).",
   'année en cours': "L'année n'est pas terminée : le décompte s'arrête à la date de collecte.",
   'provisoire': "Valeur provisoire : la source la révise pendant plusieurs années (parc de véhicules, mis à jour avec les contrôles techniques ; observations naturalistes, publiées avec retard).",
-  'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes."
+  'dont non localisées': "Le total NCPA inclut des installations que le registre ne rattache à aucune commune : il dépasse la somme des communes.",
+  'estimée': "Valeur signalée comme estimée par la source : la commune compte peu d'exploitations (secret statistique)."
 };
 /* note sous un classement : le sens de l'astérisque selon les statuts présents (secret statistique, valeur provisoire…) */
 const NOTE_STATUT = {'partiel':'valeur partielle (secret statistique)', 'provisoire':'valeur provisoire', 'année en cours':'année en cours',
-  'dont non localisées':'total avec des installations non localisées'};
+  'dont non localisées':'total avec des installations non localisées', 'estimée':'valeur estimée par la source'};
 function noteStatuts(statuts){
   const s = [...new Set(statuts.filter(Boolean))];
   return s.length ? `<p class="petit muted">* ${s.map(x=>esc(NOTE_STATUT[x] || x)).join(' ; ')}.</p>` : '';

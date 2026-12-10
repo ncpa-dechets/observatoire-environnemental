@@ -47,6 +47,7 @@ test('référentiel : 38 communes, contours rattachés', () => {
 test('chaque indicateur a une valeur NCPA à sa dernière année', () => {
   const a = app();
   for(const id of Object.keys(DATA.indicateurs)){
+    if(DATA.indicateurs[id].rep === 'categories') continue;     // une catégorie n'a pas de valeur NCPA
     const v = a.run(`val(${JSON.stringify(id)}, NCPA)`);
     assert.ok(v !== null && !Number.isNaN(v), `NCPA sans valeur : ${id}`);
   }
@@ -137,7 +138,8 @@ test('PCAET : fiches du cahier 4 et objectifs chiffrés reliés à des séries',
 
 test('sémiologie : représentation cohérente avec la règle d\'agrégation', () => {
   for(const [id, i] of Object.entries(DATA.indicateurs)){
-    assert.ok(['cercles','aplats'].includes(i.rep), `${id} : rep ${i.rep}`);
+    assert.ok(['cercles','aplats','categories'].includes(i.rep), `${id} : rep ${i.rep}`);
+    assert.equal(i.agr === 'categorie', i.rep === 'categories', id);
     if(['somme','distinct'].includes(i.agr)) assert.equal(i.rep, 'cercles', id);
     if(['union','ratio'].includes(i.agr)) assert.equal(i.rep, 'aplats', id);
   }
@@ -698,6 +700,51 @@ test('patrimoine : monuments, espaces protégés en union, couches', () => {
   assert.ok([...cats].every(c => c in a.json('DEF_COUCHES.unites_paysageres.couleurs')));
 });
 
+test('spécialisation agricole : catégories en aplats, répartition au lieu du rang', () => {
+  const a = app();
+  const I = 'specialisation_agricole', d = DATA.indicateurs[I];
+  assert.equal(d.rep, 'categories');
+  assert.equal(d.seuils.length, d.libSeuils.length); assert.equal(d.seuils.length, d.pal.length);
+  // toutes les communes ont une catégorie déclarée, NCPA n'en a pas
+  const vals = a.json(`valeursCommunes('${I}').map(x => x[1])`);
+  assert.equal(vals.filter(v => v != null).length, 38);
+  vals.forEach(v => assert.ok(d.seuils.includes(v), `code inconnu ${v}`));
+  assert.equal(a.run(`val('${I}', NCPA)`), null);
+  // classes : une par catégorie présente, 38 communes en tout, « sans exploitation » en dernier
+  const cl = a.json(`classesInd('${I}')`);
+  assert.equal(cl.reduce((s, c) => s + c.n, 0), 38);
+  cl.forEach(c => assert.equal(c.min, c.max));
+  for(let k = 1; k < cl.length; k++) if(cl[k].min !== 0) assert.ok(cl[k - 1].n >= cl[k].n || cl[k - 1].min === 0);
+  if(cl.some(c => c.min === 0)) assert.equal(cl[cl.length - 1].min, 0);
+  // couleur exacte de chaque commune, libellé en guise de valeur, pas de rang
+  const code = Object.keys(DATA.communes).find(c => DATA.valeurs[I][c][2020] === 4700);
+  assert.equal(a.run(`couleurDe(4700, classesInd('${I}'))`), d.pal[d.seuils.indexOf(4700)]);
+  assert.equal(a.run(`fmtInd('${I}', 4700)`), 'Bovin mixte');
+  assert.equal(a.run(`fmtU('${I}', 4700)`), 'Bovin mixte');
+  assert.equal(a.run(`rangDe('${I}', '${code}')`), null);
+  // carte : aplats sans découpage, légende avec le nombre de communes, sans ligne NCPA
+  const e = a.json(`etatCarte({ind:'${I}', decoupage:'quantiles'})`);
+  assert.equal(e.aplats, I); assert.equal(e.cercles, ''); assert.equal(e.decoupage, 'defaut');
+  const L = a.run(`htmlLegende(etatCarte({ind:'${I}'}))`);
+  assert.match(L, /Bovin mixte <span class="muted">\(\d+\)<\/span>/); assert.doesNotMatch(L, /NCPA :/);
+  assert.match(a.run(`htmlSurvol('${code}', etatCarte({ind:'${I}'}))`), /Bovin mixte/);
+  const T = a.run(`htmlTiroir('${code}', etatCarte({ind:'${I}'}))`);
+  assert.match(T, /class="repartition compacte"/); assert.match(T, /<tr class="sel">/); assert.match(T, /Exploitations/);
+  assert.doesNotMatch(T, /Rang parmi|Médiane/);
+  assert.equal(a.json(`proprietesExport('${code}', etatCarte({ind:'${I}'}))`).categorie, 'Bovin mixte');
+  assert.doesNotThrow(() => a.run(`RENDU.carte('', {ind:'${I}', com:'${code}'})`));
+  assert.doesNotMatch(a.node('carte-panneau-corps').innerHTML, /data-champ="decoupage"/);
+  // ailleurs : catalogue, fiche commune, rapport
+  assert.match(a.run(`ligneIndicateur('${I}', 0, false)`), /communes\)/);
+  assert.match(a.run(`htmlTableaux('${code}', {themes:['agriculture']})`), /Bovin mixte<\/b>/);
+  const R = a.run(`htmlTableauRapport('agriculture', {blocs:['communes']})`);
+  assert.match(R, /Spécialisation agricole/); assert.doesNotMatch(R, /4[ \u202f]700/);
+  // répartition : les exploitations des catégories font le total NCPA
+  const rep = a.run(`htmlRepartition('${I}')`);
+  const exploit = [...rep.matchAll(/<td class="n">(\d+)<\/td><td class="n">([\d\s\u202f]+)<\/td>/g)].map(m => Number(m[2].replace(/\D/g, '')));
+  assert.equal(exploit.reduce((s, x) => s + x, 0), a.run(`val('nb_exploitations', NCPA, 2020)`));
+});
+
 test('carte : aucune analyse, limites communales seules', () => {
   const a = app();
   const e = a.json(`(() => { const e = etatCarte({ind:'aucun', couches:'icpe', com:'14117'}); return [e.ind, e.aplats, e.cercles, [...e.couches], e.com] })()`);
@@ -734,7 +781,7 @@ test('rapport NCPA : thèmes au choix, contenu, réglages dans l’adresse', () 
   assert.ok(places > 0); assert.equal(places, a.run(`RAPPORT_GRAPHES.length`));
   for(let i = 0; i < places; i++){
     const svg = a.run(`(() => { const el = document.createElement('div'); RAPPORT_GRAPHES[${i}].dessin(el); return el.innerHTML })()`);
-    assert.match(svg, /<svg|class="barre100"/, `graphique ${i} vide`);
+    assert.match(svg, /<svg|class="barre100"|class="repartition"/, `graphique ${i} vide`);
   }
   assert.match(a.node('rapport-reglages').innerHTML, /data-champ="theme" value="sols" checked/);
   // tous les indicateurs d'un thème, détails compris

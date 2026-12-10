@@ -52,6 +52,8 @@ const GRAPHES_THEME = {
   climat: [{titre: 'Écart de température à la normale 1961–1990', ind: 'ecart_temp_1961_1990'},
     {titre: 'Jours chauds (plus de 25 °C)', ind: 'jours_chauds_25'}],
   air: [{titre: 'Émissions d\'oxydes d\'azote (NOx)', ind: 'emissions_nox_t'}, {titre: 'Émissions de particules fines (PM2,5)', ind: 'emissions_pm25_t'}],
+  agriculture: IND.specialisation_agricole ? [{titre: `Communes par spécialisation agricole, ${derniere('specialisation_agricole')}`,
+    dessin: el=>{ el.innerHTML = htmlRepartition('specialisation_agricole') }}] : [],
 };
 const DECOMPOSITION = {conso_enaf_ha: 'destination', ges_orecan_teqco2: 'secteur', ges_teqco2: 'secteur', prod_chaleur_enr_mwh: 'filière'};
 function graphesTheme(t){
@@ -94,6 +96,8 @@ function htmlTableauRapport(t, e){
     const a = derniere(i), enf = !!IND[i].parent, u = unite(i);
     const lib = `<a href="${esc(adresse('indicateurs', '', {ind: i}))}">${esc(enf ? IND[i].c : IND[i].l)}</a>${u ? ` <span class="muted petit">(${esc(u)})</span>` : ''}`;
     let cellules = '';
+    if(estCategoriel(i)) return `<tr><td>${lib}</td><td class="n muted">n.d.</td><td class="n">${a}</td><td class="evol-cell"></td>`
+      + (disp ? `<td colspan="3" class="petit">${resumeCategories(i, a, 3)}</td>` : '') + '</tr>';
     if(disp) cellules = communal(i)
       ? celluleExtreme(i, extremeCommunes(i, a, -1)) + `<td class="n">${fmtInd(i, mediane(valeursCommunes(i, a).map(x=>x[1])))}</td>` + celluleExtreme(i, extremeCommunes(i, a, 1))
       : '<td colspan="3" class="petit muted">valeur de NCPA seulement</td>';

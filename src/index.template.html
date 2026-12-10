@@ -128,6 +128,12 @@ tr.ncpa td{background:#FBF7F0;font-weight:600}
 tr.cliquable{cursor:pointer}
 tr.cliquable:hover td{background:#F7F7F2}
 tr.sel td{background:var(--rouge-clair)}
+.pastille{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18);flex:none}
+table.repartition{font-size:13px}
+table.repartition td{padding:5px 6px}
+table.repartition th{padding:6px}
+table.repartition.compacte{font-size:12.5px}
+table.repartition.compacte td,table.repartition.compacte th{padding:4px 3px}
 .table-defile{max-height:64vh;overflow:auto;border:1px solid var(--trait);border-radius:8px}
 
 /* filtres */
@@ -216,6 +222,8 @@ i.zero{background:#FBFAF7}
 .tiroir-ind{border-top:1px solid var(--trait);padding:12px 0 6px}
 .tiroir-ind .tiroir-lib{display:block;font-size:14.5px;color:var(--encre)}
 .tiroir-ind .valeur{font-size:30px;font-weight:600;color:var(--encre);line-height:1.2;margin:4px 0 2px}
+.tiroir-ind .valeur-cat{font-size:21px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.tiroir-ind .valeur-cat .pastille{width:16px;height:16px;margin-right:4px}
 .tiroir-ind .valeur small{font-size:14px;font-weight:400;color:var(--ardoise);margin-left:4px}
 .tiroir-reperes{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
 .tiroir-reperes td{padding:4px 0;border-top:1px solid var(--trait);color:var(--ardoise)}

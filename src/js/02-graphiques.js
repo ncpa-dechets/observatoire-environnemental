@@ -236,9 +236,44 @@ function profil(conteneur, code, ids, opts = {}){
 }
 const D_NOM = c=>D.communes[c] || c;
 
+/* indicateur à catégories : indicateurs additionnés par catégorie dans le tableau de répartition,
+   avec leur en-tête abrégé pour le tiroir de la carte */
+const CUMULS_CATEGORIES = {specialisation_agricole: ['nb_exploitations', 'sau_exploitations_ha']};
+const ENTETES_COURTS = {nb_exploitations: 'Exploit.', sau_exploitations_ha: 'SAU'};
+
+/* répartition des communes par catégorie (tient lieu de classement) : nombre de communes et totaux par catégorie ;
+   la ligne de la catégorie de `selection` est mise en avant ; compact : en-têtes abrégés (tiroir de la carte) */
+function htmlRepartition(ind, annee = derniere(ind), selection = '', compact = false){
+  const cl = classesCategories(ind, annee);
+  if(!cl.length) return '<p class="muted petit">Aucune valeur communale.</p>';
+  const vals = valeursCommunes(ind, annee);
+  const cumuls = (CUMULS_CATEGORIES[ind] || []).filter(c=>IND[c] && annees(c).length);
+  const anC = c=>annees(c).includes(annee) ? annee : derniere(c);
+  const somme = (c, code)=>vals.filter(x=>x[1] === code).reduce((s, [x])=>s + (val(c, x, anC(c)) || 0), 0);
+  const vSel = selection ? val(ind, selection, annee) : null;
+  const absentes = vals.filter(x=>x[1] == null).length;
+  const tete = c=>(compact && ENTETES_COURTS[c] || IND[c].c) + (unite(c) ? ` (${unite(c)})` : '');
+  return `<table class="repartition${compact ? ' compacte' : ''}"><thead><tr><th>${compact ? 'Catégorie' : esc(IND[ind].c)}</th>`
+    + `<th class="n">${compact ? 'Comm.' : 'Communes'}</th>`
+    + cumuls.map(c=>`<th class="n" title="${esc(IND[c].l)}">${esc(tete(c))}</th>`).join('') + '</tr></thead><tbody>'
+    + cl.map(c=>`<tr${c.min === vSel ? ' class="sel"' : ''}><td>${pastille(c.couleur)}${esc(c.lib)}</td><td class="n">${c.n}</td>`
+      + cumuls.map(x=>`<td class="n">${fmtInd(x, somme(x, c.min))}</td>`).join('') + '</tr>').join('')
+    + '</tbody></table>'
+    + `<p class="petit muted" style="margin:4px 0 0">${cumuls.length ? `${cumuls.map(c=>esc(IND[c].c)).join(' et ')} : total des communes de chaque catégorie, ${anC(cumuls[0])}.` : ''}`
+    + `${absentes ? ` ${absentes} commune${absentes > 1 ? 's' : ''} sans valeur.` : ''}${noteCategories(ind, annee)}</p>`;
+}
+/* « 6 communes : valeur estimée par la source. » (statuts des communes d'un indicateur à catégories) */
+function noteCategories(ind, annee){
+  const n = {};
+  valeursCommunes(ind, annee).forEach(([c])=>{ const s = statut(ind, c, annee); if(s) n[s] = (n[s] || 0) + 1 });
+  return Object.entries(n).map(([s, k])=>` ${k} commune${k > 1 ? 's' : ''} : ${esc(NOTE_STATUT[s] || s)}.`).join('');
+}
+
 /* classement des communes en sucettes ; repère : médiane pour les volumes, NCPA pour les parts.
    opts.limite : nombre de lignes avant « tout afficher » ; opts.centre : 3 communes de part et d'autre de la sélection */
 function classement(conteneur, ind, annee, selection, opts = {}){
+  /* des catégories ne se classent pas : leur répartition en tient lieu */
+  if(estCategoriel(ind)){ conteneur.innerHTML = htmlRepartition(ind, annee, selection, opts.compact); return }
   const lignes = valeursCommunes(ind, annee).filter(x=>x[1] != null).sort((a, b)=>b[1] - a[1]);
   const absentes = CODES.length - lignes.length;
   if(!lignes.length){ conteneur.innerHTML = '<p class="muted petit">Aucune valeur communale.</p>'; return }

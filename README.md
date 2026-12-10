@@ -63,7 +63,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Habitat | entreprises RGE au 1er janvier depuis 2016, dont efficacité énergétique et énergies renouvelables (2022–) | ADEME, historique RGE |
 | Agriculture | surface déclarée à la PAC, parts de prairies permanentes, de prairies temporaires et de cultures (2015–2025) ; prairies permanentes mises en culture chaque année | IGN, registre parcellaire graphique (RPG) |
 | Agriculture | surface et part en agriculture biologique déclarées à la PAC (2019–2023, 2025) | Agence Bio, IGN (RPG) |
-| Agriculture | exploitations, SAU (2010, 2020), cheptel en UGB, emplois agricoles, par commune du siège | Agreste, recensement agricole 2020 |
+| Agriculture | exploitations, SAU (2010, 2020), cheptel en UGB, emplois agricoles, spécialisation de la commune (OTEX en 12 postes), par commune du siège | Agreste, recensement agricole 2020 |
 | Énergie | émissions de gaz à effet de serre 2016 par secteur et par habitant (ordre de grandeur) | CITEPA, inventaire territorialisé (ADEME) |
 | Énergie | NCPA seulement : consommation de produits pétroliers par secteur, de bois-énergie et des autres énergies (2005–2023) ; chaleur renouvelable par filière, foyers bois, pompes à chaleur, chaufferies, capteurs solaires (2004–2024) ; historiques des GES par secteur et par gaz, procédés industriels (2005–2023) et du photovoltaïque (2004–2024) | ORECAN (Atmo Normandie, Biomasse Normandie), export déposé à la main |
 | Énergie | stock de carbone des sols, de la biomasse et des produits bois par occupation du sol, par hectare (2023) ; séquestration nette annuelle 2013–2023 (forêts, changements d'occupation, produits bois), par hectare | ADEME, outil ALDO |
@@ -253,10 +253,11 @@ Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affich
 
    | Colonne | Valeurs | Rôle |
    |---|---|---|
-   | `representation` | `aplats` ou `cercles` | `cercles` pour les valeurs absolues (agrégation `somme`, `distinct`), `aplats` pour les relatives (`union`, `ratio`, classes) ; contrôlé par `check_data.py` |
+   | `representation` | `aplats`, `cercles` ou `categories` | `cercles` pour les valeurs absolues (agrégation `somme`, `distinct`), `aplats` pour les relatives (`union`, `ratio`, classes), `categories` pour un code par commune (agrégation `categorie`, ligne NCPA vide : spécialisation agricole) ; contrôlé par `check_data.py` |
    | `decoupage` | vide (Jenks), `quantiles`, `seuils` | méthode de classes par défaut des aplats |
    | `seuils` | ex. `25\|50\|100\|200` | bornes de référence, croissantes (avec `decoupage=seuils`) |
    | `libelles_seuils` | un libellé par classe (n + 1), séparés par `\|` | légende des classes de référence |
+   | (catégories) | `seuils` = codes, `libelles_seuils` = un libellé par code, `palette` = une couleur `#rrggbb` par code | légende et couleurs fixes ; ni rang ni médiane : la carte, le tiroir, le catalogue et le rapport montrent la répartition des communes par catégorie |
    | `palette` | vide (séquentielle), `divergente` ou `divergente_inverse` | divergente quand une cible sépare « dans la trajectoire » et « au-delà » ; inverse quand une valeur élevée est favorable ; sur un indicateur en `cercles`, `divergente` fait des cercles signés (surface ∝ valeur absolue, couleur selon le signe, `libelles_seuils` = « négatif\|positif ») |
    | `parent` | identifiant d'un indicateur | détail d'un total (secteur, destination) : même représentation, somme des détails = parent |
 2. Écrire un script `NN_<source>.py` qui produit des lignes `{code_insee, indicateur, annee, valeur, statut}` et appelle

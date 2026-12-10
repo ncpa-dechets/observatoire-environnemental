@@ -4,7 +4,13 @@ Recensement agricole 2020 (Agreste, ministère de l'Agriculture), données commu
 Le service cartographique renvoie, pour chaque indicateur, un tableau de valeurs aligné sur la liste des communes
 du COG 2020 (GC_refdata.php) ; l'empreinte `ctrlCodesMD5` des deux réponses vérifie l'alignement.
 - exploitations, SAU, UGB, emplois (ETP hors prestataires) en 2020 ;
-- SAU 2010 = SAU 2020 − variation absolue 2010–2020 publiée (géographie 2020).
+- SAU 2010 = SAU 2020 − variation absolue 2010–2020 publiée (géographie 2020) ;
+- spécialisation de la commune (OTEX en 12 postes) : la production qui fournit au moins les deux tiers de la production
+  brute standard des exploitations de la commune, « polyculture, polyélevage » sinon. Indicateur à catégories : la
+  valeur est le code OTEX (« 0000 », sans exploitation, devient 0), les libellés et couleurs sont déclarés dans
+  indicateurs_def.csv (seuils, libelles_seuils, palette) et contrôlés ici contre ceux du service. Géoclip le sert sous
+  forme de rangs dans sa liste de classes ; les valeurs qu'il marque estimées reçoivent le statut « estimée ».
+  Pas de valeur pour NCPA : la spécialisation d'un ensemble de communes n'est pas publiée.
 Les valeurs couvertes par le secret statistique valent -99999 ; ces indicateurs n'en ont pas, le script s'arrête
 sinon.
 
@@ -24,7 +30,7 @@ import ssl
 
 import certifi
 
-from commun import CONFIG, RAW, SIREN_NCPA, session, codes, ecrire_indicateurs, journal, resume
+from commun import CONFIG, RAW, SIREN_NCPA, session, codes, definitions, ecrire_indicateurs, journal, resume
 
 GEOCLIP = "https://stats.agriculture.gouv.fr/cartostat"
 INTERMEDIAIRE = CONFIG / "harica_geant_tls_r1.pem"               # émetteur du certificat du serveur
@@ -37,6 +43,7 @@ SERIES = {                       # indicateur Géoclip : (jeu, indicateur de l'o
     "ugbtot20": ("elev_2020_1", "ugb_total", 2020),
     "etp20": ("empl_2020_1", "etp_agricoles", 2020),
 }
+OTEX = ("otefda20", "otex_2020_1", "specialisation_agricole", 2020)     # indicateur Géoclip, jeu, indicateur, année
 
 
 def autorites() -> str:
@@ -57,6 +64,32 @@ def geoclip(page: str, params: dict, ca: str) -> dict:
         return r.json()["content"]
     except ValueError:
         raise SystemExit(f"Géoclip {page} {params} : réponse non JSON (HTTP {r.status_code})")
+
+
+def specialisation(ref: dict, rang: dict, ca: str) -> list[dict]:
+    """Lignes de la spécialisation (code OTEX) des communes, ligne NCPA vide ; classes vérifiées contre la définition."""
+    indic, jeu, ind, annee = OTEX
+    c = geoclip("GC_indic.php", {"indic": indic, "dataset": jeu, "view": "map11"}, ca)
+    classes, libelles = c["indic"]["classes"], c["indic"]["classeslib"]
+    d = definitions().loc[ind]
+    attendues = [int(float(x)) for x in d.seuils.split("|")]
+    if [int(x) for x in classes] != attendues or libelles != d.libelles_seuils.split("|"):
+        raise SystemExit(f"{indic} : classes du service {list(zip(classes, libelles))} différentes de indicateurs_def.csv")
+    rangs, estimees = c["distribution"]["codes"], c["options"].get("values_estimated") or []
+    if c["nivgeo"] != "com2020" or len(rangs) != len(ref["codgeo"]) \
+            or c["options"].get("ctrlCodesMD5") != ref["ctrlCodesMD5"]:
+        raise SystemExit(f"{indic} : valeurs non alignées sur la liste des communes")
+    lignes = []
+    for x in codes():
+        k = rangs[rang[x]]                       # rang dans `classes`, compté à partir de 1 ; autre chose = absent
+        v = int(classes[k - 1]) if isinstance(k, int) and 1 <= k <= len(classes) else None
+        estimee = v is not None and rang[x] < len(estimees) and estimees[rang[x]]
+        lignes.append({"code_insee": x, "indicateur": ind, "annee": annee, "valeur": v,
+                       "statut": "estimée" if estimee else ""})
+    if sum(l["valeur"] is None for l in lignes) > len(lignes) // 2:
+        raise SystemExit(f"{indic} : spécialisation absente pour plus de la moitié des communes")
+    lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": annee, "valeur": None, "statut": ""})
+    return lignes
 
 
 def main():
@@ -87,10 +120,13 @@ def main():
         for x in codes():
             lignes.append({"code_insee": x, "indicateur": ind, "annee": annee, "valeur": v[x]})
         lignes.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": annee, "valeur": sum(v.values())})
+    otex = specialisation(ref, rang, ca)
+    lignes += otex
 
     out = ecrire_indicateurs(lignes, "agreste_ra")
     journal("agreste_ra", "recensement agricole 2020 (SAU 2010 déduite de la variation)", len(lignes), GEOCLIP,
-            f"{sum(valeurs['nbexpl20'].values())} exploitations ayant leur siège dans NCPA en 2020")
+            f"{sum(valeurs['nbexpl20'].values())} exploitations ayant leur siège dans NCPA en 2020 ; "
+            f"spécialisation : {sum(l['statut'] == 'estimée' for l in otex)} communes estimées")
     resume(out, "agreste_ra")
 
 

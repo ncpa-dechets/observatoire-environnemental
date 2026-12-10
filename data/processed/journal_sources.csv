@@ -4,7 +4,7 @@ ademe_aldo;2026-12-06;stocks 2023, flux 2013–2023;585;https://data.ademe.fr/da
 ademe_dpe;2026-12-04;DPE du 1er juillet 2021 au 2026-12-04 (données du 2026-12-02);78;https://data.ademe.fr/data-fair/api/v1/datasets/dpe03existant;10135 DPE de logements, dont 1533 classés F ou G
 ademe_rge;2026-12-04;au 1er janvier, 2016–2026 (historique au 2026-12-04);819;https://data.ademe.fr/data-fair/api/v1/datasets/historique-rge/lines;22 établissements RGE dans NCPA à la date de collecte
 agence_bio;2026-12-06;campagnes 2019, 2020, 2021, 2022, 2023, 2025;468;"https://www.data.gouv.fr/datasets/616d6531c2951bbe8bd97771 ; https://data.geopf.fr/wfs/ows";"Agence Bio jusqu'en 2023, attribut bio du RPG de l'IGN ensuite ; 2024 non publiée"
-agreste_ra;2026-12-06;recensement agricole 2020 (SAU 2010 déduite de la variation);195;https://stats.agriculture.gouv.fr/cartostat;237 exploitations ayant leur siège dans NCPA en 2020
+agreste_ra;2026-12-10;recensement agricole 2020 (SAU 2010 déduite de la variation);234;https://stats.agriculture.gouv.fr/cartostat;"237 exploitations ayant leur siège dans NCPA en 2020 ; spécialisation : 6 communes estimées"
 atmo_normandie;2026-12-06;inventaires 2005, 2008, 2010, 2012, 2014, 2015, 2018, 2019, 2021, 2023;60;https://api.atmonormandie.fr/index.php/lizmap/service/?repository=emissions;émissions de l'EPCI, non diffusées à la commune
 baignade;2026-12-06;qualité calculée sur les saisons 2021–2024;78;https://www.data.gouv.fr/fr/datasets/r/833d4876-0c41-4eba-b812-20da666e5e77;4 sites
 basilic;2026-12-06;Basilic du 2026-02-18;195;https://www.data.gouv.fr/api/1/datasets/61777ddaa9101d073e5506cd/;21 lieux dans NCPA

@@ -4,6 +4,7 @@ Contrôles de cohérence, bloquants : une erreur empêche la construction et la 
 Usage : python scripts/check_data.py
 """
 import json
+import re
 import sys
 
 import pandas as pd
@@ -11,9 +12,9 @@ import pandas as pd
 from commun import AUJOURDHUI, CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, definitions, lire_csv
 
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
-STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées"}
+STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées", "estimée"}
 UNITES = {"%", "EH", "ETP", "MWh", "MWh/hab", "UGB", "classe", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
-          "logements", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
+          "logements", "catégorie", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
           "nW/cm²/sr", "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C", "×"}
 PREMIERE_ANNEE = 1900
 PIC = 10             # une valeur plus de PIC fois au-dessus de l'année d'avant et de celle d'après est un pic isolé
@@ -35,7 +36,9 @@ def pics(d: pd.DataFrame, defs: pd.DataFrame) -> tuple[list[str], list[str]]:
 
 def representation_attendue(ind: str, agregation: str) -> str | None:
     """Absolu → cercles, relatif → aplats ; None quand la règle laisse le choix (agrégation « max », ou « territoire » :
-    valeur connue pour NCPA seulement, jamais cartographiée)."""
+    valeur connue pour NCPA seulement, jamais cartographiée). « categorie » : un code par commune, en aplats de couleurs."""
+    if agregation == "categorie":
+        return "categories"
     if agregation in ("somme", "distinct"):
         return "cercles"
     if agregation in ("union", "ratio"):
@@ -43,18 +46,40 @@ def representation_attendue(ind: str, agregation: str) -> str | None:
     return None
 
 
+def controle_categories(ind: str, r) -> list[str]:
+    """Indicateur à catégories : seuils = codes distincts, autant de libellés et de couleurs (#rrggbb) que de codes."""
+    try:
+        codes_ = [float(x) for x in r.seuils.split("|")]
+    except ValueError:
+        return [f"{ind} : codes de catégories illisibles « {r.seuils} »"]
+    erreurs = []
+    if len(set(codes_)) != len(codes_):
+        erreurs.append(f"{ind} : codes de catégories en double")
+    if r.decoupage:
+        erreurs.append(f"{ind} : pas de découpage pour un indicateur à catégories")
+    if len(r.libelles_seuils.split("|")) != len(codes_):
+        erreurs.append(f"{ind} : {len(codes_)} libellés de catégories attendus")
+    couleurs = r.palette.split("|")
+    if len(couleurs) != len(codes_) or not all(re.fullmatch(r"#[0-9a-fA-F]{6}", c) for c in couleurs):
+        erreurs.append(f"{ind} : {len(codes_)} couleurs #rrggbb attendues dans la palette")
+    return erreurs
+
+
 def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
     """Représentation, découpage et parenté déclarés dans indicateurs_def.csv ; somme des détails = parent."""
     erreurs = []
     for ind, r in defs.iterrows():
-        if r.agregation not in ("somme", "distinct", "union", "ratio", "max", "territoire"):
+        if r.agregation not in ("somme", "distinct", "union", "ratio", "max", "territoire", "categorie"):
             erreurs.append(f"{ind} : agrégation « {r.agregation} » inconnue")
-        if r.representation not in ("cercles", "aplats"):
+        if r.representation not in ("cercles", "aplats", "categories"):
             erreurs.append(f"{ind} : représentation « {r.representation} » inconnue")
             continue
         attendue = representation_attendue(ind, r.agregation)
         if attendue and r.representation != attendue:
             erreurs.append(f"{ind} : agrégation {r.agregation} → {attendue}, pas {r.representation}")
+        if r.representation == "categories":
+            erreurs += controle_categories(ind, r)
+            continue
         if r.decoupage not in ("", "jenks", "quantiles", "seuils"):
             erreurs.append(f"{ind} : découpage « {r.decoupage} » inconnu")
         if r.decoupage == "seuils":
@@ -137,6 +162,13 @@ def main() -> int:
 
     for ind, groupe in d.groupby("indicateur"):
         regle = defs.loc[ind, "agregation"]
+        if regle == "categorie":
+            permis = {float(x) for x in defs.loc[ind, "seuils"].split("|")}
+            inconnus = sorted(set(groupe.v.dropna()) - permis)
+            if inconnus:
+                erreurs.append(f"{ind} : codes hors des catégories déclarées {inconnus[:5]}")
+            if groupe[groupe.code_insee == SIREN_NCPA].v.notna().any():
+                erreurs.append(f"{ind} : une catégorie n'a pas de valeur NCPA (ligne NCPA vide attendue)")
         for annee, g in groupe.groupby("annee"):
             n = g[g.code_insee == SIREN_NCPA]
             com = g[g.code_insee != SIREN_NCPA]

@@ -28,14 +28,18 @@ function optionsFiltres(){
 function ligneIndicateur(i, nbEnfants, enfant){
   const d = IND[i], a = derniere(i), vals = valeursCommunes(i, a).map(x=>x[1]).filter(v=>v!=null);
   const ouvert = FILTRE.ouverts.has(i);
-  const pli = nbEnfants ? `<button type="button" class="deplier" data-deplier="${i}" aria-expanded="${ouvert}" title="${ouvert ? 'Replier' : 'Déplier'} les ${nbEnfants} détails">${ouvert ? '▾' : '▸'}</button>` : '';
-  return `<tr class="cliquable${enfant ? ' enfant' : ''}${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}" tabindex="0" aria-selected="${FILTRE.sel === i}">
-      <td>${pli}<b>${esc(enfant ? d.c : d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
-      <td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
+  /* catégories : ni total NCPA, ni minimum, médiane ou maximum ; les plus fréquentes à la place */
+  const chiffres = estCategoriel(i)
+    ? `<td class="n muted">n.d.</td><td class="n">${a}</td><td colspan="3" class="petit">${resumeCategories(i, a)}</td>`
+    : `<td class="n"><b>${fmtInd(i, val(i, NCPA, a))}</b>${badgeStatut(statut(i, NCPA, a))}</td>
       <td class="n">${a}</td>
       <td class="n">${vals.length ? fmtInd(i, Math.min(...vals)) : 'n.d.'}</td>
       <td class="n">${fmtInd(i, mediane(vals))}</td>
-      <td class="n">${vals.length ? fmtInd(i, Math.max(...vals)) : 'n.d.'}</td>
+      <td class="n">${vals.length ? fmtInd(i, Math.max(...vals)) : 'n.d.'}</td>`;
+  const pli = nbEnfants ? `<button type="button" class="deplier" data-deplier="${i}" aria-expanded="${ouvert}" title="${ouvert ? 'Replier' : 'Déplier'} les ${nbEnfants} détails">${ouvert ? '▾' : '▸'}</button>` : '';
+  return `<tr class="cliquable${enfant ? ' enfant' : ''}${FILTRE.sel === i ? ' sel' : ''}" data-ind="${i}" tabindex="0" aria-selected="${FILTRE.sel === i}">
+      <td>${pli}<b>${esc(enfant ? d.c : d.l)}</b>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
+      ${chiffres}
       <td class="petit">${d.comp && !enfant ? `<span class="puce-comp">${esc(d.comp)}</span>` : ''}${d.act ? `<span class="code">${esc(d.act)}</span>` : ''}</td></tr>`;
 }
 
@@ -82,7 +86,7 @@ function detailIndicateur(i){
     ${communal(i) ? '<div style="display:flex;gap:6px;margin-bottom:10px"><button class="btn" id="det-carte" type="button">Voir sur la carte</button></div>'
       : '<p class="petit muted" style="margin:0 0 10px">Valeur connue pour l\'ensemble de NCPA seulement : pas de carte ni de détail par commune.</p>'}
     ${an.length > 1 || enfants(i).length ? `<h3>Évolution NCPA${enfants(i).length ? ', détail' : ''}</h3><div class="graph" id="det-serie"></div>` : ''}
-    ${communal(i) ? `<h3>Par commune, ${a}</h3><div id="det-rang"></div>` : ''}`;
+    ${communal(i) ? `<h3>${estCategoriel(i) ? 'Communes par catégorie' : 'Par commune'}, ${a}</h3><div id="det-rang"></div>` : ''}`;
   if(!communal(i)){
     if(an.length > 1) histogramme($('det-serie'), i, an.map(x=>({x, y:val(i, NCPA, x), s:statut(i, NCPA, x)})));
     return;

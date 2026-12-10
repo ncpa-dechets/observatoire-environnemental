@@ -77,9 +77,20 @@ function classes(valeurs, opts = {}){
   return out.concat(groupes.map(([min, max], i)=>({min, max, couleur:coul[i]})));
 }
 
+/* catégories présentes parmi les communes, n = nombre de communes ; les plus fréquentes d'abord, le code 0
+   (« sans exploitation ») en dernier */
+function classesCategories(ind, annee = derniere(ind)){
+  const i = IND[ind], vs = valeursCommunes(ind, annee).map(x=>x[1]);
+  return i.seuils.map((code, k)=>({min: code, max: code, couleur: i.pal[k], lib: i.libSeuils[k], cat: true,
+      n: vs.filter(v=>v === code).length}))
+    .filter(c=>c.n)
+    .sort((a, b)=>(a.min === 0) - (b.min === 0) || b.n - a.n || i.seuils.indexOf(a.min) - i.seuils.indexOf(b.min));
+}
+
 /* découpage d'un indicateur selon sa déclaration ; methode : 'defaut' | 'jenks' | 'quantiles' | 'seuils' */
 function classesInd(ind, annee = derniere(ind), methode = 'defaut'){
   const i = IND[ind];
+  if(i.rep === 'categories') return classesCategories(ind, annee);
   let m = methode === 'defaut' ? (i.dec || 'jenks') : methode;
   if(m === 'seuils' && !(i.seuils || []).length) m = 'jenks';
   return classes(valeursCommunes(ind, annee).map(x=>x[1]), m === 'seuils'
@@ -89,6 +100,7 @@ function classesInd(ind, annee = derniere(ind), methode = 'defaut'){
 
 function couleurDe(v, cl){
   if(v == null || isNaN(v) || !cl.length) return ABSENT;
+  if(cl[0].cat){ const c = cl.find(x=>x.min === v); return c ? c.couleur : ABSENT }
   const z = cl.find(c=>c.zero), n = cl.filter(c=>!c.zero);
   if(z && v === 0) return z.couleur;
   if(!n.length) return z ? z.couleur : ABSENT;

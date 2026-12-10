@@ -148,6 +148,7 @@ function htmlTableaux(code, opts = {}){
       <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
     ids.forEach(i=>{
       const a = derniere(i), rg = rangDe(i, code, a);
+      if(estCategoriel(i)){ h += ligneCategorie(i, code, a); return }
       h += `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
         <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
         <td class="evol-cell">${evolution(i, code)}</td>
@@ -161,6 +162,18 @@ function htmlTableaux(code, opts = {}){
   return h + `<p class="petit muted" style="margin:10px 0 0">Rang : 1 = valeur la plus élevée des communes renseignées.
     Évolution : de la première à la dernière année disponible pour la commune (en points pour les parts).
     Pour les parts, NCPA est recalculée sur l'ensemble du territoire, ce n'est pas une moyenne des communes.</p>`;
+}
+
+/* ligne d'un indicateur à catégories : la catégorie et le nombre de communes qui la partagent, au lieu de NCPA,
+   de la médiane et du rang */
+function ligneCategorie(i, code, a){
+  const v = val(i, code, a), c = categorie(i, v);
+  const n = c ? valeursCommunes(i, a).filter(x=>x[1] === v).length : 0;
+  return `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a></td>
+    <td class="n"><b>${c ? pastille(c.couleur) + esc(c.lib) : 'n.d.'}</b>${badgeStatut(statut(i, code, a))}</td>
+    <td class="evol-cell"></td>
+    <td colspan="3" class="petit">${!c ? '' : n > 1 ? `comme ${n - 1} autre${n > 2 ? 's' : ''} commune${n > 2 ? 's' : ''} sur ${CODES.length}` : 'seule commune de cette catégorie'}</td>
+    <td class="n">${a}</td></tr>`;
 }
 
 function htmlSommaire(){

@@ -42,9 +42,10 @@ function etatCarte(p = {}){
   else if(p.aplats !== 'aucun' && ok(p.aplats)){ ind = p.aplats; an = p.an_a }
   else if(ok(p.cercles)){ ind = p.cercles; an = p.an_c }
   const annee = annees(ind).includes(+an) ? +an : derniere(ind);
-  const rep = IND[ind].rep === 'aplats' ? 'aplats' : 'cercles';
+  /* catégories (spécialisation agricole) : aplats d'une couleur par catégorie, sans découpage */
+  const rep = IND[ind].rep === 'aplats' || estCategoriel(ind) ? 'aplats' : 'cercles';
   let decoupage = DECOUPAGES.includes(p.decoupage) ? p.decoupage : 'defaut';
-  if(rep !== 'aplats' || (decoupage === 'seuils' && !IND[ind].seuils.length)) decoupage = 'defaut';
+  if(rep !== 'aplats' || estCategoriel(ind) || (decoupage === 'seuils' && !IND[ind].seuils.length)) decoupage = 'defaut';
   return {ind, annee, rep,
     aplats: rep === 'aplats' ? ind : '', an_a: rep === 'aplats' ? annee : null,
     cercles: rep === 'cercles' ? ind : '', an_c: rep === 'cercles' ? annee : null, decoupage, ...commun};
@@ -99,9 +100,9 @@ function htmlLegende(e){
     const absentes = valeursCommunes(e.aplats, e.an_a).filter(x=>x[1] == null).length;
     h += `<div class="bloc"><b class="titre">${titreInd(e.aplats, e.an_a)}</b>`
       + cl.map(c=>`<div class="classe">${c.zero ? `<i class="zero"></i><span class="classe-zero">0</span>`
-          : `<i style="background:${c.couleur}"></i>${esc(c.lib || intervalle(e.aplats, c))}`}</div>`).join('')
+          : `<i style="background:${c.couleur}"></i>${esc(c.lib || intervalle(e.aplats, c))}${c.cat ? ` <span class="muted">(${c.n})</span>` : ''}`}</div>`).join('')
       + (absentes ? `<div class="classe"><i class="hachures"></i>Donnée absente (${absentes})</div>` : '')
-      + ncpaInd(e.aplats, e.an_a) + '</div>';
+      + (estCategoriel(e.aplats) ? '<div class="ncpa muted">Entre parenthèses : nombre de communes</div>' : ncpaInd(e.aplats, e.an_a)) + '</div>';
   }
   return h;
 }
@@ -109,6 +110,7 @@ function htmlLegende(e){
 /* tiroir d'une commune : grande valeur, repères (rang, NCPA, médiane), évolution, classement lisible */
 function htmlTiroir(code, e, zones = []){
   if(!e.ind) return htmlTiroirSimple(code, zones);
+  if(estCategoriel(e.ind)) return htmlTiroirCategorie(code, e, zones);
   const ind = e.ind, a = e.annee;
   const v = val(ind, code, a), r = rangDe(ind, code, a), u = unite(ind), n = fmtInd(ind, v);
   const med = mediane(valeursCommunes(ind, a).map(x=>x[1]));
@@ -123,6 +125,27 @@ function htmlTiroir(code, e, zones = []){
         <tr><td>Médiane des communes</td><td>${fmtU(ind, med)}</td></tr></table></div>`;
   if(evol) h += `<div class="tiroir-bloc"><div class="tiroir-titre">Évolution ${annees(ind)[0]}–${derniere(ind)}</div>${evol}</div>`;
   h += `<div class="tiroir-bloc"><div class="tiroir-titre">Classement ${a}</div><div class="tiroir-graph" data-ind="${ind}" data-annee="${a}"></div></div>`;
+  if(zones.length) h += `<div class="tiroir-zones"><b>Sous le point cliqué</b><ul class="serre">${zones.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
+  return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
+}
+
+/* tiroir d'un indicateur à catégories : la catégorie de la commune, les chiffres qui l'accompagnent (exploitations,
+   SAU), le nombre de communes qui la partagent et la répartition de toutes les communes, au lieu du rang et du classement */
+function htmlTiroirCategorie(code, e, zones = []){
+  const ind = e.ind, a = e.annee, c = categorie(ind, val(ind, code, a));
+  const memes = c ? valeursCommunes(ind, a).filter(x=>x[1] === c.code).length : 0;
+  const reperes = (CUMULS_CATEGORIES[ind] || []).filter(x=>IND[x] && annees(x).length).map(x=>{
+    const ax = annees(x).includes(a) ? a : derniere(x);
+    return `<tr><td>${esc(IND[x].c)} (${ax})</td><td><b>${fmtU(x, val(x, code, ax))}</b></td></tr>`;
+  }).join('');
+  let h = `<div class="tiroir-tete"><div><div class="eyebrow">Commune</div><h2>${esc(D.communes[code] || code)}</h2></div>
+    <button type="button" id="tiroir-fermer" title="Fermer (Échap)" aria-label="Fermer">✕</button></div>
+    <div class="tiroir-ind"><b class="tiroir-lib">${esc(IND[ind].l)}</b>
+      <div class="valeur valeur-cat">${c ? pastille(c.couleur) + esc(c.lib) : 'n.d.'} ${badgeStatut(statut(ind, code, a))}</div>
+      <div class="petit muted">${metaInd(ind, a)}</div>
+      <table class="tiroir-reperes">${reperes}
+        <tr><td>Communes de cette spécialisation</td><td>${c ? `<b>${memes}</b> / ${CODES.length}` : 'n.d.'}</td></tr></table></div>
+    <div class="tiroir-bloc"><div class="tiroir-titre">Communes par catégorie, ${a}</div>${htmlRepartition(ind, a, code, true)}</div>`;
   if(zones.length) h += `<div class="tiroir-zones"><b>Sous le point cliqué</b><ul class="serre">${zones.map(z=>`<li>${z}</li>`).join('')}</ul></div>`;
   return h + `<p style="margin:12px 0 0"><a href="#commune/${code}">Fiche commune →</a></p>`;
 }
@@ -147,6 +170,11 @@ function htmlSurvol(code, e){
   const tete = `<b>${esc(D.communes[code] || code)}</b>` + (pop != null ? `<div class="tip-ctx">${fmt(pop)} hab.</div>` : '');
   if(!e.ind) return tete;
   const ind = e.ind, a = e.annee, v = val(ind, code, a), r = rangDe(ind, code, a), s = statut(ind, code, a);
+  if(estCategoriel(ind)){
+    const n = v == null ? 0 : valeursCommunes(ind, a).filter(x=>x[1] === v).length;
+    return tete + `<div>${esc(IND[ind].c)} : <span class="tip-val">${fmtInd(ind, v)}</span>${s ? ` <span class="tip-ctx">(${esc(s)})</span>` : ''}</div>`
+      + `<div class="tip-ctx">${v == null ? 'donnée absente' : n > 1 ? `comme ${n - 1} autre${n > 2 ? 's' : ''} commune${n > 2 ? 's' : ''}` : 'seule commune de cette catégorie'} · ${a}</div>`;
+  }
   return tete
     + `<div>${esc(IND[ind].c)} : <span class="tip-val">${fmtU(ind, v)}</span>${s ? ` <span class="tip-ctx">(${esc(s)})</span>` : ''}</div>`
     + `<div class="tip-ctx">${r ? `rang ${r.rang} sur ${r.sur} communes` : 'donnée absente'} · ${a}</div>`;
@@ -258,7 +286,7 @@ function panneauCarte(){
   const lecture = `<p style="margin:4px 0"><b>${esc(ia.l)}</b> : ${esc(ia.calc)}.${ia.lect ? ' ' + esc(ia.lect) + '.' : ''}
     <span class="muted">Source : ${esc(SOURCE[ia.src]?.p || '')}</span></p>`;
   /* le découpage en classes ne concerne que les aplats : absent pour les cercles */
-  const decoupage = e.rep === 'aplats' ? `<label class="champ">Découpage<select data-champ="decoupage">${decoupages.map(d=>`<option value="${d}" ${d === e.decoupage ? 'selected' : ''}>${LIB_DECOUPAGE[d]}${d === 'defaut' ? ' (' + LIB_DECOUPAGE[ia.dec || 'jenks'].toLowerCase() + ')' : ''}</option>`).join('')}</select></label>` : '';
+  const decoupage = e.rep === 'aplats' && !estCategoriel(e.ind) ? `<label class="champ">Découpage<select data-champ="decoupage">${decoupages.map(d=>`<option value="${d}" ${d === e.decoupage ? 'selected' : ''}>${LIB_DECOUPAGE[d]}${d === 'defaut' ? ' (' + LIB_DECOUPAGE[ia.dec || 'jenks'].toLowerCase() + ')' : ''}</option>`).join('')}</select></label>` : '';
   $('carte-panneau-corps').innerHTML = `
     <div class="groupe-carte">
       <label class="champ">Thème<select data-champ="theme">${optionsTheme(e.ind)}</select></label>
@@ -607,7 +635,8 @@ function proprietesExport(code, e){
   if(!e.ind) return {code_insee:code, commune:D.communes[code]};
   const ind = e.ind, a = e.annee;
   return {code_insee:code, commune:D.communes[code], indicateur:ind, libelle:IND[ind].l, annee:a,
-    valeur:val(ind, code, a), unite:IND[ind].u, statut:statut(ind, code, a), source:SOURCE[IND[ind].src]?.p || ''};
+    valeur:val(ind, code, a), ...(estCategoriel(ind) ? {categorie:categorie(ind, val(ind, code, a))?.lib || null} : {}),
+    unite:IND[ind].u, statut:statut(ind, code, a), source:SOURCE[IND[ind].src]?.p || ''};
 }
 
 function exporterGeojson(){
@@ -661,10 +690,11 @@ function lignesLegende(e){
   }
   if(e.aplats){
     lignes.push({t:'titre', s:`${IND[e.aplats].c}${unite(e.aplats) ? ' (' + unite(e.aplats) + ')' : ''}, ${e.an_a}`});
-    classesInd(e.aplats, e.an_a, e.decoupage).forEach(c=>lignes.push({t:'classe', c:c.couleur, s:c.zero ? '0' : (c.lib || intervalle(e.aplats, c))}));
+    classesInd(e.aplats, e.an_a, e.decoupage).forEach(c=>lignes.push({t:'classe', c:c.couleur,
+      s:c.zero ? '0' : (c.lib || intervalle(e.aplats, c)) + (c.cat ? ` (${c.n})` : '')}));
     const absentes = valeursCommunes(e.aplats, e.an_a).filter(v=>v[1] == null).length;
     if(absentes) lignes.push({t:'classe', c:'hachures', s:`Donnée absente (${absentes})`});
-    lignes.push({t:'texte', s:ncpa(e.aplats, e.an_a)});
+    lignes.push({t:'texte', s:estCategoriel(e.aplats) ? 'Entre parenthèses : nombre de communes' : ncpa(e.aplats, e.an_a)});
   }
   return lignes;
 }
@@ -695,7 +725,10 @@ function dessinerLegende(x, x0, bas, k){
         x.fillStyle = ABSENT; x.fillRect(bx, by, 18 * k, 11 * k); x.strokeStyle = '#B9B4A8';
         for(let i = -11; i < 18; i += 4){ x.beginPath(); x.moveTo(bx + i * k, by + 11 * k); x.lineTo(bx + (i + 11) * k, by); x.stroke() }
         x.restore();
-      } else { x.fillStyle = l.c; x.fillRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k) }
+      } else {
+        x.fillStyle = l.c; x.fillRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k);
+        x.strokeStyle = 'rgba(0,0,0,.15)'; x.strokeRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k);     /* teinte blanche */
+      }
       x.fillStyle = '#1B211F'; x.font = `${12 * k}px Calibri, sans-serif`; x.fillText(l.s, x0 + 34 * k, y + 13 * k);
     } else {
       x.fillStyle = l.t === 'titre' ? '#1B211F' : '#5F6B6D';

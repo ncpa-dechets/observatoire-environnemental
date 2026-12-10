@@ -82,7 +82,9 @@ def donnees() -> dict:
                             "rep": r.representation, "dec": r.decoupage,
                             "seuils": [float(x) for x in r.seuils.split("|") if x],
                             "libSeuils": [x for x in r.libelles_seuils.split("|") if x],
-                            "pal": r.palette, "parent": r.parent}
+                            # catégories : une couleur par code (seuils), dans le même ordre que les libellés
+                            "pal": r.palette.split("|") if r.representation == "categories" else r.palette,
+                            "parent": r.parent}
                         for i, r in defs.iterrows() if i in valeurs},
         "valeurs": valeurs,
         "statuts": statuts,
