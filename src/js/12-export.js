@@ -1,7 +1,8 @@
 /* ==========================================================================
    12. EXPORT HTML : la fiche, l'atlas ou le rapport en un seul fichier HTML autonome
    Le document affiché est recopié avec les styles du site (ceux de l'impression compris) et un petit script :
-   infobulles des graphiques (infobullesSvg, recopiée telle quelle) ; le sommaire reste cliquable. Les liens vers les
+   infobulles des graphiques (infobullesSvg) et du glossaire (glossaireInteractif), recopiées telles quelles ; le
+   sommaire reste cliquable. Les liens vers les
    autres pages de l'observatoire deviennent des adresses complètes, ouvertes dans un nouvel onglet. Le fichier se lit
    sans connexion et garde les valeurs du jour de l'export. La carte MapLibre n'est pas reprise, les mini-cartes SVG oui.
    ========================================================================== */
@@ -62,6 +63,10 @@ function nettoyerCopie(copie, page, base){
   /* tuiles, lignes de tableau et mini-carte : plus de navigation au clic (le lien du libellé reste) */
   tous('[role="link"]').forEach(e=>{ e.removeAttribute('role'); e.removeAttribute('tabindex'); e.removeAttribute('title') });
   tous('tr.cliquable').forEach(e=>{ e.classList.remove('cliquable'); e.removeAttribute('title') });
+  /* termes du glossaire : copiés fermés (l'infobulle du fichier exporté les rouvre) */
+  tous('.glossary-term[aria-expanded="true"]').forEach(e=>{
+    e.setAttribute('aria-expanded', 'false'); e.removeAttribute('aria-controls'); e.removeAttribute('aria-describedby');
+  });
   tous('path[data-code]').forEach(p=>{
     p.removeAttribute('data-code');
     const t = p.querySelector('title');
@@ -72,7 +77,7 @@ function nettoyerCopie(copie, page, base){
 
 /* page HTML complète : en-tête (logo, provenance), document, infobulles.
    La balise fermante du script s'écrit <\/script> : écrite en clair, elle fermerait le script du site lui-même. */
-function pageHtmlAutonome({titre, corps, styles, logo = '', lien = '', extrait, construit}){
+function pageHtmlAutonome({titre, corps, styles, logo = '', lien = '', extrait, construit, baseSite = null}){
   const sansFin = s=>String(s).replace(/<\/(style|script)/gi, '<\\/$1');
   return `<!DOCTYPE html>
 <html lang="fr">
@@ -100,6 +105,7 @@ ${corps}
 </main>
 <script>
 (${sansFin(infobullesSvg.toString())})(document);
+(${sansFin(glossaireInteractif.toString())})(document, ${sansFin(JSON.stringify(GLOSSAIRE))}, ${sansFin(JSON.stringify(baseSite))});
 <\/script>
 </body>
 </html>
@@ -114,7 +120,8 @@ function exporterHtml(page){
   const logo = (document.querySelector('.entete-impression img') || {}).src || '';
   const maintenant = new Date();
   telecharger(`${conf.nom()}-${dateIso(maintenant)}.html`, pageHtmlAutonome({titre: conf.titre(), corps: copie.outerHTML,
-    styles: stylesDuSite(), logo, lien: enLigne ? location.href : '', extrait: dateFr(dateIso(maintenant)), construit: BUILD}),
+    styles: stylesDuSite(), logo, lien: enLigne ? location.href : '', extrait: dateFr(dateIso(maintenant)), construit: BUILD,
+    baseSite: enLigne ? base : null}),
     'text/html;charset=utf-8');
 }
 

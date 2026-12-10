@@ -918,3 +918,41 @@ test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et phot
   assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
 });
+
+test('glossaire : dictionnaire complet, détection aux limites de mot Unicode, recopié dans les exports', () => {
+  const a = app();
+  const dico = a.json('GLOSSAIRE');
+  const sources = new Set(DATA.sources.map(s => s.id));
+  const formes = new Set();
+  for(const e of dico){
+    for(const k of ['term', 'fullName', 'definition']) assert.ok(e[k] && typeof e[k] === 'string', `${e.term} : ${k}`);
+    assert.ok(e.definition.length >= 120 && e.definition.length <= 200, `${e.term} : définition de ${e.definition.length} caractères`);
+    if(e.sourceAnchor){
+      const m = e.sourceAnchor.match(/^#source-(.+)$/);
+      assert.ok(m && sources.has(m[1]), `${e.term} : ancre ${e.sourceAnchor} sans source`);
+    }
+    for(const f of [e.term, ...(e.variants || [])]){ assert.ok(!formes.has(f), `forme en double : ${f}`); formes.add(f) }
+  }
+  for(const t of ['ORECAN', 'ZAN', 'ALDO', 'EES', 'CITEPA', 'Agence ORE', 'ODRÉ', 'CEREMA', 'PCAET', 'EPCI'])
+    assert.ok(dico.some(e => e.term === t), `terme absent : ${t}`);
+  const trouve = s => a.json(`termesDans(${JSON.stringify(s)}).map(m => m.term + ':' + m.texte)`);
+  assert.deepEqual(trouve('Registre ODRÉ (RTE, Enedis, Agence ORE)'), ['ODRÉ:ODRÉ', 'Agence ORE:Agence ORE']);
+  assert.deepEqual(trouve('Agence\u00a0ORE et ODRE'), ['Agence ORE:Agence\u00a0ORE', 'ODRÉ:ODRE']);
+  assert.deepEqual(trouve('Données du Cerema, trajectoire ZAN.'), ['CEREMA:Cerema', 'ZAN:ZAN']);
+  assert.deepEqual(trouve('ZANé, EESA, PCAETs, xEPCI, zan, Pcaet'), []);          // pas dans un autre mot, casse respectée
+  assert.deepEqual(trouve("l'EPCI (PCAET) : ALDO/CITEPA"), ['EPCI:EPCI', 'PCAET:PCAET', 'ALDO:ALDO', 'CITEPA:CITEPA']);
+  // casse ignorée sur demande
+  assert.deepEqual(a.json(`termesDans('Le zan, le Zan', [{term: 'ZAN', fullName: 'x', definition: 'y', caseSensitive: false}]).map(m => m.term)`), ['ZAN', 'ZAN']);
+  // DOM simulé sans TreeWalker : sans effet ni erreur
+  assert.equal(a.run(`applyGlossary(document.createElement('div'))`), 0);
+  // export : infobulle autonome et dictionnaire recopiés, lien vers l'observatoire en ligne
+  const page = a.run(`pageHtmlAutonome({titre: 'Fiche', corps: '<section>doc</section>', styles: '', extrait: '10/12/2026',
+    construit: {date: '2026-12-09', version: 'abc1234'}, baseSite: 'https://exemple.org/'})`);
+  const script = page.match(/<script>\n([\s\S]*?)\n<\/script>/)[1];
+  assert.match(script, /\n\(function glossaireInteractif\(racine, dico, base\)/);
+  assert.match(script, /"term":"ORECAN"/);
+  assert.match(script, /, "https:\/\/exemple.org\/"\);$/);
+  // la ligne de chaque source porte l'ancre visée par le glossaire
+  a.run(`RENDU.sources()`);
+  assert.match(a.node('sources-table').innerHTML, /<tr id="source-orecan">/);
+});

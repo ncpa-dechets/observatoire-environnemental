@@ -43,8 +43,44 @@ function afficher(){
   document.body.classList.toggle('plein-ecran', page === 'carte');
   hauteurEntete();
   if(RENDU[page]) RENDU[page](arg, params);
+  glossairePage(page);
   titrePage(page);
   window.scrollTo(0, 0);
+  /* #sources?ancre=source-orecan : lien « Voir la source et la méthode » du glossaire */
+  if(params.ancre) ciblerAncre(params.ancre);
+}
+/* sigles du glossaire soulignés sur la page affichée (pas sur la carte plein écran) */
+function glossairePage(page){
+  if(page !== 'carte') applyGlossary($('p-' + page));
+}
+/* défile jusqu'à un élément, lui donne le focus et le surligne un instant */
+function ciblerAncre(id){
+  const e = document.getElementById(id);
+  if(!e || !e.scrollIntoView) return;
+  if(!e.hasAttribute('tabindex')) e.setAttribute('tabindex', '-1');
+  e.scrollIntoView({block: 'center'});
+  e.focus({preventScroll: true});
+  e.classList.remove('cible-glossaire');
+  void e.offsetWidth;                          /* relance l'animation si la même ligne est visée deux fois */
+  e.classList.add('cible-glossaire');
+  setTimeout(()=>e.classList.remove('cible-glossaire'), 2400);
+}
+/* rendus internes à une page (filtres, réglages de l'atlas…) : le glossaire repasse, une fois par image ;
+   ses propres modifications sont faites observateur débranché */
+function observerGlossaire(){
+  const main = document.querySelector('main'), opts = {childList: true, subtree: true};
+  if(!main || typeof MutationObserver === 'undefined') return;
+  let prevu = 0;
+  const obs = new MutationObserver(()=>{
+    if(prevu) return;
+    prevu = requestAnimationFrame(()=>{
+      prevu = 0;
+      obs.disconnect();
+      glossairePage(lireAdresse().page);
+      obs.observe(main, opts);
+    });
+  });
+  obs.observe(main, opts);
 }
 /* titre de l'onglet du navigateur, repris comme nom de fichier à l'enregistrement en PDF */
 const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs', atlas: 'Atlas des communes',
@@ -60,6 +96,8 @@ function hauteurEntete(){
 function demarrer(){
   window.addEventListener('resize', hauteurEntete);
   infobullesSvg(document);
+  glossaireInteractif(document, GLOSSAIRE, '');
+  observerGlossaire();
   brancherExportHtml();
   /* la fiche rouvre la dernière commune consultée */
   const allerDoc = p=>aller(p, p === 'commune' ? FICHE_CODE : '');

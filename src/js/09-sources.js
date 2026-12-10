@@ -5,7 +5,7 @@ RENDU.sources = function(){
   const nbInd = id=>IDS.filter(i=>IND[i].src === id).length;
   $('sources-table').innerHTML = `<table><thead><tr><th>Producteur</th><th>Jeu de données</th><th>Accès</th><th>Millésime</th>
     <th>Collecte</th><th class="n">Lignes</th><th class="n">Indicateurs</th><th>Licence</th></tr></thead><tbody>`
-    + D.sources.map(s=>`<tr><td><b>${esc(s.p)}</b></td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.jeu)}</a>` : esc(s.jeu)}
+    + D.sources.map(s=>`<tr id="source-${esc(s.id)}"><td><b>${esc(s.p)}</b></td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.jeu)}</a>` : esc(s.jeu)}
         ${s.rem ? `<br><span class="petit muted">${esc(s.rem)}</span>` : ''}</td><td class="petit">${esc(s.acces)}</td><td class="petit">${esc(s.millesime)}</td>
         <td class="petit">${esc(s.collecte) || '<span class="muted">non collecté</span>'}</td><td class="n">${fmt(s.n)}</td><td class="n">${nbInd(s.id)}</td>
         <td class="petit">${esc(s.lic)}</td></tr>`).join('') + '</tbody></table>';

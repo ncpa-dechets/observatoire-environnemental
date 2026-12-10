@@ -36,6 +36,12 @@ pour NCPA, et les restitue dans une page unique :
   de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
 
+**Glossaire** : sur toutes les pages sauf la carte, les sigles (ORECAN, ZAN, ALDO, EES, CITEPA, Agence ORE, ODRÉ,
+Cerema, PCAET, EPCI) sont soulignés en pointillé à leur première occurrence dans chaque section ; survol, focus
+clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la ligne de la source dans « Sources et
+méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
+terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
+
 Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe&com=14117`,
 `#commune/14117`…). Les liens à deux emplacements (`aplats=…&cercles=…`) restent lus : le premier indicateur valide
 l'emporte.
