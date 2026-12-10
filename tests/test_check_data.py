@@ -2,6 +2,7 @@
 Tests des contrôles bloquants (scripts/check_data.py) : sur une copie des vraies données, chaque test introduit une
 seule erreur et vérifie que le contrôle la signale et bloque la publication. Usage : python -m pytest tests/
 """
+import re
 import sys
 from pathlib import Path
 
@@ -132,3 +133,11 @@ def test_code_hors_perimetre_bloque(controle):
         return d, j
     code, sortie = controle(hors)
     assert code == 1 and "hors périmètre" in sortie
+
+
+def test_internes_sans_valeur_sans_alerte(controle):
+    """Les indicateurs internes attendent la saisie des services : pas d'alerte « sans valeur » pour chacun, un compte."""
+    code, texte = controle()
+    assert code == 0
+    assert not re.search(r"déclarés sans valeur : \[[^\]]*'int_", texte)
+    assert re.search(r"indicateurs internes sans valeur validée : \d+", texte)

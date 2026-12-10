@@ -18,6 +18,8 @@
   --c-znieff1:#257de0; --c-znieff2:#6a4ce2; --c-natura2000:#00b894; --c-protection_forte:#f47230; --c-icpe:#B91E27;
   /* disponibilité des données PCAET */
   --d-O:#5E6B45; --d-P:#B1B993; --d-D:#2A6F7F; --d-I:#5F6B6D;
+  /* avancement des actions (données internes validées) */
+  --av-pas:#CFC8B8; --av-cours:#C98A1B; --av-fait:#2F6B3F; --av-abandon:#9C3B30; --av-report:#6E5F9E; --av-vide:#E7E3DA;
 }
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -110,6 +112,10 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .tag{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;white-space:nowrap}
 .dispo-O{background:var(--d-O);color:#fff}.dispo-P{background:var(--d-P);color:#222}
 .dispo-D{background:var(--d-D);color:#fff}.dispo-I{background:var(--d-I);color:#fff}
+.av-pas-commencee{background:var(--av-pas);color:#222}.av-en-cours{background:var(--av-cours);color:#fff}
+.av-realisee{background:var(--av-fait);color:#fff}.av-abandonnee{background:var(--av-abandon);color:#fff}
+.av-reportee{background:var(--av-report);color:#fff}.av-vide{background:var(--av-vide);color:#5F6B6D}
+.empile .av-pas-commencee,.empile .av-vide{color:#222}.empile.mini{height:8px;margin:2px 0 8px}.empile.mini div{min-width:4px}
 .phare{color:var(--rouge);font-weight:700}
 .statut{font-size:10.5px;color:var(--ardoise);border:1px dashed #C9C4B8;border-radius:8px;padding:0 5px;margin-left:4px;
   white-space:nowrap;cursor:help}
@@ -725,6 +731,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <label>Axe<select id="pc-axe"></select></label>
     <label>Disponibilité<select id="pc-dispo"><option value="">Toutes</option><option value="O">O · données ouvertes</option><option value="P">P · en partie ouvertes</option><option value="D">D · à demander</option><option value="I">I · données NCPA</option></select></label>
     <label>Affichage<select id="pc-filtre"><option value="">Toutes les actions</option><option value="phare">Actions-phares</option><option value="ind">Avec un indicateur dans l'observatoire</option><option value="ncpa">Portées par NCPA</option><option value="autres">Portées par les communes ou d'autres acteurs</option><option value="vig">Avec des points de vigilance (EES)</option></select></label>
+    <label>Avancement<select id="pc-av"><option value="">Tous</option><option>Pas commencée</option><option>En cours</option><option>Réalisée</option><option>Reportée</option><option>Abandonnée</option><option>à renseigner</option></select></label>
     <span class="compte" id="pc-compte"></span>
   </div>
   <div class="grille g2" id="pcaet-axes"></div>

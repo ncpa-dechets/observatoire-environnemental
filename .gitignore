@@ -3,6 +3,8 @@ dist/
 
 # Téléchargements bruts (volumineux, re-téléchargeables) et sorties locales (GeoPackage, cartes)
 data/raw/
+# Classeur de suivi des données internes : lignes non validées et noms d'agents, jamais versionné
+data/sources/internes/
 sorties/
 
 # Python

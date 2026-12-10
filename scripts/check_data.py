@@ -13,9 +13,9 @@ from commun import AUJOURDHUI, CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, de
 
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
 STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées", "estimée"}
-UNITES = {"%", "EH", "ETP", "MWh", "MWh/hab", "UGB", "classe", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
-          "logements", "catégorie", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
-          "nW/cm²/sr", "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C", "×"}
+UNITES = {"%", "EH", "ETP", "L", "MWh", "MWh/hab", "UGB", "classe", "dB", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
+          "logements", "catégorie", "m", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
+          "nW/cm²/sr", "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C", "×", "€"}
 PREMIERE_ANNEE = 1900
 PIC = 10             # une valeur plus de PIC fois au-dessus de l'année d'avant et de celle d'après est un pic isolé
 
@@ -126,8 +126,12 @@ def main() -> int:
     if set(d.indicateur) - set(defs.index):
         erreurs.append(f"indicateurs non déclarés : {sorted(set(d.indicateur) - set(defs.index))}")
     manquants = set(defs.index) - set(d.indicateur)
-    if manquants:
-        alertes.append(f"indicateurs déclarés sans valeur : {sorted(manquants)}")
+    # les indicateurs internes attendent la saisie des services (classeur de suivi) : un compte, pas une liste
+    internes = {i for i in manquants if defs.loc[i, "code_source"] == "ncpa_interne"}
+    if manquants - internes:
+        alertes.append(f"indicateurs déclarés sans valeur : {sorted(manquants - internes)}")
+    if internes:
+        alertes.append(f"indicateurs internes sans valeur validée : {len(internes)}")
     if (d.date_collecte == "").any():
         erreurs.append("date de collecte manquante")
 

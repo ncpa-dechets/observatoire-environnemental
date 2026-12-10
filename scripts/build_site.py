@@ -45,6 +45,15 @@ def fiche(fiches, code: str) -> dict:
             "imp": liste(f.impacts), "benef": f.autres_benefices, "desc": f.descriptif, "page": int(f.page)}
 
 
+def avancements() -> dict:
+    """Avancement validé des actions (données internes, scripts/34_donnees_internes.py), par code d'action."""
+    f = PROCESSED / "avancement_actions.csv"
+    if not f.exists():
+        return {}
+    return {a.code: {"s": a.avancement, "c": a.commentaire, "d": a.mis_a_jour, "srv": a.service}
+            for a in lire_csv(f).itertuples()}
+
+
 def donnees() -> dict:
     defs = definitions()
     fiches = lire_csv(CONFIG / "pcaet_fiches.csv").set_index("code")
@@ -56,6 +65,14 @@ def donnees() -> dict:
         valeurs.setdefault(r.indicateur, {}).setdefault(r.code_insee, {})[r.annee] = num(r.valeur)
         if r.statut:
             statuts.setdefault(r.indicateur, {}).setdefault(r.code_insee, {})[r.annee] = r.statut
+
+    av = avancements()
+    # indicateurs internes renseignés : rattachés à leur action (pcaet_actions.csv ne les cite pas, ils n'ont de
+    # valeur qu'une fois saisis et validés)
+    internes = {}
+    for i, r in defs[defs.code_source == "ncpa_interne"].iterrows():
+        if i in valeurs and r.id_action_pcaet:
+            internes.setdefault(r.id_action_pcaet, []).append(i)
 
     journal = lire_csv(PROCESSED / "journal_sources.csv").set_index("code_source")
     sources = []
@@ -90,7 +107,8 @@ def donnees() -> dict:
         "statuts": statuts,
         "actions": [{"code": a.code, "axe": int(a.axe), "axe_l": a.axe_libelle, "l": a.libelle,
                      "phare": a.phare == "oui", "src": a.donnee_source, "dispo": a.dispo,
-                     "ind": [i for i in a.indicateurs.split("|") if i], "statut": a.statut,
+                     "ind": [i for i in a.indicateurs.split("|") if i] + internes.get(a.code, []),
+                     "statut": a.statut, "av": av.get(a.code),
                      "vig": a.vigilance_ees, "rem": a.remarque, **fiche(fiches, a.code)}
                     for a in lire_csv(CONFIG / "pcaet_actions.csv").itertuples()],
         "cibles": [{"g": c.groupe, "l": c.libelle, "ind": c.indicateur, "a0": int(c.annee_ref),

@@ -94,6 +94,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Nuisances | radiance nocturne moyenne vue par satellite 2014–2025 ; communes qui éteignent l'éclairage public en cœur de nuit (NCPA) | Cerema, cartographie nationale des pratiques d'éclairage nocturne (VIIRS) |
 | Socle | population municipale 2006–2023 (géographie en vigueur), population DGF 2018–2026, superficie | INSEE (geo.api.gouv.fr et séries historiques), OFGL d'après la DGCL, IGN |
 | Tourisme | population DGF en plus de la population municipale et rapport des deux (exercice N face au millésime N-3), premier repère de l'influence touristique | OFGL, INSEE |
+| PCAET | avancement des 97 actions ; 134 indicateurs de suivi internes (fiches du cahier 4, page 92 de l'EES), publiés une fois saisis et validés | NCPA, classeur de suivi rempli par les services (données internes déclaratives) |
 
 ## Organisation du dépôt
 
@@ -119,10 +120,12 @@ data/
                  long : code_insee_actuel;annee;indicateur;population ; le fichier aux années les plus récentes est
                  lu) ; orecan/ : export ORECAN
                  de NCPA (format de rapportage), téléchargé à la main sur orecan.fr à chaque inventaire (s'il y en a
-                 plusieurs, celui qui porte sur les années les plus récentes est lu)
+                 plusieurs, celui qui porte sur les années les plus récentes est lu) ; internes/ : classeur de suivi
+                 des données internes rempli et validé — ignoré par Git, jamais envoyé (voir « Données internes »)
   processed/     VERSIONNÉ
     indicateurs.csv            format long : code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unite;statut;source;date_collecte
     journal_sources.csv        date de collecte, millésime, nombre de lignes par source
+    avancement_actions.csv     avancement validé des actions : code;avancement;commentaire;mis_a_jour;service;date_validation
     couches/*.geojson          zonages découpés sur NCPA + 1 km, ICPE
   raw/           Téléchargements bruts horodatés — ignoré par Git
 scripts/
@@ -157,6 +160,8 @@ scripts/
   28_patrimoine.py             monuments historiques, espaces protégés (ABF), logements et DPE, lieux culturels, paysages
   29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et PV
   30_carhab.py                 habitats naturels et semi-naturels (CarHab)
+  34_donnees_internes.py       données internes : lignes validées du classeur de suivi (valeurs, avancement des actions)
+  donnees_internes.py          génère le classeur de suivi à remplir par les services (gabarit, reprise d'une campagne)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
@@ -198,7 +203,8 @@ dans le navigateur (http://127.0.0.1:8770) et tourne tant que sa fenêtre reste 
 - **Sources** : dernière collecte, prochaine échéance, état (à faire / à jour), dernier passage ; mise à jour des
   sources cochées, des sources échues ou de tout ; journal en direct ; rapport. Un nouvel export ORECAN déposé dans
   `data/sources/orecan/` fait passer `orecan` « à faire », un nouveau fichier de populations dans
-  `data/sources/populations/` fait passer `referentiel` (sur le poste seulement, pas sur GitHub).
+  `data/sources/populations/` fait passer `referentiel`, un classeur de suivi déposé dans `data/sources/internes/`
+  fait passer `internes` (sur le poste seulement, pas sur GitHub). Le classeur lui-même n'est jamais envoyé.
 - **Surveillance du dossier** : une modification dans `data/config` ou `src` relance les contrôles de cohérence et
   reconstruit le site (`dist/index.html`, bouton « Ouvrir le site »).
 - **GitHub** : vérifie les nouveautés toutes les 15 min et les récupère sur un clic (puis contrôles et construction) ;
@@ -255,6 +261,34 @@ pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # fonct
 ```
 
 Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affichage des accents en console.
+
+## Données internes (classeur de suivi)
+
+Ce que seuls les services de NCPA savent (avancement des actions du PCAET, tonnages de compost, aides versées,
+participants…) passe par un classeur Excel commun, rempli à plusieurs. Rien n'est publié sans validation.
+
+1. **Générer le classeur** : `python scripts/donnees_internes.py generer` → `sorties/donnees_internes_<date>.xlsx`.
+   Il repart de ce qui est déjà publié ; `--depuis <classeur rempli>` reprend plutôt la campagne précédente telle
+   quelle (lignes non validées et sources comprises) ; `--annee` fixe l'année des chiffres demandés (par défaut l'année
+   dernière). Feuilles « Avancement » (97 actions) et « Chiffres » (une ligne par indicateur interne et par année).
+2. **Le mettre en partage** (OneDrive / SharePoint ou Google Drive) et **protéger les colonnes jaunes « Validé » et
+   « Remarque du valideur »** dans l'outil de partage (plage protégée modifiable par le seul responsable) : le fichier
+   généré n'a pas de protection, elle bloquerait aussi le valideur.
+3. Les chargés de mission filtrent leur service et remplissent les cellules blanches (mode d'emploi en première
+   feuille). Pour une autre année ou une commune, ils copient la ligne entière.
+4. **Valider** : mettre « oui » dans « Validé » sur les lignes relues.
+5. **Importer** : télécharger le classeur en `.xlsx`, le déposer dans `data/sources/internes/` (un seul classeur par
+   génération : retirer l'ancien), puis mettre à jour `internes` dans la console (ou
+   `python scripts/34_donnees_internes.py`). Le rapport liste les lignes en attente de validation, écartées, et les
+   erreurs bloquantes (identifiant inconnu, commune pour un indicateur connu à l'échelle de NCPA seulement, doublon,
+   valeur illisible, total NCPA différent de la somme des communes) : dans ce cas rien n'est importé.
+
+Seules les lignes validées sortent du poste, dans `indicateurs.csv` (source `ncpa_interne`) et
+`avancement_actions.csv` ; la colonne « Renseigné par » n'est jamais exportée. Un indicateur interne n'apparaît sur le
+site qu'une fois une valeur validée ; l'onglet PCAET montre l'avancement de chaque action, sa répartition et celle de
+chaque axe. Ajouter un indicateur interne : une ligne `int_…` de source `ncpa_interne` dans `indicateurs_def.csv`,
+il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué dans
+`docs/superpowers/specs/2026-12-10-tri-indicateurs-internes.md`.
 
 ## Ajouter un indicateur ou une source
 
