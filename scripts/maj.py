@@ -49,7 +49,8 @@ SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "couches"]
 CLE = ["code_insee", "indicateur", "annee"]
 # Sources déposées à la main (pas de téléchargement) : sur un poste, un fichier plus récent que le dernier passage rend
 # le script « à faire ». Pas sur GitHub (variable CI) : un clonage donne à tous les fichiers la date du jour.
-DEPOTS = {"orecan": "data/sources/orecan", "referentiel": "data/sources/populations"}
+DEPOTS = {"orecan": "data/sources/orecan", "referentiel": "data/sources/populations",
+          "internes": "data/sources/internes"}
 
 
 # --------------------------------------------------------------------------- configuration et échéances

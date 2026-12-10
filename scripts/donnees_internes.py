@@ -200,6 +200,48 @@ def generer(destination: Path, annee: int) -> Path:
     return destination
 
 
+OBLIGATOIRES_AV = ["Code", "Service", "Avancement", "Commentaire", "Mis à jour le", "Validé"]
+OBLIGATOIRES_CH = ["Indicateur", "Identifiant", "Service", "Année", "Commune", "Valeur", "Estimation ?", "Validé"]
+
+
+def _feuille(wb, cle: str, colonnes: list[str], obligatoires: list[str], chemin: Path) -> pd.DataFrame:
+    """Lignes non vides d'une feuille de saisie, colonnes repérées par leur en-tête ; colonne `ligne` = n° Excel."""
+    nom = FEUILLES[cle]
+    if nom not in wb.sheetnames:
+        raise SystemExit(f"{chemin.name} : feuille « {nom} » absente")
+    lignes = wb[nom].iter_rows(values_only=True)
+    entete = [str(c).strip() if c is not None else "" for c in next(lignes, ())]
+    manquantes = [c for c in obligatoires if c not in entete]
+    if manquantes:
+        raise SystemExit(f"{chemin.name}, feuille « {nom} » : colonne(s) absente(s) {', '.join(manquantes)}")
+    pos = {c: entete.index(c) for c in colonnes if c in entete}
+    vide = lambda v: v is None or (isinstance(v, str) and not v.strip())
+    enregistrements = []
+    for i, r in enumerate(lignes, start=2):
+        valeurs = {c: (r[j] if j < len(r) else None) for c, j in pos.items()}
+        if all(vide(v) for v in valeurs.values()):
+            continue
+        enregistrements.append({c: (None if vide(v) else v.strip() if isinstance(v, str) else v)
+                                for c, v in valeurs.items()} | {"ligne": i})
+    return pd.DataFrame(enregistrements, columns=[*pos, "ligne"], dtype=object)
+
+
+def lire_classeur(chemin: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """(avancement, chiffres, méta) d'un classeur rempli. Arrêt si le gabarit n'est pas celui de ce script."""
+    from openpyxl import load_workbook
+    wb = load_workbook(chemin, data_only=True, read_only=True)
+    if FEUILLES["meta"] not in wb.sheetnames:
+        raise SystemExit(f"{chemin.name} : feuille « {FEUILLES['meta']} » absente (pas un classeur de suivi généré)")
+    meta = {str(r[0]): r[1] for r in wb[FEUILLES["meta"]].iter_rows(values_only=True) if r and r[0]}
+    if str(meta.get("gabarit")) != GABARIT:
+        raise SystemExit(f"{chemin.name} : gabarit « {meta.get('gabarit')} », attendu « {GABARIT} » : "
+                         f"régénérer le classeur avec scripts/donnees_internes.py")
+    av = _feuille(wb, "av", COLS_AVANCEMENT, OBLIGATOIRES_AV, chemin)
+    ch = _feuille(wb, "ch", COLS_CHIFFRES, OBLIGATOIRES_CH, chemin)
+    wb.close()
+    return av, ch, meta
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Classeur de suivi des données internes de NCPA")
     sous = ap.add_subparsers(dest="commande", required=True)
