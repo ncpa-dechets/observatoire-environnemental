@@ -50,7 +50,7 @@ function htmlCouverture(e){
     <div class="mini-carte atlas-couv-carte">${miniCarte(e.communes.length === 1 ? e.communes[0] : '')}</div>
     <p>${e.communes.length === CODES.length ? `Les ${CODES.length} communes` : `${e.communes.length} commune${e.communes.length > 1 ? 's' : ''} sur ${CODES.length}`}
       · ${e.themes.length} thème${e.themes.length > 1 ? 's' : ''} · indicateurs comparés à NCPA et à la médiane des communes.</p>
-    <p class="petit muted">Données ouvertes${sources ? ` (${sources} sources)` : ''} · version ${esc(BUILD.version)}, construite le ${esc(BUILD.date)}.
+    <p class="petit muted">Données ouvertes${sources ? ` (${sources} sources)` : ''}.
       Méthode et millésimes : page « Sources et méthode » de l'observatoire.</p>
   </section>
   <section class="atlas-page atlas-sommaire">
@@ -80,7 +80,6 @@ function htmlFicheAtlas(code, e){
     ${e.blocs.includes('distinct') ? `<div class="atlas-bloc">${htmlDistinctions(code).replace(/<h2>/, '<h3>').replace(/<\/h2>/, '</h3>')}</div>` : ''}
     ${profilHtml}
     ${e.blocs.includes('tableaux') && e.themes.length ? `<div class="atlas-bloc atlas-tableaux">${htmlTableaux(code, {themes: e.themes, ancres: false})}</div>` : ''}
-    <footer class="atlas-pied">${esc(D.communes[code])} · Observatoire environnemental de NCPA · données ouvertes, version du ${esc(BUILD.date)}</footer>
   </article>`;
 }
 

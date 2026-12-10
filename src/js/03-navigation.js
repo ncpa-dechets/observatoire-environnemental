@@ -73,7 +73,6 @@ function demarrer(){
       .catch(()=>prompt('Adresse de cette page :', location.href));
   });
   $('build-info').textContent = `Version ${BUILD.version} · construite le ${BUILD.date}`;
-  if($('impression-date')) $('impression-date').textContent = `Données du ${BUILD.date}`;
   /* nombres écrits dans le gabarit, recalculés d'après les données */
   const COMPTES = {communes: CODES.length, sources: D.sources.length};
   document.querySelectorAll('[data-compte]').forEach(e=>{ if(COMPTES[e.dataset.compte] != null) e.textContent = COMPTES[e.dataset.compte] });

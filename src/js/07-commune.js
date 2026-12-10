@@ -253,7 +253,7 @@ RENDU.commune = function(arg){
     ${phraseDGF(code) ? phraseDGF(code).replace(/^p/, 'P') + '<br>' : ''}
     Superficie : <b>${fmtU('superficie_ha', sup)}</b><br>
     Densité : <b>${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : 'n.d.'}</b></p>
-    <p style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;
+    <p class="no-print" style="margin:10px 0 0"><a href="#carte?com=${code}">Voir la commune sur la carte</a></p>`;
   $('fiche-sommaire').innerHTML = htmlSommaire();
 
   profil($('fiche-profil'), code, idsPour('aplats'), {lien: ind=>lienCarte(ind, code)});

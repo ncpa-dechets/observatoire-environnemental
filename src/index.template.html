@@ -61,8 +61,6 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .titre-page{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
 .titre-page h1{font-size:24px}
 .titre-page p{margin:4px 0 0;color:var(--ardoise);max-width:820px}
-.titre-page p.conseil-pdf{font-size:12px;margin-top:6px}
-.conseil-pdf::before{content:"PDF · ";font-weight:700;color:var(--encre)}
 .titre-page .droite{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
 .carte-bloc{background:var(--craie);border:1px solid var(--trait);border-radius:10px;padding:16px 18px;box-shadow:var(--ombre)}
 .carte-bloc h2{font-size:16px;margin-bottom:10px}
@@ -404,7 +402,6 @@ tr.enfant b{font-weight:500}
 .rapport-qui{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
 .rapport-sources{width:100%;font-size:12.5px}
 .rapport-sources td a{color:inherit}
-.atlas-pied{margin-top:16px;padding-top:6px;border-top:1px solid var(--trait);font-size:11px;color:var(--ardoise)}
 
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 .ok{border-left:4px solid var(--vert);background:var(--vert-clair);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
@@ -422,12 +419,11 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .entete-1{flex-wrap:wrap;gap:8px 14px}.logo img{height:34px;width:auto}.entete-1 .sep{display:none}
   #fiche-contenu table,#atlas-doc table,#rapport-doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
-  .entete,.filtres,.btn,.actions,.choix-doc,.conseil-pdf,footer .no-print,.sommaire-themes,.tuile .vers{display:none!important}
+  .entete,.filtres,.btn,.actions,.choix-doc,.no-print,.sommaire-themes,.tuile .vers{display:none!important}
   .entete-impression{display:flex!important;align-items:center;gap:14px;padding:0 0 8px;margin:0 0 12px;border-bottom:2px solid var(--vert);
     break-after:avoid;font-size:10pt;color:var(--ardoise)}
   .entete-impression img{height:13mm;width:auto}
   .entete-impression b{display:block;color:var(--encre);font-size:11pt}
-  .entete-impression span:last-child{margin-left:auto;text-align:right}
   .tuile:has(.vers) .lib{padding-right:0}
   body{background:#fff}
   .page{display:none!important}.page.on{display:block!important}
@@ -435,7 +431,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .table-defile{max-height:none;overflow:visible}
   .graph svg{max-height:9cm}
   #fiche-contenu{break-inside:auto}
-  .fiche-cote{position:static;max-height:none;overflow:visible}
+  .fiche-cote{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;break-inside:avoid}
   .fiche-sommaire,.aide-carte{display:none!important}
   .fiche-cles .tuile{min-height:0}
   #p-atlas .titre-page,.atlas-reglages,#p-rapport .titre-page{display:none!important}
@@ -455,7 +451,9 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .atlas-fiche .tuile .val{font-size:18px}
 }
 @page{size:A4;margin:12mm 12mm 14mm}
-@page{@bottom-right{content:counter(page) " / " counter(pages);font-size:9pt;color:#5F6B6D}}
+/* une case de marge définie par la page (même vide) remplace l'en-tête et le pied ajoutés par Chrome et Edge :
+   ni date, ni titre de l'onglet, ni adresse ; seul reste le numéro de page */
+@page{@top-left{content:""}@bottom-right{content:counter(page) " / " counter(pages);font-size:9pt;color:#5F6B6D}}
 </style>
 </head>
 <body>
@@ -484,7 +482,6 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 <div class="entete-impression" aria-hidden="true">
   <img src="@@LOGO@@" alt="">
   <span><b>Observatoire environnemental</b>Normandie-Cabourg-Pays d'Auge · données ouvertes</span>
-  <span id="impression-date"></span>
 </div>
 <!-- ============ SYNTHÈSE ============ -->
 <section class="page on" id="p-synthese">
@@ -586,9 +583,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Fiche d'une commune</div>
       <h1 id="fiche-titre">Commune</h1>
-      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des <span data-compte="communes">38</span> communes. Imprimable en PDF depuis le navigateur.</p>
-      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
-        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
+      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des <span data-compte="communes">38</span> communes.<span class="no-print"> Imprimable en PDF depuis le navigateur.</span></p>
     </div>
     <div class="droite filtres fiche-nav" style="margin:0">
       <label>Rechercher<input id="fiche-recherche" type="search" list="fiche-liste" placeholder="Nom ou code INSEE" autocomplete="off"></label>
@@ -598,7 +593,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
         <label>Commune<select id="fiche-commune"></select></label>
         <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
       </div>
-      <button class="btn" type="button" onclick="window.print()" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
+      <button class="btn" type="button" onclick="window.print()" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
     </div>
   </div>
   <div class="grille g4 fiche-cles" id="fiche-cles"></div>
@@ -638,12 +633,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <h1>Atlas des communes</h1>
       <p>Les fiches des communes choisies réunies en un seul document : couverture, sommaire, puis une fiche par commune
         commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
-      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
-        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="atlas-resume"></span>
-      <button class="btn" type="button" id="atlas-imprimer" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
+      <button class="btn" type="button" id="atlas-imprimer" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
@@ -661,12 +654,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <h1>Rapport d'ensemble de l'EPCI</h1>
       <p>Un document pour l'ensemble de NCPA, thème par thème : chiffres clés, graphiques, puis tous les indicateurs avec leur
         évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF ».</p>
-      <p class="conseil-pdf">Pour un PDF sans date, titre ni adresse en haut et en bas des pages : dans la fenêtre d'impression,
-        « Plus de paramètres », puis décocher « En-têtes et pieds de page ». Le navigateur garde ce réglage.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="rapport-resume"></span>
-      <button class="btn" type="button" id="rapport-imprimer" title="Pour enlever la date et l'adresse ajoutées par le navigateur : Plus de paramètres → décocher En-têtes et pieds de page">Imprimer / PDF</button>
+      <button class="btn" type="button" id="rapport-imprimer" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="rapport-reglages"></div>
@@ -737,7 +728,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 </main>
 
 <footer>
-  <span id="build-info"></span> · Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap · Orthophotographie © IGN ·
+  <span class="no-print"><span id="build-info"></span> · </span>Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap · Orthophotographie © IGN ·
   Données : Licence Ouverte 2.0 (voir « Sources et méthode »).
 </footer>
 <!-- @@SCRIPTS@@ -->

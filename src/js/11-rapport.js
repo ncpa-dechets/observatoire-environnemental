@@ -123,7 +123,7 @@ function htmlCouvertureRapport(e){
       · ${fmtU('superficie_ha', sup)} · ${pop && sup ? fmt(pop / sup * 100) + ' hab/km²' : ''}</p>
     <p>${e.themes.length === themesRapport().length ? 'Tous les thèmes' : `${e.themes.length} thème${e.themes.length > 1 ? 's' : ''} sur ${themesRapport().length}`}
       · ${nInd} indicateur${nInd > 1 ? 's' : ''} · valeurs de NCPA, évolution et écarts entre communes.</p>
-    <p class="petit muted">Données ouvertes · version ${esc(BUILD.version)}, construite le ${esc(BUILD.date)}.
+    <p class="petit muted">Données ouvertes.
       Chaque valeur porte son millésime ; méthode : page « Sources et méthode » de l'observatoire.</p>
   </section>
   <section class="atlas-page atlas-sommaire">
@@ -152,7 +152,6 @@ function htmlThemeRapport(t, e){
     ${cles.length ? `<div class="atlas-bloc"><h3>Chiffres clés</h3><div class="grille g4">${cles.map(tuile).join('')}</div></div>` : ''}
     ${graphes.length ? `<div class="atlas-bloc rapport-graphes">${graphes.map(htmlGraphe).join('')}</div>` : ''}
     ${e.blocs.includes('tableaux') ? `<div class="atlas-bloc atlas-tableaux rapport-tableau"><h3>Tous les indicateurs</h3>${htmlTableauRapport(t, e)}</div>` : ''}
-    <footer class="atlas-pied">${esc(th.l)} · Observatoire environnemental de NCPA · données ouvertes, version du ${esc(BUILD.date)}</footer>
   </section>`;
 }
 
