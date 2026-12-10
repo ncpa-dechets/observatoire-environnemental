@@ -458,6 +458,19 @@ test('revue : légende exportée, valeur partielle et communes sans donnée', ()
   assert.match(t, /partiel/);
 });
 
+test('export PNG : légende des couches affichées, catégories et couche hors échelle', () => {
+  const a = app();
+  a.run(`RENDU.carte('', {ind: 'aucun', couches: 'icpe,amenagements_cyclables,haies'})`);
+  const l = a.json(`lignesCouches(ETAT, 10)`);
+  const t = l.map(x => x.s).join(' | ');
+  assert.equal(l[0].s, 'Couches');
+  assert.match(t, /Installations classées/);
+  assert.match(t, /Voie verte/);
+  assert.match(t, /Haies \(bocage\) \(non visible à cette échelle\)/);
+  assert.equal(l.find(x => x.s === 'Voie verte').f, 'ligne');
+  assert.equal(a.json(`lignesCouches(etatCarte({}))`).length, 0);
+});
+
 test('revue : variation des tuiles signalée quand une borne est partielle', () => {
   const a = app();
   assert.match(a.run(`evolution('conso_gaz_mwh')`), /depuis 2011–13\*/);

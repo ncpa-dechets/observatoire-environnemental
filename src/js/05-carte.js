@@ -645,7 +645,8 @@ function exporterGeojson(){
   telecharger(nomExport(ETAT, 'geojson'), JSON.stringify(fc), 'application/geo+json');
 }
 
-/* PNG : bandeau-titre, carte, légende dessinée par-dessus en bas à gauche, pied avec les sources */
+/* PNG : bandeau-titre avec le logo à droite, carte, légendes (indicateur puis couches) en bas à gauche,
+   échelle en bas à droite, flèche du nord en haut à droite, pied avec les sources */
 function exporterPng(){
   if(!CARTE_PRETE) return;
   LMAP.once('render', ()=>{
@@ -660,21 +661,62 @@ function exporterPng(){
       const police = (t, g = false)=>{ x.font = `${g ? '600 ' : ''}${t * k}px Calibri, "Segoe UI", Carlito, sans-serif` };
       x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
       x.fillStyle = '#B91E27'; x.fillRect(0, 0, W, 4 * k);
+      /* logo de la collectivité (image embarquée en data URI : le canvas reste exportable) */
+      const logo = document.querySelector('.logo img');
+      let largLogo = 0;
+      if(logo && logo.complete && logo.naturalWidth){
+        const hl = Math.min(tete - 16 * k, 44 * k), wl = hl * logo.naturalWidth / logo.naturalHeight;
+        x.drawImage(logo, W - wl - 14 * k, (tete - hl) / 2 + 2 * k, wl, hl);
+        largLogo = wl + 24 * k;
+      }
+      const largTexte = W - 28 * k - largLogo;
       x.fillStyle = '#1B211F'; police(16, true);
-      titres.forEach((t, i)=>x.fillText(t, 14 * k, (24 + 20 * i) * k));
-      x.fillStyle = '#5F6B6D'; police(12); x.fillText(`Normandie-Cabourg-Pays d'Auge · ${CODES.length} communes`, 14 * k, tete - 10 * k);
+      titres.forEach((t, i)=>x.fillText(t, 14 * k, (24 + 20 * i) * k, largTexte));
+      x.fillStyle = '#5F6B6D'; police(12); x.fillText(`Normandie-Cabourg-Pays d'Auge · ${CODES.length} communes`, 14 * k, tete - 10 * k, largTexte);
       x.drawImage(carte, 0, tete);
-      dessinerLegende(x, 12 * k, tete + carte.height - 12 * k, k);
+      /* légendes : indicateur en bas à gauche, couches à sa droite (ou au-dessus s'il manque la place) */
+      const bas = tete + carte.height - 12 * k, hMax = carte.height - 24 * k;
+      const li = lignesLegende(ETAT), lc = lignesCouches(ETAT, LMAP.getZoom());
+      const wi = li.length ? dessinerCadre(x, li, 12 * k, bas, k, hMax, true) : null;
+      if(lc.length){
+        const dim = dessinerCadre(x, lc, 0, bas, k, hMax, true);
+        const aDroite = !wi || 12 * k + wi.w + 8 * k + dim.w < W - 130 * k;
+        const hReste = wi ? hMax - wi.h - 8 * k : hMax;
+        if(aDroite) dessinerCadre(x, lc, wi ? 12 * k + wi.w + 8 * k : 12 * k, bas, k, hMax);
+        else dessinerCadre(x, lc, 12 * k, bas - wi.h - 8 * k, k, Math.max(hReste, 80 * k));
+      }
+      if(li.length) dessinerCadre(x, li, 12 * k, bas, k, hMax);
+      dessinerEchelle(x, W - 14 * k, tete + carte.height - 12 * k, k, carte.clientWidth);
+      dessinerNord(x, W - 22 * k, tete + 14 * k, k, LMAP.getBearing());
       const sources = ETAT.ind ? SOURCE[IND[ETAT.ind].src]?.p || '' : '';
+      const attributions = [...ETAT.couches].map(k=>DEF_COUCHES[k]?.tuiles && DEF_COUCHES[k].attribution).filter(Boolean);
       x.fillStyle = '#5F6B6D'; police(11);
-      x.fillText(`Sources : ${sources ? sources + ' · ' : ''}fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k);
+      x.fillText(`Sources : ${sources ? sources + ' · ' : ''}${attributions.length ? attributions.join(', ') + ' · ' : ''}fond © OpenFreeMap, © contributeurs OpenStreetMap${ETAT.fond === 'ortho' ? ', © IGN' : ''} · Observatoire environnemental NCPA, ${BUILD.date}`, 14 * k, H - 9 * k, W - 28 * k);
       telecharger(nomExport(ETAT, 'png'), c.toDataURL('image/png'));
     }catch(err){ alert('Export impossible : le fond de carte ne l\'autorise pas (' + err.message + ').') }
   });
   LMAP.triggerRepaint();
 }
 
-/* même contenu que htmlLegende(), dessiné en 2D ; (x0, bas) = coin inférieur gauche du cadre */
+/* forme de la pastille d'une couche dans la légende exportée, comme sur la carte */
+const formeCouche = k=>estPoints(k) ? 'point' : estLignes(k) ? 'ligne' : estTuiles(k) ? 'tuile' : 'surface';
+
+/* lignes de la légende des couches affichées : une ligne par couche, ou son nom suivi de ses catégories */
+function lignesCouches(e, zoom = Infinity){
+  const ks = clesCouches().filter(k=>e.couches.has(k));
+  if(!ks.length) return [];
+  const lignes = [{t:'titre', s:'Couches'}];
+  ks.forEach(k=>{
+    const d = DEF_COUCHES[k] || {}, f = formeCouche(k), lib = LIB_COUCHES[k] || k;
+    const cache = d.minzoom && zoom < d.minzoom ? ' (non visible à cette échelle)' : '';
+    if(d.couleurs){
+      lignes.push({t:'sous-titre', s:lib + cache});
+      Object.entries(d.couleurs).forEach(([cat, c])=>lignes.push({t:'classe', f, c, s:(d.libelles || {})[cat] || cat, retrait:true}));
+    } else lignes.push({t:'classe', f, c:COULEURS_COUCHES[k], s:lib + cache});
+  });
+  return lignes;
+}
+
 /* lignes de la légende exportée, mêmes informations que htmlLegende() : partiel, communes sans donnée */
 function lignesLegende(e){
   const lignes = [];
@@ -699,41 +741,108 @@ function lignesLegende(e){
   return lignes;
 }
 
-/* même contenu que htmlLegende(), dessiné en 2D ; (x0, bas) = coin inférieur gauche du cadre */
-function dessinerLegende(x, x0, bas, k){
-  const lignes = lignesLegende(ETAT);      /* mesurées d'abord pour dimensionner le cadre */
-  if(!lignes.length) return;
+/* pastille 18 × 11 px d'une ligne de légende exportée, selon la forme : aplat (classes), hachures (donnée absente),
+   point, ligne, image en ligne (tuile) ou zonage (surface) ; (bx, by) = coin supérieur gauche */
+function dessinerPastille(x, l, bx, by, k){
+  const w = 18 * k, h = 11 * k;
+  x.save(); x.lineWidth = k;
+  if(l.c === 'hachures' || l.f === 'tuile'){
+    x.beginPath(); x.rect(bx, by, w, h); x.clip();
+    x.fillStyle = l.c === 'hachures' ? ABSENT : '#FFFFFF'; x.fillRect(bx, by, w, h);
+    x.strokeStyle = l.c === 'hachures' ? '#B9B4A8' : l.c; x.lineWidth = l.c === 'hachures' ? k : 1.6 * k;
+    for(let i = -11; i < 18; i += 4){ x.beginPath(); x.moveTo(bx + i * k, by + h); x.lineTo(bx + (i + 11) * k, by); x.stroke() }
+    if(l.f === 'tuile'){ x.lineWidth = k; x.strokeRect(bx, by, w, h) }
+  } else if(l.f === 'point'){
+    x.beginPath(); x.arc(bx + w / 2, by + h / 2, 5 * k, 0, 2 * Math.PI);
+    x.fillStyle = l.c; x.fill(); x.strokeStyle = '#FFFFFF'; x.lineWidth = 1.5 * k; x.stroke();
+    x.beginPath(); x.arc(bx + w / 2, by + h / 2, 5.8 * k, 0, 2 * Math.PI); x.strokeStyle = 'rgba(0,0,0,.25)'; x.lineWidth = .6 * k; x.stroke();
+  } else if(l.f === 'ligne'){
+    x.beginPath(); x.moveTo(bx + 1.5 * k, by + h / 2); x.lineTo(bx + w - 1.5 * k, by + h / 2);
+    x.strokeStyle = l.c; x.lineWidth = 3.5 * k; x.lineCap = 'round'; x.stroke();
+  } else if(l.f === 'surface'){
+    /* catégorie d'un zonage : teinte soutenue ; zonage simple : aplat léger et contour, comme sur la carte */
+    x.globalAlpha = l.retrait ? .7 : .22; x.fillStyle = l.c; x.fillRect(bx, by, w, h);
+    x.globalAlpha = 1; x.strokeStyle = l.c; x.lineWidth = (l.retrait ? 1 : 1.8) * k; x.strokeRect(bx, by, w, h);
+  } else {
+    x.fillStyle = l.c; x.fillRect(bx, by, w, h);
+    x.strokeStyle = 'rgba(0,0,0,.15)'; x.strokeRect(bx, by, w, h);     /* teinte blanche */
+  }
+  x.restore();
+}
+
+/* cadre de légende dessiné en 2D ; (x0, bas) = coin inférieur gauche. Au-delà de hMax de haut, les lignes passent
+   sur une colonne de plus. mesure = true : rien n'est dessiné, renvoie seulement {w, h} */
+function dessinerCadre(x, lignes, x0, bas, k, hMax = Infinity, mesure = false){
   const haut = l=>(l.t === 'cercles' ? l.h : 17) * k;
-  x.font = `${12 * k}px Calibri, "Segoe UI", sans-serif`;
-  const larg = Math.max(160 * k, ...lignes.map(l=>x.measureText(l.s || '').width + 34 * k));
-  const H = lignes.reduce((s, l)=>s + haut(l), 0) + 16 * k;
-  let y = bas - H;
-  x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = '#E2DED5'; x.lineWidth = k;
-  x.fillRect(x0, y, larg, H); x.strokeRect(x0, y, larg, H);
-  y += 8 * k;
-  lignes.forEach(l=>{
-    const h = haut(l);
-    if(l.t === 'cercles'){
-      const R = rayon(ETAT.cercles, l.vs[0]) * k, cx = x0 + 10 * k + R;
-      l.vs.forEach(v=>{ const r = rayon(ETAT.cercles, v) * k, cy = y + h - 3 * k - r;
-        x.beginPath(); x.arc(cx, cy, r, 0, 2 * Math.PI); x.fillStyle = 'rgba(42,111,127,.55)'; x.fill(); x.strokeStyle = '#fff'; x.stroke();
-        x.fillStyle = '#5F6B6D'; x.font = `${11 * k}px Calibri, sans-serif`; x.fillText(fmt(v), cx + R + 6 * k, cy - r + 4 * k) });
-    } else if(l.t === 'classe'){
-      if(l.c === 'hachures'){
-        const bx = x0 + 10 * k, by = y + 3 * k;
-        x.save(); x.beginPath(); x.rect(bx, by, 18 * k, 11 * k); x.clip();
-        x.fillStyle = ABSENT; x.fillRect(bx, by, 18 * k, 11 * k); x.strokeStyle = '#B9B4A8';
-        for(let i = -11; i < 18; i += 4){ x.beginPath(); x.moveTo(bx + i * k, by + 11 * k); x.lineTo(bx + (i + 11) * k, by); x.stroke() }
-        x.restore();
-      } else {
-        x.fillStyle = l.c; x.fillRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k);
-        x.strokeStyle = 'rgba(0,0,0,.15)'; x.strokeRect(x0 + 10 * k, y + 3 * k, 18 * k, 11 * k);     /* teinte blanche */
-      }
-      x.fillStyle = '#1B211F'; x.font = `${12 * k}px Calibri, sans-serif`; x.fillText(l.s, x0 + 34 * k, y + 13 * k);
-    } else {
-      x.fillStyle = l.t === 'titre' ? '#1B211F' : '#5F6B6D';
-      x.font = `${l.t === 'titre' ? '600 ' : ''}${12 * k}px Calibri, sans-serif`; x.fillText(l.s, x0 + 10 * k, y + 13 * k);
-    }
-    y += h;
+  const retrait = l=>l.retrait ? 10 * k : 0;
+  const police = l=>`${l.t === 'titre' ? '600 ' : ''}${12 * k}px Calibri, "Segoe UI", sans-serif`;
+  const largeur = l=>{ x.font = police(l); return x.measureText(l.s || '').width + retrait(l) + (l.t === 'classe' ? 34 : 20) * k };
+  /* répartition en colonnes : un nom de couche ne reste pas seul en bas de colonne */
+  const cols = [[]];
+  let hc = 0;
+  lignes.forEach((l, i)=>{
+    const suite = l.t === 'sous-titre' && lignes[i + 1] ? haut(lignes[i + 1]) : 0;
+    if(cols[cols.length - 1].length && hc + haut(l) + suite > hMax - 16 * k){ cols.push([]); hc = 0 }
+    cols[cols.length - 1].push(l); hc += haut(l);
   });
+  const lc = cols.map(c=>Math.max(cols.length > 1 ? 120 * k : 160 * k, ...c.map(largeur)));
+  const W = lc.reduce((s, w)=>s + w, 0), H = Math.max(...cols.map(c=>c.reduce((s, l)=>s + haut(l), 0))) + 16 * k;
+  if(mesure) return {w:W, h:H};
+  x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = '#E2DED5'; x.lineWidth = k;
+  x.fillRect(x0, bas - H, W, H); x.strokeRect(x0, bas - H, W, H);
+  let xc = x0;
+  cols.forEach((col, ic)=>{
+    let y = bas - H + 8 * k;
+    col.forEach(l=>{
+      const h = haut(l), xl = xc + retrait(l);
+      if(l.t === 'cercles'){
+        const R = rayon(ETAT.cercles, l.vs[0]) * k, cx = xl + 10 * k + R;
+        l.vs.forEach(v=>{ const r = rayon(ETAT.cercles, v) * k, cy = y + h - 3 * k - r;
+          x.beginPath(); x.arc(cx, cy, r, 0, 2 * Math.PI); x.fillStyle = 'rgba(42,111,127,.55)'; x.fill(); x.strokeStyle = '#fff'; x.stroke();
+          x.fillStyle = '#5F6B6D'; x.font = `${11 * k}px Calibri, sans-serif`; x.fillText(fmt(v), cx + R + 6 * k, cy - r + 4 * k) });
+      } else if(l.t === 'classe'){
+        dessinerPastille(x, l, xl + 10 * k, y + 3 * k, k);
+        x.fillStyle = '#1B211F'; x.font = police(l); x.fillText(l.s, xl + 34 * k, y + 13 * k);
+      } else {
+        x.fillStyle = l.t === 'texte' ? '#5F6B6D' : '#1B211F';
+        x.font = police(l); x.fillText(l.s, xl + 10 * k, y + 13 * k);
+      }
+      y += h;
+    });
+    xc += lc[ic];
+  });
+  return {w:W, h:H};
+}
+
+/* échelle graphique discrète : longueur ronde proche de 90 px, mesurée au centre de la carte ; (droite, bas) = coin */
+function dessinerEchelle(x, droite, bas, k, largeurCss){
+  const lat = LMAP.getCenter().lat;
+  const mpp = 40075016.686 * Math.cos(lat * Math.PI / 180) / (512 * Math.pow(2, LMAP.getZoom()));    /* mètres par px CSS */
+  const cible = Math.min(90, largeurCss / 5) * mpp, p = Math.pow(10, Math.floor(Math.log10(cible)));
+  const d = [5, 2, 1].map(m=>m * p).find(v=>v <= cible) || p;
+  const w = d / mpp * k, lib = d >= 1000 ? `${fmt(d / 1000)} km` : `${fmt(d)} m`;
+  const g = droite - w, y = bas - 4 * k;
+  x.save(); x.lineCap = 'square';
+  /* liseré blanc dessous, trait gris ardoise dessus : lisible sur le plan comme sur la photo */
+  [['rgba(255,255,255,.85)', 3.5 * k], ['#3F4A4C', 1.2 * k]].forEach(([c, e])=>{
+    x.strokeStyle = c; x.lineWidth = e; x.beginPath();
+    x.moveTo(g, y - 5 * k); x.lineTo(g, y); x.lineTo(droite, y); x.lineTo(droite, y - 5 * k); x.stroke();
+  });
+  x.font = `${11 * k}px Calibri, "Segoe UI", sans-serif`; x.textAlign = 'center';
+  x.lineWidth = 3 * k; x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineJoin = 'round';
+  x.strokeText(lib, g + w / 2, y - 5 * k); x.fillStyle = '#3F4A4C'; x.fillText(lib, g + w / 2, y - 5 * k);
+  x.restore();
+}
+
+/* flèche du nord discrète, tournée selon l'orientation de la carte ; (cx, haut) = centre haut du « N » */
+function dessinerNord(x, cx, haut, k, cap = 0){
+  x.save();
+  x.translate(cx, haut + 22 * k); x.rotate(-cap * Math.PI / 180);
+  const pointe = [[0, -12], [5, 6], [0, 2], [-5, 6]];
+  x.beginPath(); pointe.forEach(([px, py], i)=>x[i ? 'lineTo' : 'moveTo'](px * k, py * k)); x.closePath();
+  x.lineJoin = 'round'; x.lineWidth = 3 * k; x.strokeStyle = 'rgba(255,255,255,.85)'; x.stroke();
+  x.fillStyle = '#3F4A4C'; x.fill();
+  x.font = `600 ${11 * k}px Calibri, "Segoe UI", sans-serif`; x.textAlign = 'center';
+  x.lineWidth = 3 * k; x.strokeText('N', 0, -15 * k); x.fillText('N', 0, -15 * k);
+  x.restore();
 }
