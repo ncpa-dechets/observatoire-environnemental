@@ -47,3 +47,4 @@ ore;2026-12-06;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/d
 orecan;2026-12-09;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";509;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
 sdes_parc;2026-12-06;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026
 vigieau;2026-12-04;restrictions 2010–2026 (au 2026-12-04);1326;https://www.data.gouv.fr/api/1/datasets/662a5e2cd71b24df5e9a0827/;
+ncpa_interne;2026-12-10;aucune saisie validée;0;;classeur non encore déposé

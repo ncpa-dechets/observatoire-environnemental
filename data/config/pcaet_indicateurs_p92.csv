@@ -7,20 +7,20 @@ Prairies converties en terres agricoles;ha;Climat|Eaux|Sols|Biodiversité|Paysag
 Évolution du linéaire de haies bocagères;m;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;BD Haie (IGN) + OCS GE;O;lineaire_haies_km|densite_haies_ml_ha;État actuel (Dispositif de suivi des bocages), l'évolution demandera un second millésime
 Installations solaires en secteur ABF;nb;Patrimoine;Registre des installations × périmètres des monuments historiques;P;part_espaces_patrimoniaux|part_logements_espaces_patrimoniaux;Le registre agrège les petites installations : croisement à l'adresse impossible. En attendant, l'observatoire mesure le secteur ABF (espaces protégés au titre du patrimoine) et les logements qui s'y trouvent
 Chaufferies bois par gamme de puissance;nb;Santé|Air;ORECAN;P;nb_chaufferies_bois;Nombre et chaleur des chaufferies collectives et industrielles (ORECAN), sans les gammes de puissance
-Haies plantées par NCPA;m;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;;Gabarit d'import interne
-Surfaces plantées;ha;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;;Gabarit d'import interne
-Volumes de compost produits;t;Climat|Sols|Biodiversité;NCPA, plateformes;I;;Gabarit d'import interne
-Compost épandu sur NCPA (origine des acheteurs);t;Climat|Sols|Biodiversité;NCPA, plateformes;I;;Gabarit d'import interne
-Intrants des plateformes de compostage;t;;NCPA, plateformes;I;;Gabarit d'import interne
-Plaintes olfactives (épandage, compostage);nb;Air;NCPA;I;;Gabarit d'import interne
-Rotations des véhicules;nb;Climat|Air|Bruit;NCPA;I;;Gabarit d'import interne
-Kilomètres parcourus par les véhicules;km;Climat|Santé|Air;NCPA;I;;Gabarit d'import interne
-Consommation de carburant;L;Climat;NCPA;I;;Gabarit d'import interne
-Bruit aux abords de la plateforme;dB;Bruit;NCPA;I;;Gabarit d'import interne
-Artisans formés;nb;Patrimoine;NCPA, partenaires;I;;Gabarit d'import interne
-Rénovations de bâtiments publics avec éco-matériaux;nb;Climat|Santé|Air;NCPA, France Rénov';I;;Gabarit d'import interne
-Humidité du bois-énergie;%;Santé|Air;NCPA, fournisseurs;I;;Gabarit d'import interne
-Digestat de méthanisation;t;Climat|Sols|Air;Méthaniseurs;I;;Gabarit d'import interne
-Périmètre de collecte des méthaniseurs;km;Santé|Air|Bruit;Méthaniseurs;I;;Gabarit d'import interne
-Habitants informés sur les récupérateurs d'eau de pluie;nb;Santé;NCPA, communes;I;;Gabarit d'import interne
-Plaintes de bruit liées aux rénovations thermiques;nb;Bruit;NCPA, communes;I;;Gabarit d'import interne
+Haies plantées par NCPA;m;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;int_haies_plantees_m;Gabarit d'import interne
+Surfaces plantées;ha;Climat|Eaux|Sols|Biodiversité|Paysages|Risques;NCPA;I;int_surfaces_plantees_ha;Gabarit d'import interne
+Volumes de compost produits;t;Climat|Sols|Biodiversité;NCPA, plateformes;I;int_compost_produit_t;Gabarit d'import interne
+Compost épandu sur NCPA (origine des acheteurs);t;Climat|Sols|Biodiversité;NCPA, plateformes;I;int_compost_epandu_ncpa_t;Gabarit d'import interne
+Intrants des plateformes de compostage;t;;NCPA, plateformes;I;int_dechets_verts_compostes_t|int_boues_compostees_t;Gabarit d'import interne
+Plaintes olfactives (épandage, compostage);nb;Air;NCPA;I;int_plaintes_olfactives;Gabarit d'import interne
+Rotations des véhicules;nb;Climat|Air|Bruit;NCPA;I;int_rotations_vehicules;Gabarit d'import interne
+Kilomètres parcourus par les véhicules;km;Climat|Santé|Air;NCPA;I;int_km_vehicules;Gabarit d'import interne
+Consommation de carburant;L;Climat;NCPA;I;int_carburant_vehicules_l;Gabarit d'import interne
+Bruit aux abords de la plateforme;dB;Bruit;NCPA;I;int_bruit_plateforme_db;Gabarit d'import interne
+Artisans formés;nb;Patrimoine;NCPA, partenaires;I;int_artisans_formes;Gabarit d'import interne
+Rénovations de bâtiments publics avec éco-matériaux;nb;Climat|Santé|Air;NCPA, France Rénov';I;int_renovations_ecomateriaux;Gabarit d'import interne
+Humidité du bois-énergie;%;Santé|Air;NCPA, fournisseurs;I;int_humidite_bois;Gabarit d'import interne
+Digestat de méthanisation;t;Climat|Sols|Air;Méthaniseurs;I;int_digestat_t;Gabarit d'import interne
+Périmètre de collecte des méthaniseurs;km;Santé|Air|Bruit;Méthaniseurs;I;int_perimetre_methaniseurs_km;Gabarit d'import interne
+Habitants informés sur les récupérateurs d'eau de pluie;nb;Santé;NCPA, communes;I;int_habitants_informes_eau_pluie;Gabarit d'import interne
+Plaintes de bruit liées aux rénovations thermiques;nb;Bruit;NCPA, communes;I;int_plaintes_bruit_renovation;Gabarit d'import interne
