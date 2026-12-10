@@ -588,13 +588,17 @@ function clicCarte(e){
   else if(zones.length) new maplibregl.Popup({maxWidth:'300px'}).setLngLat(e.lngLat).setHTML(zones.join('<hr style="border:0;border-top:1px solid #eee;margin:6px 0">')).addTo(LMAP);
 }
 
-function cadre(){
+/* emprise du territoire [[ouest, sud], [est, nord]] */
+function bornesTerritoire(){
   let w = 180, s = 90, e = -180, n = -90;
   const parcours = c=>{ if(typeof c[0] === 'number'){ w = Math.min(w,c[0]); e = Math.max(e,c[0]); s = Math.min(s,c[1]); n = Math.max(n,c[1]) } else c.forEach(parcours) };
   GEO_COMMUNES.features.forEach(f=>parcours(f.geometry.coordinates));
+  return [[w, s], [e, n]];
+}
+function cadre(){
   /* marge à gauche pour le panneau flottant */
   const gauche = ETAT && !ETAT.replie && LMAP.getContainer().clientWidth >= 1000 ? 310 : 24;
-  LMAP.fitBounds([[w,s],[e,n]], {padding:{top:24, bottom:24, left:gauche, right:24}, duration:0});
+  LMAP.fitBounds(bornesTerritoire(), {padding:{top:24, bottom:24, left:gauche, right:24}, duration:0});
 }
 
 function dessineCarte(){
@@ -645,8 +649,37 @@ function exporterGeojson(){
   telecharger(nomExport(ETAT, 'geojson'), JSON.stringify(fc), 'application/geo+json');
 }
 
-/* PNG : bandeau-titre avec le logo à droite, carte, légendes (indicateur puis couches) en bas à gauche,
-   échelle en bas à droite, flèche du nord en haut à droite, pied avec les sources */
+/* cadrage de l'export, en pixels du canevas de la carte : l'emprise du territoire et une marge, élargie à gauche
+   jusqu'à ce que la pile des légendes (en bas à gauche) ne recouvre plus aucune commune. Une partie du territoire
+   hors de l'écran (carte zoomée) : on garde ce qui est affiché. {g, h, w, hh} = gauche, haut, largeur, hauteur */
+function cadrageExport(x, li, lc, k){
+  const carte = LMAP.getCanvas(), Wc = carte.width, Hc = carte.height, m = 16 * k;
+  const [[o, s], [e, n]] = bornesTerritoire();
+  const pts = [[o, s], [o, n], [e, s], [e, n]].map(p=>LMAP.project(p));
+  let g = Math.max(0, Math.min(...pts.map(p=>p.x)) * k - m), d = Math.min(Wc, Math.max(...pts.map(p=>p.x)) * k + m);
+  let h = Math.max(0, Math.min(...pts.map(p=>p.y)) * k - m), b = Math.min(Hc, Math.max(...pts.map(p=>p.y)) * k + m);
+  if(d - g < 50 * k || b - h < 50 * k) return {g:0, h:0, w:Wc, hh:Hc};      /* territoire hors de la vue */
+  /* taille minimale : de quoi loger le titre, le logo et les légendes */
+  const etendre = (a, z, min, max)=>{
+    if(z - a >= min) return [a, z];
+    const c = (a + z) / 2; a = Math.max(0, c - min / 2); z = Math.min(max, a + min); return [Math.max(0, z - min), z];
+  };
+  [g, d] = etendre(g, d, Math.min(Wc, 640 * k), Wc);
+  [h, b] = etendre(h, b, Math.min(Hc, 400 * k), Hc);
+  const leg = dessinerLegendes(x, li, lc, 0, 0, k, b - h - 24 * k, true);
+  if(leg.w){
+    const communes = LMAP.getLayer('communes-aplat') ? ['communes-aplat'] : [];
+    for(let i = 0; i < 80 && g > 0 && communes.length; i++){
+      const zone = [[(g + 12 * k) / k, (b - 12 * k - leg.h) / k], [(g + 24 * k + leg.w) / k, (b - 12 * k) / k]];   /* 12 px d'air à droite */
+      if(!LMAP.queryRenderedFeatures(zone, {layers:communes}).length) break;
+      g = Math.max(0, g - 16 * k);
+    }
+  }
+  return {g:Math.round(g), h:Math.round(h), w:Math.round(d - g), hh:Math.round(b - h)};
+}
+
+/* PNG : bandeau-titre avec le logo à droite, carte recadrée sur le territoire, légendes empilées en bas à gauche
+   (indicateur au-dessus, couches dessous), échelle en bas à droite, flèche du nord en haut à droite, pied avec les sources */
 function exporterPng(){
   if(!CARTE_PRETE) return;
   LMAP.once('render', ()=>{
@@ -655,9 +688,11 @@ function exporterPng(){
       const couches = [...ETAT.couches].map(k=>LIB_COUCHES[k] || k);
       const titres = ETAT.ind ? [`${IND[ETAT.ind].l} (${ETAT.annee})`]
         : [couches.length ? couches.slice(0, 3).join(' · ') + (couches.length > 3 ? ` (+ ${couches.length - 3})` : '') : 'Communes de NCPA'];
-      const tete = (30 + 20 * titres.length) * k, pied = 26 * k, W = carte.width, H = carte.height + tete + pied;
-      const c = document.createElement('canvas'); c.width = W; c.height = H;
-      const x = c.getContext('2d');
+      const li = lignesLegende(ETAT), lc = lignesCouches(ETAT, LMAP.getZoom());
+      const c = document.createElement('canvas'), x = c.getContext('2d');
+      const z = cadrageExport(x, li, lc, k);
+      const tete = (30 + 20 * titres.length) * k, pied = 26 * k, W = z.w, H = z.hh + tete + pied;
+      c.width = W; c.height = H;
       const police = (t, g = false)=>{ x.font = `${g ? '600 ' : ''}${t * k}px Calibri, "Segoe UI", Carlito, sans-serif` };
       x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
       x.fillStyle = '#B91E27'; x.fillRect(0, 0, W, 4 * k);
@@ -673,20 +708,9 @@ function exporterPng(){
       x.fillStyle = '#1B211F'; police(16, true);
       titres.forEach((t, i)=>x.fillText(t, 14 * k, (24 + 20 * i) * k, largTexte));
       x.fillStyle = '#5F6B6D'; police(12); x.fillText(`Normandie-Cabourg-Pays d'Auge · ${CODES.length} communes`, 14 * k, tete - 10 * k, largTexte);
-      x.drawImage(carte, 0, tete);
-      /* légendes : indicateur en bas à gauche, couches à sa droite (ou au-dessus s'il manque la place) */
-      const bas = tete + carte.height - 12 * k, hMax = carte.height - 24 * k;
-      const li = lignesLegende(ETAT), lc = lignesCouches(ETAT, LMAP.getZoom());
-      const wi = li.length ? dessinerCadre(x, li, 12 * k, bas, k, hMax, true) : null;
-      if(lc.length){
-        const dim = dessinerCadre(x, lc, 0, bas, k, hMax, true);
-        const aDroite = !wi || 12 * k + wi.w + 8 * k + dim.w < W - 130 * k;
-        const hReste = wi ? hMax - wi.h - 8 * k : hMax;
-        if(aDroite) dessinerCadre(x, lc, wi ? 12 * k + wi.w + 8 * k : 12 * k, bas, k, hMax);
-        else dessinerCadre(x, lc, 12 * k, bas - wi.h - 8 * k, k, Math.max(hReste, 80 * k));
-      }
-      if(li.length) dessinerCadre(x, li, 12 * k, bas, k, hMax);
-      dessinerEchelle(x, W - 14 * k, tete + carte.height - 12 * k, k, carte.clientWidth);
+      x.drawImage(carte, z.g, z.h, z.w, z.hh, 0, tete, z.w, z.hh);
+      dessinerLegendes(x, li, lc, 12 * k, tete + z.hh - 12 * k, k, z.hh - 24 * k);
+      dessinerEchelle(x, W - 14 * k, tete + z.hh - 12 * k, k, z.w / k);
       dessinerNord(x, W - 22 * k, tete + 14 * k, k, LMAP.getBearing());
       const sources = ETAT.ind ? SOURCE[IND[ETAT.ind].src]?.p || '' : '';
       const attributions = [...ETAT.couches].map(k=>DEF_COUCHES[k]?.tuiles && DEF_COUCHES[k].attribution).filter(Boolean);
@@ -772,7 +796,7 @@ function dessinerPastille(x, l, bx, by, k){
 
 /* cadre de légende dessiné en 2D ; (x0, bas) = coin inférieur gauche. Au-delà de hMax de haut, les lignes passent
    sur une colonne de plus. mesure = true : rien n'est dessiné, renvoie seulement {w, h} */
-function dessinerCadre(x, lignes, x0, bas, k, hMax = Infinity, mesure = false){
+function dessinerCadre(x, lignes, x0, bas, k, hMax = Infinity, mesure = false, wMin = 0){
   const haut = l=>(l.t === 'cercles' ? l.h : 17) * k;
   const retrait = l=>l.retrait ? 10 * k : 0;
   const police = l=>`${l.t === 'titre' ? '600 ' : ''}${12 * k}px Calibri, "Segoe UI", sans-serif`;
@@ -786,6 +810,8 @@ function dessinerCadre(x, lignes, x0, bas, k, hMax = Infinity, mesure = false){
     cols[cols.length - 1].push(l); hc += haut(l);
   });
   const lc = cols.map(c=>Math.max(cols.length > 1 ? 120 * k : 160 * k, ...c.map(largeur)));
+  const ecart = wMin - lc.reduce((s, w)=>s + w, 0);
+  if(ecart > 0) lc[lc.length - 1] += ecart;     /* même largeur que le cadre voisin de la pile */
   const W = lc.reduce((s, w)=>s + w, 0), H = Math.max(...cols.map(c=>c.reduce((s, l)=>s + haut(l), 0))) + 16 * k;
   if(mesure) return {w:W, h:H};
   x.fillStyle = 'rgba(255,255,255,.95)'; x.strokeStyle = '#E2DED5'; x.lineWidth = k;
@@ -812,6 +838,20 @@ function dessinerCadre(x, lignes, x0, bas, k, hMax = Infinity, mesure = false){
     xc += lc[ic];
   });
   return {w:W, h:H};
+}
+
+/* pile des légendes, même largeur : indicateur au-dessus, couches dessous ; (x0, bas) = coin inférieur gauche.
+   Trop haute pour hMax, la légende des couches passe sur plusieurs colonnes. Renvoie {w, h} */
+function dessinerLegendes(x, li, lc, x0, bas, k, hMax, mesure = false){
+  const ecart = 8 * k;
+  const mi = li.length ? dessinerCadre(x, li, 0, 0, k, hMax, true) : {w:0, h:0};
+  const hc = Math.max(hMax - (mi.h ? mi.h + ecart : 0), 80 * k);
+  const mc = lc.length ? dessinerCadre(x, lc, 0, 0, k, hc, true) : {w:0, h:0};
+  const w = Math.max(mi.w, mc.w), h = mi.h + mc.h + (mi.h && mc.h ? ecart : 0);
+  if(mesure) return {w, h};
+  if(lc.length) dessinerCadre(x, lc, x0, bas, k, hc, false, w);
+  if(li.length) dessinerCadre(x, li, x0, bas - (mc.h ? mc.h + ecart : 0), k, hMax, false, w);
+  return {w, h};
 }
 
 /* échelle graphique discrète : longueur ronde proche de 90 px, mesurée au centre de la carte ; (droite, bas) = coin */
