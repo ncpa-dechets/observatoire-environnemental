@@ -41,13 +41,24 @@ function htmlReglagesAtlas(e){
         Object.entries(ATLAS_BLOCS).map(([b, l])=>caseA('bloc', b, l, e.blocs.includes(b))).join('')}</div></div>`;
 }
 
+/* thèmes retenus qui ont des indicateurs connus pour NCPA seulement : réunis sur une page en tête d'atlas */
+const themesNcpaAtlas = e=>e.blocs.includes('tableaux') ? e.themes.filter(t=>idsEchelleNcpa(t).length) : [];
+function htmlPageNcpa(themes){
+  return `<section class="atlas-page" id="atlas-ncpa">
+    <div class="eyebrow">Atlas des communes · NCPA</div><h2>À l'échelle de NCPA</h2>
+    <p class="petit">Indicateurs connus pour l'ensemble de NCPA seulement (station de mesure, inventaire ou service
+      intercommunal) : ils n'ont pas de valeur par commune et valent pour chacune des fiches qui suivent.</p>
+    <div class="atlas-bloc atlas-tableaux">${themes.map(t=>`<h3 class="atlas-theme">${esc(THEME[t].l)}</h3>${htmlEchelleNcpa(t, false)}`).join('')}</div>
+  </section>`;
+}
+
 function htmlCouverture(e){
   const sources = (D.sources || []).length;
   return `<section class="atlas-page atlas-couv">
     <div class="eyebrow">Observatoire environnemental</div>
     <h1>Atlas des communes</h1>
     <p class="atlas-sous-titre">Normandie-Cabourg-Pays d'Auge</p>
-    <div class="mini-carte atlas-couv-carte">${miniCarte(e.communes.length === 1 ? e.communes[0] : '')}</div>
+    <div class="mini-carte atlas-couv-carte">${miniCarteLegere(e.communes.length === 1 ? e.communes[0] : '')}</div>
     <p>${e.communes.length === CODES.length ? `Les ${CODES.length} communes` : `${e.communes.length} commune${e.communes.length > 1 ? 's' : ''} sur ${CODES.length}`}
       · ${e.themes.length} thème${e.themes.length > 1 ? 's' : ''} · indicateurs comparés à NCPA et à la médiane des communes.</p>
     <p class="petit muted">Données ouvertes${sources ? ` (${sources} sources)` : ''}.
@@ -55,6 +66,8 @@ function htmlCouverture(e){
   </section>
   <section class="atlas-page atlas-sommaire">
     <h2>Sommaire</h2>
+    ${themesNcpaAtlas(e).length ? `<p><a href="#atlas-ncpa" data-ancre="atlas-ncpa">À l'échelle de NCPA</a>
+      <span class="muted petit">· indicateurs sans valeur par commune, communs à toutes les fiches</span></p>` : ''}
     <ol>${e.communes.map(c=>`<li><a href="#atlas-c-${c}" data-ancre="atlas-c-${c}">${esc(D.communes[c])}</a> <span class="muted petit">${c}</span></li>`).join('')}</ol>
     ${e.themes.length && e.blocs.includes('tableaux') ? `<h3>Thèmes des tableaux</h3><p class="petit">${e.themes.map(t=>esc(THEME[t].l)).join(' · ')}</p>` : ''}
   </section>`;
@@ -65,9 +78,10 @@ function htmlFicheAtlas(code, e){
   let profilHtml = '';
   if(e.blocs.includes('profil')){
     const p = document.createElement('div');
-    profil(p, code, idsPour('aplats'), {sansInfobulles: true});
+    profil(p, code, idsPour('aplats'), {fond: 'profil-fond'});     /* fond défini une fois en tête d'atlas (defsProfil) */
     profilHtml = `<div class="atlas-bloc"><h3>Profil parmi les ${CODES.length} communes</h3><div class="graph">${p.innerHTML}</div></div>`;
   }
+  /* indentation des gabarits retirée : 38 fiches, autant de fois les mêmes blancs */
   return `<article class="atlas-page atlas-fiche" id="atlas-c-${code}">
     <header class="atlas-tete">
       <div><div class="eyebrow">Atlas des communes · NCPA</div><h2>${esc(D.communes[code])}</h2>
@@ -79,17 +93,20 @@ function htmlFicheAtlas(code, e){
     <div class="grille g4 fiche-cles">${FICHE_CLES.map(i=>tuileCommune(i, code).replace(' role="link" tabindex="0"', '')).join('')}</div>
     ${e.blocs.includes('distinct') ? `<div class="atlas-bloc">${htmlDistinctions(code).replace(/<h2>/, '<h3>').replace(/<\/h2>/, '</h3>')}</div>` : ''}
     ${profilHtml}
-    ${e.blocs.includes('tableaux') && e.themes.length ? `<div class="atlas-bloc atlas-tableaux">${htmlTableaux(code, {themes: e.themes, ancres: false})}</div>` : ''}
-  </article>`;
+    ${e.blocs.includes('tableaux') && e.themes.length ? `<div class="atlas-bloc atlas-tableaux">${htmlTableaux(code, {themes: e.themes, ancres: false, echelle: false})}${
+      themesNcpaAtlas(e).length ? `<p class="petit muted" style="margin:6px 0 0">Indicateurs connus pour NCPA seulement : page
+        <a href="#atlas-ncpa" data-ancre="atlas-ncpa">« À l'échelle de NCPA »</a> en tête d'atlas.</p>` : ''}</div>` : ''}
+  </article>`.replace(/\n\s+/g, "\n");
 }
 
 function rendreAtlas(e){
+  const ncpa = themesNcpaAtlas(e);
   $('atlas-reglages').innerHTML = htmlReglagesAtlas(e);
   $('atlas-resume').textContent = e.communes.length
-    ? `${e.communes.length} fiche${e.communes.length > 1 ? 's' : ''} · environ ${e.communes.length * (e.blocs.includes('tableaux') ? 3 : 1) + 2} pages A4`
+    ? `${e.communes.length} fiche${e.communes.length > 1 ? 's' : ''} · environ ${e.communes.length * (e.blocs.includes('tableaux') ? 3 : 1) + 2 + (ncpa.length ? 1 : 0)} pages A4`
     : 'Aucune commune retenue';
   $('atlas-doc').innerHTML = e.communes.length
-    ? defsMiniCarte() + htmlCouverture(e) + e.communes.map(c=>htmlFicheAtlas(c, e)).join('')
+    ? defsMiniCarte() + (e.blocs.includes('profil') ? defsProfil(idsPour('aplats')) : '') + htmlCouverture(e) + (ncpa.length ? htmlPageNcpa(ncpa) : '') + e.communes.map(c=>htmlFicheAtlas(c, e)).join('')
     : '<p class="muted">Cocher au moins une commune pour composer l\'atlas.</p>';
 }
 

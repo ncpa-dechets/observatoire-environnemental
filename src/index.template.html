@@ -255,7 +255,8 @@ i.zero{background:#FBFAF7}
 .barre100 .fond{height:14px;background:#ECE9E2;border-radius:3px;position:relative;overflow:hidden}
 .barre100 .fond span{position:absolute;top:0;bottom:0;left:0;background:var(--vert-fonce);border-radius:3px}
 .barre100 b{text-align:right}
-.courbe{display:block;margin:2px 0}
+.courbe{display:block;margin:2px 0;width:100%;height:40px}
+.courbe polyline{fill:none;stroke:#2A6F7F;stroke-width:2;vector-effect:non-scaling-stroke}.courbe circle{fill:#2A6F7F}
 .tuile .evol{font-size:11.5px;color:var(--ardoise)}
 .bloc-tete{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .bascule{display:inline-flex;border:1px solid var(--trait);border-radius:7px;overflow:hidden}
@@ -583,7 +584,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div>
       <div class="eyebrow">Fiche d'une commune</div>
       <h1 id="fiche-titre">Commune</h1>
-      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des <span data-compte="communes">38</span> communes.<span class="no-print"> Imprimable en PDF depuis le navigateur.</span></p>
+      <p>Tous les indicateurs de la commune, comparés à NCPA et à la médiane des <span data-compte="communes">38</span> communes.<span class="no-print"> Imprimable en PDF depuis le navigateur, ou à télécharger en un fichier HTML interactif.</span></p>
     </div>
     <div class="droite filtres fiche-nav" style="margin:0">
       <label>Rechercher<input id="fiche-recherche" type="search" list="fiche-liste" placeholder="Nom ou code INSEE" autocomplete="off"></label>
@@ -594,6 +595,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
         <button class="btn" type="button" id="fiche-suiv" aria-label="Commune suivante">▶</button>
       </div>
       <button class="btn" type="button" onclick="window.print()" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
+      <button class="btn" type="button" data-export-html="commune" title="Un seul fichier HTML, lisible sans connexion, avec les infobulles des graphiques et le sommaire cliquable">Télécharger (HTML)</button>
     </div>
   </div>
   <div class="grille g4 fiche-cles" id="fiche-cles"></div>
@@ -632,11 +634,13 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <div class="eyebrow">Atlas de plusieurs communes</div>
       <h1>Atlas des communes</h1>
       <p>Les fiches des communes choisies réunies en un seul document : couverture, sommaire, puis une fiche par commune
-        commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression.</p>
+        commençant sur une nouvelle page. « Imprimer / PDF » puis « Enregistrer au format PDF » dans la fenêtre d'impression ;
+        « Télécharger (HTML) » pour un fichier unique, lisible sans connexion, aux graphiques interactifs.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="atlas-resume"></span>
       <button class="btn" type="button" id="atlas-imprimer" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
+      <button class="btn" type="button" data-export-html="atlas" title="Un seul fichier HTML, lisible sans connexion, avec les infobulles des graphiques et le sommaire cliquable">Télécharger (HTML)</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="atlas-reglages"></div>
@@ -653,11 +657,13 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
       <div class="eyebrow">Rapport d'ensemble NCPA</div>
       <h1>Rapport d'ensemble de l'EPCI</h1>
       <p>Un document pour l'ensemble de NCPA, thème par thème : chiffres clés, graphiques, puis tous les indicateurs avec leur
-        évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF ».</p>
+        évolution et l'écart entre communes. Choisir les thèmes et le contenu, puis « Imprimer / PDF » et « Enregistrer au format PDF »,
+        ou « Télécharger (HTML) » pour un fichier unique, lisible sans connexion, aux graphiques interactifs.</p>
     </div>
     <div class="droite" style="align-items:center">
       <span class="petit muted" id="rapport-resume"></span>
       <button class="btn" type="button" id="rapport-imprimer" title="Sous Firefox, décocher « En-têtes et pieds de page » dans la fenêtre d'impression">Imprimer / PDF</button>
+      <button class="btn" type="button" data-export-html="rapport" title="Un seul fichier HTML, lisible sans connexion, avec les infobulles des graphiques et le sommaire cliquable">Télécharger (HTML)</button>
     </div>
   </div>
   <div class="carte-bloc atlas-reglages" id="rapport-reglages"></div>

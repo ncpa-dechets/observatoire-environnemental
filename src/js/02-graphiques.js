@@ -2,6 +2,7 @@
    02. GRAPHIQUES : histogramme, barres empilées, courbes, barres 100 %, profil, sucettes (SVG)
    Une série, une couleur ; repères nommés directement ; infobulle au survol.
    ========================================================================== */
+/* infobulle d'un conteneur, pilotée par son propre code (trajectoire du PCAET) */
 function infobulle(conteneur){
   let t = conteneur.querySelector && conteneur.querySelector('.infobulle');
   if(!t){ t = document.createElement('div'); t.className = 'infobulle'; conteneur.appendChild(t) }
@@ -9,6 +10,30 @@ function infobulle(conteneur){
     montre(x, y, html){ t.innerHTML = html; t.style.left = x + 'px'; t.style.top = y + 'px'; t.style.opacity = 1 },
     cache(){ t.style.opacity = 0 }
   };
+}
+
+/* infobulles des histogrammes et barres empilées : chaque zone de survol porte son texte (data-info, HTML échappé)
+   et sa hauteur d'ancrage en unités du viewBox (data-y). Un seul écouteur sur la racine les affiche : le même code
+   sert au site et, recopié tel quel par Function.toString, aux documents HTML exportés. Il ne doit donc utiliser
+   aucune fonction ni donnée du site. */
+function infobullesSvg(racine){
+  let ouverte = null;
+  const cacher = ()=>{ if(ouverte){ ouverte.style.opacity = 0; ouverte = null } };
+  racine.addEventListener('mousemove', ev=>{
+    const c = ev.target && ev.target.closest ? ev.target.closest('[data-info]') : null;
+    const svg = c && c.ownerSVGElement, boite = svg && svg.parentNode;
+    if(!boite){ cacher(); return }
+    let t = [...boite.children].find(x=>x.classList.contains('infobulle'));
+    if(!t){ t = document.createElement('div'); t.className = 'infobulle'; boite.appendChild(t) }
+    const b = c.getBoundingClientRect(), r = boite.getBoundingClientRect(), W = svg.viewBox.baseVal.width || r.width;
+    t.innerHTML = c.getAttribute('data-info');
+    t.style.left = (b.left - r.left + b.width / 2) + 'px';
+    t.style.top = Math.max(16, (+c.getAttribute('data-y') || 0) * r.width / W) + 'px';
+    t.style.opacity = 1;
+    if(ouverte && ouverte !== t) ouverte.style.opacity = 0;
+    ouverte = t;
+  });
+  racine.addEventListener('mouseout', ev=>{ if(!ev.relatedTarget) cacher() });
 }
 
 /* points : [{x:année, y:valeur, s:statut}] ; refs : [{v, l, couleur, tiret}] */
@@ -34,7 +59,8 @@ function histogramme(conteneur, ind, points, refs = []){
       /* extrémité arrondie de 4 px, base posée sur la ligne du zéro */
       svg += `<path d="M${x},${y0} v${-s*(h-r)} q0,${-s*r} ${r},${-s*r} h${larg-2*r} q${r},0 ${r},${s*r} v${s*(h-r)} z" fill="${couleur(p.y)}"/>`;
     }
-    svg += `<rect class="cible" data-i="${i}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
+    const info = `<b>${p.x}</b> · ${fmtU(ind, p.y)}${p.s ? ' (' + esc(p.s) + ')' : ''}`;
+    svg += `<rect class="cible" data-i="${i}" data-info="${esc(info)}" data-y="${y(p.y ?? 0).toFixed(1)}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
     if(n <= 16 || i % (n <= 32 ? 2 : tous) === 0) svg += `<g class="axe"><text x="${x + larg/2}" y="${H-g.b+15}" text-anchor="middle">${p.x}</text></g>`;
   });
   refs.forEach(r=>{
@@ -44,15 +70,6 @@ function histogramme(conteneur, ind, points, refs = []){
   /* repères nommés sous le graphique : jamais de texte sur les barres */
   const legende = refs.length ? `<div class="legende">${refs.map(r=>`<span><span style="display:inline-block;width:24px;vertical-align:middle;margin-right:5px;border-top:2px ${r.tiret?'dashed':'solid'} ${r.couleur}"></span>${esc(r.l)} : <b style="color:#1B211F">${fmtU(ind, r.v)}</b></span>`).join('')}</div>` : '';
   conteneur.innerHTML = svg + legende;
-  const tip = infobulle(conteneur);
-  (conteneur.querySelectorAll('.cible') || []).forEach(c=>{
-    c.addEventListener('mousemove', ()=>{
-      const p = points[+c.dataset.i], box = c.getBoundingClientRect(), ref = conteneur.getBoundingClientRect();
-      tip.montre(box.left - ref.left + box.width/2, Math.max(16, y(p.y ?? 0) * ref.width / W),
-        `<b>${p.x}</b> · ${fmtU(ind, p.y)}${p.s ? ' (' + esc(p.s) + ')' : ''}`);
-    });
-    c.addEventListener('mouseleave', tip.cache);
-  });
 }
 
 /* échelle d'affichage : les MWh passent en GWh, les tonnes en kilotonnes, au-delà de 10 000 */
@@ -84,7 +101,10 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
       svg += `<rect class="seg" x="${x.toFixed(1)}" y="${y1.toFixed(1)}" width="${larg.toFixed(1)}" height="${Math.max(0.5, h - 1).toFixed(1)}" fill="${s.couleur}"/>`;
       cumul += v;
     });
-    svg += `<rect class="cible" data-i="${i}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
+    const lignes = series.slice().reverse().map(s=>{ const v = val(s.id, code, a);
+      return `<i style="display:inline-block;width:9px;height:9px;background:${s.couleur};margin-right:4px"></i>${esc(s.lib)} : ${v == null ? 'n.d.' : fmt(v / ech.div, ech.div > 1 ? 1 : IND[s.id].d)}${statut(s.id, code, a) ? '*' : ''}` });
+    const info = `<b>${a}</b> · total ${fmt(tot[i] / ech.div, ech.div > 1 ? 1 : 0)} ${esc(ech.u)}<br>${lignes.join('<br>')}`;
+    svg += `<rect class="cible" data-i="${i}" data-info="${esc(info)}" data-y="${y(tot[i]).toFixed(1)}" x="${g.gauche + i*pas}" y="${g.h}" width="${pas}" height="${H-g.h-g.b}" fill="transparent"/>`;
     if(n <= 16 || i % 2 === 0) svg += `<g class="axe"><text x="${x + larg/2}" y="${H-g.b+15}" text-anchor="middle">${a}${partiel(a) ? '*' : ''}</text></g>`;
   });
   refs.forEach(r=>{ svg += `<line x1="${g.gauche}" x2="${W-g.d}" y1="${y(r.v)}" y2="${y(r.v)}" stroke="${r.couleur}" stroke-width="1.5" ${r.tiret ? 'stroke-dasharray="5 4"' : ''}/>` });
@@ -93,17 +113,6 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
     + refs.map(r=>`<span><span style="display:inline-block;width:24px;vertical-align:middle;margin-right:5px;border-top:2px ${r.tiret ? 'dashed' : 'solid'} ${r.couleur}"></span>${esc(r.l)} : <b style="color:#1B211F">${fmt(r.v, 1)} ${esc(unite)}</b></span>`).join('') + '</div>';
   const note = ans.some(partiel) ? '<p class="petit muted" style="margin:4px 0 0">* valeur partielle (secret statistique) : le total est sous-estimé.</p>' : '';
   conteneur.innerHTML = svg + legende + note;
-  const tip = infobulle(conteneur);
-  (conteneur.querySelectorAll('.cible') || []).forEach(c=>{
-    c.addEventListener('mousemove', ()=>{
-      const i = +c.dataset.i, a = ans[i], box = c.getBoundingClientRect(), ref = conteneur.getBoundingClientRect();
-      const lignes = series.slice().reverse().map(s=>{ const v = val(s.id, code, a);
-        return `<i style="display:inline-block;width:9px;height:9px;background:${s.couleur};margin-right:4px"></i>${esc(s.lib)} : ${v == null ? 'n.d.' : fmt(v / ech.div, ech.div > 1 ? 1 : IND[s.id].d)}${statut(s.id, code, a) ? '*' : ''}` });
-      tip.montre(box.left - ref.left + box.width/2, Math.max(16, y(tot[i]) * ref.width / W),
-        `<b>${a}</b> · total ${fmt(tot[i] / ech.div, ech.div > 1 ? 1 : 0)} ${esc(ech.u)}<br>${lignes.join('<br>')}`);
-    });
-    c.addEventListener('mouseleave', tip.cache);
-  });
 }
 
 /* séries empilables d'un indicateur décomposé (secteurs, destinations), palette fixe par famille */
@@ -126,11 +135,12 @@ function courbe(ind, code = NCPA){
   const pts = annees(ind).map(a=>[a, val(ind, code, a)]).filter(p=>p[1] != null);
   if(pts.length < 2) return '';
   const vs = pts.map(p=>p[1]), mn = Math.min(...vs), mx = Math.max(...vs), et = mx - mn || 1;
-  const xy = pts.map((p, i)=>[i * 176 / (pts.length - 1) + 2, 36 - (p[1] - mn) / et * 32]);
+  /* coordonnées entières (une unité du viewBox ≈ un pixel affiché) ; trait et couleur dans la feuille de style :
+     une courbe par ligne de tableau, 38 fiches dans l'atlas */
+  const xy = pts.map((p, i)=>[Math.round(i * 176 / (pts.length - 1) + 2), Math.round(36 - (p[1] - mn) / et * 32)]);
   const [xf, yf] = xy[xy.length - 1];
-  return `<svg class="courbe" viewBox="0 0 180 40" preserveAspectRatio="none" aria-hidden="true" style="width:100%;height:40px">`
-    + `<polyline points="${xy.map(([x, y])=>x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="#2A6F7F" stroke-width="2" vector-effect="non-scaling-stroke"/>`
-    + `<circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="3" fill="#2A6F7F"/></svg>`;
+  return `<svg class="courbe" viewBox="0 0 180 40" preserveAspectRatio="none" aria-hidden="true">`
+    + `<polyline points="${xy.join(' ')}"/><circle cx="${xf}" cy="${yf}" r="3"/></svg>`;
 }
 /* variation entre le début et la fin d'une série. Une année isolée trompe sur une série bruitée (une année
    exceptionnelle au départ, la météo d'une année) : à partir de 6 années, on compare les moyennes des 3 premières et
@@ -165,33 +175,31 @@ function barres100(conteneur, items){
    Sur chaque ligne : les autres communes en fins traits (tapis), l'écart interquartile en bande claire,
    NCPA en trait sombre, la commune en point rouge cerclé de blanc ; valeur de la commune à droite.
    opts.lien(ind) : adresse ouverte au clic sur la ligne (libellé et bande de fond) ;
-   opts.sansInfobulles : sans le nom de chaque autre commune au survol (atlas imprimé : un document 10 fois plus léger) */
-function profil(conteneur, code, ids, opts = {}){
+   opts.fond : id d'un fond défini une fois (defsProfil) ; seuls la commune et sa valeur sont alors dessinées
+   (atlas : le fond, identique pour toutes les communes, n'est pas répété dans chaque fiche) */
+const PROFIL = {W: 640, G: 170, Dr: 92, pasY: 25, pasT: 24, haut: 18};
+PROFIL.L = PROFIL.W - PROFIL.G - PROFIL.Dr;
+/* géométrie commune à toutes les communes : en-têtes de thème, lignes, échelle de chaque ligne */
+function lignesProfil(ids){
   ids = ids.filter(communal);          /* climat, air… : valeur de NCPA seulement, rien à situer */
-  const W = 640, G = 170, Dr = 92, L = W - G - Dr, pasY = 25, pasT = 24, haut = 18;
+  const {G, L, pasY, pasT, haut} = PROFIL;
   /* un groupe par thème, dans l'ordre de première apparition (un thème n'est jamais coupé en deux) */
   const groupes = [];
   ids.forEach(ind=>{
     const t = IND[ind].t, g = groupes.find(x=>x.t === t);
     if(g) g.ids.push(ind); else groupes.push({t, ids: [ind]});
   });
-  const H = haut + groupes.length * pasT + ids.length * pasY + 4;
-  let y = haut, corps = '';
-  /* repère d'axe commun, discret */
-  corps += `<text x="${G}" y="10" font-size="10" fill="#736E66">valeur la plus faible</text>`
-    + `<text x="${G + L}" y="10" font-size="10" fill="#736E66" text-anchor="end">la plus forte</text>`;
+  const H = haut + groupes.length * pasT + ids.length * pasY + 4, tetes = [], lignes = [];
+  let y = haut;
   groupes.forEach(({t, ids: gi})=>{
-    corps += `<text x="0" y="${y + 15}" font-size="10" font-weight="700" letter-spacing=".08em" fill="#5F6B6D">${esc((THEME[t]?.l || t).toUpperCase())}</text>`
-      + `<line x1="0" x2="${W}" y1="${y + 20.5}" y2="${y + 20.5}" stroke="#E2DED5"/>`;
+    tetes.push({t, y});
     y += pasT;
     gi.forEach(ind=>{
       const yy = y + pasY / 2;
       y += pasY;
       const a = derniere(ind), cv = valeursCommunes(ind, a).filter(x=>x[1] != null), vs = cv.map(x=>x[1]).sort((p, q)=>p - q);
-      const lib = `<text x="0" y="${yy + 4}" font-size="11.5" fill="#1B211F">${esc(IND[ind].c)}</text>`;
-      corps += (opts.lien ? `<a href="${esc(opts.lien(ind))}" class="profil-lien"><title>${esc(IND[ind].l)} : voir sur la carte</title>`
-        + `<rect x="0" y="${yy - pasY / 2}" width="${W}" height="${pasY}" fill="transparent"/>${lib}</a>` : lib)
-        + `<line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
+      const ligne = {ind, yy, a, cv, vs};
+      lignes.push(ligne);
       if(!vs.length) return;
       const q = f=>vs[Math.min(vs.length - 1, Math.floor(f * (vs.length - 1)))];
       /* bord droit plafonné à Q3 + 3 × écart interquartile ; sans dispersion sous ce plafond (communes presque
@@ -199,34 +207,65 @@ function profil(conteneur, code, ids, opts = {}){
       const lim = q(.75) + 3 * (q(.75) - q(.25)), lo = vs[0];
       let hi = Math.max(...vs.filter(v=>v <= lim), lo);
       if(hi <= lo) hi = vs[vs.length - 1];
-      const X = v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : 0) * L;
-      /* écart interquartile : la moitié centrale des communes */
-      const [x1, x3] = [X(q(.25)), X(q(.75))];
-      corps += `<rect x="${x1.toFixed(1)}" y="${yy - 4}" width="${Math.max(2, x3 - x1).toFixed(1)}" height="8" rx="4" fill="#E4E7DA"><title>La moitié des communes : ${fmtU(ind, q(.25))} à ${fmtU(ind, q(.75))}</title></rect>`;
-      const autres = cv.filter(([c])=>c !== code);
-      if(opts.sansInfobulles){
-        /* un seul tracé par ligne : mêmes traits, sans infobulle par commune */
-        const traits = autres.filter(([, v])=>v <= hi).map(([, v])=>`M${X(v).toFixed(1)} ${yy - 5}v10`).join('');
-        if(traits) corps += `<path d="${traits}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2"/>`;
-        if(autres.some(([, v])=>v > hi)) corps += `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2"/>`;
-      } else autres.forEach(([c, v])=>{
-        const titre = `<title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title>`;
-        corps += v > hi
-          ? `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2">${titre}</path>`
-          : `<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${yy - 5}" y2="${yy + 5}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2">${titre}</line>`;
-      });
-      const n = val(ind, NCPA, a);
-      if(n != null) corps += `<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${yy - 8}" y2="${yy + 8}" stroke="#1B211F" stroke-width="1.5" stroke-linecap="round"><title>NCPA : ${fmtU(ind, n)}</title></line>`;
-      const v = val(ind, code, a);
-      const titreV = `<title>${esc(D.communes[code])} : ${fmtU(ind, v)}</title>`;
-      if(v != null) corps += v > hi
-        ? `<polygon points="${G + L - 1},${yy - 5} ${G + L + 7},${yy} ${G + L - 1},${yy + 5}" fill="#B91E27" stroke="#fff" stroke-width="1.5">${titreV}</polygon>`
-        : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="4.5" fill="#B91E27" stroke="#fff" stroke-width="2">${titreV}</circle>`;
-      corps += `<text x="${W}" y="${yy + 4}" font-size="11.5" fill="#1B211F" font-weight="600" text-anchor="end">${fmtU(ind, v)}</text>`;
+      Object.assign(ligne, {q, hi, X: v=>G + (hi > lo ? (Math.min(v, hi) - lo) / (hi - lo) : 0) * L});
     });
   });
+  return {H, tetes, lignes};
+}
+/* fond du profil : repères d'axe, thèmes, libellés, bandes, tapis des communes autres que `code`, NCPA.
+   Sans infobulle par commune quand `code` est vide (fond partagé) ou avec opts.sansInfobulles */
+function fondProfil(P, code, opts = {}){
+  const {W, G, L, pasY} = PROFIL, parCommune = code && !opts.sansInfobulles;
+  let corps = `<text x="${G}" y="10" font-size="10" fill="#736E66">valeur la plus faible</text>`
+    + `<text x="${G + L}" y="10" font-size="10" fill="#736E66" text-anchor="end">la plus forte</text>`;
+  P.tetes.forEach(({t, y})=>{
+    corps += `<text x="0" y="${y + 15}" font-size="10" font-weight="700" letter-spacing=".08em" fill="#5F6B6D">${esc((THEME[t]?.l || t).toUpperCase())}</text>`
+      + `<line x1="0" x2="${W}" y1="${y + 20.5}" y2="${y + 20.5}" stroke="#E2DED5"/>`;
+  });
+  P.lignes.forEach(({ind, yy, a, cv, vs, q, hi, X})=>{
+    const lib = `<text x="0" y="${yy + 4}" font-size="11.5" fill="#1B211F">${esc(IND[ind].c)}</text>`;
+    corps += (opts.lien ? `<a href="${esc(opts.lien(ind))}" class="profil-lien"><title>${esc(IND[ind].l)} : voir sur la carte</title>`
+      + `<rect x="0" y="${yy - pasY / 2}" width="${W}" height="${pasY}" fill="transparent"/>${lib}</a>` : lib)
+      + `<line x1="${G}" x2="${G + L}" y1="${yy}" y2="${yy}" stroke="#ECE9E2"/>`;
+    if(!vs.length) return;
+    /* écart interquartile : la moitié centrale des communes */
+    const [x1, x3] = [X(q(.25)), X(q(.75))];
+    corps += `<rect x="${x1.toFixed(1)}" y="${yy - 4}" width="${Math.max(2, x3 - x1).toFixed(1)}" height="8" rx="4" fill="#E4E7DA"><title>La moitié des communes : ${fmtU(ind, q(.25))} à ${fmtU(ind, q(.75))}</title></rect>`;
+    const autres = cv.filter(([c])=>c !== code);
+    if(!parCommune){
+      /* un seul tracé par ligne : mêmes traits, sans infobulle par commune */
+      const traits = autres.filter(([, v])=>v <= hi).map(([, v])=>`M${X(v).toFixed(1)} ${yy - 5}v10`).join('');
+      if(traits) corps += `<path d="${traits}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2"/>`;
+      if(autres.some(([, v])=>v > hi)) corps += `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2"/>`;
+    } else autres.forEach(([c, v])=>{
+      const titre = `<title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title>`;
+      corps += v > hi
+        ? `<path d="M${G + L + 2},${yy - 3}l3,3l-3,3" fill="none" stroke="#9AA38A" stroke-width="1.2">${titre}</path>`
+        : `<line x1="${X(v).toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${yy - 5}" y2="${yy + 5}" stroke="#7E8A6A" stroke-opacity=".5" stroke-width="1.2">${titre}</line>`;
+    });
+    const n = val(ind, NCPA, a);
+    if(n != null) corps += `<line x1="${X(n).toFixed(1)}" x2="${X(n).toFixed(1)}" y1="${yy - 8}" y2="${yy + 8}" stroke="#1B211F" stroke-width="1.5" stroke-linecap="round"><title>NCPA : ${fmtU(ind, n)}</title></line>`;
+  });
+  return corps;
+}
+/* fond partagé des profils de l'atlas : toutes les communes dans le tapis ; le point rouge de chaque fiche
+   recouvre le trait de sa propre commune */
+const defsProfil = (ids, id = 'profil-fond')=>`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="${id}">${
+  fondProfil(lignesProfil(ids), '')}</g></defs></svg>`;
+function profil(conteneur, code, ids, opts = {}){
+  const {W, G, L} = PROFIL, P = lignesProfil(ids);
+  let corps = opts.fond ? `<use href="#${opts.fond}"/>` : fondProfil(P, code, opts);
+  P.lignes.forEach(({ind, yy, a, vs, hi, X})=>{
+    if(!vs.length) return;
+    const v = val(ind, code, a);
+    const titreV = `<title>${esc(D.communes[code])} : ${fmtU(ind, v)}</title>`;
+    if(v != null) corps += v > hi
+      ? `<polygon points="${G + L - 1},${yy - 5} ${G + L + 7},${yy} ${G + L - 1},${yy + 5}" fill="#B91E27" stroke="#fff" stroke-width="1.5">${titreV}</polygon>`
+      : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="4.5" fill="#B91E27" stroke="#fff" stroke-width="2">${titreV}</circle>`;
+    corps += `<text x="${W}" y="${yy + 4}" font-size="11.5" fill="#1B211F" font-weight="600" text-anchor="end">${fmtU(ind, v)}</text>`;
+  });
   const pastille = (style)=>`<i style="${style}"></i>`;
-  conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="${opts.lien ? 'group' : 'img'}" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
+  conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${P.H}" role="${opts.lien ? 'group' : 'img'}" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
     + `<div class="legende profil-legende">`
     + `<span>${pastille('width:9px;height:9px;border-radius:50%;background:var(--rouge);border:0')}${esc(D_NOM(code))}</span>`
     + `<span>${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0;margin-right:3px')}${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0')}les autres communes</span>`

@@ -21,11 +21,15 @@ pour NCPA, et les restitue dans une page unique :
     tous les indicateurs face à NCPA et à la médiane des communes, et sous chaque thème un encadré « À l'échelle de
     NCPA » pour les valeurs qui n'existent pas à la commune (climat, air, raccordement), imprimable ;
   - **Atlas** : les fiches de plusieurs communes (toutes par défaut) en un seul document imprimable en PDF : couverture,
-    sommaire, une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
+    sommaire, une page « À l'échelle de NCPA » pour les indicateurs sans valeur par commune (climat, air…), puis
+    une fiche par page (situation, chiffres clés, distinctions, profil, tableaux des thèmes retenus) ;
     réglages dans l'adresse (`#atlas?com=14117,14225&themes=sols,nuisances&sans=profil`) ;
   - **Rapport NCPA** : un rapport d'ensemble de l'EPCI imprimable en PDF : couverture, sommaire, puis un chapitre par
     thème retenu (chiffres clés, graphiques, tableau de tous les indicateurs avec évolution et communes extrêmes), sources ;
     réglages dans l'adresse (`#rapport?themes=sols,eau&sans=graphiques,communes`) ;
+  - les trois documents se téléchargent aussi en un fichier HTML autonome (« Télécharger (HTML) ») : lisible sans
+    connexion, infobulles des graphiques et sommaire cliquables, liens vers l'observatoire en ligne, valeurs du jour
+    de l'export ; pas de carte MapLibre (les mini-cartes SVG sont reprises) ;
 - **Suivi du PCAET** : trajectoires des objectifs chiffrés (énergie, GES, polluants) face aux séries de
   l'observatoire ; 97 fiches actions du cahier 4 par axe et objectif opérationnel (porteur, coût, échéance, indicateurs
   de suivi prévus), reliées à une donnée quand elle existe ; disponibilité des données (O / P / D / I) ; 25 indicateurs

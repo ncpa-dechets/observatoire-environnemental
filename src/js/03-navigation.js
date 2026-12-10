@@ -59,6 +59,8 @@ function hauteurEntete(){
 }
 function demarrer(){
   window.addEventListener('resize', hauteurEntete);
+  infobullesSvg(document);
+  brancherExportHtml();
   /* la fiche rouvre la dernière commune consultée */
   const allerDoc = p=>aller(p, p === 'commune' ? FICHE_CODE : '');
   document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>allerDoc(b.dataset.p)));

@@ -640,6 +640,41 @@ test('atlas : couverture, sommaire, une fiche par commune, réglages dans l’ad
   assert.equal((doc.match(/data-ancre="atlas-c-/g) || []).length, 38);
   assert.doesNotMatch(doc, /id="fiche-t-/);              /* pas d'identifiants répétés 38 fois */
   assert.match(a.node('atlas-reglages').innerHTML, /data-champ="com" value="14117" checked/);
+  // document allégé : fond du profil et contours définis une fois, lignes sans navigation, sans indentation
+  assert.equal((doc.match(/id="profil-fond"/g) || []).length, 1);
+  assert.equal((doc.match(/<use href="#profil-fond"\/>/g) || []).length, 38);
+  assert.equal((doc.match(/<use href="#mini-fond"\/>/g) || []).length, 39);   /* couverture et 38 situations */
+  assert.doesNotMatch(doc, /class="cliquable"|data-code=/);
+  assert.doesNotMatch(doc.slice(doc.indexOf('<article')), /\n {2,}</);
+  assert.ok(doc.length < 6e6, `atlas de ${Math.round(doc.length / 1024)} Ko`);
+  // indicateurs de NCPA seulement : une page en tête d'atlas, pas d'encadré répété dans les fiches
+  const ncpa = a.run(`themesNcpaAtlas(etatAtlas({})).length`);
+  assert.ok(ncpa > 0);
+  assert.equal((doc.match(/id="atlas-ncpa"/g) || []).length, 1);
+  assert.equal((doc.match(/class="echelle-ncpa"/g) || []).length, ncpa);
+  assert.ok(doc.indexOf('id="atlas-ncpa"') < doc.indexOf('<article'));
+  assert.equal((doc.match(/data-ancre="atlas-ncpa"/g) || []).length, 1 + 38);   /* sommaire et chaque fiche */
+  assert.doesNotMatch(doc.slice(doc.indexOf('<article')), /echelle-ncpa|À l'échelle de NCPA<\/b>/);
+  a.run(`RENDU.atlas('', {com: '14117', themes: 'climat'})`);
+  const climat = a.node('atlas-doc').innerHTML;
+  assert.match(climat, /id="atlas-ncpa"/); assert.doesNotMatch(climat.slice(climat.indexOf('<article')), /<table>|Rang : 1/);
+  a.run(`RENDU.atlas('', {com: '14117', themes: 'climat', sans: 'tableaux'})`);
+  assert.doesNotMatch(a.node('atlas-doc').innerHTML, /atlas-ncpa/);
+  // la fiche commune garde ses encadrés sous chaque thème
+  assert.equal((a.run(`htmlTableaux('14117')`).match(/class="echelle-ncpa"/g) || []).length, ncpa);
+  // fond partagé : toutes les communes dans le tapis ; chaque fiche ne trace que sa commune
+  const fiche = a.run(`(() => { const p = document.createElement('div'); profil(p, '14117', idsPour('aplats'), {fond: 'profil-fond'}); return p.innerHTML })()`);
+  const n = a.run(`idsPour('aplats').filter(communal).filter(i => val(i, '14117') != null && valeursCommunes(i, derniere(i)).some(x => x[1] != null)).length`);
+  assert.equal((fiche.match(/<circle|<polygon/g) || []).length, n);
+  assert.doesNotMatch(fiche, /stroke="#7E8A6A"/);
+  const tapis = (a.run(`defsProfil(idsPour('aplats'))`).match(/M[\d.]+ [\d.]+v10/g) || []).length;
+  assert.equal(tapis, a.run(`lignesProfil(idsPour('aplats')).lignes.reduce((s, l) => s + l.cv.filter(([, v]) => v <= l.hi).length, 0)`));
+  // fiche commune : infobulle par commune, lien par ligne, sa commune hors du tapis
+  const complet = a.run(`(() => { const p = document.createElement('div'); profil(p, '14117', idsPour('aplats'), {lien: ind => lienCarte(ind, '14117')}); return p.innerHTML })()`);
+  assert.match(complet, /class="profil-lien"/);
+  assert.doesNotMatch(complet, new RegExp(`<line[^>]*><title>${a.run(`esc(D.communes['14117'])`)} :`));
+  // courbes : coordonnées entières, style dans la feuille de style
+  assert.match(a.run(`courbe('population')`), /^<svg class="courbe" viewBox="0 0 180 40" preserveAspectRatio="none" aria-hidden="true"><polyline points="\d+,\d+( \d+,\d+)+"\/><circle cx="\d+" cy="\d+" r="3"\/><\/svg>$/);
   // sélection de communes et de thèmes, blocs retirés
   a.run(`RENDU.atlas('', {com: '14117,14225,99999', themes: 'nuisances', sans: 'profil'})`);
   const d2 = a.node('atlas-doc').innerHTML;
@@ -814,6 +849,50 @@ test('rapport NCPA : thèmes au choix, contenu, réglages dans l’adresse', () 
   assert.match(a.node('rapport-doc').innerHTML, /Cocher au moins un thème/);
   a.run(`RENDU.rapport('', {sans: 'cles,graphiques,tableaux'})`);
   assert.match(a.node('rapport-doc').innerHTML, /Cocher au moins un contenu/);
+});
+
+test('export HTML : infobulles portables, page autonome, boutons des trois documents', () => {
+  const a = app();
+  // le texte de l'infobulle est écrit dans le graphique : il survit à la copie du document
+  a.run(`var h = document.createElement('div'); histogramme(h, 'population', annees('population').map(x => ({x, y: val('population', NCPA, x)})))`);
+  assert.equal((a.run('h.innerHTML').match(/ data-info="/g) || []).length, a.run(`annees('population').length`));
+  assert.match(a.run('h.innerHTML'), /data-info="&lt;b&gt;\d{4}&lt;\/b&gt; · [^"]+" data-y="\d+(\.\d)?"/);
+  a.run(`var e = document.createElement('div'); empileParent(e, 'conso_enaf_ha')`);
+  assert.match(a.run('e.innerHTML'), /data-info="&lt;b&gt;\d{4}&lt;\/b&gt; · total [^"]*&lt;br&gt;/);
+  // page complète, styles qui ne peuvent pas refermer leur balise
+  const page = a.run(`pageHtmlAutonome({titre: "Rapport d'ensemble NCPA", corps: '<section class="page on" id="p-rapport">doc</section>',
+    styles: 'body{color:red}</style></script>', logo: 'data:image/png;base64,AA', lien: 'https://exemple.org/#rapport',
+    extrait: '10/12/2026', construit: {date: '2026-12-09', version: 'abc1234'}})`);
+  assert.match(page, /^<!DOCTYPE html>\n<html lang="fr">/);
+  assert.match(page, /<title>Rapport d&#39;ensemble NCPA · Observatoire environnemental NCPA<\/title>/);
+  assert.equal((page.match(/<\/style>/g) || []).length, 2);
+  assert.equal((page.match(/<\/script>/g) || []).length, 1);
+  assert.match(page, /Extrait le 10\/12\/2026 · données du 09\/12\/2026/);
+  assert.match(page, /<a href="https:\/\/exemple.org\/#rapport" target="_blank"/);
+  assert.match(page, /<section class="page on" id="p-rapport">doc<\/section>/);
+  assert.doesNotMatch(page, /—/);
+  // le script recopié fonctionne seul, sans aucune fonction ni donnée du site
+  const script = page.match(/<script>\n([\s\S]*?)\n<\/script>/)[1];
+  assert.match(script, /^\(function infobullesSvg\(racine\)/);
+  const ecouteurs = {}, boite = {children: [], appendChild(x){ this.children.push(x) }, getBoundingClientRect: () => ({left: 0, width: 320})};
+  const cible = {ownerSVGElement: {parentNode: boite, viewBox: {baseVal: {width: 640}}},
+    getAttribute: n => ({'data-info': '<b>2020</b> · 12 ha', 'data-y': '100'})[n], getBoundingClientRect: () => ({left: 100, width: 20})};
+  vm.runInContext(script, vm.createContext({document: {addEventListener: (t, f) => { ecouteurs[t] = f },
+    createElement: () => ({style: {}, classList: {contains: () => true}})}}));
+  ecouteurs.mousemove({target: {closest: () => cible}});
+  const tip = boite.children[0];
+  assert.equal(tip.innerHTML, '<b>2020</b> · 12 ha');
+  assert.equal(tip.style.left, '110px'); assert.equal(tip.style.top, '50px'); assert.equal(tip.style.opacity, 1);
+  ecouteurs.mousemove({target: {closest: () => null}});
+  assert.equal(tip.style.opacity, 0);
+  // aucun module n'écrit la balise fermante en clair : elle fermerait le script du site
+  modules.forEach(m => assert.doesNotMatch(m, /<\/script/i));
+  // un bouton par document, nom de fichier sans accent ni espace
+  for(const p of ['commune', 'atlas', 'rapport'])
+    assert.match(html, new RegExp(`<section class="page" id="p-${p}">[\\s\\S]*?data-export-html="${p}"[\\s\\S]*?</section>`), p);
+  assert.equal(a.run(`nomFichier("Saint-Vaast-en-Auge l'Été")`), 'saint-vaast-en-auge-l-ete');
+  a.run(`RENDU.commune('14117')`);
+  assert.equal(a.run(`EXPORT_HTML.commune.nom()`), 'fiche-' + a.run(`nomFichier(D.communes['14117'])`));
 });
 
 test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et photovoltaïque, NCPA seulement', () => {

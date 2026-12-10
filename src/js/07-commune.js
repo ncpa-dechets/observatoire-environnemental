@@ -31,7 +31,7 @@ const defsMiniCarte = ()=>`<svg width="0" height="0" style="position:absolute" a
   contoursMiniCarte().chemins.map(([, d])=>`<path d="${d}" fill="#E9E7E0" stroke="#fff" stroke-width=".6"/>`).join('')}</g></defs></svg>`;
 function miniCarteLegere(code){
   const {W, H, chemins} = contoursMiniCarte(), sel = chemins.find(([c])=>c === code);
-  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="Situation de ${esc(D.communes[code])} dans NCPA">`
+  return `<svg viewBox="0 0 ${W} ${H.toFixed(0)}" role="img" aria-label="${code ? `Situation de ${esc(D.communes[code])} dans NCPA` : 'Les communes de NCPA'}">`
     + `<use href="#mini-fond"/>${sel ? `<path d="${sel[1]}" class="sel"/>` : ''}</svg>`;
 }
 function miniCarte(code){
@@ -123,12 +123,14 @@ function htmlDistinctions(code){
 /* thèmes des tableaux de la fiche et de l'atlas : au moins un indicateur avec une valeur, communal ou non (hors socle) */
 const themesTableaux = ()=>[...new Set(IDS.filter(i=>annees(i).length).map(i=>IND[i].t))].filter(t=>t !== 'socle' && THEME[t]);
 
-/* indicateurs connus pour NCPA seulement : encadré à part, pour ne pas les lire comme une valeur de la commune */
-function htmlEchelleNcpa(t){
-  const ids = IDS.filter(i=>IND[i].t === t && !IND[i].parent && !communal(i) && annees(i).length);
+/* indicateurs connus pour NCPA seulement : encadré à part, pour ne pas les lire comme une valeur de la commune ;
+   entete = false : sans la ligne d'explication (page « À l'échelle de NCPA » de l'atlas, expliquée une fois) */
+const idsEchelleNcpa = t=>IDS.filter(i=>IND[i].t === t && !IND[i].parent && !communal(i) && annees(i).length);
+function htmlEchelleNcpa(t, entete = true){
+  const ids = idsEchelleNcpa(t);
   if(!ids.length) return '';
-  return `<div class="echelle-ncpa"><p class="petit"><b>À l'échelle de NCPA</b> <span class="muted">· non disponible par commune
-    (station de mesure, inventaire ou service intercommunal)</span></p><table><tbody>`
+  return `<div class="echelle-ncpa">${entete ? `<p class="petit"><b>À l'échelle de NCPA</b> <span class="muted">· non disponible par commune
+    (station de mesure, inventaire ou service intercommunal)</span></p>` : ''}<table><tbody>`
     + ids.map(i=>{
       const a = derniere(i);
       return `<tr><td><a href="${esc(adresse('indicateurs', '', {ind: i}))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
@@ -137,19 +139,25 @@ function htmlEchelleNcpa(t){
     }).join('') + '</tbody></table></div>';
 }
 
-/* opts.themes : thèmes retenus (tous par défaut) ; opts.ancres = false : sans id (l'atlas répète les tableaux) */
+/* opts.themes : thèmes retenus (tous par défaut) ; opts.ancres = false : sans id (l'atlas répète les tableaux) ;
+   opts.echelle = false : sans les encadrés « À l'échelle de NCPA », ni les thèmes qui n'ont que cet encadré
+   (l'atlas les réunit sur une page à part au lieu de les répéter dans chaque fiche) */
 function htmlTableaux(code, opts = {}){
   let h = '';
   themesTableaux().filter(t=>!opts.themes || opts.themes.includes(t)).forEach(t=>{
     const ids = IDS.filter(i=>IND[i].t === t && i !== 'conso_enaf_ha' && !IND[i].parent && communal(i) && annees(i).length);
+    const echelle = opts.echelle === false ? '' : htmlEchelleNcpa(t);
+    if(!ids.length && !echelle) return;
+    /* atlas (ancres = false) : lignes sans navigation au clic, le lien du libellé suffit */
+    const ligne = i=>opts.ancres === false ? '<tr>' : `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte">`;
     h += `<h3${opts.ancres === false ? ` class="atlas-theme"` : ` id="fiche-t-${t}"`} style="margin-top:${h ? 16 : 0}px">${esc(THEME[t].l)}</h3>`;
-    if(!ids.length){ h += htmlEchelleNcpa(t); return }
+    if(!ids.length){ h += echelle; return }
     h += `<table><thead><tr><th>Indicateur</th><th class="n">${esc(D.communes[code])}</th>
       <th>Évolution</th><th class="n">NCPA</th><th class="n">Médiane des communes</th><th class="n">Rang</th><th class="n">Année</th></tr></thead><tbody>`;
     ids.forEach(i=>{
       const a = derniere(i), rg = rangDe(i, code, a);
-      if(estCategoriel(i)){ h += ligneCategorie(i, code, a); return }
-      h += `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
+      if(estCategoriel(i)){ h += ligneCategorie(i, code, a, ligne(i)); return }
+      h += `${ligne(i)}<td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a>${unite(i) ? ` <span class="muted petit">(${esc(unite(i))})</span>` : ''}</td>
         <td class="n"><b>${fmtInd(i, val(i, code, a))}</b>${badgeStatut(statut(i, code, a))}</td>
         <td class="evol-cell">${evolution(i, code)}</td>
         <td class="n">${fmtInd(i, val(i, NCPA, a))}</td>
@@ -157,8 +165,9 @@ function htmlTableaux(code, opts = {}){
         <td class="n">${rg ? rg.rang + ' / ' + rg.sur : 'n.d.'}</td>
         <td class="n">${a}</td></tr>`;
     });
-    h += '</tbody></table>' + htmlEchelleNcpa(t);
+    h += '</tbody></table>' + echelle;
   });
+  if(!h) return '';                    /* atlas : thèmes retenus tous sans valeur par commune */
   return h + `<p class="petit muted" style="margin:10px 0 0">Rang : 1 = valeur la plus élevée des communes renseignées.
     Évolution : de la première à la dernière année disponible pour la commune (en points pour les parts).
     Pour les parts, NCPA est recalculée sur l'ensemble du territoire, ce n'est pas une moyenne des communes.</p>`;
@@ -166,10 +175,10 @@ function htmlTableaux(code, opts = {}){
 
 /* ligne d'un indicateur à catégories : la catégorie et le nombre de communes qui la partagent, au lieu de NCPA,
    de la médiane et du rang */
-function ligneCategorie(i, code, a){
+function ligneCategorie(i, code, a, tr = `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte">`){
   const v = val(i, code, a), c = categorie(i, v);
   const n = c ? valeursCommunes(i, a).filter(x=>x[1] === v).length : 0;
-  return `<tr class="cliquable" data-ind="${i}" title="Voir sur la carte"><td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a></td>
+  return `${tr}<td><a href="${esc(lienCarte(i, code))}">${esc(IND[i].l)}</a></td>
     <td class="n"><b>${c ? pastille(c.couleur) + esc(c.lib) : 'n.d.'}</b>${badgeStatut(statut(i, code, a))}</td>
     <td class="evol-cell"></td>
     <td colspan="3" class="petit">${!c ? '' : n > 1 ? `comme ${n - 1} autre${n > 2 ? 's' : ''} commune${n > 2 ? 's' : ''} sur ${CODES.length}` : 'seule commune de cette catégorie'}</td>
