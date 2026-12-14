@@ -1,10 +1,11 @@
 /* ==========================================================================
    13. GUIDE DE VISITE : fenêtre d'accueil qui présente les pages de l'observatoire
-   Ouverte d'elle-même à la première visite, quand on arrive sur la synthèse (un lien partagé vers une autre page
-   va droit au but) ; rouverte à tout moment par le bouton « Guide de visite » de l'en-tête.
-   Le passage est noté dans le navigateur (localStorage) ; sans stockage possible, le guide s'ouvre à chaque arrivée.
+   Ouverte d'elle-même à chaque arrivée sur la synthèse (un lien partagé vers une autre page va droit au but),
+   sauf si le visiteur a coché « Ne plus afficher ce guide à l'arrivée » ; rouverte à tout moment par le bouton
+   « Guide de visite » de l'en-tête. Le choix est noté dans le navigateur (localStorage) ; sans stockage possible,
+   le guide s'ouvre à chaque arrivée.
    ========================================================================== */
-const CLE_GUIDE = 'observatoire-ncpa.guide-vu';
+const CLE_GUIDE = 'observatoire-ncpa.guide-masque';
 
 /* pictogrammes au trait (24 × 24), couleur du texte */
 const PICTO = {
@@ -81,13 +82,19 @@ function contenuGuide(){
   </div>
   <div class="guide-actions">
     <button class="btn plein" type="button" data-guide-fermer>Commencer la visite</button>
+    <label class="guide-masquer"><input type="checkbox" id="guide-masquer"> Ne plus afficher ce guide à l'arrivée</label>
     <span class="petit muted">Ce guide reste accessible depuis le bouton « Guide de visite », en haut de page.</span>
   </div>
 </div>`;
 }
 
-const guideVu = ()=>{ try { return localStorage.getItem(CLE_GUIDE) === '1' } catch(e){ return false } };
-function noterGuideVu(){ try { localStorage.setItem(CLE_GUIDE, '1') } catch(e){ /* stockage refusé : sans effet */ } }
+const guideMasque = ()=>{ try { return localStorage.getItem(CLE_GUIDE) === '1' } catch(e){ return false } };
+function noterChoixGuide(){
+  const c = $('guide-masquer');
+  if(!c) return;
+  try { c.checked ? localStorage.setItem(CLE_GUIDE, '1') : localStorage.removeItem(CLE_GUIDE) }
+  catch(e){ /* stockage refusé : sans effet */ }
+}
 
 function fermerGuide(){
   const d = $('guide');
@@ -98,6 +105,7 @@ function ouvrirGuide(){
   if(!d || d.open) return;
   if(!d.dataset.rempli){ d.innerHTML = contenuGuide(); d.dataset.rempli = '1' }
   if(typeof d.showModal === 'function') d.showModal(); else d.setAttribute('open', '');
+  $('guide-masquer').checked = guideMasque();
   d.querySelector('.guide-corps').scrollTop = 0;
 }
 
@@ -105,7 +113,7 @@ function brancherGuide(){
   const d = $('guide'), bouton = $('ouvrir-guide');
   if(!d) return;
   if(bouton) bouton.addEventListener('click', ouvrirGuide);
-  d.addEventListener('close', noterGuideVu);
+  d.addEventListener('close', noterChoixGuide);
   /* Échap ferme le guide seulement (pas le tiroir de la carte, derrière) */
   d.addEventListener('keydown', e=>{ if(e.key === 'Escape') e.stopPropagation() });
   d.addEventListener('click', e=>{
@@ -125,7 +133,7 @@ function brancherGuide(){
     fermerGuide();
     aller('commune', code);
   });
-  /* première visite, arrivée sur l'accueil (adresse vide ou #synthese sans réglage) */
+  /* arrivée sur l'accueil (adresse vide ou #synthese sans réglage), sauf si le visiteur l'a masqué */
   const h = location.hash.replace(/^#/, '');
-  if(!guideVu() && (h === '' || h === 'synthese')) ouvrirGuide();
+  if(!guideMasque() && (h === '' || h === 'synthese')) ouvrirGuide();
 }

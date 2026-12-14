@@ -991,5 +991,6 @@ test('guide de visite : une carte par page, accès direct aux communes, sans tir
   assert.equal((h.match(/<option value="\d/g) || []).length, Object.keys(DATA.communes).length);
   assert.ok(h.includes(`${Object.keys(DATA.indicateurs).length} indicateurs`));
   assert.ok(!h.includes('—'), 'tiret cadratin dans le guide');
+  assert.ok(h.includes('type="checkbox" id="guide-masquer"'), 'case « Ne plus afficher » absente');
   assert.ok(html.includes('id="guide"') && html.includes('id="ouvrir-guide"'));
 });
