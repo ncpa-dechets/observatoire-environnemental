@@ -981,3 +981,15 @@ test('glossaire : dictionnaire complet, détection aux limites de mot Unicode, r
   a.run(`RENDU.sources()`);
   assert.match(a.node('sources-table').innerHTML, /<tr id="source-orecan">/);
 });
+
+test('guide de visite : une carte par page, accès direct aux communes, sans tiret cadratin', () => {
+  const a = app();
+  const h = a.run('contenuGuide()');
+  const pages = [...h.matchAll(/data-guide-p="([a-z]+)"/g)].map(m => m[1]);
+  assert.deepEqual(pages, ['synthese', 'carte', 'indicateurs', 'commune', 'pcaet', 'sources']);
+  pages.forEach(p => assert.ok(a.run(`PAGES.includes(${JSON.stringify(p)})`), `page inconnue : ${p}`));
+  assert.equal((h.match(/<option value="\d/g) || []).length, Object.keys(DATA.communes).length);
+  assert.ok(h.includes(`${Object.keys(DATA.indicateurs).length} indicateurs`));
+  assert.ok(!h.includes('—'), 'tiret cadratin dans le guide');
+  assert.ok(html.includes('id="guide"') && html.includes('id="ouvrir-guide"'));
+});

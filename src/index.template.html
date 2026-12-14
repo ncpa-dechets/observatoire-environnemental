@@ -439,6 +439,50 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 @media (prefers-reduced-motion:reduce){.cible-glossaire,.cible-glossaire td{animation:none;background:var(--maree-clair)}}
 @media (forced-colors:active){.glossary-term{border-bottom-color:CanvasText}.glossary-popover{border-color:CanvasText}}
 
+/* guide de visite (13-guide.js) : fenêtre d'accueil, une carte par page */
+.guide{width:min(980px, calc(100% - 32px));max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);padding:0;
+  border:0;border-top:4px solid var(--rouge);border-radius:12px;background:var(--sable);color:var(--encre);
+  box-shadow:0 20px 60px rgba(27,33,31,.35);overflow:hidden}
+.guide[open]{display:flex;animation:guide-entree .22s ease-out}
+.guide::backdrop{background:rgba(27,33,31,.55);backdrop-filter:blur(2px)}
+@keyframes guide-entree{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+.guide-corps{position:relative;overflow:auto;padding:26px 30px 22px;width:100%}
+.guide-fermer{position:absolute;top:12px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:none;
+  font-size:26px;line-height:1;color:var(--ardoise);cursor:pointer}
+.guide-fermer:hover{background:var(--craie);color:var(--rouge)}
+.guide-tete{padding-right:40px;margin-bottom:18px}
+.guide-tete h2{font-size:24px;margin:4px 0 6px}
+.guide-tete p{margin:0;color:var(--ardoise);max-width:760px}
+.guide-volets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.guide-volet{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--craie);
+  border:1px solid var(--trait);border-top:3px solid var(--g);border-radius:10px;padding:14px 14px 12px;
+  transition:border-color .15s,box-shadow .15s,transform .15s}
+.guide-volet:hover{border-color:var(--g);box-shadow:var(--ombre);transform:translateY(-1px)}
+.guide-volet:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.guide-picto{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:var(--g);
+  background:color-mix(in srgb, var(--g) 12%, #fff)}
+.guide-txt{display:flex;flex-direction:column;gap:2px;min-width:0;align-self:stretch}
+.guide-titre{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.guide-accroche{font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--g)}
+.guide-desc{font-size:13px;color:var(--ardoise);line-height:1.4;margin:4px 0 8px}
+.guide-lien{margin-top:auto;font-size:13px;font-weight:600;color:var(--maree)}
+.guide-volet:hover .guide-lien{color:var(--g);text-decoration:underline;text-underline-offset:2px}
+.guide-bas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:14px 24px;margin-top:16px;padding:14px 16px;
+  background:var(--craie);border:1px solid var(--trait);border-radius:10px}
+.guide-commune label{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--ardoise);margin-bottom:5px}
+.guide-commune-ligne{display:flex;gap:6px}
+.guide-commune select{flex:1;min-width:0;font-size:13.5px;padding:5px 8px;border:1px solid var(--trait);border-radius:6px;background:var(--craie);color:var(--encre)}
+.guide-commune .btn{font-size:13px;padding:5px 12px}
+.guide-astuces{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--ardoise)}
+.guide-astuces b{color:var(--encre);font-weight:600}
+.guide-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+.guide-actions .btn.plein{font-size:14px;padding:8px 18px}
+@media (max-width:860px){.guide-volets{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-bas{grid-template-columns:1fr}}
+@media (max-width:560px){.guide-volets{grid-template-columns:1fr}.guide-corps{padding:20px 16px 18px}.guide-tete h2{font-size:20px}
+  .guide-desc{margin-bottom:4px}}
+@media (prefers-reduced-motion:reduce){.guide[open]{animation:none}.guide-volet,.guide-volet:hover{transition:none;transform:none}}
+@media print{.guide{display:none!important}}
+
 @media (max-width:1180px){.g-detail{grid-template-columns:1fr}.g-detail .table-defile{max-height:52vh}}
 @media (max-width:1000px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -498,6 +542,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · <span data-compte="communes">38</span> communes · données ouvertes</span></div>
     <span class="badge-v0" title="Première esquisse : sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
     <div class="actions">
+      <button id="ouvrir-guide" type="button" title="Présentation des pages de l'observatoire">Guide de visite</button>
       <button id="copier-lien" type="button">Copier le lien</button>
       <button type="button" onclick="window.print()">Imprimer</button>
     </div>
@@ -771,6 +816,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   <span class="no-print"><span id="build-info"></span> · </span>Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap · Orthophotographie © IGN ·
   Données : Licence Ouverte 2.0 (voir « Sources et méthode »).
 </footer>
+<!-- guide de visite : rempli et ouvert par 13-guide.js -->
+<dialog class="guide" id="guide" aria-labelledby="guide-titre" data-no-glossary></dialog>
 <!-- @@SCRIPTS@@ -->
 </body>
 </html>

@@ -117,4 +117,5 @@ function demarrer(){
   const COMPTES = {communes: CODES.length, sources: D.sources.length};
   document.querySelectorAll('[data-compte]').forEach(e=>{ if(COMPTES[e.dataset.compte] != null) e.textContent = COMPTES[e.dataset.compte] });
   afficher();
+  brancherGuide();
 }

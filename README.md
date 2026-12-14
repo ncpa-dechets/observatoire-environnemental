@@ -42,6 +42,11 @@ clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la lig
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
 
+**Guide de visite** : à la première visite, sur la synthèse, une fenêtre présente les six pages (une carte par page,
+qui y mène), un accès direct à la fiche d'une commune et trois astuces (lien par vue, sigles, millésimes). Le passage
+est noté dans le navigateur (`localStorage`, clé `observatoire-ncpa.guide-vu`) ; un lien partagé vers une autre page
+ne l'ouvre pas. Le bouton « Guide de visite » de l'en-tête le rouvre. Contenu : `src/js/13-guide.js`.
+
 Chaque page a une adresse propre (`#carte?ind=part_natura2000&couches=natura2000,icpe&com=14117`,
 `#commune/14117`…). Les liens à deux emplacements (`aplats=…&cercles=…`) restent lus : le premier indicateur valide
 l'emporte.
