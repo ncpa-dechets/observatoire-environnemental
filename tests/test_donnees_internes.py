@@ -383,3 +383,83 @@ def test_console_n_envoie_pas_le_classeur():
     import maj
     assert "data/sources/internes" in maj.DEPOTS.values()           # surveillé : un dépôt rend le script « à faire »
     assert not any(p.startswith("data/sources/internes") for p in console.PUBLIES)
+
+
+# --------------------------------------------------------------------------- relecture finale
+def modifier(f, feuille_, cle, valeurs):
+    """Modifie dans le classeur f la ligne de `feuille_` dont les colonnes valent `cle` ({colonne: valeur})."""
+    wb = openpyxl.load_workbook(f)
+    ws = wb[feuille_]
+    cols = {c.value: j for j, c in enumerate(ws[1], start=1)}
+    i = next(r for r in range(2, ws.max_row + 1) if all(ws.cell(r, cols[c]).value == v for c, v in cle.items()))
+    for c, v in valeurs.items():
+        ws.cell(i, cols[c], v)
+    wb.save(f)
+    return ws.cell(i, cols["Validé"]).value
+
+
+def test_reprise_modification_attend_validation(env):
+    """Campagne suivante : une ligne publiée, reprise puis modifiée par un chargé de mission, n'est pas publiée sans
+    que le valideur la revoie ; la version publiée est conservée."""
+    f = remplir(env, actions={"HAB1.1": {"Avancement": "En cours", "Commentaire": "Permanences", "Validé": "oui"},
+                              "MOB2.2": {"Avancement": "Réalisée", "Validé": "oui"}},
+                chiffres=[oui(TERRITOIRE, 12), oui(SOMME, 3, commune="Cabourg")])
+    assert imp.main() == 0
+    f.unlink()
+    av, ch = donnees_internes.etat_publie()
+    g = donnees_internes.generer(env.depot / "campagne2.xlsx", 2026, av, ch)
+    assert modifier(g, "Avancement", {"Code": "HAB1.1"},
+                    {"Avancement": "Abandonnée", "Commentaire": "Bloqué, voir avec Camille Dupont"}) == "reconduit"
+    modifier(g, "Chiffres", {"Identifiant": TERRITOIRE, "Année": 2025}, {"Valeur": 999})
+    r = rapport(g)
+    assert r.en_attente == 2 and len(r.modifiees) == 2
+    assert imp.main() == 0
+    a = lire_csv(donnees_internes.AVANCEMENT_CSV).set_index("code")
+    assert (a.loc["HAB1.1", "avancement"], a.loc["HAB1.1", "commentaire"]) == ("En cours", "Permanences")
+    assert a.loc["MOB2.2", "avancement"] == "Réalisée"                  # reconduite telle quelle : toujours publiée
+    v = publies(env).set_index(["indicateur", "code_insee"]).valeur
+    assert (v[(TERRITOIRE, commun.SIREN_NCPA)], v[(SOMME, "14117")]) == ("12", "3")
+    modifier(g, "Avancement", {"Code": "HAB1.1"}, {"Validé": "oui"})       # le valideur a relu
+    assert imp.main() == 0
+    assert lire_csv(donnees_internes.AVANCEMENT_CSV).set_index("code").loc["HAB1.1", "avancement"] == "Abandonnée"
+
+
+def test_reprise_depuis_classeur_reconduit(env):
+    f = remplir(env, actions={"HAB1.1": {"Avancement": "En cours", "Validé": "oui"}}, chiffres=[oui(TERRITOIRE, 12)])
+    av, ch, _ = donnees_internes.lire_classeur(f)
+    g = donnees_internes.generer(env.tmp / "suite.xlsx", 2026, av, ch)
+    assert {x["Code"]: x["Validé"] for x in feuille(g, "Avancement")}["HAB1.1"] == "reconduit"
+    assert [x["Validé"] for x in feuille(g, "Chiffres") if x["Identifiant"] == TERRITOIRE] == ["reconduit", None]
+
+
+def test_import_pourcentage_format_excel(env):
+    """« 35 % » tapé dans Excel ou Sheets est stocké 0,35 au format pourcentage : on publie ce que l'agent voit."""
+    f = remplir(env, chiffres=[oui("int_part_bio_cantines", 0.35)])
+    wb = openpyxl.load_workbook(f)
+    ws = wb["Chiffres"]
+    cc = {c: j for j, c in enumerate(donnees_internes.COLS_CHIFFRES, start=1)}
+    i = next(r for r in range(2, ws.max_row + 1) if ws.cell(r, cc["Identifiant"]).value == "int_part_bio_cantines")
+    ws.cell(i, cc["Valeur"]).number_format = "0%"
+    wb.save(f)
+    assert imp.main() == 0
+    assert list(publies(env).valeur) == ["35"]
+
+
+def test_import_point_milliers_bloquant(env):
+    """« 1.250 » : mille deux cent cinquante ou un virgule vingt-cinq ? Refusé, avec le numéro de ligne."""
+    f = remplir(env, chiffres=[oui(TERRITOIRE, "1.250")])
+    assert any("ligne 2" in b and "1.250" in b for b in rapport(f).bloquants)
+    f = remplir(env, chiffres=[oui(TERRITOIRE, "12.5")], nom="autre.xlsx")
+    assert not rapport(f).bloquants
+
+
+def test_reprise_garde_total_ncpa_saisi(env):
+    """Total NCPA saisi à côté d'une partie des communes : la reprise le garde, la valeur publiée ne change pas."""
+    f = remplir(env, chiffres=[oui(SOMME, 100), oui(SOMME, 99, commune="Cabourg")])
+    assert imp.main() == 0
+    premier = publies(env)[["code_insee", "valeur", "statut"]].values.tolist()
+    f.unlink()
+    av, ch = donnees_internes.etat_publie()
+    donnees_internes.generer(env.depot / "suite.xlsx", 2026, av, ch)
+    assert imp.main() == 0
+    assert publies(env)[["code_insee", "valeur", "statut"]].values.tolist() == premier
