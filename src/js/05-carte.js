@@ -580,7 +580,8 @@ function clicCarte(e){
     const p = z.properties, cle = (p.id_mnhn || p.aiot || p.id || p.nom) + z.layer.id;
     if(vus.has(cle)) return; vus.add(cle);
     const k = z.layer.id.replace(/^z-/, '').replace(/-(points|aplat|trait)$/, '');
-    zones.push((DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(propsCouche(p)));
+    /* fiche détaillée au clic quand la couche en a une, sinon l'infobulle du survol */
+    zones.push((DEF_COUCHES[k]?.fiche || DEF_COUCHES[k]?.infobulle || DEF_SURFACE)(propsCouche(p)));
   });
   const com = LMAP.queryRenderedFeatures(e.point, {layers:['cercles']})[0]
     || LMAP.queryRenderedFeatures(e.point, {layers:['communes-aplat']})[0];

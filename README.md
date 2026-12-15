@@ -36,8 +36,8 @@ pour NCPA, et les restitue dans une page unique :
   de la page 92 ;
 - **Sources et méthode** : journal des sources (millésime, date de collecte), règles de calcul, vigilance.
 
-**Glossaire** : sur toutes les pages sauf la carte, les sigles (ORECAN, ZAN, ALDO, EES, CITEPA, Agence ORE, ODRÉ,
-Cerema, PCAET, EPCI) sont soulignés en pointillé à leur première occurrence dans chaque section ; survol, focus
+**Glossaire** : sur toutes les pages sauf la carte, les sigles (ORECAN, IREP, ZAN, ALDO, EES, CITEPA, Agence ORE,
+ODRÉ, Cerema, PCAET, EPCI) sont soulignés en pointillé à leur première occurrence dans chaque section ; survol, focus
 clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la ligne de la source dans « Sources et
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
@@ -66,6 +66,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Biodiversité | espèces observées sur dix ans glissants (toutes, oiseaux, plantes, insectes) et nombre d'observations, 2015– | GBIF, API occurrence/search sur le contour des communes |
 | Eau | volumes prélevés 2012– par usage (eau potable, irrigation, industrie, autres) ; conformité de l'eau du robinet 2020– ; jours en restriction sécheresse 2010– | BNPE et contrôle sanitaire (Hub'Eau), VigiEau |
 | Eau | nitrates et phosphore dans les cours d'eau (percentile 90), nitrates dans les nappes, 2000– | Naïades et ADES (Hub'Eau) |
+| Eau | salinité des nappes 1992– : chlorures (moyenne et maximum annuels), conductivité à 25 °C, sodium, qualitomètres mesurés, analyses au-delà des références de l'eau potable ; zoom sur le marais de la Dives (communes à 20 % au moins dans la ZNIEFF II, NCPA) ; fiche de chaque qualitomètre avec ses courbes | ADES (Hub'Eau) |
 | Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
 | Littoral | côte suivie, part en recul 1950–2020 et 2000–2020, linéaire en recul, recul le plus rapide, part fixée par des ouvrages | Cerema, indicateur national de l'érosion côtière (version 2026) |
 | Climat | température moyenne, écart à 1961–1990, jours chauds, jours de gel (Caen-Carpiquet, 1950–), pluie (Dozulé, 1968–) ; NCPA seulement | Météo-France, données mensuelles |
@@ -73,6 +74,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Littoral | part du territoire dans l'enveloppe des inondations potentielles par submersion marine | Géorisques (EAIP, BRGM, DGPR) |
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon, cavités souterraines, mouvements de terrain | Géorisques, API v1 |
 | Risques | parts du territoire exposées aux argiles (moyen ou fort) et dans l'enveloppe des inondations par débordement de cours d'eau | Géorisques, WFS (BRGM, DGPR) |
+| Risques | établissements déclarant leurs rejets (2003–) : CO₂ fossile, NOx, SO₂, particules, COVNM, NH3, métaux lourds, rejets par milieu, déchets dangereux et non dangereux, polluants déclarés sous le seuil ; parts du CO₂, des NOx et du SO₂ du territoire (NCPA) ; fiche de chaque établissement | Registre des émissions polluantes (IREP, Géorisques) |
 | Habitat | logements, parts des résidences secondaires, des logements vacants, des résidences principales d'avant 1971 et chauffées au fioul (2012, 2017, 2023) | INSEE, recensement (API Melodi) |
 | Habitat | DPE de logements depuis juillet 2021, part classée F ou G | ADEME, DPE logements existants |
 | Habitat | entreprises RGE au 1er janvier depuis 2016, dont efficacité énergétique et énergies renouvelables (2022–) | ADEME, historique RGE |
@@ -82,6 +84,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Énergie | émissions de gaz à effet de serre 2016 par secteur et par habitant (ordre de grandeur) | CITEPA, inventaire territorialisé (ADEME) |
 | Énergie | NCPA seulement : consommation de produits pétroliers par secteur, de bois-énergie et des autres énergies (2005–2023) ; chaleur renouvelable par filière, foyers bois, pompes à chaleur, chaufferies, capteurs solaires (2004–2024) ; historiques des GES par secteur et par gaz, procédés industriels (2005–2023) et du photovoltaïque (2004–2024) | ORECAN (Atmo Normandie, Biomasse Normandie), export déposé à la main |
 | Énergie | stock de carbone des sols, de la biomasse et des produits bois par occupation du sol, par hectare (2023) ; séquestration nette annuelle 2013–2023 (forêts, changements d'occupation, produits bois), par hectare | ADEME, outil ALDO |
+| Énergie | NCPA seulement : part fossile de la consommation et consommation fossile par secteur, couverture de la consommation par la production renouvelable, intensité carbone de l'énergie (émissions de combustion), taux de compensation des GES par la séquestration et bilan net (2014–2023) | ORECAN, outil ALDO |
 | Services | stations d'épuration en service, capacité, charge maximale, taux de charge, stations non conformes, part de la capacité conforme (2016–) ; communes raccordées (NCPA) | Portail de l'assainissement collectif (base ERU) |
 | Patrimoine | monuments historiques classés et inscrits ; parts du territoire dans les abords des monuments, en site classé, en site inscrit, en SPR et dans leur union (secteur ABF) | Mérimée (ministère de la Culture), Géoportail de l'urbanisme (servitudes AC1, AC2, AC4) |
 | Patrimoine | logements (BD TOPO) et DPE situés en espace protégé, part des DPE F-G en espace protégé | IGN, ADEME |
@@ -166,6 +169,7 @@ scripts/
   29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et PV
   30_carhab.py                 habitats naturels et semi-naturels (CarHab)
   34_donnees_internes.py       données internes : lignes validées du classeur de suivi (valeurs, avancement des actions)
+  35_irep.py                   rejets polluants et déchets des établissements industriels (IREP)
   donnees_internes.py          génère le classeur de suivi à remplir par les services (gabarit, reprise d'une campagne)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
@@ -259,6 +263,7 @@ python scripts/30_carhab.py              # ≈ 115 Mo (WFS) à chaque fois, ≈ 
 python scripts/31_trame_verte_bleue.py   # ≈ 47 Mo la première fois (archives Atom)
 python scripts/32_especes_gbif.py        # ≈ 900 requêtes à l'API GBIF, ≈ 10 min
 python scripts/33_eclairage_nocturne.py  # lecture à distance du GeoPackage du Cerema, ≈ 1 min
+python scripts/35_irep.py                # ≈ 90 Mo la première fois (une archive par année), après 29_orecan.py
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+

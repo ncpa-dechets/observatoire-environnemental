@@ -29,22 +29,23 @@ gpu_sup;2026-12-06;servitudes AC1, AC2, AC4 au 2026-12-06;195;https://data.geopf
 gtfs_normandie;2026-12-04;mardi 2026-12-08 (horaires théoriques au 2026-12-04);156;https://transport.data.gouv.fr/resources/81942/download;48 arrêts desservis, 781 passages, lignes : Nomad Car 111, Nomad Car 119, Twisto 131, Twisto 136
 haies;2026-12-06;couche nationale au 2026-12-06 (dernière modification 2024-03-16);78;https://data.geopf.fr/wfs/ows;21932 tronçons dans NCPA
 hubeau_aep;2026-12-04;contrôle sanitaire 2020–2025;468;https://hubeau.eaufrance.fr/api/v1/qualite_eau_potable/resultats_dis;398 prélèvements distincts en 2025
-hubeau_nappes;2026-12-06;analyses 2000–2025;1014;https://hubeau.eaufrance.fr/api/v1/qualite_nappes/analyses;1063 analyses de nitrates, 21 qualitomètres mesurés sur 33 dans NCPA
-hubeau_rivieres;2026-12-06;analyses 2000–2025;2028;https://hubeau.eaufrance.fr/api/v2/qualite_rivieres/analyse_pc;12 stations dans NCPA, percentile 90 si au moins 4 analyses par an
+hubeau_nappes;2026-12-15;nitrates 2000–2025, salinité 1992–2025;11340;https://hubeau.eaufrance.fr/api/v1/qualite_nappes/analyses;"1063 analyses de nitrates, 21 qualitomètres mesurés sur 33 dans NCPA ; chlorures, conductivité, sodium de 21 qualitomètres, dont 6 dans le marais de la Dives"
+hubeau_rivieres;2026-12-15;analyses 2000–2025;2028;https://hubeau.eaufrance.fr/api/v2/qualite_rivieres/analyse_pc;12 stations dans NCPA, percentile 90 si au moins 4 analyses par an
 ign;2026-12-06;2025;39;data/sources/communes.geojson;
 ign_rpg;2026-12-06;campagnes 2015–2025, collecte du 2026-12-06;3003;https://data.geopf.fr/wfs/ows;"11 campagnes ; prairies artificialisées : différentiel OCS GE 2020–2023 × RPG 2020"
 inec;2026-12-04;INEC version 2026 (taux 1950–2020, 2000–2020, 2010–2020);234;https://geolittoral.din.developpement-durable.gouv.fr/telechargement/couches_sig/N_evol-INEC-2026_8periodes_metropole_espg2154_S.zip;344 profils sur 6 communes, 78 en recul sur 2000–2020
 inpn;2026-12-06;situation au 2026-12-06;234;https://data.geopf.fr/wfs/ows;32 sites découpés sur NCPA + 1 km
 insee_logement;2026-12-06;recensements 2012, 2017, 2023;663;https://api.insee.fr/melodi/data/DS_RP_LOGEMENT_PRINC;34920 logements dans NCPA en 2023
 insee_rp;2026-12-06;recensements 2012, 2017, 2023;546;https://api.insee.fr/melodi/data/DS_RP_NAVETTES_PRINC;12525 actifs occupés résidant dans NCPA en 2023
+irep;2026-12-15;déclarations 2003–2025;12588;https://files.georisques.fr/irep/;7 établissements déclarants dans NCPA depuis 2003, 4 en 2025
 irve;2026-12-04;consolidation au 2026-12-04;156;https://www.data.gouv.fr/fr/datasets/r/eb76d20a-8501-400e-b336-d85724de5435;133 points de charge, 62 stations dans NCPA, 86 stations sur la couche (NCPA + 1 km)
 merimee;2026-12-06;base Mérimée au 2026-12-06;117;https://ministere-culture.s3.sbg.io.cloud.ovh.net/POP/merimee.csv;"42 monuments, 10 classés ; 42 sur la carte"
 meteofrance;2026-12-06;températures 1950–2025 (Caen-Carpiquet), pluie 1968–2025 (Dozulé);360;https://meteofrance.s3.sbg.io.cloud.ovh.net/data/synchro_ftp/BASE/MENS/MENSQ_14_….csv.gz;moyenne 1961–1990 : 10.53 °C
+ncpa_interne;2026-12-10;aucune saisie validée;0;;classeur non encore déposé
 ocsge;2026-12-06;Calvados, millésimes 2020 et 2023, différentiel 2020–2023;468;https://data.geopf.fr/telechargement/resource/OCSGE;différentiel 2025-04-17
 odre;2026-12-06;31/12/2025;195;https://odre.opendatasoft.com/api/explore/v2.1/catalog/datasets/registre-national-installation-production-stockage-electricite-agrege-311225/records;23 lignes renouvelables, 1 sans commune (rattachées au total NCPA)
 ofgl_dgf;2026-12-06;exercices 2018–2026;1053;https://data.ofgl.fr/explore/dataset/dotations-communes/;populations_NCPA_2006_2026.csv
 ore;2026-12-06;2011–2025;3416;https://opendata.agenceore.fr/data-fair/api/v1/datasets/consommation-annuelle-d-electricite-et-gaz-par-commune/lines;
-orecan;2026-12-09;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";509;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
+orecan;2026-12-15;"V4.2.1 (Atmo Normandie), version 2024_v1.2 (Biomasse Normandie) ; consommation et GES 2005–2023, EnR 2004–2024";631;https://www.orecan.fr/;export orecan_export.xlsx déposé à la main, maille EPCI
 sdes_parc;2026-12-06;parc au 1er janvier, 2011–2026 (2026 provisoire);2496;https://data.statistiques.developpement-durable.gouv.fr/dido/api/v1/datafiles/1582861b-e042-4490-9161-6429d8229703/csv;22064 voitures particulières dans NCPA au 1er janvier 2026
 vigieau;2026-12-04;restrictions 2010–2026 (au 2026-12-04);1326;https://www.data.gouv.fr/api/1/datasets/662a5e2cd71b24df5e9a0827/;
-ncpa_interne;2026-12-10;aucune saisie validée;0;;classeur non encore déposé

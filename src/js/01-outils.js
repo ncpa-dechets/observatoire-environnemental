@@ -58,6 +58,29 @@ const DEF_COUCHES = {
   protection_forte:{l:'Protection forte ou foncière', c:'#f47230', t:'biodiversite'},
   icpe:{l:'Installations classées (ICPE)', c:'#B91E27', t:'risques', points:true,
     infobulle:p=>`<b>${esc(p.nom)}</b> · ICPE ${esc(p.regime || '')}${p.seveso && p.seveso !== 'Non Seveso' ? ' · ' + esc(p.seveso) : ''} <span class="muted">${esc(p.etat || '')}</span>`},
+  irep:{l:'Établissements déclarant des rejets polluants (IREP)', c:'#8C3B12', t:'risques', points:true,
+    couleurs:{actif:'#8C3B12', ancien:'#B7A99A'}, libelles:{actif:'Déclarations récentes', ancien:'Plus de déclaration depuis deux ans'},
+    infobulle:p=>{
+      const co2 = (p.hist_co2 || []).find(h=>h[0] === p.derniere);
+      return `<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br><span class="muted">${esc(p.ape || '')}</span>`
+        + `<br>Déclarations ${p.premiere}–${p.derniere}${co2 ? ` · CO₂ fossile ${p.derniere} : <b>${fmt(co2[1])} t</b>` : ''}`;
+    },
+    /* au clic : quantités chiffrées de la dernière année, historiques, polluants déclarés sous le seuil */
+    fiche:p=>{
+      const q = kg=>kg >= 1000 ? `${fmt(kg / 1000, kg >= 1e5 ? 0 : 1)} t` : `${fmt(kg, 1)} kg`;
+      const pol = (p.polluants || []).filter(x=>x[2] > 0);
+      return DEF_COUCHES.irep.infobulle(p)
+        + (p.eprtr ? `<br><span class="muted petit">Activité E-PRTR : ${esc(p.eprtr)}</span>` : '')
+        + (pol.length ? `<table class="petit" style="margin-top:6px;border-collapse:collapse;width:100%"><caption style="text-align:left;font-weight:600">Quantités déclarées en ${p.derniere}</caption>`
+          + pol.map(x=>`<tr><td>${esc(x[1])}</td><td class="muted">${esc(x[0])}</td><td style="text-align:right;white-space:nowrap"><b>${q(x[2])}</b></td></tr>`).join('') + '</table>'
+          : `<br><span class="muted">Aucune quantité au-delà du seuil de déclaration en ${p.derniere}.</span>`)
+        + courbePoints(p.hist_co2, {unite:'t/an', titre:'CO₂ fossile'})
+        + courbePoints(p.hist_nox, {unite:'t/an', titre:'Oxydes d\'azote'})
+        + courbePoints(p.hist_so2, {unite:'t/an', titre:'Oxydes de soufre'})
+        + courbePoints(p.hist_dd, {unite:'t/an', titre:'Déchets dangereux produits'})
+        + ((p.sous_seuil || []).length ? `<details class="petit"><summary>${p.sous_seuil.length} polluant${p.sous_seuil.length > 1 ? 's' : ''} déclaré${p.sous_seuil.length > 1 ? 's' : ''} sous le seuil en ${p.derniere}</summary>${p.sous_seuil.map(esc).join('<br>')}</details>` : '')
+        + '<span class="muted petit">Registre des émissions polluantes (IREP, Géorisques). Seules les quantités au-delà du seuil de déclaration sont chiffrées.</span>';
+    }},
   irve:{l:'Stations de recharge (IRVE)', c:'#1E9E5A', t:'mobilite', points:true,
     infobulle:p=>`<b>${esc(p.nom || 'Station de recharge')}</b> · ${p.nb_pdc} point${p.nb_pdc > 1 ? 's' : ''} de charge`
       + (p.kw_max ? `, jusqu'à ${fmt(p.kw_max)} kW` : '')
@@ -112,7 +135,16 @@ const DEF_COUCHES = {
     couleurs:{riviere:'#00869E', nappe:'#7B57B0'}, libelles:{riviere:'Cours d\'eau', nappe:'Nappe (source, forage, puits)'},
     infobulle:p=>`<b>${esc(p.nom)}</b>${p.cours_eau ? ' · ' + esc(p.cours_eau) : ''}${p.commune ? ' · ' + esc(p.commune) : ''}`
       + (p.nitrates != null ? `<br>Nitrates : <b>${fmt(p.nitrates, 1)} mg/L</b> <span class="muted">(${p.cat === 'riviere' ? 'percentile 90' : 'moyenne'} ${p.an_nitrates})</span>` : '')
-      + (p.phosphore != null ? `<br>Phosphore total : <b>${fmt(p.phosphore, 2)} mg/L</b> <span class="muted">(percentile 90 ${p.an_phosphore})</span>` : '')},
+      + (p.phosphore != null ? `<br>Phosphore total : <b>${fmt(p.phosphore, 2)} mg/L</b> <span class="muted">(percentile 90 ${p.an_phosphore})</span>` : '')
+      + (p.chlorures != null ? `<br>Chlorures : <b>${fmt(p.chlorures)} mg/L</b> <span class="muted">(moyenne ${p.an_chlorures})</span>` : '')
+      + (p.conductivite != null ? `<br>Conductivité : <b>${fmt(p.conductivite)} µS/cm</b> <span class="muted">(moyenne ${p.an_conductivite})</span>` : '')
+      + (p.sodium != null ? `<br>Sodium : <b>${fmt(p.sodium)} mg/L</b> <span class="muted">(moyenne ${p.an_sodium})</span>` : '')
+      + (p.marais ? '<br><span class="muted">Commune du marais de la Dives</span>' : ''),
+    /* au clic : infobulle et évolution de la salinité (moyennes annuelles, références de l'eau potable) */
+    fiche:p=>DEF_COUCHES.stations_eau.infobulle(p)
+      + courbePoints(p.hist_chlorures, {ref:250, unite:'mg/L', titre:'Chlorures'})
+      + courbePoints(p.hist_conductivite, {ref:1100, unite:'µS/cm', titre:'Conductivité à 25 °C'})
+      + (p.hist_chlorures || p.hist_conductivite ? '<span class="muted petit">Signaux de salinisation, insuffisants seuls pour conclure à une intrusion marine. Hub\'Eau (ADES).</span>' : '')},
   erosion_cotiere:{l:'Évolution du trait de côte 2000–2020', c:'#B91E27', t:'littoral', points:true, petit:true,
     couleurs:{recul:'#B91E27', stable:'#B88A12', avancee:'#1E9E5A', ouvrage:'#5C5F5A', manquant:'#C9C5BC'},
     libelles:{recul:'Recul', stable:'Non perceptible', avancee:'Avancée', ouvrage:'Ouvrages (côte fixée)', manquant:'Traits de côte manquants'},

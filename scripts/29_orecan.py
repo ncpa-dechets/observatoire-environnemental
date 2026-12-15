@@ -18,15 +18,20 @@ On n'en prend que ce qui manquait, sans remplacer les sources déjà en place :
   CITEPA 2016 qui reste la référence communale : conventions différentes (électricité imputée aux secteurs
   utilisateurs, production d'énergie exclue, comme dans les PCAET).
 - Historique du photovoltaïque (2004–2024), à côté du registre ODRÉ (état au 31/12/2025, par commune).
+- Dépendance énergétique et bilan carbone, calculés sur ces mêmes séries : part fossile de la consommation et
+  consommation fossile par secteur, couverture de la consommation par la production renouvelable locale, intensité
+  carbone de l'énergie (émissions de combustion, sans les procédés ni l'agriculture hors combustion), et, avec le
+  flux de séquestration ALDO déjà collecté (26_carbone_aldo.py, à lancer avant), taux de compensation et bilan net.
 Les polluants ne sont pas repris : ce sont ceux d'Atmo Normandie, déjà collectés.
 
 Usage : python scripts/29_orecan.py
 """
 import hashlib
+import sys
 
 import pandas as pd
 
-from commun import SIREN_NCPA, SOURCES, ecrire_indicateurs, journal, resume
+from commun import PROCESSED, SEP, SIREN_NCPA, SOURCES, ecrire_indicateurs, journal, resume
 
 DOSSIER = SOURCES / "orecan"
 ONGLETS = {"enr": "Production EnR", "conso": "Consommation", "ges": "Émissions de Gaz"}
@@ -51,6 +56,18 @@ SECTEURS_GES = {"Résidentiel": "ges_orecan_residentiel", "Tertiaire": "ges_orec
                 "Déchets": "ges_orecan_dechets"}
 GAZ = {"CO2": "ges_orecan_co2", "CH4": "ges_orecan_ch4", "N2O": "ges_orecan_n2o",
        "HFC": "ges_orecan_fluores", "PFC": "ges_orecan_fluores", "SF6": "ges_orecan_fluores", "NF3": "ges_orecan_fluores"}
+
+
+# Dépendance énergétique : le gaz est celui d'ORECAN (et non de l'Agence ORE) pour rester dans un même inventaire.
+# L'électricité n'est pas comptée fossile : son contenu fossile dépend du mix national, hors de portée du territoire.
+FOSSILES = {"Produits pétroliers", "Gaz Naturel", "Autres énergies non renouvelables"}
+FOSSILE_SECTEURS = {"Résidentiel": "conso_fossile_residentiel_gwh", "Tertiaire": "conso_fossile_tertiaire_gwh",
+                    "Transport routier": "conso_fossile_routier_gwh",
+                    "Transport non routier": "conso_fossile_autres_transports_gwh",
+                    "Industrie hors branche énergie": "conso_fossile_industrie_gwh",
+                    "Agriculture": "conso_fossile_agriculture_gwh"}
+HORS_COMBUSTION = "Hors combustion"
+ALDO_PERIODE = 10                                  # le flux ALDO est une moyenne des dix années qui finissent à son millésime
 
 
 def derniers_millesimes(x: pd.ExcelFile) -> tuple[int, ...]:
@@ -177,10 +194,76 @@ def ges(t: pd.DataFrame) -> list[dict]:
     return lignes
 
 
+def dependance(t: pd.DataFrame) -> list[dict]:
+    """Part fossile de la consommation d'énergie finale et consommation fossile par secteur (GWh)."""
+    v = t.columns[-1]
+    ans = sorted(t.Annee.unique())
+    fos = t[t.Combustible.isin(FOSSILES)]
+    hors = set(fos.Activite) - set(FOSSILE_SECTEURS)
+    if hors:
+        raise SystemExit(f"ORECAN : énergie fossile dans des secteurs non prévus {sorted(hors)}")
+    total = t.groupby("Annee")[v].sum().reindex(ans)
+    f = fos.pivot_table(index="Annee", columns="Activite", values=v, aggfunc="sum").reindex(ans).fillna(0)
+    lignes = lignes_serie(f.sum(axis=1) / total * 100, "part_conso_fossile")
+    lignes += lignes_serie(f.sum(axis=1), "conso_fossile_gwh")
+    for sec, ind in FOSSILE_SECTEURS.items():
+        lignes += lignes_serie(f[sec] if sec in f else pd.Series(0, index=ans), ind)
+    return lignes
+
+
+def couverture(conso: pd.DataFrame, enr: pd.DataFrame) -> list[dict]:
+    """Production renouvelable locale ÷ consommation d'énergie finale, sur les années communes aux deux onglets."""
+    c = conso.groupby("Annee")[conso.columns[-1]].sum() * 1000                               # GWh → MWh
+    e = enr[enr.Annee.notna()].groupby("Annee")[["Production électrique", "Production chaleur",
+                                                  "Production injection"]].sum().sum(axis=1)
+    e.index = e.index.astype(int)
+    ans = sorted(set(c.index) & set(e.index))
+    return lignes_serie(e.reindex(ans) / c.reindex(ans) * 100, "taux_couverture_orecan")
+
+
+def intensite(conso: pd.DataFrame, g: pd.DataFrame) -> list[dict]:
+    """Émissions de combustion (électricité imputée comprise) et leur rapport à l'énergie consommée (g éq. CO₂/kWh)."""
+    ans = sorted(set(conso.Annee) & set(g.Annee))
+    e = g[g.Combustible != HORS_COMBUSTION].groupby("Annee").GES.sum().reindex(ans).fillna(0)
+    c = conso.groupby("Annee")[conso.columns[-1]].sum().reindex(ans) * 1e6                  # GWh → kWh
+    return lignes_serie(e, "ges_energie_orecan_teqco2") + lignes_serie(e * 1e6 / c, "intensite_carbone_energie")
+
+
+def flux_aldo() -> tuple[int, float] | None:
+    """Flux de séquestration nette ALDO de NCPA (t éq. CO₂/an, positif = stockage) et son millésime."""
+    f = PROCESSED / "indicateurs.csv"
+    if not f.exists():
+        return None
+    d = pd.read_csv(f, sep=SEP, dtype={"code_insee": str})
+    d = d[(d.indicateur == "flux_carbone_tco2e") & (d.code_insee == SIREN_NCPA) & d.valeur.notna()]
+    if d.empty:
+        return None
+    r = d.sort_values("annee").iloc[-1]
+    return int(r.annee), float(r.valeur)
+
+
+def bilan_carbone(g: pd.DataFrame) -> list[dict]:
+    """Taux de compensation des émissions par la séquestration et bilan net, sur la période du flux ALDO.
+
+    ALDO ne donne qu'un flux moyen (2013–2023) : on ne l'applique qu'aux années d'inventaire de cette période,
+    pas aux années antérieures où l'occupation du sol et la forêt étaient autres.
+    """
+    aldo = flux_aldo()
+    if aldo is None:
+        print("ORECAN : flux ALDO absent de indicateurs.csv (lancer 26_carbone_aldo.py), "
+              "compensation et bilan net non calculés", file=sys.stderr)
+        return []
+    fin, flux = aldo
+    e = g.groupby("Annee").GES.sum()
+    e = e[(e.index > fin - ALDO_PERIODE) & (e.index <= fin)]
+    return lignes_serie(flux / e * 100, "taux_compensation_carbone") + lignes_serie(e - flux, "bilan_net_ges_teqco2")
+
+
 def main():
     x, nom = export()
     conso, enr, g = (onglet(x, ONGLETS[k]) for k in ("conso", "enr", "ges"))
     lignes = consommation(conso) + renouvelables(enr) + ges(g)
+    lignes += dependance(conso) + couverture(conso, enr) + intensite(conso, g) + bilan_carbone(g)
     df = ecrire_indicateurs(lignes, "orecan")
     journal("orecan", f"{millesime(x)} ; consommation et GES {conso.Annee.min()}–{conso.Annee.max()}, "
                       f"EnR {int(enr.Annee.min())}–{int(enr.Annee.max())}",

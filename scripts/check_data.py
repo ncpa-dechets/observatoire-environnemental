@@ -13,9 +13,9 @@ from commun import AUJOURDHUI, CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, de
 
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
 STATUTS = {"", "partiel", "provisoire", "année en cours", "dont non localisées", "estimée"}
-UNITES = {"%", "EH", "ETP", "L", "MWh", "MWh/hab", "UGB", "classe", "dB", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
-          "logements", "catégorie", "m", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
-          "nW/cm²/sr", "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "°C", "×", "€"}
+UNITES = {"%", "EH", "GWh", "g éq. CO₂/kWh", "ETP", "L", "MWh", "MWh/hab", "UGB", "classe", "dB", "ha", "hab", "j", "kW", "km", "km pour 1 000 hab",
+          "kg", "logements", "catégorie", "m", "m/an", "m/ha", "mg/L", "mm", "m²", "m³", "nb", "pour 1 000 hab", "t", "t C", "t C/ha",
+          "nW/cm²/sr", "t éq. CO₂", "t éq. CO₂/an", "t éq. CO₂/ha/an", "t éq. CO₂/hab", "µS/cm", "°C", "×", "€"}
 PREMIERE_ANNEE = 1900
 PIC = 10             # une valeur plus de PIC fois au-dessus de l'année d'avant et de celle d'après est un pic isolé
 

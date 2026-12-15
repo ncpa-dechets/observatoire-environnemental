@@ -115,9 +115,31 @@ function barresEmpilees(conteneur, {annees: ans, series, code = NCPA, refs = [],
   conteneur.innerHTML = svg + legende + note;
 }
 
+/* courbe d'une série de points [[année, valeur], …] hors indicateurs (station, établissement) : années extrêmes,
+   minimum et maximum, référence en tirets ; '' si moins de deux points */
+function courbePoints(pts, {ref = null, unite = '', titre = ''} = {}){
+  if(!pts || pts.length < 2) return '';
+  const W = 260, H = 92, g = {h:16, b:16, gauche:4, d:4};
+  const vs = pts.map(p=>p[1]).concat(ref != null ? [ref] : []);
+  const mn = Math.min(0, ...vs), mx = Math.max(...vs) * 1.05 || 1;
+  const a0 = pts[0][0], a1 = pts[pts.length - 1][0], ea = a1 - a0 || 1;
+  const x = a=>g.gauche + (a - a0) / ea * (W - g.gauche - g.d), y = v=>H - g.b - (v - mn) / (mx - mn) * (H - g.h - g.b);
+  const pmax = pts.reduce((m, p)=>p[1] > m[1] ? p : m);
+  let svg = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${esc(titre)}" style="display:block;margin:4px 0">`;
+  if(ref != null) svg += `<line x1="${g.gauche}" x2="${W - g.d}" y1="${y(ref).toFixed(1)}" y2="${y(ref).toFixed(1)}" stroke="#B91E27" stroke-dasharray="4 3"/>`
+    + `<text x="${W - g.d}" y="${(y(ref) - 3).toFixed(1)}" text-anchor="end" font-size="9" fill="#B91E27">référence ${fmt(ref)} ${esc(unite)}</text>`;
+  svg += `<polyline fill="none" stroke="#00869E" stroke-width="1.6" points="${pts.map(p=>x(p[0]).toFixed(1) + ',' + y(p[1]).toFixed(1)).join(' ')}"/>`
+    + pts.map(p=>`<circle cx="${x(p[0]).toFixed(1)}" cy="${y(p[1]).toFixed(1)}" r="1.8" fill="#00869E"><title>${p[0]} : ${fmt(p[1])} ${esc(unite)}</title></circle>`).join('')
+    + `<text x="${x(pmax[0]).toFixed(1)}" y="${(y(pmax[1]) - 4).toFixed(1)}" text-anchor="middle" font-size="9" fill="#1B211F">${fmt(pmax[1])}</text>`
+    + `<text x="${g.gauche}" y="${H - 3}" font-size="9" fill="#5F6B6D">${a0}</text><text x="${W - g.d}" y="${H - 3}" text-anchor="end" font-size="9" fill="#5F6B6D">${a1}</text>`
+    + `<text x="${g.gauche}" y="10" font-size="9" fill="#5F6B6D">${esc(titre)} (${esc(unite)})</text></svg>`;
+  return svg;
+}
+
 /* séries empilables d'un indicateur décomposé (secteurs, destinations), palette fixe par famille */
 const PAL_ENFANTS = {conso_elec_gaz_mwh: PAL_SECTEURS, conso_enaf_ha: PAL_DESTINATIONS, ges_orecan_teqco2: PAL_GES,
-  prod_chaleur_enr_mwh: PAL_CHALEUR, conso_petrole_mwh: [PAL_GES[2], PAL_GES[5], PAL_GES[0], PAL_GES[1], PAL_GES[4]]};
+  prod_chaleur_enr_mwh: PAL_CHALEUR, conso_petrole_mwh: [PAL_GES[2], PAL_GES[5], PAL_GES[0], PAL_GES[1], PAL_GES[4]],
+  conso_fossile_gwh: [PAL_GES[0], PAL_GES[1], PAL_GES[2], PAL_GES[3], PAL_GES[5], PAL_GES[4]]};
 function seriesEnfants(ind){
   const pal = PAL_ENFANTS[ind] || PAL_SECTEURS;
   return enfants(ind).map((id, i)=>({id, lib: IND[id].c, couleur: pal[i % pal.length]}));

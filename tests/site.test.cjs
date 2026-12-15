@@ -615,7 +615,8 @@ test('climat, air, GES : valeurs de NCPA seulement, hors carte et hors fiche com
   // fiche commune : jamais dans les tableaux de la commune, seulement dans l'encadré « À l'échelle de NCPA »
   const fiche = a.run(`htmlTableaux('14117')`);
   const horsEncadre = fiche.replace(/<div class="echelle-ncpa">[\s\S]*?<\/div>/g, '');
-  assert.doesNotMatch(horsEncadre, /Température moyenne|oxydes d(&#39;|')azote/i);
+  // (les NOx déclarés par l'industrie, IREP, sont connus par commune : seul l'inventaire d'Atmo est visé)
+  assert.doesNotMatch(horsEncadre, /Température moyenne|data-ind="emissions_nox_t"/i);
   assert.match(fiche, /id="fiche-t-climat"[\s\S]*?<div class="echelle-ncpa">[\s\S]*?Température moyenne annuelle/);
   assert.match(fiche, /id="fiche-t-air"[\s\S]*?<div class="echelle-ncpa">[\s\S]*?oxydes d(&#39;|')azote/i);
   assert.doesNotMatch(fiche, /<tr class="cliquable" data-ind="temp_moyenne_c"/);
@@ -942,6 +943,63 @@ test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et phot
   assert.match(a.node('graph-ges').innerHTML, /<svg[\s\S]*kt éq\. CO₂/);
   assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
+});
+
+test('dépendance énergétique et bilan carbone : ORECAN et ALDO, NCPA seulement', () => {
+  const a = app();
+  const ids = ['part_conso_fossile', 'conso_fossile_gwh', 'taux_couverture_orecan', 'ges_energie_orecan_teqco2',
+    'intensite_carbone_energie', 'taux_compensation_carbone', 'bilan_net_ges_teqco2'];
+  ids.forEach(i => { assert.ok(DATA.indicateurs[i], i); assert.equal(a.run(`communal('${i}')`), false, i) });
+  for(const y of a.json(`annees('conso_fossile_gwh')`)){
+    const s = a.run(`enfants('conso_fossile_gwh').reduce((t, i) => t + (val(i, NCPA, ${y}) || 0), 0)`);
+    assert.ok(Math.abs(s - a.run(`val('conso_fossile_gwh', NCPA, ${y})`)) < 0.5, `fossile ${y}`);
+    // part fossile = consommation fossile ÷ consommation totale (MWh)
+    const part = a.run(`val('conso_fossile_gwh', NCPA, ${y}) * 1000 / val('conso_energie_orecan_mwh', NCPA, ${y}) * 100`);
+    assert.ok(Math.abs(part - a.run(`val('part_conso_fossile', NCPA, ${y})`)) < 0.1, `part ${y}`);
+  }
+  // bilan net = émissions − séquestration ALDO, seulement sur la période du flux (2014–2023)
+  const y = a.run(`derniere('bilan_net_ges_teqco2')`);
+  assert.ok(Math.abs(a.run(`val('ges_orecan_teqco2', NCPA, ${y}) - val('flux_carbone_tco2e', NCPA) - val('bilan_net_ges_teqco2', NCPA, ${y})`)) < 1);
+  assert.ok(a.json(`annees('taux_compensation_carbone')`).every(x => x >= 2014));
+  a.run(`RENDU.synthese('', {})`);
+  assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="part_conso_fossile"/);
+});
+
+test('salinité des nappes : chlorures, conductivité, sodium, marais de la Dives, fiche des qualitomètres', () => {
+  const a = app();
+  for(const i of ['chlorures_nappes_moy', 'chlorures_nappes_max', 'conductivite_nappes_moy', 'sodium_nappes_moy'])
+    assert.equal(a.run(`IND.${i}.agr`), 'max', i);
+  // la moyenne annuelle ne dépasse jamais le maximum de la même année
+  for(const y of a.json(`annees('chlorures_nappes_moy')`))
+    assert.ok(a.run(`val('chlorures_nappes_moy', NCPA, ${y})`) <= a.run(`val('chlorures_nappes_max', NCPA, ${y})`) + 1e-6, `${y}`);
+  assert.ok(a.json(`annees('chlorures_nappes_moy')[0]`) <= 1995);
+  assert.equal(a.run(`communal('chlorures_nappes_marais_moy')`), false);
+  const somme = a.run(`valeursCommunes('nb_qualitometres_salinite').reduce((t, x) => t + (x[1] || 0), 0)`);
+  assert.equal(somme, a.run(`val('nb_qualitometres_salinite', NCPA)`));
+  const nappes = COUCHES.stations_eau.features.filter(f => f.properties.cat === 'nappe' && f.properties.hist_chlorures);
+  assert.ok(nappes.length >= 10 && nappes.some(f => f.properties.marais));
+  const fiche = a.run(`DEF_COUCHES.stations_eau.fiche(${JSON.stringify(nappes[0].properties)})`);
+  assert.match(fiche, /<svg[\s\S]*référence 250 mg\/L/);
+  assert.match(fiche, /intrusion marine/);
+});
+
+test('IREP : établissements déclarants, sommes communales, parts du territoire, fiche', () => {
+  const a = app();
+  const somme = id => a.run(`valeursCommunes('${id}').reduce((t, x) => t + (x[1] || 0), 0)`);
+  for(const id of ['nb_etablissements_irep', 'co2_irep_t', 'nox_irep_t', 'so2_irep_t', 'dechets_dangereux_irep_t'])
+    assert.ok(Math.abs(somme(id) - a.run(`val('${id}', NCPA)`)) < 0.5, id);
+  assert.equal(a.run(`IND.part_so2_irep_territoire.agr`), 'territoire');
+  assert.ok(a.json(`annees('co2_irep_t')[0]`) === 2003);
+  // la cimenterie de Ranville porte l'essentiel du CO₂ industriel
+  assert.ok(a.run(`val('co2_irep_t', '14530')`) > 0.9 * a.run(`val('co2_irep_t', NCPA)`));
+  const et = COUCHES.irep.features;
+  assert.ok(et.length >= 3 && et.every(f => ['actif', 'ancien'].includes(f.properties.cat)));
+  const cim = et.find(f => f.properties.commune === 'Ranville' && f.properties.cat === 'actif').properties;
+  const fiche = a.run(`DEF_COUCHES.irep.fiche(${JSON.stringify(cim)})`);
+  assert.match(fiche, /Quantités déclarées en \d{4}/);
+  assert.match(fiche, /CO₂ fossile/);
+  assert.ok(cim.hist_co2.every(h => h[0] >= 2006), 'CO₂ fossile sans les totaux de 2003–2005');
+  assert.doesNotMatch(fiche, /—/);
 });
 
 test('glossaire : dictionnaire complet, détection aux limites de mot Unicode, recopié dans les exports', () => {

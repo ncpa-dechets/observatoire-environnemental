@@ -26,7 +26,7 @@ ORDRE_COUCHES = ["eclairage_nocturne", "unites_paysageres", "tvb_corridors", "zo
                  "tvb_reservoirs", "natura2000", "protection_forte", "bruit_lden",
                  "amenagements_cyclables", "classement_sonore",
                  "sites_proteges", "abords_mh", "spr",
-                 "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "rge", "arrets_tc", "irve", "covoiturage",
+                 "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "irep", "rge", "arrets_tc", "irve", "covoiturage",
                  "monuments_historiques", "lieux_culture"]
 
 

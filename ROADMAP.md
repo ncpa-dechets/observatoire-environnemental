@@ -37,6 +37,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 
 - [x] **Chantier 3** — Eau : prélèvements (BNPE), eau du robinet (Hub'Eau), sécheresse (VigiEau depuis 2010), baignade (TACCT)
 - [x] Eau, suite : nitrates et phosphore des cours d'eau, nitrates des nappes (Hub'Eau)
+- [x] Salinité des nappes (Hub'Eau, ADES) : chlorures, conductivité, sodium depuis 1992, analyses au-delà des
+  références de l'eau potable, zoom sur le marais de la Dives, fiche de chaque qualitomètre
+- [ ] Salinité, suite : périmètre de la charte du marais de la Dives à la place de la ZNIEFF II ; piézomètres du
+  marais s'il en existe hors du réseau ADES
 - [ ] Eau, suite : pesticides (cours d'eau, nappes, eau distribuée), nitrates dans l'eau distribuée ; état écologique DCE
 - [x] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [x] Climat observé (Météo-France) ; air : émissions de polluants d'Atmo Normandie ; GES : inventaire CITEPA 2016
@@ -58,6 +62,11 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [x] Habitat : logements INSEE (résidences secondaires, vacance, avant 1971, fioul), DPE ADEME (part F-G) ; ménages sans voiture
 - [x] Parc de voitures particulières SDES 2011– (rechargeables, Crit'Air 3 et plus, MOB3.1)
 - [x] Risques : cavités, mouvements de terrain, exposition aux argiles, enveloppes des inondations (EAIP cours d'eau et submersion)
+- [ ] Exposition des habitants et des logements aux risques (inondation, submersion, argiles ; âges, résidences,
+  maisons et appartements) : reporté, aucun jeu Fideli communal ouvert repéré en décembre 2026. Piste de repli :
+  croiser EAIP et argiles avec la BD TOPO et la population carroyée Filosofi (estimation)
+- [x] Rejets des établissements industriels (IREP, 2003–) : polluants, milieux, déchets, parts du territoire,
+  couche et fiches des établissements
 - [ ] Couches argiles et EAIP sur la carte ; zonages réglementaires des PPR
 - [x] Agriculture : RPG 2015– (prairies permanentes, cultures, retournements), bio (Agence Bio, RPG), recensement agricole 2020
 - [ ] Agriculture, suite : couche des prairies permanentes sur la carte ; recensement 2030 ; séries 2000–2010 par commune (archives Agreste hors ligne)
@@ -70,6 +79,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Nuisances, suite : CBS 5e échéance (2027) ; population exposée des tableaux CBS
 - [ ] Volet déchets, dont le déploiement des PAV (reprendre observatoire-epci / SINOE)
 - [x] Séquestration carbone : stocks et flux ALDO par commune (ADEME), cercles signés sur la carte
+- [x] Dépendance énergétique et bilan carbone (ORECAN, ALDO) : part fossile, consommation fossile par secteur,
+  couverture renouvelable toutes énergies, intensité carbone de l'énergie, compensation et bilan net
+- [ ] Précarité énergétique (logement, mobilité, cumul, factures, taux d'effort) : reporté, GÉODIP (ONPE) n'offre
+  pas de téléchargement communal ouvert repéré en décembre 2026 ; comparaison Calvados et France prévue
 - [x] Assainissement collectif : stations d'épuration de la base ERU 2016– (capacité, charge, conformité, raccordements)
 - [x] Patrimoine et paysages : monuments historiques (Mérimée), abords, sites classés et inscrits, SPR (servitudes GPU),
   logements et DPE en espace protégé (secteur ABF), lieux culturels (Basilic), unités paysagères (DREAL). Écartés :
@@ -180,3 +193,9 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - **Objectifs du PCAET** : les inventaires ont été révisés depuis la stratégie (ammoniac de 2014 : 464 t dans le PCAET,
   245 t aujourd'hui). Les objectifs sont appliqués en pourcentage à la valeur actuelle de l'année de référence. La note
   de comparaison de 2025 mêle baisses et niveaux visés (« −321 kt » est le niveau de 2050, −48 %).
+- **IREP (Géorisques)** : une archive par année (`files.georisques.fr/irep/<année>.zip`), huit CSV nationaux, encodage
+  et projections variables (WGS 84, Lambert 93, Lambert II étendu). Depuis 2021, les polluants sous le seuil de
+  déclaration figurent avec « < seuil » au lieu d'une quantité : à compter à part, jamais comme zéro. Un même site peut
+  changer d'identifiant (deux identifiants pour la cimenterie de Ranville et pour la briqueterie de Bavent).
+- **Hub'Eau, qualité des nappes** : les coordonnées des qualitomètres sont souvent celles du bourg de la commune
+  (plusieurs points au même endroit) : pas de test « point dans un zonage », on rattache par la commune.
