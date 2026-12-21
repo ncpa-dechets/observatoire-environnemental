@@ -356,12 +356,12 @@ def test_reprise_etat_publie(env):
     av, ch = donnees_internes.etat_publie()
     g = donnees_internes.generer(env.tmp / "suite.xlsx", 2026, av, ch)
     a = {x["Code"]: x for x in feuille(g, "Avancement")}
-    assert (a["HAB1.1"]["Avancement"], a["HAB1.1"]["Validé"]) == ("Réalisée", "oui")
+    assert (a["HAB1.1"]["Avancement"], a["HAB1.1"]["Validé"]) == ("Réalisée", "reconduit")
     assert a["HAB1.1"]["Mis à jour le"].date().isoformat() == "2026-06-01"
     c = [(x["Identifiant"], x["Commune"], x["Valeur"], x["Estimation ?"], x["Validé"])
          for x in feuille(g, "Chiffres") if x["Année"] == 2025]
-    assert sorted(c) == [(SOMME, "Cabourg", 3, None, "oui"),       # la somme NCPA « partiel » n'est pas une saisie
-                         (TERRITOIRE, donnees_internes.COMMUNE_NCPA, 12, "oui", "oui")]
+    assert sorted(c) == [(SOMME, "Cabourg", 3, None, "reconduit"),       # la somme NCPA « partiel » n'est pas une saisie
+                         (TERRITOIRE, donnees_internes.COMMUNE_NCPA, 12, "oui", "reconduit")]
 
 
 def test_reprise_aller_retour(env):
@@ -463,3 +463,92 @@ def test_reprise_garde_total_ncpa_saisi(env):
     donnees_internes.generer(env.depot / "suite.xlsx", 2026, av, ch)
     assert imp.main() == 0
     assert publies(env)[["code_insee", "valeur", "statut"]].values.tolist() == premier
+
+
+def suite(env, f, annee=2026):
+    """Publie le classeur f, le retire du dépôt et y met celui de la campagne suivante."""
+    assert imp.main() == 0
+    f.unlink()
+    return donnees_internes.generer(env.depot / "suite.xlsx", annee, *donnees_internes.etat_publie())
+
+
+def test_reprise_inchangee_sans_relecture(env):
+    r = rapport(suite(env, remplir(env, actions={"HAB1.1": {"Avancement": "En cours", "Commentaire": "a\nb", "Validé": "oui"}},
+                                   chiffres=[oui(TERRITOIRE, 1 / 3), oui(SOMME, 3, commune="Cabourg")])))
+    assert (r.modifiees, r.alertes, r.bloquants, r.en_attente) == ([], [], [], 0)
+
+
+def test_reprise_ligne_copiee_autre_annee(env):
+    """Ligne reconduite copiée pour une autre année, « reconduit » compris : elle attend la validation."""
+    g = suite(env, remplir(env, chiffres=[oui(TERRITOIRE, 12)]))
+    modifier(g, "Chiffres", {"Identifiant": TERRITOIRE, "Année": 2026}, {"Valeur": 15, "Validé": "reconduit"})
+    assert len(rapport(g).modifiees) == 1
+    assert imp.main() == 0
+    assert list(publies(env).annee) == ["2025"]
+    modifier(g, "Chiffres", {"Identifiant": TERRITOIRE, "Année": 2026}, {"Validé": "oui"})
+    assert imp.main() == 0
+    assert list(publies(env).valeur) == ["12", "15"]
+
+
+@pytest.mark.parametrize("valeurs", [{"Valeur": "beaucoup"}, {"Estimation ?": "oui"}])
+def test_reprise_modification_garde_publiee(env, valeurs):
+    """Valeur illisible ou estimation cochée sur une ligne reconduite : à relire, sans bloquer l'import."""
+    g = suite(env, remplir(env, chiffres=[oui(TERRITOIRE, 12)]))
+    modifier(g, "Chiffres", {"Identifiant": TERRITOIRE, "Année": 2025}, valeurs)
+    r = rapport(g)
+    assert not r.bloquants and len(r.modifiees) == 1
+    assert imp.main() == 0
+    assert publies(env)[["valeur", "statut"]].values.tolist() == [["12", ""]]
+
+
+def test_reprise_valeur_effacee_garde_publiee(env):
+    g = suite(env, remplir(env, chiffres=[oui(TERRITOIRE, 12)]))
+    wb = openpyxl.load_workbook(g)
+    ws = wb["Chiffres"]
+    j = donnees_internes.COLS_CHIFFRES.index("Valeur") + 1
+    i = next(r for r in range(2, ws.max_row + 1) if ws.cell(r, j).value == 12)
+    ws.cell(i, j).value = None
+    wb.save(g)
+    assert len(rapport(g).modifiees) == 1
+    assert imp.main() == 0
+    assert list(publies(env).valeur) == ["12"]
+
+
+def test_reprise_retrait_signale(env):
+    """Le valideur retire une valeur publiée en mettant « non » : elle quitte le site et le rapport le dit."""
+    g = suite(env, remplir(env, chiffres=[oui(TERRITOIRE, 12)],
+                           actions={"HAB1.1": {"Avancement": "En cours", "Validé": "oui"}}))
+    modifier(g, "Chiffres", {"Identifiant": TERRITOIRE, "Année": 2025}, {"Validé": "non"})
+    modifier(g, "Avancement", {"Code": "HAB1.1"}, {"Validé": "non"})
+    assert len([x for x in rapport(g).alertes if "sera retiré" in x]) == 2
+    assert imp.main() == 0
+    assert publies(env).empty and lire_csv(donnees_internes.AVANCEMENT_CSV).empty
+
+
+def test_reprise_somme_complete(env):
+    """Les 38 communes saisies : le total calculé n'est pas repris comme une saisie, la publication ne change pas."""
+    g = suite(env, remplir(env, chiffres=[oui(SOMME, 1.1, commune=n) for n in commun.communes().iloc[:, 1]]))
+    assert not any(x["Commune"] == donnees_internes.COMMUNE_NCPA and x["Valeur"] for x in feuille(g, "Chiffres"))
+    premier = publies(env)[["code_insee", "valeur", "statut"]].values.tolist()
+    assert imp.main() == 0 and len(premier) == 39
+    assert publies(env)[["code_insee", "valeur", "statut"]].values.tolist() == premier
+
+
+@pytest.mark.parametrize("valeur, format_, attendu", [
+    (0.07, "0.0%", 7), (35, '0"%"', 35), (35, "0\\%", 35), (12, "General", 12)])
+def test_lecture_format_pourcentage(env, valeur, format_, attendu):
+    ws = openpyxl.Workbook().active
+    ws["A1"] = valeur
+    ws["A1"].number_format = format_
+    assert donnees_internes._valeur(ws["A1"]) == attendu
+
+
+@pytest.mark.parametrize("saisie, attendu", [("12.5", 12.5), ("0.125", 0.125), ("1250.500", 1250.5), ("1,250", 1.25)])
+def test_nombre_accepte(saisie, attendu):
+    assert imp.nombre(saisie) == attendu
+
+
+@pytest.mark.parametrize("saisie", ["1.250", "12.500", "1.250.000", "1.250,5", "1.250 %"])
+def test_nombre_refuse_point_milliers(saisie):
+    with pytest.raises(ValueError):
+        imp.nombre(saisie)

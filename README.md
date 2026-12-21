@@ -287,12 +287,16 @@ participants…) passe par un classeur Excel commun, rempli à plusieurs. Rien n
    généré n'a pas de protection, elle bloquerait aussi le valideur.
 3. Les chargés de mission filtrent leur service et remplissent les cellules blanches (mode d'emploi en première
    feuille). Pour une autre année ou une commune, ils copient la ligne entière.
-4. **Valider** : mettre « oui » dans « Validé » sur les lignes relues.
+4. **Valider** : mettre « oui » dans « Validé » sur les lignes relues. Une ligne validée lors d'une campagne
+   précédente porte « reconduit » : inchangée, elle reste publiée sans relecture ; modifiée, le rapport d'import la
+   classe « À RELIRE » et la version publiée est conservée jusqu'au nouveau « oui ». Pour retirer une ligne du site,
+   mettre « non ».
 5. **Importer** : télécharger le classeur en `.xlsx`, le déposer dans `data/sources/internes/` (un seul classeur par
    génération : retirer l'ancien), puis mettre à jour `internes` dans la console (ou
    `python scripts/34_donnees_internes.py`). Le rapport liste les lignes en attente de validation, écartées, et les
    erreurs bloquantes (identifiant inconnu, commune pour un indicateur connu à l'échelle de NCPA seulement, doublon,
-   valeur illisible, total NCPA différent de la somme des communes) : dans ce cas rien n'est importé.
+   valeur illisible ou ambiguë comme « 1.250 », total NCPA différent de la somme des communes) : dans ce cas rien
+   n'est importé.
 
 Seules les lignes validées sortent du poste, dans `indicateurs.csv` (source `ncpa_interne`) et
 `avancement_actions.csv` ; la colonne « Renseigné par » n'est jamais exportée. Un indicateur interne n'apparaît sur le
@@ -361,6 +365,8 @@ il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué 
   (*Actions → Mise à jour des données → Run workflow*) : une liste de scripts, ou tout. Le rapport s'affiche dans le
   résumé du job, les journaux sont gardés 30 jours (artefact `journaux-maj`). Si une source échoue, les autres sont
   quand même enregistrées et le job finit en échec, ce qui déclenche le courriel de GitHub.
+- **Tests** (`tests.yml`) : à chaque pull request vers `main`, tests Python, contrôles de cohérence, assemblage et
+  tests du site ; ne publie rien.
 - **Publication du site** (`publication.yml`) : après chaque mise à jour (même partielle), à chaque push qui touche
   le site ou les données, ou à la main.
 

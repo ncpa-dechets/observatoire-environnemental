@@ -6,6 +6,9 @@ responsable de l'observatoire (« oui » dans la colonne « Validé »), puis t�
 data/sources/internes/ — dossier NON versionné : le classeur contient des lignes non validées et des noms d'agents.
 Le plus récent (date de génération, feuille « Méta ») est lu.
 
+Une ligne « reconduit » (validée lors d'une campagne précédente) est comparée à la version publiée : identique, elle
+reste publiée ; modifiée, elle attend la relecture du valideur (« oui ») et la version publiée est conservée.
+
 Sorties, lignes validées seulement :
 - valeurs des indicateurs `ncpa_interne` dans indicateurs.csv (statut « estimée » si la case est cochée) ;
 - avancement des actions dans data/processed/avancement_actions.csv (sans la colonne « Renseigné par »).
@@ -13,7 +16,8 @@ Sorties, lignes validées seulement :
 Contrôles bloquants (rien n'est écrit) : identifiant ou code d'action inconnu, commune inconnue ou saisie pour un
 indicateur connu à l'échelle de NCPA seulement, doublon, valeur ou date illisible, total NCPA différent de la somme des
 communes. Lignes écartées et signalées : validée sans valeur ni état, année illisible ou hors bornes, indicateur
-introuvable. Alerte : valeur qui varie d'un facteur 10 d'une année à l'autre (importée quand même).
+introuvable. Alertes : valeur qui varie d'un facteur 10 d'une année à l'autre (importée quand même) ; ligne publiée
+qui n'est plus dans le classeur (retirée du site).
 
 Sans classeur déposé (workflow GitHub), le script ne fait rien et ne modifie rien.
 
@@ -22,6 +26,7 @@ Usage : python scripts/34_donnees_internes.py
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 import hashlib
+import re
 
 import pandas as pd
 
@@ -32,6 +37,7 @@ import donnees_internes as di
 DOSSIER = SOURCES / "internes"
 TOLERANCE = 0.02            # comme scripts/check_data.py
 FACTEUR = 10
+POINT_MILLIERS = re.compile(r"-?[1-9]\d{0,2}(\.\d{3})+")       # « 1.250 » : 1 250 ou 1,25 ?
 
 
 @dataclass
@@ -39,7 +45,8 @@ class Rapport:
     bloquants: list[str] = field(default_factory=list)
     ignorees: list[str] = field(default_factory=list)
     alertes: list[str] = field(default_factory=list)
-    en_attente: int = 0
+    modifiees: list[str] = field(default_factory=list)      # reconduites puis modifiées : à relire
+    en_attente: int = 0             # lignes saisies non validées, dont les modifiées
 
 
 # --------------------------------------------------------------------------- lecture des cellules
@@ -47,14 +54,21 @@ def valide(x) -> bool:
     return isinstance(x, str) and x.strip().lower() == "oui"
 
 
+def reconduite(x) -> bool:
+    return isinstance(x, str) and x.strip().lower() == di.RECONDUIT
+
+
 def nombre(x) -> float:
-    """Nombre saisi dans une cellule : 12, 12.5, « 1 250,5 », « 12 % ». ValueError sinon."""
+    """Nombre saisi dans une cellule : 12, 12.5, « 1 250,5 », « 12 % ». ValueError sinon, y compris pour « 1.250 »,
+    qui peut vouloir dire 1 250 ou 1,25."""
     if isinstance(x, bool):
         raise ValueError(x)
     if isinstance(x, (int, float)):
         return float(x)
-    s = str(x).replace(" ", "").replace(" ", "").replace(" ", "").rstrip("%").replace(",", ".")
-    return float(s)
+    s = str(x).replace(" ", "").replace(" ", "").replace(" ", "").rstrip("%")
+    if POINT_MILLIERS.fullmatch(s):
+        raise ValueError(x)
+    return float(s.replace(",", "."))
 
 
 def annee(x) -> int:
@@ -87,18 +101,68 @@ def texte(x) -> str:
     return "" if x is None else str(x).strip()
 
 
+# --------------------------------------------------------------------------- lignes reconduites
+def _publies_chiffres() -> dict[tuple, tuple]:
+    """Chiffres publiés et saisis (hors sommes calculées) : {(indicateur, code_insee, annee): (valeur, estimee)}."""
+    codes = {n: c for c, n in communes().values} | {di.COMMUNE_NCPA: SIREN_NCPA}
+    return {(x["Identifiant"], codes[x["Commune"]], x["Année"]): (float(x["Valeur"]), valide(x["Estimation ?"]))
+            for x in di.etat_publie()[1].to_dict("records")}
+
+
+def _publies_avancement() -> dict[str, dict]:
+    if not di.AVANCEMENT_CSV.exists():
+        return {}
+    return {x["code"]: x for x in lire_csv(di.AVANCEMENT_CSV)[di.COLS_AVANCEMENT_CSV[:-1]].to_dict("records")}
+
+
+def _relire(ch_ou_av: str, x: dict, quoi: str, publiee: bool, r: Rapport):
+    """Signale une ligne reconduite qui n'est plus la version publiée."""
+    r.en_attente += 1
+    r.modifiees.append(f"{ch_ou_av}, ligne {x['ligne']} : {quoi} " + (
+        "modifiée depuis sa validation, la version publiée est conservée" if publiee
+        else "« reconduit » mais jamais publiée (ligne recopiée, ou commune ou année changée)"))
+
+
+def _chiffre_reconduit(x: dict, defs: pd.DataFrame, par_libelle: dict, noms: dict, publies: dict,
+                       r: Rapport) -> tuple | None:
+    """Clé (indicateur, code_insee, annee) à garder publiée pour cette ligne reconduite ; None s'il n'y en a pas.
+    Une saisie illisible n'est pas bloquante : c'est une modification à relire."""
+    ident = texte(x.get("Identifiant")) or par_libelle.get(texte(x.get("Indicateur")), "")
+    commune = texte(x.get("Commune")) or di.COMMUNE_NCPA
+    try:
+        cle = (ident, noms.get(commune), annee(x.get("Année")))
+    except (TypeError, ValueError):
+        cle = None
+    publiee = publies.get(cle)
+    if publiee is None and x.get("Valeur") is None:
+        return None
+    try:
+        v = round(nombre(x.get("Valeur")), int(defs.loc[ident, "decimales"]) + 2)       # arrondi de ecrire_indicateurs
+    except (KeyError, TypeError, ValueError):
+        v = None
+    if publiee is None or publiee != (v, valide(x.get("Estimation ?"))):
+        _relire("Chiffres", x, f"{ident} {texte(x.get('Année'))} ({commune})", publiee is not None, r)
+    return cle if publiee is not None else None
+
+
 # --------------------------------------------------------------------------- contrôles
 def _chiffres(ch: pd.DataFrame, r: Rapport) -> pd.DataFrame:
-    """Lignes validées et lisibles de « Chiffres » : ligne, indicateur, code_insee, annee, valeur, estimee.
-    Remplit le rapport (lignes en attente, écartées, bloquants de lecture)."""
+    """Lignes à publier de « Chiffres » (validées et lisibles, ou reconduites) : ligne, indicateur, code_insee, annee,
+    valeur, estimee. Remplit le rapport (lignes en attente, modifiées, écartées, retirées, bloquants de lecture)."""
     defs = di.indicateurs_internes()
     par_libelle = {l: i for i, l in defs.libelle.items()}
     noms = {n: c for c, n in communes().values} | {di.COMMUNE_NCPA: SIREN_NCPA, "NCPA": SIREN_NCPA}
     an_max = date.today().year
-    ok = []
+    publies = _publies_chiffres()
+    ok, gardees = [], {}
     for x in ch.to_dict("records"):
         n = f"Chiffres, ligne {x['ligne']}"
         saisie = x.get("Valeur") is not None
+        if reconduite(x.get("Validé")):
+            cle = _chiffre_reconduit(x, defs, par_libelle, noms, publies, r)
+            if cle:
+                gardees.setdefault(cle, x["ligne"])
+            continue
         if not valide(x.get("Validé")):
             r.en_attente += saisie
             continue
@@ -123,7 +187,8 @@ def _chiffres(ch: pd.DataFrame, r: Rapport) -> pd.DataFrame:
         try:
             v = nombre(x["Valeur"])
         except ValueError:
-            r.bloquants.append(f"{n} : valeur illisible « {x['Valeur']} » ({ident})")
+            r.bloquants.append(f"{n} : valeur illisible « {x['Valeur']} » ({ident}) ; écrire 1250 ou 1,25, "
+                               f"sans point de milliers")
             continue
         if v < 0:
             r.bloquants.append(f"{n} : valeur négative {v:g} ({ident})")
@@ -138,6 +203,13 @@ def _chiffres(ch: pd.DataFrame, r: Rapport) -> pd.DataFrame:
             continue
         ok.append({"ligne": x["ligne"], "indicateur": ident, "code_insee": code, "annee": a, "valeur": v,
                    "estimee": valide(x.get("Estimation ?"))})
+    # version publiée des lignes reconduites, sauf si le valideur a validé une autre ligne pour la même clé
+    validees = {(x["indicateur"], x["code_insee"], x["annee"]) for x in ok}
+    ok += [{"ligne": ligne, "indicateur": cle[0], "code_insee": cle[1], "annee": cle[2], "valeur": publies[cle][0],
+            "estimee": publies[cle][1]} for cle, ligne in gardees.items() if cle not in validees]
+    nom_de = {c: n for n, c in noms.items()}
+    r.alertes += [f"{i} {a} ({nom_de[c]}) : publiée, absente des lignes validées du classeur, elle sera retirée du site"
+                  for i, c, a in publies if (i, c, a) not in validees and (i, c, a) not in gardees]
     return pd.DataFrame(ok, columns=["ligne", "indicateur", "code_insee", "annee", "valeur", "estimee"])
 
 
@@ -163,17 +235,38 @@ def _coherence(c: pd.DataFrame, r: Rapport):
                 r.alertes.append(f"{ind} ({code}) : {a - 1} = {p:g}, {a} = {v:g} (×{FACTEUR}), à vérifier")
 
 
+def _action(x: dict) -> dict | None:
+    """Ligne d'avancement au format publié ; None si sa date est illisible."""
+    try:
+        maj = date_iso(x.get("Mis à jour le"))
+    except ValueError:
+        return None
+    return {"code": texte(x.get("Code")), "avancement": texte(x.get("Avancement")),
+            "commentaire": texte(x.get("Commentaire")).replace("\n", " "), "mis_a_jour": maj,
+            "service": texte(x.get("Service"))}
+
+
 def _avancement(av: pd.DataFrame, r: Rapport) -> pd.DataFrame:
     codes = set(di.lignes_actions().Code)
-    ok = []
+    publies = _publies_avancement()
+    ok, gardees = [], {}
     for x in av.to_dict("records"):
         n = f"Avancement, ligne {x['ligne']}"
         etat = texte(x.get("Avancement"))
         saisie = bool(etat or texte(x.get("Commentaire")))
+        code = texte(x.get("Code"))
+        if reconduite(x.get("Validé")):
+            publiee = publies.get(code)
+            if publiee is None and not saisie:
+                continue
+            if publiee is None or publiee != _action(x):
+                _relire("Avancement", x, code, publiee is not None, r)
+            if publiee is not None:
+                gardees.setdefault(code, x["ligne"])
+            continue
         if not valide(x.get("Validé")):
             r.en_attente += saisie
             continue
-        code = texte(x.get("Code"))
         if code not in codes:
             r.bloquants.append(f"{n} : code d'action inconnu « {code} »")
             continue
@@ -183,13 +276,15 @@ def _avancement(av: pd.DataFrame, r: Rapport) -> pd.DataFrame:
         if etat not in di.AVANCEMENTS:
             r.bloquants.append(f"{n} : état « {etat} » inconnu ({', '.join(di.AVANCEMENTS)})")
             continue
-        try:
-            maj = date_iso(x.get("Mis à jour le"))
-        except ValueError:
+        action = _action(x)
+        if action is None:
             r.bloquants.append(f"{n} : date illisible « {x.get('Mis à jour le')} »")
             continue
-        ok.append({"code": code, "avancement": etat, "commentaire": texte(x.get("Commentaire")).replace("\n", " "),
-                   "mis_a_jour": maj, "service": texte(x.get("Service")), "ligne": x["ligne"]})
+        ok.append(action | {"ligne": x["ligne"]})
+    validees = {x["code"] for x in ok}
+    ok += [publies[c] | {"ligne": ligne} for c, ligne in gardees.items() if c not in validees]
+    r.alertes += [f"{c} : avancement publié, absent des lignes validées du classeur, il sera retiré du site"
+                  for c in publies if c not in validees and c not in gardees]
     a = pd.DataFrame(ok, columns=[*di.COLS_AVANCEMENT_CSV[:-1], "ligne"])
     for code, g in a.groupby("code"):
         if len(g) > 1:
@@ -211,7 +306,6 @@ def lignes_valeurs(ch: pd.DataFrame) -> list[dict]:
     elle n'est pas saisie, au statut « partiel » tant que les 38 ne le sont pas)."""
     c = _chiffres(ch, Rapport())
     defs = di.indicateurs_internes()
-    nb = len(communes())
     out = []
     for (ind, a), g in c.groupby(["indicateur", "annee"]):
         com = g[g.code_insee != SIREN_NCPA]
@@ -226,7 +320,7 @@ def lignes_valeurs(ch: pd.DataFrame) -> list[dict]:
                         "statut": statut})
         else:
             out.append({"code_insee": SIREN_NCPA, "indicateur": ind, "annee": a, "valeur": com.valeur.sum(),
-                        "statut": "partiel" if len(com) < nb else "estimée" if com.estimee.any() else ""})
+                        "statut": di.statut_somme(len(com), com.estimee.any())})
     return out
 
 
@@ -274,7 +368,8 @@ def choisir_classeur():
 
 
 def afficher(r: Rapport):
-    for titre, liste in (("BLOQUANT", r.bloquants), ("écartée", r.ignorees), ("alerte", r.alertes)):
+    for titre, liste in (("BLOQUANT", r.bloquants), ("À RELIRE", r.modifiees), ("écartée", r.ignorees),
+                         ("alerte", r.alertes)):
         for x in liste:
             print(f"  {titre} : {x}")
     print(f"  {r.en_attente} ligne(s) saisie(s) en attente de validation")

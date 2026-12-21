@@ -7,6 +7,8 @@ indicateurs_def.csv). Deux feuilles de saisie :
 - « Chiffres » : une ligne par indicateur interne et par année (une ligne vide pour l'année de la campagne).
 Le responsable de l'observatoire met « oui » dans la colonne « Validé » ; seules ces lignes sont importées par
 scripts/34_donnees_internes.py, qui lit le classeur redéposé dans data/sources/internes/ (non versionné).
+D'une campagne à l'autre, une ligne validée est recopiée avec « reconduit » : elle reste publiée tant qu'elle est
+identique à la version publiée ; modifiée, elle attend un nouveau « oui ».
 
 La colonne « Renseigné par » sert au valideur à savoir qui relancer : elle n'est jamais exportée.
 
@@ -16,6 +18,7 @@ Usage : python scripts/donnees_internes.py generer [--annee 2025]
 import argparse
 from datetime import date, datetime
 from pathlib import Path
+import re
 
 import pandas as pd
 from openpyxl import Workbook
@@ -29,6 +32,7 @@ GABARIT = "1"
 SOURCE = "ncpa_interne"
 AVANCEMENTS = ["Pas commencée", "En cours", "Réalisée", "Abandonnée", "Reportée"]
 OUI_NON = ["oui", "non"]
+RECONDUIT = "reconduit"     # validée lors d'une campagne précédente : écrit par generer(), jamais à la main
 COMMUNE_NCPA = "NCPA (tout le territoire)"
 FEUILLES = {"mode": "Mode d'emploi", "av": "Avancement", "ch": "Chiffres", "listes": "Listes", "meta": "Méta"}
 COLS_AVANCEMENT = ["Code", "Axe", "Action", "Porteur (cahier 4)", "Service", "Avancement", "Commentaire",
@@ -67,7 +71,8 @@ MODE_EMPLOI = [
     "quand la liste le propose, copiez la ligne entière et changez l'année ou la commune.",
     "5. Une valeur estimée plutôt que comptée ? Mettez « oui » dans « Estimation ? ». Indiquez d'où vient le "
     "chiffre (tableau de bord, rapport annuel, facture…).",
-    "6. Les colonnes jaunes « Validé » et « Remarque du valideur » sont réservées au responsable de l'observatoire.",
+    "6. Les colonnes jaunes « Validé » et « Remarque du valideur » sont réservées au responsable de l'observatoire. "
+    "« reconduit » signale une ligne déjà publiée : si vous la modifiez, elle sera relue avant publication.",
     "",
     "Questions : le responsable de l'observatoire environnemental.",
 ]
@@ -84,7 +89,7 @@ def lignes_actions() -> pd.DataFrame:
 def indicateurs_internes() -> pd.DataFrame:
     """Indicateurs de source `ncpa_interne`, dans l'ordre de indicateurs_def.csv."""
     d = definitions()
-    return d.loc[d.code_source == SOURCE, ["libelle", "unite", "id_action_pcaet", "agregation"]]
+    return d.loc[d.code_source == SOURCE, ["libelle", "unite", "id_action_pcaet", "agregation", "decimales"]]
 
 
 def _entete(ws, colonnes: list[str], generes: list[str], gele: str):
@@ -126,7 +131,8 @@ def _listes(wb, noms_communes: list[str]) -> dict[str, str]:
     """Feuille masquée des listes déroulantes ; renvoie les formules par liste."""
     ws = wb.create_sheet(FEUILLES["listes"])
     colonnes = {"A": ("Avancement", AVANCEMENTS), "B": ("Oui / non", OUI_NON),
-                "C": ("Services (à compléter)", []), "D": ("Communes", [COMMUNE_NCPA] + noms_communes)}
+                "C": ("Services (à compléter)", []), "D": ("Communes", [COMMUNE_NCPA] + noms_communes),
+                "E": ("Validé", OUI_NON + [RECONDUIT])}
     for col, (titre, valeurs) in colonnes.items():
         ws[f"{col}1"] = titre
         for i, v in enumerate(valeurs, start=2):
@@ -134,15 +140,22 @@ def _listes(wb, noms_communes: list[str]) -> dict[str, str]:
     ws.sheet_state = "hidden"
     q = f"'{FEUILLES['listes']}'"
     return {"avancement": f"{q}!$A$2:$A${1 + len(AVANCEMENTS)}", "oui_non": f"{q}!$B$2:$B$3",
+            "valide": f"{q}!$E$2:$E$4",
             "service": f"{q}!$C$2:$C$60", "communes": f"{q}!$D$2:$D${2 + len(noms_communes)}",
             "territoire": f'"{COMMUNE_NCPA}"'}       # liste d'un seul choix, écrite dans la règle
+
+
+def _reconduire(x: dict) -> dict:
+    """Ligne recopiée d'une campagne à l'autre : son « oui » valait pour l'ancienne version, il devient « reconduit »."""
+    v = x.get("Validé")
+    return x | {"Validé": RECONDUIT} if isinstance(v, str) and v.strip().lower() == "oui" else x
 
 
 def _lignes_chiffres(defs: pd.DataFrame, annee: int, chiffres: pd.DataFrame | None) -> list[dict]:
     """Lignes de « Chiffres » : pour chaque indicateur, les lignes déjà saisies (valeur renseignée), puis une ligne
     vide pour l'année de la campagne si elle n'y est pas ; les saisies d'indicateurs inconnus à la fin."""
     saisies = [] if chiffres is None else [
-        {c: (None if isinstance(v, float) and v != v else v) for c, v in x.items()}
+        _reconduire({c: (None if isinstance(v, float) and v != v else v) for c, v in x.items()})
         for x in chiffres.to_dict("records") if x.get("Valeur") is not None and x.get("Valeur") == x.get("Valeur")]
     par_id = {}
     for x in saisies:
@@ -163,7 +176,7 @@ def generer(destination: Path, annee: int, avancement: pd.DataFrame | None = Non
     """Écrit le classeur de la campagne `annee` (année des chiffres demandés) et renvoie son chemin.
 
     `avancement` et `chiffres` : lignes déjà saisies (colonnes des feuilles, comme les rend lire_classeur ou
-    etat_publie), recopiées dans le nouveau classeur."""
+    etat_publie), recopiées dans le nouveau classeur, « oui » devenant « reconduit »."""
     wb = Workbook()
     mode = wb.active
     mode.title = FEUILLES["mode"]
@@ -181,13 +194,13 @@ def generer(destination: Path, annee: int, avancement: pd.DataFrame | None = Non
 
     _entete(av, COLS_AVANCEMENT, GENERES_AV, "B2")
     reprises = {} if avancement is None else {
-        x["Code"]: {c: v for c, v in x.items() if c not in GENERES_AV and v is not None and v == v}
+        x["Code"]: _reconduire({c: v for c, v in x.items() if c not in GENERES_AV and v is not None and v == v})
         for x in avancement.to_dict("records")}
     for i, r in enumerate(lignes_actions().to_dict("records"), start=2):
         _ligne(av, i, COLS_AVANCEMENT, reprises.get(r["Code"], {}) | r, GENERES_AV)
     _liste(av, COLS_AVANCEMENT, "Service", f["service"], libre=True)
     _liste(av, COLS_AVANCEMENT, "Avancement", f["avancement"])
-    _liste(av, COLS_AVANCEMENT, "Validé", f["oui_non"])
+    _liste(av, COLS_AVANCEMENT, "Validé", f["valide"])
     date_ok = DataValidation(type="date", operator="greaterThan", formula1="DATE(2019,1,1)", allow_blank=True,
                              errorStyle="warning", error="Une date (jj/mm/aaaa)")
     date_ok.add(f"{_colonne(COLS_AVANCEMENT, 'Mis à jour le')}2:{_colonne(COLS_AVANCEMENT, 'Mis à jour le')}{LIGNES_MAX}")
@@ -206,7 +219,7 @@ def generer(destination: Path, annee: int, avancement: pd.DataFrame | None = Non
     ch.add_data_validation(commune_ncpa)
     _liste(ch, COLS_CHIFFRES, "Service", f["service"], libre=True)
     _liste(ch, COLS_CHIFFRES, "Estimation ?", f["oui_non"])
-    _liste(ch, COLS_CHIFFRES, "Validé", f["oui_non"])
+    _liste(ch, COLS_CHIFFRES, "Validé", f["valide"])
     for nom, dv in (("Année", DataValidation(type="whole", operator="between", formula1=str(PREMIERE_ANNEE),
                                              formula2=str(date.today().year), allow_blank=True,
                                              error=f"Une année entre {PREMIERE_ANNEE} et {date.today().year}")),
@@ -231,12 +244,22 @@ OBLIGATOIRES_AV = ["Code", "Service", "Avancement", "Commentaire", "Mis à jour 
 OBLIGATOIRES_CH = ["Indicateur", "Identifiant", "Service", "Année", "Commune", "Valeur", "Estimation ?", "Validé"]
 
 
+def _valeur(cell):
+    """Valeur d'une cellule telle que l'agent la voit : « 35 % » tapé dans Excel est stocké 0,35 au format pourcentage,
+    on rend 35. Un « % » entre guillemets ou échappé dans le format est un simple suffixe : la valeur est déjà 35."""
+    v = cell.value
+    if isinstance(v, (int, float)) and not isinstance(v, bool) \
+            and "%" in re.sub(r'"[^"]*"|\\.', "", cell.number_format or ""):
+        return round(v * 100, 10)
+    return v
+
+
 def _feuille(wb, cle: str, colonnes: list[str], obligatoires: list[str], chemin: Path) -> pd.DataFrame:
     """Lignes non vides d'une feuille de saisie, colonnes repérées par leur en-tête ; colonne `ligne` = n° Excel."""
     nom = FEUILLES[cle]
     if nom not in wb.sheetnames:
         raise SystemExit(f"{chemin.name} : feuille « {nom} » absente")
-    lignes = wb[nom].iter_rows(values_only=True)
+    lignes = ([_valeur(c) for c in r] for r in wb[nom].iter_rows())
     entete = [str(c).strip() if c is not None else "" for c in next(lignes, ())]
     manquantes = [c for c in obligatoires if c not in entete]
     if manquantes:
@@ -269,10 +292,15 @@ def lire_classeur(chemin: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     return av, ch, meta
 
 
+def statut_somme(nb_communes: int, estimee: bool) -> str:
+    """Statut de la ligne NCPA calculée comme somme des communes saisies."""
+    return "partiel" if nb_communes < len(communes()) else "estimée" if estimee else ""
+
+
 def etat_publie() -> tuple[pd.DataFrame, pd.DataFrame]:
     """Avancement et chiffres publiés, au format des feuilles (« Validé » = oui), pour repartir d'un classeur neuf.
-    Pour un indicateur saisi par commune, la ligne NCPA calculée (somme) n'est pas une saisie : seules les communes
-    sont reprises."""
+    Pour un indicateur saisi par commune, la ligne NCPA n'est reprise que si elle a été saisie : celle que l'import
+    calcule (somme des communes, au même statut) le sera de nouveau."""
     import commun
     av = pd.DataFrame(columns=COLS_AVANCEMENT)
     if AVANCEMENT_CSV.exists():
@@ -288,7 +316,14 @@ def etat_publie() -> tuple[pd.DataFrame, pd.DataFrame]:
     lignes = []
     for (ind, a), g in d.groupby(["indicateur", "annee"]):
         com = g[g.code_insee != commun.SIREN_NCPA]
-        for x in (com if len(com) else g).itertuples():
+        n = g[g.code_insee == commun.SIREN_NCPA]
+        if len(com) and len(n):
+            somme = com.valeur.astype(float).sum()
+            calculee = (n.statut.iloc[0] == statut_somme(len(com), (com.statut == "estimée").any())
+                        and abs(float(n.valeur.iloc[0]) - somme) < 10 ** -(int(defs.loc[ind, "decimales"]) + 1))
+            if calculee:
+                g = com
+        for x in g.itertuples():
             v = float(x.valeur)
             lignes.append({"Identifiant": ind, "Année": int(a), "Commune": noms[x.code_insee],
                            "Valeur": int(v) if v.is_integer() else v,
