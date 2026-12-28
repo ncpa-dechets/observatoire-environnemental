@@ -2,7 +2,7 @@
    03. NAVIGATION : une adresse par page, réglages compris
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
-const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'];
+const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees','essentiel'];
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
 /* un onglet peut réunir plusieurs pages (data-groupe) : « Fiches et rapports » = fiche commune, atlas, rapport NCPA,
    choisies en haut de page (.choix-doc) */
@@ -42,6 +42,7 @@ function afficher(){
   /* la page carte occupe tout l'écran sous l'en-tête */
   document.body.classList.toggle('plein-ecran', page === 'carte');
   hauteurEntete();
+  if(page !== 'essentiel') fermerPresentation(false);
   if(RENDU[page]) RENDU[page](arg, params);
   glossairePage(page);
   titrePage(page);
@@ -84,7 +85,7 @@ function observerGlossaire(){
 }
 /* titre de l'onglet du navigateur, repris comme nom de fichier à l'enregistrement en PDF */
 const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs', atlas: 'Atlas des communes',
-  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode', donnees: 'Télécharger les données'};
+  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode', donnees: 'Télécharger les données', essentiel: 'L\'essentiel'};
 function titrePage(page){
   const t = page === 'commune' && typeof FICHE_CODE !== 'undefined' && FICHE_CODE ? `Fiche ${D.communes[FICHE_CODE]}` : TITRES[page];
   document.title = `${t ? t + ' · ' : ''}Observatoire environnemental · NCPA`;
@@ -116,6 +117,7 @@ function demarrer(){
   /* nombres écrits dans le gabarit, recalculés d'après les données */
   const COMPTES = {communes: CODES.length, sources: D.sources.length};
   document.querySelectorAll('[data-compte]').forEach(e=>{ if(COMPTES[e.dataset.compte] != null) e.textContent = COMPTES[e.dataset.compte] });
+  brancherPresentation();
   afficher();
   brancherGuide();
 }

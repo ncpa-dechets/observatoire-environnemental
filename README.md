@@ -42,6 +42,10 @@ clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la lig
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
 
+**L'essentiel** (`#essentiel`, hors du menu jusqu'à sa validation) : sept messages pour les élus, chacun avec un constat,
+un chiffre, un graphique et une question à débattre. « Présenter » les projette un par écran, « Imprimer » donne deux
+pages A4. Voir [Messages pour les élus](#messages-pour-les-élus).
+
 **Guide de visite** : à chaque arrivée sur la synthèse, une fenêtre présente les six pages (une carte par page,
 qui y mène), un accès direct à la fiche d'une commune et trois astuces (lien par vue, sigles, millésimes). Une case
 « Ne plus afficher ce guide à l'arrivée » le masque aux visites suivantes ; le choix est noté dans le navigateur
@@ -311,6 +315,25 @@ site qu'une fois une valeur validée ; l'onglet PCAET montre l'avancement de cha
 chaque axe. Ajouter un indicateur interne : une ligne `int_…` de source `ncpa_interne` dans `indicateurs_def.csv`,
 il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué dans
 `docs/superpowers/specs/2026-12-10-tri-indicateurs-internes.md`.
+
+## Messages pour les élus
+
+Les phrases de la page `#essentiel` sont dans `data/config/messages_elus.csv`, les chiffres sont calculés par
+`scripts/essentiel.py` à chaque construction du site.
+
+- **Changer une phrase** : modifier le fichier. Les repères entre accolades (`{production} GWh`) sont remplacés par les
+  chiffres du jour ; un repère mal écrit bloque la publication et le message d'erreur donne la liste des repères possibles.
+  Pas de point-virgule dans un texte : c'est le séparateur.
+- **Relire avec les chiffres du jour** : `python scripts/essentiel.py`. Sur GitHub, la même liste figure dans le résumé
+  du job de publication.
+- **Retirer un message** : `non` dans la colonne `publie`.
+- **Phrase contredite par une nouvelle donnée** (un retard rattrapé, par exemple) : le message disparaît de la page et une
+  alerte « à relire » en donne la raison. Rien n'est bloqué. La condition de chaque message est dans `essentiel.py`.
+- **Ajouter un message** : une ligne dans le fichier et une fonction dans `essentiel.py` (mesures et condition).
+- **Mettre la page au menu** : `ESSENTIEL_AU_MENU = True` dans `scripts/build_site.py`. Elle devient le premier onglet et
+  la première carte du guide, et le bandeau « Version de travail, non validée » disparaît.
+
+Hors du menu ne veut pas dire réservé : la page s'ouvre avec son lien, et ses textes sont lisibles dans le dépôt.
 
 ## Base de données consolidée
 

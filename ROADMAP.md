@@ -122,7 +122,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Passation DSI (serveur EPCI, `--publier <dossier>`)
 - [ ] Publication validée
 - [ ] LISEZMOI complété, passation à un collègue
-- [ ] Version élus (synthèse) si demandée
+- [x] Version élus : page « L'essentiel », sept messages rédigés, présentation et impression sur deux pages
+- [ ] « L'essentiel » : relecture des messages, puis mise au menu (`ESSENTIEL_AU_MENU`) ; objectifs du PCAET approuvé
 
 ## Pièges connus
 

@@ -15,6 +15,7 @@ import os
 import subprocess
 import sys
 
+import essentiel
 from commun import (CONFIG, COUCHES, PROCESSED, RACINE, SIREN_NCPA, SOURCES, communes, contours_2154, definitions,
                     lire_csv)
 
@@ -28,6 +29,12 @@ ORDRE_COUCHES = ["eclairage_nocturne", "unites_paysageres", "tvb_corridors", "zo
                  "sites_proteges", "abords_mh", "spr",
                  "erosion_cotiere", "stations_eau", "baignade", "step", "icpe", "irep", "rge", "arrets_tc", "irve", "covoiturage",
                  "monuments_historiques", "lieux_culture"]
+
+
+# page « L'essentiel » (élus) : False = hors du menu, avec le bandeau « Version de travail, non validée » ;
+# True = premier onglet et première carte du guide de visite
+ESSENTIEL_AU_MENU = False
+ONGLET_ESSENTIEL = '<button data-p="essentiel">L\'essentiel</button>'
 
 
 def num(x: str):
@@ -52,6 +59,16 @@ def avancements() -> dict:
         return {}
     return {a.code: {"s": a.avancement, "c": a.commentaire, "d": a.mis_a_jour, "srv": a.service}
             for a in lire_csv(f).itertuples()}
+
+
+def messages_elus(v) -> dict:
+    """Messages de la page « L'essentiel » (scripts/essentiel.py), sans ceux que les données contredisent."""
+    affiches, a_relire, erreurs = essentiel.charger(v)
+    if erreurs:
+        raise SystemExit("\n".join(["ERREUR :", *erreurs]))
+    for a in a_relire:
+        print("ALERTE :", a)
+    return {"menu": ESSENTIEL_AU_MENU, "messages": affiches}
 
 
 def donnees() -> dict:
@@ -123,6 +140,7 @@ def donnees() -> dict:
                    "src": e.source, "p": e.page_ees, "rem": e.remarque}
                   for e in lire_csv(CONFIG / "pcaet_etat_initial.csv").itertuples()],
         "sources": sources,
+        "essentiel": messages_elus(v),
     }
 
 
@@ -177,7 +195,7 @@ def js(obj) -> str:
 
 def main() -> int:
     gabarit = (SRC / "index.template.html").read_text(encoding="utf-8")
-    for marqueur in ("<!-- @@VENDOR_CSS@@ -->", "<!-- @@SCRIPTS@@ -->"):
+    for marqueur in ("<!-- @@VENDOR_CSS@@ -->", "<!-- @@SCRIPTS@@ -->", "<!-- @@ONGLET_ESSENTIEL@@ -->"):
         if marqueur not in gabarit:
             print(f"ERREUR : marqueur {marqueur} absent du gabarit")
             return 1
@@ -204,6 +222,7 @@ def main() -> int:
     html = (gabarit
             .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS 5.6.0 */\n{css_vendor}\n</style>")
             .replace("<!-- @@SCRIPTS@@ -->", scripts)
+            .replace("<!-- @@ONGLET_ESSENTIEL@@ -->", ONGLET_ESSENTIEL if ESSENTIEL_AU_MENU else "")
             .replace("@@LOGO@@", logo))
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text(html, encoding="utf-8")

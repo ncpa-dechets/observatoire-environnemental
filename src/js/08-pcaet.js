@@ -64,6 +64,7 @@ function surTrajectoire(t, a){
 /* Graphique d'une trajectoire : série constatée (aire et trait bleu-vert), trajectoire visée (tirets rouges, objectifs
    cerclés et chiffrés), écart à la dernière année connue (segment vert ou rouge entre la valeur et le repère).
    Au survol (souris, doigt ou flèches du clavier), un curseur suit les années et l'infobulle donne constaté, visé et écart. */
+let NB_TRAJ = 0;                     /* le même graphique peut être sur deux pages : un dégradé par dessin */
 function graphiqueTrajectoire(conteneur, ind, t){
   const W = 560, H = 236, g = {h:22, d:18, b:26, gauche:40};
   const xMin = Math.min(t.obs[0][0], t.C[0].a0), xMax = Math.max(...t.C.map(c=>c.a));
@@ -77,7 +78,7 @@ function graphiqueTrajectoire(conteneur, ind, t){
   const dec = pas < 1 ? 1 : 0, dv = max < 100 ? 1 : 0;
   const nb = v=>fmt(v / e.div, dv), f = v=>nb(v) + ' ' + e.u;
   const P = pts=>pts.map(([a, v])=>`${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const BLEU = '#2A6F7F', ROUGE = '#B91E27', VERT = '#4F7A35', id = 'tr-' + ind.replace(/\W/g, '');
+  const BLEU = '#2A6F7F', ROUGE = '#B91E27', VERT = '#4F7A35', id = `tr-${ind.replace(/\W/g, '')}-${++NB_TRAJ}`;
   const y0 = y(0), [aF, vF] = [t.aFin, t.vFin];
 
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IND[ind].l)} : série constatée et trajectoire visée par le PCAET">

@@ -533,6 +533,58 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .atlas-fiche .tuile{padding:8px 10px}
   .atlas-fiche .tuile .val{font-size:18px}
 }
+/* ---------- L'essentiel (15-essentiel.js) : page et présentation ---------- */
+.etat-surveiller{background:#F7E8D3;color:#7A4A12}
+.ess-bandeau{border-left:4px solid var(--ocre,#C27A2C);background:#FBF3E6;padding:8px 12px;border-radius:4px;margin:0 0 14px;font-size:13.5px}
+.ess-bandeau[hidden],.ess-scene[hidden]{display:none}
+.ess-liste{display:grid;gap:14px}
+.ess-message{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 28px;align-items:center}
+.ess-message h2{font-size:19px;margin:8px 0 6px;line-height:1.25}
+.ess-texte p{margin:0 0 8px}
+.ess-constat{font-size:15.5px}
+.ess-chiffre{display:block;font-size:32px;line-height:1.15;letter-spacing:-.02em;color:var(--maree)}
+.ess-question{border-left:3px solid var(--vert);padding-left:10px}
+.ess-graphe p{margin:6px 0 0}
+.ess-pied{margin-top:14px}
+.ess-scene{position:fixed;inset:0;z-index:2000;background:var(--craie);display:flex;flex-direction:column;overflow:auto;padding:2.5vh 4vw}
+.ess-scene-corps{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:4vw;align-items:center}
+.ess-scene h2{font-size:clamp(24px,3.1vw,60px);line-height:1.15;margin:1.6vh 0 2vh;outline:none}
+.ess-scene .etat-traj{font-size:clamp(13px,1.2vw,22px);padding:4px 14px;border-radius:20px}
+.ess-scene .ess-chiffre{font-size:clamp(40px,5.6vw,110px)}
+.ess-scene .ess-constat,.ess-scene .ess-question{font-size:clamp(17px,1.65vw,32px);line-height:1.4}
+.ess-scene .ess-question{margin-top:2.4vh}
+.ess-scene .ess-graphe p,.ess-scene .legende,.ess-scene .barre100{font-size:clamp(13px,1.1vw,21px)}
+.ess-scene .barre100{grid-template-columns:9em minmax(0,1fr) 4.5em;margin:1.6vh 0}
+.ess-scene .barre100 .fond{height:1.6em}
+.ess-scene .graph .axe text{font-size:14px}
+.ess-scene .traj-graph .traj-val{font-size:16px}
+body.presentation{overflow:hidden}
+.ess-scene-pied{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding-top:1.5vh;color:var(--ardoise);font-size:clamp(14px,1vw,19px)}
+#ess-rang{white-space:nowrap}
+.ess-scene-pied .bandeau{margin-right:auto}
+.ess-scene-pied button{font-size:inherit;padding:7px 16px}
+.ess-scene-pied button:disabled{opacity:.4;cursor:default}
+@media (max-width:860px){.ess-message,.ess-scene-corps{grid-template-columns:minmax(0,1fr)}.ess-scene-corps{align-content:start}.ess-scene-pied .bandeau{flex-basis:100%}}
+@media print{
+  .ess-scene{display:none!important}
+  #p-essentiel{line-height:1.3}
+  #p-essentiel .titre-page{margin-bottom:5px}
+  #p-essentiel .titre-page h1{font-size:17pt}
+  #p-essentiel .titre-page p{margin:0;font-size:10pt}
+  .ess-bandeau{padding:3px 10px;margin:0 0 6px;font-size:9.5pt}
+  .ess-liste{display:block}
+  .ess-message{padding:6px 12px;margin:0 0 6px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:4px 16px}
+  .ess-message:nth-child(5){break-before:page}
+  .ess-message h2{font-size:12.5pt;margin:4px 0 2px}
+  .ess-constat,.ess-question{font-size:10pt}
+  .ess-chiffre{font-size:16pt;display:inline;margin-right:3px}
+  .ess-texte p{margin:0 0 3px}
+  .ess-graphe p,.ess-graphe .legende,.ess-graphe .barre100{margin-top:2px;margin-bottom:2px;font-size:8.5pt}
+  .ess-message .petit{font-size:8pt}
+  .ess-message .etat-traj{border:1px solid currentColor}
+  .ess-message .graph svg{max-height:3.7cm}
+}
+
 @page{size:A4;margin:12mm 12mm 14mm}
 /* une case de marge définie par la page (même vide) remplace l'en-tête et le pied ajoutés par Chrome et Edge :
    ni date, ni titre de l'onglet, ni adresse ; seul reste le numéro de page */
@@ -553,6 +605,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     </div>
   </div>
   <nav class="onglets" id="onglets" aria-label="Pages">
+    <!-- @@ONGLET_ESSENTIEL@@ -->
     <button data-p="synthese" class="on">Synthèse</button>
     <button data-p="carte">Carte</button>
     <button data-p="indicateurs">Indicateurs</button>
@@ -816,6 +869,24 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   </div>
 </section>
 
+<!-- ============ L'ESSENTIEL : messages pour les élus, hors du menu jusqu'à validation (15-essentiel.js) ============ -->
+<section class="page" id="p-essentiel">
+  <div class="titre-page">
+    <div>
+      <div class="eyebrow">Pour les élus</div>
+      <h1>L'essentiel</h1>
+      <p id="ess-compte"></p>
+    </div>
+    <div class="droite">
+      <button type="button" class="btn plein" id="ess-presenter">Présenter</button>
+      <button type="button" class="btn" id="ess-imprimer">Imprimer</button>
+    </div>
+  </div>
+  <div class="ess-bandeau" id="ess-bandeau" hidden></div>
+  <div class="ess-liste" id="ess-liste"></div>
+  <p class="petit muted ess-pied" id="ess-pied"></p>
+</section>
+
 <!-- ============ DONNÉES À TÉLÉCHARGER : hors du menu, lien en bas de page (14-donnees.js) ============ -->
 <section class="page" id="p-donnees">
   <div class="titre-page">
@@ -852,6 +923,18 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 </footer>
 <!-- guide de visite : rempli et ouvert par 13-guide.js -->
 <dialog class="guide" id="guide" aria-labelledby="guide-titre" data-no-glossary></dialog>
+<!-- présentation de « L'essentiel » : un message par écran -->
+<div class="ess-scene" id="ess-scene" role="dialog" aria-modal="true" aria-label="Présentation de l'essentiel" hidden>
+  <div class="ess-scene-corps" id="ess-scene-corps"></div>
+  <div class="ess-scene-pied">
+    <span class="bandeau" id="ess-scene-bandeau"></span>
+    <span id="ess-rang" aria-live="polite"></span>
+    <button type="button" class="btn" id="ess-prec">Précédent</button>
+    <button type="button" class="btn" id="ess-suiv">Suivant</button>
+    <button type="button" class="btn" id="ess-fermer">Quitter</button>
+  </div>
+</div>
+
 <!-- @@SCRIPTS@@ -->
 </body>
 </html>
