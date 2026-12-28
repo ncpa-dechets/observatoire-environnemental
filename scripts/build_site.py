@@ -31,12 +31,6 @@ ORDRE_COUCHES = ["eclairage_nocturne", "unites_paysageres", "tvb_corridors", "zo
                  "monuments_historiques", "lieux_culture"]
 
 
-# page « L'essentiel » (élus) : False = hors du menu, avec le bandeau « Version de travail, non validée » ;
-# True = page d'accueil, premier onglet et première carte du guide de visite
-ESSENTIEL_AU_MENU = True
-ONGLET_ESSENTIEL = '<button data-p="essentiel">L\'essentiel</button>'
-
-
 def num(x: str):
     return None if x == "" else float(x)
 
@@ -62,13 +56,13 @@ def avancements() -> dict:
 
 
 def messages_elus(v) -> dict:
-    """Messages de la page « L'essentiel » (scripts/essentiel.py), sans ceux que les données contredisent."""
+    """Messages « L'essentiel », en tête de la synthèse (scripts/essentiel.py), sans ceux que les données contredisent."""
     affiches, a_relire, erreurs = essentiel.charger(v)
     if erreurs:
         raise SystemExit("\n".join(["ERREUR :", *erreurs]))
     for a in a_relire:
         print("ALERTE :", a)
-    return {"menu": ESSENTIEL_AU_MENU, "messages": affiches}
+    return {"messages": affiches}
 
 
 def donnees() -> dict:
@@ -195,7 +189,7 @@ def js(obj) -> str:
 
 def main() -> int:
     gabarit = (SRC / "index.template.html").read_text(encoding="utf-8")
-    for marqueur in ("<!-- @@VENDOR_CSS@@ -->", "<!-- @@SCRIPTS@@ -->", "<!-- @@ONGLET_ESSENTIEL@@ -->"):
+    for marqueur in ("<!-- @@VENDOR_CSS@@ -->", "<!-- @@SCRIPTS@@ -->"):
         if marqueur not in gabarit:
             print(f"ERREUR : marqueur {marqueur} absent du gabarit")
             return 1
@@ -222,7 +216,6 @@ def main() -> int:
     html = (gabarit
             .replace("<!-- @@VENDOR_CSS@@ -->", f"<style>\n/* MapLibre GL JS 5.6.0 */\n{css_vendor}\n</style>")
             .replace("<!-- @@SCRIPTS@@ -->", scripts)
-            .replace("<!-- @@ONGLET_ESSENTIEL@@ -->", ONGLET_ESSENTIEL if ESSENTIEL_AU_MENU else "")
             .replace("@@LOGO@@", logo))
     DIST.mkdir(exist_ok=True)
     (DIST / "index.html").write_text(html, encoding="utf-8")

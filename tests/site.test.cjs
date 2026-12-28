@@ -86,7 +86,7 @@ test('export CSV au format long : colonnes du plan, virgule décimale', () => {
 
 test('chaque page se rend sans erreur', () => {
   const a = app();
-  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees','essentiel'])
+  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'])
     assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
   assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
   assert.match(a.node('fiche-titre').textContent, /Cabourg/);
@@ -131,7 +131,7 @@ test('projet QGIS : mêmes noms et mêmes couleurs que la carte du site', () => 
 });
 
 test('un seul onglet « Fiches et rapports » et un choix du type de document sur ses trois pages', () => {
-  assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, DATA.essentiel.menu ? 7 : 6);
+  assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, 6);
   assert.match(html, /data-p="commune" data-groupe="commune atlas rapport">Fiches et rapports</);
   assert.doesNotMatch(html, /data-p="(atlas|rapport)"/);
   for(const p of ['commune','atlas','rapport']){
@@ -557,7 +557,7 @@ test('revue : variation lissée, écart absolu pour les petits effectifs et un d
 
 test('revue : adresse mal formée ou code de commune hérité', () => {
   const a = app();
-  for(const [h, page] of [['#indicateurs?q=%E9', 'indicateurs'], ['#commune/%E9', 'commune'], ['#%', a.run('accueil()')]]){
+  for(const [h, page] of [['#indicateurs?q=%E9', 'indicateurs'], ['#commune/%E9', 'commune'], ['#%', a.run('ACCUEIL')]]){
     a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`);
     assert.equal(a.json(`lireAdresse()`).page, page);
   }
@@ -1081,7 +1081,7 @@ test('guide de visite : une carte par page, accès direct aux communes, sans tir
   const a = app();
   const h = a.run('contenuGuide()');
   const pages = [...h.matchAll(/data-guide-p="([a-z]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pages, [...(DATA.essentiel.menu ? ['essentiel'] : []), 'synthese', 'carte', 'indicateurs', 'commune', 'pcaet', 'sources']);
+  assert.deepEqual(pages, ['synthese', 'carte', 'indicateurs', 'commune', 'pcaet', 'sources']);
   pages.forEach(p => assert.ok(a.run(`PAGES.includes(${JSON.stringify(p)})`), `page inconnue : ${p}`));
   assert.equal((h.match(/<option value="\d/g) || []).length, Object.keys(DATA.communes).length);
   assert.ok(h.includes(`${Object.keys(DATA.indicateurs).length} indicateurs`));
@@ -1090,17 +1090,18 @@ test('guide de visite : une carte par page, accès direct aux communes, sans tir
   assert.ok(html.includes('id="guide"') && html.includes('id="ouvrir-guide"'));
 });
 
-/* ---------- L'essentiel : page des élus. Les données peuvent retirer un message : aucun nombre de messages écrit ici ---------- */
+/* ---------- L'essentiel : messages en tête de la synthèse. Les données peuvent retirer un message : aucun nombre de messages écrit ici ---------- */
 const ESSENTIEL = DATA.essentiel;
 
-test('essentiel : hors du menu tant que la page n\'est pas validée, bandeau, un article par message', () => {
+test('essentiel : en tête de la synthèse, sans onglet à part, un article par message', () => {
   const nav = html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0];
-  assert.equal(/data-p="essentiel"/.test(nav), ESSENTIEL.menu);
+  assert.doesNotMatch(nav, /essentiel/);
+  const page = html.match(/<section class="page on" id="p-synthese">[\s\S]*?<\/section>/)[0];
+  assert.ok(page.indexOf('id="ess-liste"') > 0 && page.indexOf('id="ess-liste"') < page.indexOf('id="synthese-tuiles"'));
   assert.doesNotMatch(html, /<!-- @@/);
   const a = app();
-  a.run(`RENDU.essentiel('', {})`);
-  assert.equal(a.node('ess-bandeau').hidden, ESSENTIEL.menu);
-  assert.match(a.node('ess-bandeau').textContent, /non validée/);
+  a.run('graphiqueTrajectoire = () => {}');                     // demande un vrai DOM : vu dans le navigateur
+  a.run(`RENDU.synthese('', {})`);
   const h = a.node('ess-liste').innerHTML;
   assert.equal((h.match(/<article /g) || []).length, ESSENTIEL.messages.length);
   assert.doesNotMatch(h, /[{}]|—|NaN|undefined|null/);
@@ -1137,12 +1138,12 @@ test('essentiel : l\'état annoncé et les chiffres suivent la même trajectoire
 
 test('essentiel : présentation au clavier, bornée, et message inconnu ignoré', () => {
   const a = app(), n = ESSENTIEL.messages.length;
-  a.run(`RENDU.essentiel('', {message: 'inconnu'})`);
+  a.run(`RENDU.synthese('', {message: 'inconnu'})`);
   assert.equal(a.run('SCENE'), -1);
   if(n < 2) return;
   const touche = (key, plus = '') => a.run(`toucheScene({key: ${JSON.stringify(key)}, preventDefault(){}, ${plus}})`);
   a.run('graphiqueTrajectoire = () => {}');                     // demande un vrai DOM : vu dans le navigateur
-  a.run(`RENDU.essentiel('', {message: ESSENTIEL.messages[1].id})`);
+  a.run(`RENDU.synthese('', {message: ESSENTIEL.messages[1].id})`);
   assert.equal(a.run('SCENE'), 1);
   assert.equal(a.node('ess-rang').textContent, `2 / ${n}`);
   touche('PageUp'); touche('ArrowLeft');
@@ -1159,20 +1160,18 @@ test('essentiel : présentation au clavier, bornée, et message inconnu ignoré'
   assert.equal(a.run('SCENE'), -1);
 });
 
-test('essentiel : sans message, la page renvoie à la synthèse', () => {
+test('essentiel : sans message, la synthèse commence par ses chiffres', () => {
   const a = app();
-  a.run(`ESSENTIEL.messages = []; RENDU.essentiel('', {})`);
-  assert.match(a.node('ess-liste').innerHTML, /href="#synthese"/);
-  assert.equal(a.node('ess-presenter').hidden, true);
+  a.run(`ESSENTIEL.messages = []; RENDU.synthese('', {})`);
+  assert.equal(a.node('synthese-essentiel').hidden, true);
+  assert.match(a.node('synthese-tuiles').innerHTML, /class="tuile"/);
+  assert.doesNotMatch(a.run('contenuGuide()'), /messages pour les élus/);
 });
 
-test('accueil : « L\'essentiel » une fois au menu et s\'il reste un message, sinon la synthèse', () => {
-  const a = app(), page = h => { a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`); return a.run('lireAdresse().page') };
-  a.run('ESSENTIEL.menu = true');
-  assert.equal(page(''), ESSENTIEL.messages.length ? 'essentiel' : 'synthese');
-  assert.equal(page('#synthese'), 'synthese');
-  a.run('ESSENTIEL.menu = false'); assert.equal(page(''), 'synthese');
-  a.run('ESSENTIEL.menu = true; ESSENTIEL.messages = []'); assert.equal(page(''), 'synthese');
+test('accueil : la synthèse ; les anciens liens #essentiel y mènent, message compris', () => {
+  const a = app(), lire = h => { a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`); return a.json('lireAdresse()') };
+  for(const h of ['', '#synthese', '#essentiel', '#inconnue', '#constructor']) assert.equal(lire(h).page, 'synthese', h);
+  assert.deepEqual(lire('#essentiel?message=ges'), {page: 'synthese', arg: '', params: {message: 'ges'}});
   assert.match(html, /<a class="logo" href="#"/);
 });
 
@@ -1211,10 +1210,4 @@ test('carte : les pressions en brun, quel que soit le découpage, et les mêmes 
   a.json(`classesInd('part_znieff1')`).forEach(c => assert.ok(c.zero || a.json('SEQ').includes(c.couleur)));
   const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
   assert.deepEqual(JSON.parse(py.match(/^PRESSION = (\[.*\])/m)[1]), P);
-});
-
-test('essentiel : première carte du guide une fois au menu', () => {
-  const a = app(), premiere = () => a.run('contenuGuide()').match(/data-guide-p="([a-z]+)"/)[1];
-  a.run('ESSENTIEL.menu = false'); assert.equal(premiere(), 'synthese');
-  a.run('ESSENTIEL.menu = true'); assert.equal(premiere(), 'essentiel');
 });

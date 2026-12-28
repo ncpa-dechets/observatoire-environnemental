@@ -1,5 +1,5 @@
 /* ==========================================================================
-   04. SYNTHÈSE : chiffres clés NCPA par thème, consommation d'espaces, couverture
+   04. SYNTHÈSE : messages pour les élus (15-essentiel.js), chiffres clés NCPA par thème, consommation d'espaces, couverture
    ========================================================================== */
 const CHIFFRES_CLES = [
   ['socle', ['population','population_dgf','superficie_ha']],
@@ -88,7 +88,8 @@ function grapheEnergie(vue){
   document.querySelectorAll('#energie-vue button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.vue === (vue || 'secteur'))));
 }
 
-RENDU.synthese = function(){
+RENDU.synthese = function(arg, params){
+  rendreEssentiel(params);
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
   const sommaire = `<nav class="sommaire-themes" aria-label="Aller au thème">${CHIFFRES_CLES.map(([t])=>
       `<button type="button" data-cible="theme-${t}"${teinte(t)}><i></i>${esc(THEME[t].l)}</button>`).join('')}

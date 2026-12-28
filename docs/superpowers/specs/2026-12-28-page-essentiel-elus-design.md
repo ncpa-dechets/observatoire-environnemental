@@ -1,5 +1,8 @@
 # Page « L'essentiel » pour les élus — conception
 
+> Mise à jour du 28/12/2026 : les messages sont désormais en tête de la synthèse (`#synthese`), sans page ni onglet à
+> part. Le réglage `ESSENTIEL_AU_MENU` et le bandeau « non validée » (section 8) n'existent plus.
+
 28 décembre 2026. Statut : validé par le responsable de l'observatoire le 28 décembre 2026.
 
 Mention « choix proposé » : décision prise à la rédaction, pas encore discutée avec le responsable.

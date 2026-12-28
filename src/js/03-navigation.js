@@ -2,9 +2,9 @@
    03. NAVIGATION : une adresse par page, réglages compris
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
-const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees','essentiel'];
-/* page d'accueil (adresse vide ou inconnue) : « L'essentiel » une fois au menu, tant qu'il lui reste un message ; sinon la synthèse */
-const accueil = ()=>ESSENTIEL.menu && ESSENTIEL.messages.length ? 'essentiel' : 'synthese';
+const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'];
+const ACCUEIL = 'synthese';                               /* adresse vide ou inconnue */
+const ANCIENNES_PAGES = {essentiel: 'synthese'};          /* liens déjà partagés : « L'essentiel » a rejoint la synthèse */
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
 /* un onglet peut réunir plusieurs pages (data-groupe) : « Fiches et rapports » = fiche commune, atlas, rapport NCPA,
    choisies en haut de page (.choix-doc) */
@@ -16,10 +16,11 @@ const decoder = s=>{ try { return decodeURIComponent(s) } catch(e){ return s } }
 function lireAdresse(){
   const h = (typeof location !== 'undefined' ? location.hash : '').slice(1);
   const i = h.indexOf('?'), chemin = i < 0 ? h : h.slice(0, i), q = i < 0 ? '' : h.slice(i + 1);
-  const [p, ...reste] = chemin.split('/').map(decoder);
+  const [lu, ...reste] = chemin.split('/').map(decoder);
+  const p = Object.hasOwn(ANCIENNES_PAGES, lu) ? ANCIENNES_PAGES[lu] : lu;
   let params = {};
   try { params = Object.fromEntries(new URLSearchParams(q)) } catch(e){ /* réglages illisibles : valeurs par défaut */ }
-  return {page: PAGES.includes(p) ? p : accueil(), arg: reste.join('/'), params};
+  return {page: PAGES.includes(p) ? p : ACCUEIL, arg: reste.join('/'), params};
 }
 function adresse(page, arg = '', params = {}){
   const q = new URLSearchParams(Object.entries(params).filter(([,v])=>v!=='' && v!=null)).toString();
@@ -44,7 +45,7 @@ function afficher(){
   /* la page carte occupe tout l'écran sous l'en-tête */
   document.body.classList.toggle('plein-ecran', page === 'carte');
   hauteurEntete();
-  if(page !== 'essentiel') fermerPresentation(false);
+  if(page !== 'synthese') fermerPresentation(false);
   if(RENDU[page]) RENDU[page](arg, params);
   glossairePage(page);
   titrePage(page);
@@ -87,7 +88,7 @@ function observerGlossaire(){
 }
 /* titre de l'onglet du navigateur, repris comme nom de fichier à l'enregistrement en PDF */
 const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs', atlas: 'Atlas des communes',
-  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode', donnees: 'Télécharger les données', essentiel: 'L\'essentiel'};
+  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode', donnees: 'Télécharger les données'};
 function titrePage(page){
   const t = page === 'commune' && typeof FICHE_CODE !== 'undefined' && FICHE_CODE ? `Fiche ${D.communes[FICHE_CODE]}` : TITRES[page];
   document.title = `${t ? t + ' · ' : ''}Observatoire environnemental · NCPA`;

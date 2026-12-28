@@ -4,8 +4,8 @@ Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCP
 Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
 pour NCPA, et les restitue dans une page unique :
 
-- **Synthèse** : deux ou trois chiffres par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout
-  le thème », avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
+- **Synthèse** (page d'accueil) : d'abord « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
+  par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
@@ -44,9 +44,10 @@ clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la lig
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
 
-**L'essentiel** (`#essentiel`, page d'accueil) : sept messages pour les élus, chacun avec un constat,
-un chiffre, un graphique et une question à débattre. « Présenter » les projette un par écran, « Imprimer » donne deux
-pages A4. Voir [Messages pour les élus](#messages-pour-les-élus).
+**L'essentiel**, en tête de la synthèse : sept messages pour les élus, chacun avec un constat,
+un chiffre, un graphique et une question à débattre. « Présenter » les projette un par écran (`#synthese?message=ges`),
+« Imprimer les messages » donne deux pages A4. Les anciens liens `#essentiel` mènent à la synthèse.
+Voir [Messages pour les élus](#messages-pour-les-élus).
 
 **Guide de visite** : à chaque arrivée sur la page d'accueil, une fenêtre présente les pages du menu (une carte par page,
 qui y mène), un accès direct à la fiche d'une commune et trois astuces (lien par vue, sigles, millésimes). Une case
@@ -321,7 +322,7 @@ il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué 
 
 ## Messages pour les élus
 
-Les phrases de la page `#essentiel` sont dans `data/config/messages_elus.csv`, les chiffres sont calculés par
+Les phrases de « L'essentiel » sont dans `data/config/messages_elus.csv`, les chiffres sont calculés par
 `scripts/essentiel.py` à chaque construction du site.
 
 - **Changer une phrase** : modifier le fichier. Les repères entre accolades (`{production} GWh`) sont remplacés par les
@@ -330,14 +331,12 @@ Les phrases de la page `#essentiel` sont dans `data/config/messages_elus.csv`, l
 - **Relire avec les chiffres du jour** : `python scripts/essentiel.py`. Sur GitHub, la même liste figure dans le résumé
   du job de publication.
 - **Retirer un message** : `non` dans la colonne `publie`.
-- **Phrase contredite par une nouvelle donnée** (un retard rattrapé, par exemple) : le message disparaît de la page et une
-  alerte « à relire » en donne la raison. Rien n'est bloqué. La condition de chaque message est dans `essentiel.py`.
+- **Phrase contredite par une nouvelle donnée** (un retard rattrapé, par exemple) : le message disparaît de la synthèse et
+  une alerte « à relire » en donne la raison. Rien n'est bloqué. La condition de chaque message est dans `essentiel.py`.
 - **Ajouter un message** : une ligne dans le fichier et une fonction dans `essentiel.py` (mesures et condition).
-- **Mettre la page au menu** : `ESSENTIEL_AU_MENU = True` dans `scripts/build_site.py`. C'est le cas depuis le 28/12/2026 : elle est la
-  page d'accueil, le premier onglet et la première carte du guide, sans le bandeau « Version de travail, non validée ».
-  Avec `False`, ou si tous les messages sont retirés, l'accueil redevient la synthèse.
 
-Hors du menu ne veut pas dire réservé : la page s'ouvre avec son lien, et ses textes sont lisibles dans le dépôt.
+Si tous les messages sont retirés, la synthèse commence directement par ses chiffres. Les textes, même retirés, restent
+lisibles dans le dépôt.
 
 ## Base de données consolidée
 

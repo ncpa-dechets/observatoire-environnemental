@@ -124,7 +124,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Publication validée
 - [ ] LISEZMOI complété, passation à un collègue
 - [x] Version élus : page « L'essentiel », sept messages rédigés, présentation et impression sur deux pages
-- [x] « L'essentiel » : messages validés, page d'accueil (`ESSENTIEL_AU_MENU`)
+- [x] « L'essentiel » : messages validés, en tête de la synthèse (page d'accueil), sans onglet à part
 - [ ] « L'essentiel » : objectifs du PCAET approuvé
 
 ## Pièges connus

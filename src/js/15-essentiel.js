@@ -1,14 +1,13 @@
 /* ==========================================================================
-   15. L'ESSENTIEL : sept messages pour les élus (#essentiel)
+   15. L'ESSENTIEL : les messages pour les élus, en tête de la synthèse (#synthese)
    Les phrases et leurs chiffres arrivent prêts (DATA.essentiel, scripts/essentiel.py) ; un message que les données
-   contredisent n'y est pas. Ce module affiche la page et la présentation, un message par écran :
-   #essentiel?message=ges ouvre la présentation sur ce message. Graphiques : ceux du site (02-graphiques.js, 08-pcaet.js).
-   Tant que la page est hors du menu (ESSENTIEL_AU_MENU, build_site.py), un bandeau la dit non validée.
+   contredisent n'y est pas. Ce module affiche les messages et la présentation, un message par écran :
+   #synthese?message=ges ouvre la présentation sur ce message. Graphiques : ceux du site (02-graphiques.js, 08-pcaet.js).
+   Sans aucun message, la synthèse commence par ses chiffres.
    ========================================================================== */
-const ESSENTIEL = D.essentiel || {menu: false, messages: []};
+const ESSENTIEL = D.essentiel || {messages: []};
 const ETATS_ESSENTIEL = {retard: ['ecart', 'Objectif en retard'], ok: ['ok', 'Sur la trajectoire'], surveiller: ['surveiller', 'À surveiller']};
 const NOMBRES = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix'];
-const BANDEAU_ESSENTIEL = 'Version de travail, non validée';
 
 /* graphique d'un message, dessiné dans un conteneur déjà inséré */
 const serieNcpa = ind=>annees(ind).map(a=>({x: a, y: val(ind, NCPA, a), s: statut(ind, NCPA, a)}));
@@ -46,22 +45,28 @@ function htmlMessage(m, i){
       ${legendeEssentiel(m) ? `<p class="petit muted">${typo(legendeEssentiel(m))}</p>` : ''}</div></article>`;
 }
 
-RENDU.essentiel = function(arg, params = {}){
+/* appelée par RENDU.synthese */
+function rendreEssentiel(params = {}){
   const M = ESSENTIEL.messages, n = M.length;
-  $('ess-compte').textContent = n ? `Normandie-Cabourg-Pays d'Auge en ${NOMBRES[n] || n} message${n > 1 ? 's' : ''}` : 'Normandie-Cabourg-Pays d\'Auge';
-  $('ess-bandeau').hidden = ESSENTIEL.menu;
-  $('ess-bandeau').textContent = BANDEAU_ESSENTIEL;
-  $('ess-presenter').hidden = !n;
+  $('synthese-essentiel').hidden = !n;
+  $('ess-compte').textContent = `Normandie-Cabourg-Pays d'Auge en ${NOMBRES[n] || n} message${n > 1 ? 's' : ''}`;
   $('ess-presenter').onclick = ()=>{ ouvrirPresentation(M[0].id); pleinEcran() };
-  $('ess-imprimer').onclick = ()=>window.print();
-  $('ess-liste').innerHTML = n ? M.map(htmlMessage).join('')
-    : `<div class="carte-bloc"><p style="margin:0">Aucun message à afficher : ils sont en cours de relecture. Les chiffres clés sont dans la <a href="#synthese">synthèse</a>.</p></div>`;
+  $('ess-imprimer').onclick = imprimerMessages;
+  $('ess-chiffres').onclick = ()=>$('synthese-chiffres').scrollIntoView({behavior: 'smooth', block: 'start'});
+  $('ess-liste').innerHTML = M.map(htmlMessage).join('');
   document.querySelectorAll('#ess-liste [data-ess]').forEach(el=>dessinerEssentiel(el, M.find(m=>m.id === el.dataset.ess)));
   $('ess-pied').textContent = `Données ouvertes, version du ${dateFr(BUILD.date)}`
-    + (typeof location !== 'undefined' && /^http/.test(location.protocol || '') ? ` · ${location.origin}${location.pathname}#essentiel` : '');
+    + (typeof location !== 'undefined' && /^http/.test(location.protocol || '') ? ` · ${location.origin}${location.pathname}#synthese` : '');
   if(M.some(m=>m.id === params.message)) ouvrirPresentation(params.message);
   else fermerPresentation(false);
-};
+}
+/* les messages seuls, sur deux pages A4 ; le titre sert de nom au PDF */
+function imprimerMessages(){
+  document.body.classList.toggle('messages-seuls', true);
+  document.title = 'L\'essentiel · Observatoire environnemental · NCPA';
+  window.addEventListener('afterprint', ()=>{ document.body.classList.toggle('messages-seuls', false); titrePage('synthese') }, {once: true});
+  window.print();
+}
 
 /* ---------- présentation : un message par écran ---------- */
 let SCENE = -1;                       /* rang du message présenté, -1 : fermée */
@@ -77,10 +82,9 @@ function rendreScene(){
       <p class="muted">${typo([legendeEssentiel(m), m.note].filter(Boolean).join(' '))}</p></div>`;
   dessinerEssentiel($('ess-scene-graphe'), m);
   $('ess-rang').textContent = `${SCENE + 1} / ${M.length}`;
-  $('ess-scene-bandeau').textContent = ESSENTIEL.menu ? '' : BANDEAU_ESSENTIEL;
   $('ess-prec').disabled = SCENE === 0;
   $('ess-suiv').disabled = SCENE === M.length - 1;
-  memoriser('essentiel', '', {message: m.id});
+  memoriser('synthese', '', {message: m.id});
   const titre = $('ess-scene-titre');
   if(titre?.focus) titre.focus({preventScroll: true});
 }
@@ -107,7 +111,7 @@ function fermerPresentation(revenir = true){
   HORS_SCENE.forEach(s=>{ const e = document.querySelector(s); if(e) e.inert = false });
   if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
   if(!revenir) return;
-  memoriser('essentiel');
+  memoriser('synthese');
   const e = $('ess-' + m.id);
   if(e?.scrollIntoView) e.scrollIntoView({block: 'center'});
   if($('ess-presenter').focus) $('ess-presenter').focus({preventScroll: true});
