@@ -8,14 +8,19 @@ modifie rien dans data/, et le site n'en dépend pas. Tables et liens : base_sch
 Usage :
   python scripts/base.py construire     assemble la base
   python scripts/base.py verifier       la compare aux fichiers du projet ; code de sortie 1 au moindre écart
+  python scripts/base.py publier        la vérifie, puis en publie une version datée sur GitHub si son contenu a changé
+                                        (fait par le workflow de mise à jour ; demande l'outil `gh` connecté)
 """
 import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import subprocess
 import sys
+import tempfile
+import zipfile
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime
@@ -304,16 +309,99 @@ def verifier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> list[str]:
     return erreurs
 
 
-# --------------------------------------------------------------------------- programme
+# --------------------------------------------------------------------------- versions datées sur GitHub
+ETIQUETTE = re.compile(r"base-(\d{4}-\d{2}-\d{2})(?:-(\d+))?")
+LICENCE_COURANTE = "Licence Ouverte 2.0"
+
+
 def compter(fichier: Path) -> dict[str, int]:
     """Nombre de lignes de chaque table de données."""
     with closing(sqlite3.connect(fichier)) as db:
         return {n: db.execute(f'SELECT count(*) FROM "{n}"').fetchone()[0] for n in tables(db)}
 
 
+def rang(etiquette: str) -> tuple[str, int] | None:
+    """« base-2027-01-03-2 » → (jour, numéro dans la journée) ; None pour une étiquette étrangère à la base."""
+    m = ETIQUETTE.fullmatch(etiquette)
+    return (m.group(1), int(m.group(2) or 1)) if m else None
+
+
+def derniere_version(etiquettes: list[str]) -> str | None:
+    return max((e for e in etiquettes if rang(e)), key=rang, default=None)
+
+
+def prochaine_version(jour: str, etiquettes: list[str]) -> str:
+    numeros = [r[1] for r in map(rang, etiquettes) if r and r[0] == jour]
+    return f"base-{jour}" + (f"-{max(numeros) + 1}" if numeros else "")
+
+
+def description(fichier: Path) -> str:
+    """Texte de la version : contenu, licences particulières et empreinte, relue à la publication suivante."""
+    with closing(sqlite3.connect(fichier)) as db:
+        (construite, empreinte_lue), = db.execute("SELECT date_construction, empreinte FROM version")
+        jour, = db.execute("SELECT max(date_collecte) FROM collectes").fetchone()
+        sources = [r[0] for r in db.execute("SELECT code_source FROM collectes WHERE date_collecte = ? ORDER BY 1",
+                                            (jour,))]
+        licences = db.execute("SELECT producteur, jeu, licence FROM sources JOIN collectes USING (code_source) "
+                              "WHERE licence <> ? AND nb_lignes > 0 ORDER BY 1", (LICENCE_COURANTE,)).fetchall()
+    lignes = [f"Base de données consolidée de l'observatoire environnemental de NCPA, construite le {construite}.", "",
+              "GeoPackage (base SQLite avec géométries), lisible dans QGIS sans décompresser. La table `dictionnaire` "
+              "décrit chaque colonne, la vue `v_valeurs` donne toutes les valeurs à plat.", "",
+              f"Dernière collecte ({jour}) : {', '.join(sources)}.", "",
+              "## Licences", "",
+              f"Chaque donnée garde la licence de sa source (table `sources`) : {LICENCE_COURANTE}, sauf :", ""]
+    lignes += [f"- {p}, {j} : **{lic}**" for p, j, lic in licences]
+    lignes += ["", "## Contenu", "", "| Table | Lignes |", "|---|--:|"]
+    lignes += [f"| {t} | {n} |" for t, n in compter(fichier).items()]
+    return "\n".join([*lignes, "", f"Empreinte : `{empreinte_lue}`", ""])
+
+
+def lire_empreinte(texte: str) -> str | None:
+    m = re.search(r"Empreinte : `([0-9a-f]{64})`", texte)
+    return m.group(1) if m else None
+
+
+def gh(*args: str) -> str:
+    """Outil en ligne de commande de GitHub ; toute erreur arrête la publication."""
+    try:
+        return subprocess.run(["gh", *args], cwd=RACINE, capture_output=True, text=True, encoding="utf-8",
+                              check=True).stdout
+    except FileNotFoundError:
+        raise ErreurBase("Outil « gh » introuvable : la publication se fait par le workflow de mise à jour")
+    except subprocess.CalledProcessError as e:
+        raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : {(e.stderr or '').strip()}")
+
+
+def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
+    """Publie une version datée ; None si la dernière a déjà ce contenu."""
+    erreurs = verifier(fichier, chemins)
+    if erreurs:
+        raise ErreurBase("Base non publiée : " + " ; ".join(erreurs[:10]))
+    etiquettes = [v["tagName"] for v in json.loads(
+        gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
+    derniere, texte = derniere_version(etiquettes), description(fichier)
+    if derniere and lire_empreinte(json.loads(gh("release", "view", derniere, "--json", "body"))["body"]) \
+            == lire_empreinte(texte):
+        return None
+    with closing(sqlite3.connect(fichier)) as db:
+        commit, = db.execute("SELECT commit_git FROM version").fetchone()
+    etiquette = prochaine_version(f"{datetime.now():%Y-%m-%d}", etiquettes)
+    with tempfile.TemporaryDirectory() as tmp:
+        archive, notes = Path(tmp) / f"{FICHIER.name}.zip", Path(tmp) / "notes.md"
+        with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(fichier, FICHIER.name)
+        notes.write_text(texte, encoding="utf-8")
+        gh("release", "create", etiquette, str(archive), "--title", f"Base consolidée du {etiquette[5:15]}",
+           "--notes-file", str(notes), "--latest", *(["--target", commit] if commit else []))
+    return etiquette
+
+
+# --------------------------------------------------------------------------- programme
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["construire", "verifier"])
+    ap.add_argument("commande", choices=["construire", "verifier", "publier"])
     commande = ap.parse_args().commande
     if commande == "verifier":
         erreurs = verifier()
@@ -321,6 +409,10 @@ def main() -> int:
             print(f"ERREUR  {e}")
         print(f"{len(erreurs)} erreur(s)" if erreurs else "Base conforme")
         return 1 if erreurs else 0
+    if commande == "publier":
+        etiquette = publier()
+        print(f"Version publiée : {etiquette}" if etiquette else "Contenu inchangé : pas de nouvelle version")
+        return 0
     f = construire()
     for nom, n in compter(f).items():
         print(f"  {nom:<32} {n:>7}")

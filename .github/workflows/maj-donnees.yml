@@ -85,8 +85,16 @@ jobs:
             git push
           fi
 
+      # Après l'enregistrement : une erreur ici fait finir le job en échec, sans toucher aux données ni au site.
+      - name: Base consolidée (version datée si le contenu a changé)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/base.py construire
+          python scripts/base.py publier
+
       - name: Signaler les sources en échec
-        if: steps.maj.outputs.echecs != '0'
+        if: ${{ !cancelled() && steps.maj.outputs.echecs != '' && steps.maj.outputs.echecs != '0' }}
         run: |
           echo "::error::${{ steps.maj.outputs.echecs }} source(s) en échec : voir le résumé du job et l'artefact journaux-maj"
           exit 1

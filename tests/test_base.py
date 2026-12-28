@@ -7,6 +7,7 @@ import json
 import shutil
 import sqlite3
 import sys
+import zipfile
 from pathlib import Path
 
 import geopandas as gpd
@@ -279,3 +280,97 @@ def test_empreinte_suit_les_valeurs(fichier, depot, tmp_path):
         d.loc[0, "valeur"] = "1188"
     modifier(depot.processed / "indicateurs.csv", f)
     assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) != base.empreinte(fichier)
+
+
+# --------------------------------------------------------------------------- versions publiées
+def test_prochaine_version():
+    assert base.prochaine_version("2027-01-03", []) == "base-2027-01-03"
+    assert base.prochaine_version("2027-01-03", ["base-2027-01-03"]) == "base-2027-01-03-2"
+    assert base.prochaine_version("2027-01-03", ["base-2027-01-03", "base-2027-01-03-2"]) == "base-2027-01-03-3"
+
+
+def test_derniere_version():
+    # ni l'ordre de la liste, ni l'ordre alphabétique (-10 < -2), ni une étiquette étrangère ne trompent
+    assert base.derniere_version(["v9", "base-2027-01-03-2", "base-2027-01-03-10", "base-2026-12-31"]) \
+        == "base-2027-01-03-10"
+    assert base.derniere_version(["v9"]) is None
+
+
+def test_description(fichier):
+    d = base.description(fichier)
+    assert base.lire_empreinte(d) == base.empreinte(fichier)
+    assert "Geovelo" in d and "Atmo Normandie" in d and "ODbL" in d
+    assert "ORECAN" in d and "à préciser" in d
+    assert "| valeurs | " in d and "| communes | 38 |" in d
+    assert "Données internes NCPA" not in d                          # aucune ligne interne publiée à ce jour
+    assert base.lire_empreinte("autre texte") is None
+
+
+class FauxGitHub:
+    """Remplace `gh` : garde les appels, répond avec les versions données {étiquette: description}."""
+
+    def __init__(self, versions: dict[str, str]):
+        self.versions, self.appels, self.contenu = versions, [], None
+
+    def __call__(self, *args: str) -> str:
+        self.appels.append(args)
+        if args[:2] == ("release", "list"):
+            return json.dumps([{"tagName": t} for t in self.versions])
+        if args[:2] == ("release", "view"):
+            return json.dumps({"body": self.versions[args[2]]})
+        if args[:2] == ("release", "create"):
+            archive = Path(args[3])
+            assert archive.name == "observatoire_ncpa.gpkg.zip"
+            self.contenu = zipfile.ZipFile(archive).namelist()
+            return ""
+        raise AssertionError(args)
+
+    @property
+    def creees(self) -> list[str]:
+        return [a[2] for a in self.appels if a[:2] == ("release", "create")]
+
+
+@pytest.fixture
+def github(monkeypatch):
+    def installer(versions):
+        g = FauxGitHub(versions)
+        monkeypatch.setattr(base, "gh", g)
+        return g
+    return installer
+
+
+def test_publier_inchange(fichier, depot, github):
+    g = github({"base-2026-12-01": "Empreinte : `" + "0" * 64 + "`", "base-2026-12-03": base.description(fichier)})
+    assert base.publier(fichier, depot) is None
+    assert g.creees == []
+
+
+def test_publier_change(fichier, depot, github):
+    g = github({"base-2026-12-03": "Empreinte : `" + "0" * 64 + "`"})
+    etiquette = base.publier(fichier, depot)
+    assert g.creees == [etiquette] and etiquette.startswith("base-20")
+    assert g.contenu == ["observatoire_ncpa.gpkg"]
+
+
+def test_publier_premiere_version(fichier, depot, github):
+    g = github({})
+    assert g.creees == [] and base.publier(fichier, depot) == g.creees[0]
+
+
+def test_publier_refuse_base_fausse(fichier, depot, github):
+    g = github({})
+
+    def f(d):
+        d.loc[0, "valeur"] = "1"
+    modifier(depot.processed / "indicateurs.csv", f)
+    with pytest.raises(base.ErreurBase, match="valeurs"):
+        base.publier(fichier, depot)
+    assert g.appels == []
+
+
+def test_gh_en_echec(monkeypatch):
+    def echec(*a, **k):
+        raise base.subprocess.CalledProcessError(1, "gh", stderr="HTTP 403")
+    monkeypatch.setattr(base.subprocess, "run", echec)
+    with pytest.raises(base.ErreurBase, match="HTTP 403"):
+        base.gh("release", "list")
