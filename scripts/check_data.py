@@ -9,6 +9,7 @@ import sys
 
 import pandas as pd
 
+import essentiel
 from commun import AUJOURDHUI, CONFIG, COUCHES, PROCESSED, SIREN_NCPA, codes, definitions, lire_csv
 
 TOLERANCE = 0.02     # écart relatif admis entre la somme des communes et la ligne NCPA (arrondis)
@@ -242,6 +243,12 @@ def main() -> int:
         erreurs.append(f"état initial lié à des indicateurs inconnus : {sorted(lies - set(defs.index))}")
     if (pd.to_numeric(etat.valeur, errors="coerce").isna()).any():
         erreurs.append("état initial : valeurs non numériques")
+
+    # page « L'essentiel » : une phrase contredite par les données est retirée et signalée, elle ne bloque rien
+    if not erreurs:
+        _, a_relire, fichier = essentiel.charger(d)
+        alertes += a_relire
+        erreurs += fichier
 
     for f in COUCHES.glob("*.geojson"):
         try:

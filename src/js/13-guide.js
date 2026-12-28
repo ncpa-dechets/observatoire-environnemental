@@ -9,6 +9,7 @@ const CLE_GUIDE = 'observatoire-ncpa.guide-masque';
 
 /* pictogrammes au trait (24 × 24), couleur du texte */
 const PICTO = {
+  essentiel: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/>',
   synthese: '<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
   carte: '<path d="M9 4 3 6.5v13L9 17l6 2.5 6-2.5V4l-6 2.5L9 4Z"/><path d="M9 4v13M15 6.5v13"/>',
   indicateurs: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14.5h18M9 9v11"/>',
@@ -22,8 +23,12 @@ const picto = id=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" s
 /* une carte par page : identifiant de la page, couleur, titre, accroche, texte, libellé du lien */
 function voletsGuide(){
   const n = {communes: CODES.length, indicateurs: IDS.length, sources: D.sources.length, actions: D.actions.length};
+  const essentiel = {p: 'essentiel', c: '#B91E27', titre: 'L\'essentiel', accroche: 'Ce qu\'il faut retenir',
+    texte: 'Quelques messages rédigés pour les élus : un constat, un graphique et une question à débattre. À projeter ou à imprimer.',
+    lien: 'Lire l\'essentiel'};
   return [
-    {p: 'synthese', c: '#5E6B45', titre: 'Synthèse', accroche: 'L\'essentiel en un coup d\'œil',
+    ...(ESSENTIEL.menu ? [essentiel] : []),
+    {p: 'synthese', c: '#5E6B45', titre: 'Synthèse', accroche: 'Les chiffres clés par thème',
       texte: 'Les chiffres clés de NCPA thème par thème, avec leur évolution, et les grands graphiques : énergie, gaz à effet de serre, consommation d\'espaces.',
       lien: 'Voir la synthèse'},
     {p: 'carte', c: '#2A6F7F', titre: 'Carte', accroche: 'Comparer les communes',

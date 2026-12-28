@@ -141,3 +141,13 @@ def test_internes_sans_valeur_sans_alerte(controle):
     assert code == 0
     assert not re.search(r"déclarés sans valeur : \[[^\]]*'int_", texte)
     assert re.search(r"indicateurs internes sans valeur validée : \d+", texte)
+
+
+def test_message_elus_contredit_alerte_sans_bloquer(controle):
+    """Une phrase de la page « L'essentiel » que les données contredisent est signalée, la publication continue."""
+    def hausse(d, j):
+        s = d[(d.code_insee == commun.SIREN_NCPA) & (d.indicateur == "conso_energie_orecan_mwh") & (d.valeur != "")]
+        d.loc[s.annee.astype(int).idxmax(), "valeur"] = "1390000"
+        return d, j
+    code, sortie = controle(hausse)
+    assert code == 0 and "ALERTE : message élus « energie » à relire" in sortie

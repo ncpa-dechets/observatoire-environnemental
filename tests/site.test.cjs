@@ -86,7 +86,7 @@ test('export CSV au format long : colonnes du plan, virgule décimale', () => {
 
 test('chaque page se rend sans erreur', () => {
   const a = app();
-  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'])
+  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees','essentiel'])
     assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
   assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
   assert.match(a.node('fiche-titre').textContent, /Cabourg/);
@@ -1081,11 +1081,93 @@ test('guide de visite : une carte par page, accès direct aux communes, sans tir
   const a = app();
   const h = a.run('contenuGuide()');
   const pages = [...h.matchAll(/data-guide-p="([a-z]+)"/g)].map(m => m[1]);
-  assert.deepEqual(pages, ['synthese', 'carte', 'indicateurs', 'commune', 'pcaet', 'sources']);
+  assert.deepEqual(pages, [...(DATA.essentiel.menu ? ['essentiel'] : []), 'synthese', 'carte', 'indicateurs', 'commune', 'pcaet', 'sources']);
   pages.forEach(p => assert.ok(a.run(`PAGES.includes(${JSON.stringify(p)})`), `page inconnue : ${p}`));
   assert.equal((h.match(/<option value="\d/g) || []).length, Object.keys(DATA.communes).length);
   assert.ok(h.includes(`${Object.keys(DATA.indicateurs).length} indicateurs`));
   assert.ok(!h.includes('—'), 'tiret cadratin dans le guide');
   assert.ok(h.includes('type="checkbox" id="guide-masquer"'), 'case « Ne plus afficher » absente');
   assert.ok(html.includes('id="guide"') && html.includes('id="ouvrir-guide"'));
+});
+
+/* ---------- L'essentiel : page des élus. Les données peuvent retirer un message : aucun nombre de messages écrit ici ---------- */
+const ESSENTIEL = DATA.essentiel;
+
+test('essentiel : hors du menu tant que la page n\'est pas validée, bandeau, un article par message', () => {
+  const nav = html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0];
+  assert.equal(/data-p="essentiel"/.test(nav), ESSENTIEL.menu);
+  assert.doesNotMatch(html, /<!-- @@/);
+  const a = app();
+  a.run(`RENDU.essentiel('', {})`);
+  assert.equal(a.node('ess-bandeau').hidden, ESSENTIEL.menu);
+  assert.match(a.node('ess-bandeau').textContent, /non validée/);
+  const h = a.node('ess-liste').innerHTML;
+  assert.equal((h.match(/<article /g) || []).length, ESSENTIEL.messages.length);
+  assert.doesNotMatch(h, /[{}]|—|NaN|undefined|null/);
+  ESSENTIEL.messages.forEach(m => {
+    assert.ok(DATA.indicateurs[m.ind], `${m.id} : indicateur ${m.ind} inconnu`);
+    assert.ok(h.includes(`href="#indicateurs?ind=${m.ind}"`), `${m.id} : pas de lien vers la source`);
+  });
+});
+
+test('essentiel : chaque message a un graphique', () => {
+  const a = app();
+  ESSENTIEL.messages.forEach(m => {
+    const g = a.run(`(()=>{ const m = ESSENTIEL.messages.find(m=>m.id === ${JSON.stringify(m.id)});
+      return GRAPHES_ESSENTIEL[m.id] ? 'propre' : trajectoire(m.ind) ? 'trajectoire' : 'aucun' })()`);
+    assert.notEqual(g, 'aucun', m.id);
+    if(g === 'propre'){
+      a.run(`GRAPHES_ESSENTIEL[${JSON.stringify(m.id)}]($('essai'), ESSENTIEL.messages.find(m=>m.id === ${JSON.stringify(m.id)}))`);
+      assert.match(a.node('essai').innerHTML, /<svg|barre100/, m.id);
+      assert.doesNotMatch(a.node('essai').innerHTML, /NaN|undefined/, m.id);
+    }
+  });
+});
+
+test('essentiel : l\'état annoncé et les chiffres suivent la même trajectoire que l\'onglet PCAET', () => {
+  const a = app();
+  ESSENTIEL.messages.filter(m => m.etat !== 'surveiller').forEach(m => {
+    const t = a.json(`trajectoire(${JSON.stringify(m.ind)})`);
+    assert.equal(m.etat === 'ok', t.ok, m.id);
+    const attendu = t.plancher ? Math.round(t.attendu / 1000) : Math.abs((t.attendu / t.ref - 1) * 100);
+    const s = t.plancher || attendu >= 10 ? String(Math.round(attendu)) : attendu.toFixed(1).replace('.', ',');
+    assert.ok(m.texte.replace(/\u202f/g, '').includes(s), `${m.id} : ${s} absent de « ${m.texte} »`);
+  });
+});
+
+test('essentiel : présentation au clavier, bornée, et message inconnu ignoré', () => {
+  const a = app(), n = ESSENTIEL.messages.length;
+  a.run(`RENDU.essentiel('', {message: 'inconnu'})`);
+  assert.equal(a.run('SCENE'), -1);
+  if(n < 2) return;
+  const touche = (key, plus = '') => a.run(`toucheScene({key: ${JSON.stringify(key)}, preventDefault(){}, ${plus}})`);
+  a.run('graphiqueTrajectoire = () => {}');                     // demande un vrai DOM : vu dans le navigateur
+  a.run(`RENDU.essentiel('', {message: ESSENTIEL.messages[1].id})`);
+  assert.equal(a.run('SCENE'), 1);
+  assert.equal(a.node('ess-rang').textContent, `2 / ${n}`);
+  touche('PageUp'); touche('ArrowLeft');
+  assert.equal(a.run('SCENE'), 0);
+  touche('ArrowRight', 'defaultPrevented: true');               // un graphique a pris la flèche
+  touche(' ', 'target: {closest: () => true}');                 // Espace sur un bouton
+  assert.equal(a.run('SCENE'), 0);
+  touche('End'); touche(' ');
+  assert.equal(a.run('SCENE'), n - 1);
+  touche('Escape');
+  assert.equal(a.run('SCENE'), -1);
+  assert.equal(a.node('ess-scene').hidden, true);
+  touche('ArrowRight');
+  assert.equal(a.run('SCENE'), -1);
+});
+
+test('essentiel : sans message, la page renvoie à la synthèse', () => {
+  const a = app();
+  a.run(`ESSENTIEL.messages = []; RENDU.essentiel('', {})`);
+  assert.match(a.node('ess-liste').innerHTML, /href="#synthese"/);
+  assert.equal(a.node('ess-presenter').hidden, true);
+});
+
+test('essentiel : première carte du guide une fois au menu', () => {
+  const a = app(), premiere = () => a.run('contenuGuide()').match(/data-guide-p="([a-z]+)"/)[1];
+  a.run('ESSENTIEL.menu = false'); assert.equal(premiere(), 'synthese');
+  a.run('ESSENTIEL.menu = true'); assert.equal(premiere(), 'essentiel');
 });

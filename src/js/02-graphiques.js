@@ -186,11 +186,11 @@ function variation(ind, code = NCPA){
 }
 
 /* parts du territoire NCPA, barres sur 100 % */
-function barres100(conteneur, items){
+function barres100(conteneur, items, note = 'Part du territoire de NCPA, dernière année (barre pleine = 100 %).'){
   conteneur.innerHTML = items.map(({lib, ind})=>{
     const v = val(ind, NCPA);
     return `<div class="barre100"><span>${esc(lib)}</span><span class="fond"><span style="width:${Math.max(0, Math.min(100, v || 0)).toFixed(1)}%"></span></span><b>${fmtU(ind, v)}</b></div>`;
-  }).join('') + '<p class="petit muted" style="margin:6px 0 0">Part du territoire de NCPA, dernière année (barre pleine = 100 %).</p>';
+  }).join('') + '<p class="petit muted" style="margin:6px 0 0">' + esc(note) + '</p>';
 }
 
 /* profil d'une commune : une ligne par indicateur relatif, regroupées par thème.

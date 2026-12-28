@@ -53,6 +53,10 @@ jobs:
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py
 
+      # phrases de la page « L'essentiel » avec les chiffres du jour, et celles à relire (ne bloque rien)
+      - name: Messages pour les élus (résumé)
+        run: python scripts/essentiel.py >> "$GITHUB_STEP_SUMMARY"
+
       - name: Assemblage du fichier HTML
         run: python scripts/build_site.py
 
