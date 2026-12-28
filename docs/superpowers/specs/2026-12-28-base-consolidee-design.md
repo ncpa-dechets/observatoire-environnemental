@@ -230,3 +230,5 @@ compressés, on s'arrête et on décide avec le responsable.
   son ouverture ; sans réponse, les liens stables restent. Le site n'est toujours pas construit à partir de la base.
 - **Classeurs Excel** : joints à chaque version. Une version sans eux est republiée, même à contenu égal.
 - **Console** : bloc « Base de données ». Il lance les mêmes commandes que le terminal et ne publie jamais.
+- **Projet QGIS** : `observatoire_ncpa.qgz` dans l'archive de la base. Écrit en XML par `projet_qgis.py` à partir de la base,
+  pour que les années et les classes suivent les données ; les indicateurs sont des filtres SQL, sans table ajoutée.

@@ -119,6 +119,17 @@ test('données à télécharger : noms de fichiers identiques à ceux que publie
   for(const n of noms) assert.ok(py.includes(n.replace('.zip', '')), `fichier jamais publié : ${n}`);
 });
 
+test('projet QGIS : mêmes noms et mêmes couleurs que la carte du site', () => {
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  const defs = app().json('Object.fromEntries(Object.entries(DEF_COUCHES).filter(([k]) => COUCHES[k]).map(([k, d]) => [k, {l: d.l, c: d.c, couleurs: d.couleurs || {}, libelles: d.libelles || {}}]))');
+  for(const [k, d] of Object.entries(defs)){
+    const bloc = py.match(new RegExp(`"couche_${k}": Couche\\(([\\s\\S]*?)\\),\\n    (?=    "|\\})`));
+    assert.ok(bloc, `couche absente du projet QGIS : ${k}`);
+    assert.ok(bloc[1].startsWith(`"${d.l}", "${d.c}"`), `nom ou couleur différents : ${k}`);
+    for(const c of Object.keys(d.couleurs)) assert.ok(bloc[1].includes(`"${c}": ("${d.libelles[c]}", "${d.couleurs[c]}")`), `catégorie différente : ${k}, ${c}`);
+  }
+});
+
 test('un seul onglet « Fiches et rapports » et un choix du type de document sur ses trois pages', () => {
   assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, 6);
   assert.match(html, /data-p="commune" data-groupe="commune atlas rapport">Fiches et rapports</);

@@ -8,7 +8,7 @@ const API_VERSION = 'https://api.github.com/repos/ncpa-dechets/observatoire-envi
 const FICHIERS_DONNEES = [
   {f: 'observatoire_ncpa_indicateurs.xlsx', t: 'Classeur Excel', d: 'Tous les indicateurs, commune par commune : dernières valeurs, historique, définitions et sources.', pour: 'tableaux, notes, courriers'},
   {f: 'observatoire_ncpa_habitat.xlsx', t: 'Habitat en détail (Excel)', d: 'Un diagnostic énergétique ou un bâtiment de logements par ligne. Sans adresse.', pour: 'politique du logement, rénovation'},
-  {f: 'observatoire_ncpa.gpkg.zip', t: 'Base complète pour QGIS', d: 'Toutes les tables et les couches de la carte, dans un seul fichier à glisser dans QGIS.', pour: 'cartographie, requêtes SQL'},
+  {f: 'observatoire_ncpa.gpkg.zip', t: 'Projet QGIS et base complète', d: 'Couches rangées par thème et indicateurs par commune, déjà en couleurs. À décompresser (clic droit, Extraire tout), puis ouvrir observatoire_ncpa.qgz.', pour: 'cartographie, requêtes SQL'},
 ];
 /* tables de la base montrées aux agents : nom technique → en clair */
 const TABLES_DONNEES = {

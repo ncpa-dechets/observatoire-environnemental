@@ -9,8 +9,8 @@ Console locale de l'observatoire : une page dans le navigateur qui suit le dossi
 - Dépôt GitHub : vérifie les nouveautés toutes les 15 min, les récupère sur demande ; enregistre et envoie les données
   (data/processed et les fichiers déposés à la main, comme l'export ORECAN) sur demande seulement (la collecte
   mensuelle reste celle de GitHub).
-- Base consolidée : la construit et la vérifie, reprend le détail de la dernière version publiée, en tire des classeurs
-  Excel et un fichier pour PostgreSQL (scripts/base.py, vers_postgres.py). Rien n'est publié depuis le poste.
+- Base consolidée : la construit et la vérifie, reprend le détail de la dernière version publiée, en tire un projet
+  QGIS, des classeurs Excel et un fichier pour PostgreSQL (scripts/base.py, vers_postgres.py). Rien n'est publié depuis le poste.
 - Option « automatique » : lance les sources échues quand le poste est allumé (désactivée par défaut).
 
 N'écoute que sur 127.0.0.1. Aucune dépendance en plus de celles des scripts.
@@ -46,7 +46,8 @@ PUBLIES = ["data/processed", *(d for n, d in maj.DEPOTS.items() if n not in maj.
 PAS_SURVEILLANCE_S = 3
 BASE = SORTIES / "observatoire_ncpa.gpkg"                  # base.FICHIER, sans importer geopandas à l'ouverture
 FICHIER_SQL = SORTIES / "observatoire_ncpa.sql"
-EXPORTS_BASE = [SORTIES / "observatoire_ncpa_indicateurs.xlsx", SORTIES / "observatoire_ncpa_habitat.xlsx", FICHIER_SQL]
+EXPORTS_BASE = [SORTIES / "observatoire_ncpa.qgz", SORTIES / "observatoire_ncpa_indicateurs.xlsx",
+                SORTIES / "observatoire_ncpa_habitat.xlsx", FICHIER_SQL]
 API_VERSION = "https://api.github.com/repos/ncpa-dechets/observatoire-environnemental/releases/latest"
 JOUR_COLLECTE = 3              # .github/workflows/maj-donnees.yml
 ATTENTE_STABLE_S = 2           # une rafale d'enregistrements ne déclenche qu'une construction
@@ -273,10 +274,11 @@ def lancer_base(quoi: str) -> bool:
     """Un export part toujours d'une base à jour et conforme : elle est refaite et vérifiée avant, au besoin."""
     py = lambda *args: [sys.executable, *args]
     refaire = [py("base.py", "construire"), py("base.py", "verifier")]
+    projet = py("base.py", "qgis")
     avant = [] if etat_base()["etat"] == "conforme" else refaire
     nom, commandes = {
-        "construire": ("construction et contrôle de la base", refaire),
-        "reprendre": ("reprise de la version publiée", [py("base.py", "reprendre"), *refaire]),
+        "construire": ("construction et contrôle de la base", [*refaire, projet]),
+        "reprendre": ("reprise de la version publiée", [py("base.py", "reprendre"), *refaire, projet]),
         "excel": ("classeurs Excel", [*avant, py("base.py", "excel")]),
         "sql": ("fichier pour PostgreSQL", [*avant, py("vers_postgres.py", "--sql", str(FICHIER_SQL))]),
     }[quoi]

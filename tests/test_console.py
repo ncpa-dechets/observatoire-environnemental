@@ -89,7 +89,7 @@ def test_noms_de_fichiers():
     import base
     import excel
     assert console.BASE == base.FICHIER
-    assert [f.name for f in console.EXPORTS_BASE[:2]] == [excel.INDICATEURS, excel.HABITAT]
+    assert [f.name for f in console.EXPORTS_BASE[:3]] == [base.projet_qgis.PROJET, excel.INDICATEURS, excel.HABITAT]
 
 
 def test_prochaine_collecte():
