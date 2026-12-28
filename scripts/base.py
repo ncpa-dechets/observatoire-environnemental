@@ -9,6 +9,7 @@ Usage :
   python scripts/base.py construire     assemble la base
 """
 import argparse
+import json
 import os
 import sqlite3
 import sys
@@ -18,6 +19,7 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import shapely
 
 import base_schema as schema
 from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, SIREN_NCPA, SORTIES, SOURCES, lire_csv
@@ -80,6 +82,32 @@ def lire_tables(c: Chemins, communes: pd.DataFrame) -> dict[str, pd.DataFrame]:
     }
 
 
+def reparer(geom):
+    """Géométrie valide de même dimension : une surface réparée ne garde pas les lignes ou points que
+    la réparation en détache."""
+    if geom.is_valid:
+        return geom
+    valide = shapely.make_valid(geom)
+    dimension = shapely.get_dimensions(geom)
+    parts = [p for p in shapely.get_parts(shapely.get_parts(valide)) if shapely.get_dimensions(p) == dimension]
+    return shapely.union_all(parts) if parts else None
+
+
+def lire_couche(fichier: Path) -> tuple[gpd.GeoDataFrame, int]:
+    """Couche web en Lambert 93, et nombre d'entités écartées faute de géométrie. Listes en texte JSON."""
+    entites = json.loads(fichier.read_text(encoding="utf-8"))["features"]
+    for e in entites:
+        e["properties"] = {k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v
+                           for k, v in e["properties"].items()}
+    if not entites:
+        return gpd.GeoDataFrame({"geometry": []}, geometry="geometry", crs=LAMBERT93), 0
+    g = gpd.GeoDataFrame.from_features(entites, crs="EPSG:4326")
+    g = g[g.geometry.notna() & ~g.geometry.is_empty].to_crs(LAMBERT93)
+    g["geometry"] = [reparer(x) for x in g.geometry]
+    g = g[g.geometry.notna()].reset_index(drop=True)
+    return g, len(entites) - len(g)
+
+
 # --------------------------------------------------------------------------- écriture
 CONVERSIONS = {schema.T: str, schema.E: int, schema.R: float}
 
@@ -129,6 +157,11 @@ def renvois_inconnus(db: sqlite3.Connection) -> list[str]:
 def assembler(fichier: Path, c: Chemins):
     communes = lire_communes(c)
     communes.to_file(fichier, layer="communes", driver="GPKG", promote_to_multi=True)
+    for f in sorted((c.processed / "couches").glob("*.geojson")):
+        couche, ecartees = lire_couche(f)
+        if ecartees:
+            print(f"  {f.stem} : {ecartees} entité(s) sans géométrie écartée(s)")
+        couche.to_file(fichier, layer=f"couche_{f.stem}", driver="GPKG")
     with closing(sqlite3.connect(fichier)) as db:
         db.execute('CREATE UNIQUE INDEX communes_cle ON communes (code_insee)')
         for table, df in lire_tables(c, communes).items():

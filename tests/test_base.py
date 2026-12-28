@@ -34,9 +34,13 @@ def modifier(chemin: Path, fonction):
     ecrire(df, chemin)
 
 
-@pytest.fixture
-def depot(tmp_path) -> base.Chemins:
-    c = base.Chemins(tmp_path / "config", tmp_path / "processed", tmp_path / "sources")
+def ecrire_couche(c: base.Chemins, nom: str, entites: list[dict]):
+    (c.processed / "couches" / f"{nom}.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": entites}, ensure_ascii=False), encoding="utf-8")
+
+
+def creer_depot(dossier: Path) -> base.Chemins:
+    c = base.Chemins(dossier / "config", dossier / "processed", dossier / "sources")
     shutil.copytree(RACINE / "data" / "config", c.config)
     (c.processed / "couches").mkdir(parents=True)
     (c.sources / "internes").mkdir(parents=True)
@@ -45,13 +49,28 @@ def depot(tmp_path) -> base.Chemins:
         shutil.copy2(RACINE / "data" / "processed" / n, c.processed)
     d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
     ecrire(d[d.indicateur.isin(INDICATEURS)], c.processed / "indicateurs.csv")
+    ecrire_couche(c, "points", [
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
+         "properties": {"nom": "Usine", "polluants": [["Air", "Méthane", 12.5]]}},
+        {"type": "Feature", "geometry": None, "properties": {"nom": "Sans lieu", "polluants": []}}])
+    ecrire_couche(c, "surfaces", [                     # nœud papillon : contour qui se croise
+        {"type": "Feature", "properties": {"nom": "Marais"}, "geometry": {"type": "Polygon", "coordinates": [
+            [[0.0, 49.2], [0.02, 49.22], [0.02, 49.2], [0.0, 49.22], [0.0, 49.2]]]}}])
     (c.sources / "internes" / "classeur.csv").write_text("SENTINELLE_INTERNE", encoding="utf-8")
     return c
 
 
 @pytest.fixture
-def fichier(depot, tmp_path) -> Path:
-    return base.construire(tmp_path / "b.gpkg", depot)
+def depot(tmp_path) -> base.Chemins:
+    """Un dépôt d'essai propre au test, qui peut le modifier."""
+    return creer_depot(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def fichier(tmp_path_factory) -> Path:
+    """Base construite une fois, sur un dépôt d'essai non modifié : à lire seulement."""
+    d = tmp_path_factory.mktemp("base")
+    return base.construire(d / "b.gpkg", creer_depot(d))
 
 
 def lignes(fichier: Path, requete: str) -> list[tuple]:
@@ -136,3 +155,42 @@ def test_base_verrouillee(depot, tmp_path, monkeypatch):
         base.construire(f, depot)
     assert f.read_bytes() == b"ancienne base"
     assert [p.name for p in tmp_path.glob("*.gpkg*")] == ["b.gpkg"]
+
+
+# --------------------------------------------------------------------------- couches
+def test_couche_liste_en_json(fichier):
+    g = gpd.read_file(fichier, layer="couche_points")
+    assert json.loads(g.polluants.iloc[0]) == [["Air", "Méthane", 12.5]]
+
+
+def test_couche_sans_geometrie_ecartee(depot, tmp_path, capsys):
+    g, ecartees = base.lire_couche(depot.processed / "couches" / "points.geojson")
+    assert (list(g.nom), ecartees) == (["Usine"], 1)
+    base.construire(tmp_path / "b.gpkg", depot)
+    assert "points : 1 entité(s) sans géométrie écartée(s)" in capsys.readouterr().out
+
+
+def test_couche_invalide_reparee(fichier):
+    g = gpd.read_file(fichier, layer="couche_surfaces")
+    assert g.crs.to_epsg() == 2154 and g.is_valid.all()
+    assert set(g.geom_type) <= {"Polygon", "MultiPolygon"} and g.area.iloc[0] > 1e6
+
+
+def test_reparation_garde_la_dimension(depot):
+    # surface avec une antenne sans épaisseur : la réparation en ferait une collection surface + ligne
+    ecrire_couche(depot, "antenne", [{"type": "Feature", "properties": {"nom": "a"}, "geometry": {
+        "type": "Polygon", "coordinates": [[[0.0, 49.2], [0.01, 49.2], [0.02, 49.2], [0.01, 49.2], [0.01, 49.21],
+                                            [0.0, 49.21], [0.0, 49.2]]]}}])
+    g, _ = base.lire_couche(depot.processed / "couches" / "antenne.geojson")
+    assert g.is_valid.all() and set(g.geom_type) <= {"Polygon", "MultiPolygon"}
+
+
+def test_toutes_les_couches_presentes(depot, fichier):
+    tables = {n for n, _ in pyogrio.list_layers(fichier) if n.startswith("couche_")}
+    assert tables == {f"couche_{p.stem}" for p in (depot.processed / "couches").glob("*.geojson")}
+
+
+def test_couche_vide(depot, tmp_path):
+    ecrire_couche(depot, "vide", [])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    assert lignes(f, "SELECT count(*) FROM couche_vide") == [(0,)]
