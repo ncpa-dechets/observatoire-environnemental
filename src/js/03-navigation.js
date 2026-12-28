@@ -2,7 +2,7 @@
    03. NAVIGATION : une adresse par page, réglages compris
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
-const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'];
+const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'];
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
 /* un onglet peut réunir plusieurs pages (data-groupe) : « Fiches et rapports » = fiche commune, atlas, rapport NCPA,
    choisies en haut de page (.choix-doc) */
@@ -84,7 +84,7 @@ function observerGlossaire(){
 }
 /* titre de l'onglet du navigateur, repris comme nom de fichier à l'enregistrement en PDF */
 const TITRES = {synthese: 'Synthèse', carte: 'Carte', indicateurs: 'Indicateurs', atlas: 'Atlas des communes',
-  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode'};
+  rapport: 'Rapport NCPA', pcaet: 'Suivi du PCAET', sources: 'Sources et méthode', donnees: 'Télécharger les données'};
 function titrePage(page){
   const t = page === 'commune' && typeof FICHE_CODE !== 'undefined' && FICHE_CODE ? `Fiche ${D.communes[FICHE_CODE]}` : TITRES[page];
   document.title = `${t ? t + ' · ' : ''}Observatoire environnemental · NCPA`;

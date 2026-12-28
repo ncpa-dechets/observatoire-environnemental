@@ -86,11 +86,37 @@ test('export CSV au format long : colonnes du plan, virgule décimale', () => {
 
 test('chaque page se rend sans erreur', () => {
   const a = app();
-  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources'])
+  for(const p of ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees'])
     assert.doesNotThrow(() => a.run(`RENDU.${p}('', {})`), `page ${p}`);
   assert.doesNotThrow(() => a.run(`RENDU.commune('14117', {})`));
   assert.match(a.node('fiche-titre').textContent, /Cabourg/);
   assert.match(a.node('pcaet-p92').innerHTML, /Surfaces totales artificialisées/);
+});
+
+test('données à télécharger : hors du menu, liens stables, version lue sur GitHub', () => {
+  assert.doesNotMatch(html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0], /donnees/);
+  assert.match(html.match(/<footer>[\s\S]*?<\/footer>/)[0], /href="#donnees"/);
+  const a = app();
+  const liens = () => [...a.node('donnees-fichiers').innerHTML.matchAll(/href="([^"]+)"/g)].map(m => m[1].split('/').pop());
+  const version = {published_at: '2027-01-03T05:20:00Z', body: '| Table | Lignes |\r\n|---|--:|\r\n| valeurs | 58133 |\r\n| detail_dpe | 10166 |\r\n',
+    assets: [{name: 'observatoire_ncpa.gpkg.zip', size: 3500000}, {name: 'observatoire_ncpa_indicateurs.xlsx', size: 2680000}]};
+  a.run(`rendreDonnees(lireVersion(${JSON.stringify(version)}))`);
+  assert.match(a.node('donnees-etat').innerHTML, /03\/01\/2027/);
+  assert.deepEqual(liens(), ['observatoire_ncpa_indicateurs.xlsx', 'observatoire_ncpa.gpkg.zip']);   // un fichier absent n'est pas proposé
+  assert.match(a.node('donnees-fichiers').innerHTML, /2,7 Mo/);
+  assert.match(a.node('donnees-contenu').innerHTML, /Diagnostics[^<]*<\/td><td class="n">10\s166/);
+  // GitHub muet : les trois liens restent ; aucune version : aucun lien mort
+  a.run(`rendreDonnees({etat: 'inconnue'})`);
+  assert.equal(liens().length, 3);
+  a.run(`rendreDonnees({etat: 'aucune'})`);
+  assert.equal(liens().length, 0);
+  assert.match(a.node('donnees-etat').innerHTML, /Pas encore de version/);
+});
+
+test('données à télécharger : noms de fichiers identiques à ceux que publie base.py', () => {
+  const py = ['base.py', 'excel.py'].map(f => fs.readFileSync(path.join(root, 'scripts', f), 'utf8')).join('\n');
+  const noms = app().json('FICHIERS_DONNEES.map(x => x.f)');
+  for(const n of noms) assert.ok(py.includes(n.replace('.zip', '')), `fichier jamais publié : ${n}`);
 });
 
 test('un seul onglet « Fiches et rapports » et un choix du type de document sur ses trois pages', () => {

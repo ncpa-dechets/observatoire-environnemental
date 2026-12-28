@@ -410,6 +410,9 @@ tr.enfant b{font-weight:500}
 .rapport-sources{width:100%;font-size:12.5px}
 .rapport-sources td a{color:inherit}
 
+.fichier-donnees{display:flex;flex-direction:column}
+.fichier-donnees p{margin:0 0 8px}
+.fichier-donnees .btn{margin-top:auto;align-self:flex-start;text-decoration:none;padding:7px 14px}
 .alerte{border-left:4px solid var(--rouge);background:#FFF6F6;padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 .ok{border-left:4px solid var(--vert);background:var(--vert-clair);padding:8px 12px;border-radius:4px;margin:8px 0;font-size:13.5px}
 ul.serre{margin:4px 0;padding-left:18px}ul.serre li{margin:2px 0}
@@ -812,11 +815,40 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
     <div class="carte-bloc" id="vigilance"></div>
   </div>
 </section>
+
+<!-- ============ DONNÉES À TÉLÉCHARGER : hors du menu, lien en bas de page (14-donnees.js) ============ -->
+<section class="page" id="p-donnees">
+  <div class="titre-page">
+    <div>
+      <div class="eyebrow">Données</div>
+      <h1>Télécharger les données</h1>
+      <p>Les données de l'observatoire, prêtes à ouvrir dans Excel ou dans QGIS.</p>
+    </div>
+  </div>
+  <div id="donnees-etat" aria-live="polite"></div>
+  <div class="grille g3" id="donnees-fichiers" style="margin-top:14px"></div>
+  <div class="grille g2" style="margin-top:14px">
+    <div class="carte-bloc" id="donnees-contenu" hidden></div>
+    <div class="carte-bloc">
+      <h2>À savoir avant de s'en servir</h2>
+      <ul class="serre petit">
+        <li>Une case vide est une donnée absente, pas un zéro.</li>
+        <li>NCPA a sa propre ligne : ne pas l'additionner avec les communes.</li>
+        <li>L'année change d'un indicateur à l'autre : la vérifier avant de comparer.</li>
+        <li>Chaque donnée garde la licence de sa source : citer le producteur, indiqué dans chaque fichier.</li>
+      </ul>
+      <h3 style="margin-top:14px;font-size:14px">Les valeurs affichées sur ce site</h3>
+      <p class="petit">Toutes les valeurs de l'observatoire en un tableau brut (CSV), sans mise en forme.</p>
+      <button class="btn" id="donnees-csv" type="button">Télécharger le tableau brut</button>
+    </div>
+  </div>
+</section>
 </main>
 
 <footer>
   <span class="no-print"><span id="build-info"></span> · </span>Fond de carte © OpenFreeMap, © contributeurs OpenStreetMap · Orthophotographie © IGN ·
-  Données : Licence Ouverte 2.0 (voir « Sources et méthode »).
+  Données : Licence Ouverte 2.0 (voir « Sources et méthode »)<span class="no-print"> ·
+  <a href="#donnees">Télécharger les données</a></span>
 </footer>
 <!-- guide de visite : rempli et ouvert par 13-guide.js -->
 <dialog class="guide" id="guide" aria-labelledby="guide-titre" data-no-glossary></dialog>
