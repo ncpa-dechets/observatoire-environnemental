@@ -14,7 +14,9 @@ pour NCPA, et les restitue dans une page unique :
   tous les 50 m), niveaux de bruit (Lden) et voies classées bruyantes, haies et habitats naturels CarHab (images en ligne), réservoirs et corridors de la trame verte et bleue (SRCE 2014), changements d'éclairage public détectés par satellite ; fond Positron ou orthophoto IGN ;
   option « Aucune analyse » (`ind=aucun`) : limites communales seules sur le fond, pour lire les couches de points ;
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
-- **Indicateurs** : tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
+- **Indicateurs** : recherche en haut de page (accents et pluriels tolérés, mots courants reliés aux indicateurs :
+  « canicule » trouve les jours chauds ; liste `SYNONYMES` à compléter dans `src/js/05b-recherche.js`), titres trouvés
+  d'abord ; tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
   sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
 - **Fiches et rapports** : un seul onglet pour les trois documents, choisis en haut de page (fiche d'une commune,
   atlas de plusieurs communes, rapport d'ensemble NCPA) ; chacun garde son adresse (`#commune/14117`, `#atlas`, `#rapport`) :

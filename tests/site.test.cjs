@@ -1211,3 +1211,42 @@ test('carte : les pressions en brun, quel que soit le découpage, et les mêmes 
   const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
   assert.deepEqual(JSON.parse(py.match(/^PRESSION = (\[.*\])/m)[1]), P);
 });
+
+/* ---------- recherche d'indicateurs (05b-recherche.js) ---------- */
+test('recherche : accents, pluriels, sigles et questions, titres d\'abord', () => {
+  const a = app(), trouve = q => a.json(`[...(rechercherIndicateurs(${JSON.stringify(q)}) || [])]`);
+  const titres = q => trouve(q).filter(x => x[1] === 0).map(x => x[0]);
+  for(const [x, y] of [['érosion', 'erosion'], ['Vélos', 'velo'], ['CO₂', 'co2'], ['logements vacants', 'quelle est la part de logements vacants ?']])
+    assert.deepEqual(titres(x), titres(y), `${x} / ${y}`);
+  for(const [q, ind] of [['erosion', 'part_cote_recul_2000_2020'], ['canicule', 'jours_chauds_25'], ['canicu', 'jours_chauds_25'],
+    ['bornes de recharge', 'nb_pdc_irve'], ['logements vides', 'part_logements_vacants'], ['qualité de l\'air', 'emissions_pm25_t'],
+    ['eau nitrates', 'nitrates_nappes_moy'], ['passoires thermiques', 'part_dpe_fg'], ['pollution de l\'eau', 'nitrates_rivieres_p90']])
+    assert.ok(titres(q).includes(ind), `${q} : ${ind} absent`);
+  assert.ok(!trouve('bio').some(x => x[0] === 'conso_bois_mwh'), 'bio trouve le bois ou la biomasse');
+  assert.ok(titres('zni').length, 'mot de trois lettres en cours de frappe');
+  assert.equal(trouve('hydrogène').length, 0);
+  assert.equal(a.run(`rechercherIndicateurs('de la')`), null);
+});
+
+test('recherche : chaque synonyme mène à au moins un titre d\'indicateur, aucun terme en double', () => {
+  const a = app();
+  assert.deepEqual(a.json(`SYNONYMES.flatMap(x => x[1]).filter(s => !textesRecherche().some(x => motsUtiles(s).every(m => x.titre.includes(' ' + m))))`), []);
+  const cles = a.json('CLES_SYNONYMES.map(c => c.mots.join(" "))');
+  assert.deepEqual(cles.filter((c, i) => !c || cles.indexOf(c) !== i), []);
+});
+
+test('recherche : tableau par paliers, synonymes annoncés, issue quand rien ne sort', () => {
+  const a = app(), corps = () => a.node('t-ind-corps').innerHTML;
+  a.run(`RENDU.indicateurs('', {q: 'canicule'})`);
+  assert.equal(a.run('FILTRE.sel'), 'jours_chauds_25');
+  assert.match(a.node('f-note').textContent, /jours chauds/);
+  a.run(`RENDU.indicateurs('', {q: 'climat'})`);
+  assert.match(corps(), /class="palier"[^]*Dans le thème[^]*dans la description/);
+  a.run(`RENDU.indicateurs('', {q: 'erosion', theme: 'air'})`);
+  assert.match(corps(), /écartés par les listes[^]*data-effacer="listes"/);
+  a.run(`RENDU.indicateurs('', {q: '<b>xyz'})`);
+  assert.match(corps(), /&lt;b&gt;xyz[^]*data-effacer="tout"/);
+  a.run(`RENDU.indicateurs('', {})`);
+  assert.equal(a.node('f-note').hidden, true);
+  assert.doesNotMatch(corps(), /class="palier"/);
+});

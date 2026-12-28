@@ -4,17 +4,19 @@
 /* ouverts : indicateurs parents dont les détails (secteurs, destinations) sont dépliés */
 const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:'', ouverts:new Set()};
 
-function indicateursFiltres(){
-  const q = FILTRE.texte.trim().toLowerCase();
+/* indicateurs retenus par les listes et par la recherche (05b-recherche.js), les titres trouvés d'abord */
+function indicateursFiltres(trouves = rechercherIndicateurs(FILTRE.texte)){
   const actionInd = FILTRE.action ? new Set(ACTION[FILTRE.action]?.ind || []) : null;
-  return IDS.filter(i=>{
+  const ids = IDS.filter(i=>{
     const d = IND[i];
     return (!FILTRE.theme || d.t === FILTRE.theme)
       && (!FILTRE.comp || d.comp === FILTRE.comp || (THEME[d.t]?.comp || []).includes(FILTRE.comp) && d.comp === '')
       && (!actionInd || actionInd.has(i) || d.act === FILTRE.action)
-      && (!q || [d.l, d.c, d.calc, d.lect, i].join(' ').toLowerCase().includes(q));
+      && (!trouves || trouves.has(i));
   });
+  return trouves ? ids.sort((a, b)=>trouves.get(a) - trouves.get(b)) : ids;
 }
+const PALIERS = ['', 'Dans le thème', 'Mot trouvé dans la description seulement'];
 
 function optionsFiltres(){
   const themes = [...new Set(IDS.map(i=>IND[i].t))];
@@ -22,6 +24,7 @@ function optionsFiltres(){
   $('f-comp').innerHTML = '<option value="">Toutes</option>' + D.composantes.map(c=>`<option>${esc(c)}</option>`).join('');
   const actions = D.actions.filter(a=>a.ind.length || IDS.some(i=>IND[i].act === a.code));
   $('f-action').innerHTML = '<option value="">Toutes</option>' + actions.map(a=>`<option value="${a.code}">${a.code} · ${esc(a.l)}</option>`).join('');
+  $('f-texte').placeholder = `Rechercher parmi ${IDS.length} indicateurs : érosion, vélo, eau potable…`;
   $('f-theme').value = FILTRE.theme; $('f-comp').value = FILTRE.comp; $('f-action').value = FILTRE.action; $('f-texte').value = FILTRE.texte;
 }
 
@@ -44,18 +47,29 @@ function ligneIndicateur(i, nbEnfants, enfant){
 }
 
 function tableIndicateurs(){
-  const ids = indicateursFiltres(), dans = new Set(ids);
+  const trouves = rechercherIndicateurs(FILTRE.texte), ids = indicateursFiltres(trouves), dans = new Set(ids);
+  const premiers = ids.filter(i=>!dans.has(IND[i].parent));
+  if(!dans.has(FILTRE.sel)) FILTRE.sel = premiers[0] || '';
   if(IND[FILTRE.sel]?.parent) FILTRE.ouverts.add(IND[FILTRE.sel].parent);
   $('f-compte').textContent = `${ids.length} indicateur${ids.length > 1 ? 's' : ''}`;
   /* un détail se range sous son parent ; il reste à plat si le filtre a écarté le parent */
-  let h = '', cour = '';
-  ids.filter(i=>!dans.has(IND[i].parent)).forEach(i=>{
-    const d = IND[i], fils = enfants(i).filter(x=>dans.has(x));
+  let h = '', cour = '', palier = 0;
+  premiers.forEach(i=>{
+    const d = IND[i], fils = enfants(i).filter(x=>dans.has(x)), p = trouves?.get(i) || 0;
+    if(p !== palier){ palier = p; cour = ''; h += `<tr class="palier"><td colspan="7">${PALIERS[p]}</td></tr>` }
     if(d.t !== cour){ cour = d.t; h += `<tr class="groupe"><td colspan="7">${esc(THEME[d.t].l)}</td></tr>` }
     h += ligneIndicateur(i, fils.length, false);
     if(FILTRE.ouverts.has(i)) fils.forEach(x=>{ h += ligneIndicateur(x, 0, true) });
   });
-  $('t-ind-corps').innerHTML = h || '<tr><td colspan="7" class="muted">Aucun indicateur ne correspond.</td></tr>';
+  $('t-ind-corps').innerHTML = h || aucunIndicateur(trouves);
+  const autres = trouves?.size ? synonymesUtilises(FILTRE.texte) : [];
+  $('f-note').hidden = !autres.length;
+  $('f-note').textContent = autres.length ? `Recherche étendue à : ${autres.join(', ')}.` : '';
+  $('t-ind-corps').querySelectorAll('[data-effacer]').forEach(b=>b.addEventListener('click', ()=>{
+    Object.assign(FILTRE, {theme:'', comp:'', action:''}, b.dataset.effacer === 'tout' ? {texte:''} : {});
+    optionsFiltres(); tableIndicateurs(); memoriserFiltres();
+    if($('f-texte').focus) $('f-texte').focus();
+  }));
   /* une ligne s'ouvre au clic, ou au clavier (Entrée, Espace) ; le focus reste sur la ligne après le rendu */
   const choisir = tr=>{ FILTRE.sel = tr.dataset.ind; memoriserFiltres(); tableIndicateurs();
     const n = $('t-ind').querySelector(`tr.cliquable[data-ind="${tr.dataset.ind}"]`); if(n && n.focus) n.focus() };
@@ -69,8 +83,15 @@ function tableIndicateurs(){
     FILTRE.ouverts.has(i) ? FILTRE.ouverts.delete(i) : FILTRE.ouverts.add(i);
     tableIndicateurs();
   }));
-  if(!ids.includes(FILTRE.sel)) FILTRE.sel = ids[0] || '';
   detailIndicateur(FILTRE.sel);
+}
+/* rien à montrer : les listes écartent des résultats, ou le mot est inconnu */
+function aucunIndicateur(trouves){
+  const n = trouves?.size, s = n > 1 ? 's' : '';
+  const [texte, effacer, bouton] = n ? [`La recherche trouve ${n} indicateur${s}, écarté${s} par les listes ci-dessus.`, 'listes', `Voir ${n > 1 ? `ces ${n} indicateurs` : 'cet indicateur'}`]
+    : trouves ? [`Aucun indicateur pour « ${esc(FILTRE.texte.trim())} ». Essayez un mot plus général, ou parcourez les thèmes.`, 'tout', 'Effacer la recherche']
+    : ['Aucun indicateur ne correspond à ces listes.', 'tout', 'Revenir à tous les indicateurs'];
+  return `<tr><td colspan="7" class="aucun"><p>${texte}</p><button type="button" class="btn" data-effacer="${effacer}">${bouton}</button></td></tr>`;
 }
 
 function detailIndicateur(i){
@@ -106,7 +127,7 @@ RENDU.indicateurs = function(arg, p){
   optionsFiltres();
   if(!$('f-theme').dataset.pret){
     $('f-theme').dataset.pret = 1;
-    const maj = (k, v)=>{ FILTRE[k] = v; memoriserFiltres(); tableIndicateurs() };
+    const maj = (k, v)=>{ FILTRE[k] = v; if(k === 'texte') FILTRE.sel = ''; tableIndicateurs(); memoriserFiltres() };
     $('f-theme').addEventListener('change', e=>maj('theme', e.target.value));
     $('f-comp').addEventListener('change', e=>maj('comp', e.target.value));
     $('f-action').addEventListener('change', e=>maj('action', e.target.value));

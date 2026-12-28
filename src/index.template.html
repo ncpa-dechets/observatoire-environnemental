@@ -150,6 +150,19 @@ table.repartition.compacte{font-size:12.5px}
 table.repartition.compacte td,table.repartition.compacte th{padding:4px 3px}
 .table-defile{max-height:64vh;overflow:auto;border:1px solid var(--trait);border-radius:8px}
 
+/* recherche d'indicateurs (05b-recherche.js) */
+.recherche{position:relative;margin:0 0 10px}
+.recherche svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--ardoise);pointer-events:none}
+.recherche input{display:block;width:100%;height:52px;padding:0 14px 0 48px;font-size:17px;color:var(--encre);background:var(--craie);
+  border:1.5px solid var(--vert);border-radius:8px;text-overflow:ellipsis}
+.recherche input::placeholder{color:var(--ardoise);opacity:1}
+.recherche input:focus{outline:2px solid var(--maree);outline-offset:1px;border-color:var(--maree)}
+.recherche-note{margin:-2px 0 10px;font-size:13px;color:var(--ardoise)}
+.recherche-note[hidden]{display:none}
+tr.palier td{padding-top:16px;font-size:12.5px;color:var(--ardoise);border-bottom:2px solid var(--trait)}
+td.aucun{padding:18px 12px}
+td.aucun p{margin:0 0 10px}
+
 /* filtres */
 .filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
 .filtres label[hidden]{display:none!important}
@@ -525,7 +538,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .entete-1{flex-wrap:wrap;gap:8px 14px}.logo img{height:34px;width:auto}.entete-1 .sep{display:none}
   #fiche-contenu table,#atlas-doc table,#rapport-doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
-  .entete,.filtres,.btn,.actions,.choix-doc,.no-print,.sommaire-themes,.tuile .vers{display:none!important}
+  .entete,.filtres,.recherche,.recherche-note,.btn,.actions,.choix-doc,.no-print,.sommaire-themes,.tuile .vers{display:none!important}
   .glossary-popover{display:none!important}
   .glossary-term{border-bottom:0;background:none;cursor:auto}
   .cible-glossaire,.cible-glossaire td{animation:none;background:none}
@@ -740,12 +753,16 @@ body.presentation{overflow:hidden}
     </div>
     <div class="droite"><button class="btn" id="exp-csv" type="button">Exporter la sélection (CSV, format long)</button></div>
   </div>
+  <div class="recherche" role="search">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>
+    <input id="f-texte" type="search" aria-label="Rechercher un indicateur" aria-describedby="f-note" autocomplete="off" spellcheck="false">
+  </div>
+  <p class="recherche-note" id="f-note" data-no-glossary hidden></p>
   <div class="filtres">
     <label>Thème<select id="f-theme"></select></label>
     <label>Composante PCAET<select id="f-comp"></select></label>
     <label>Action PCAET<select id="f-action"></select></label>
-    <label>Recherche<input id="f-texte" type="search" placeholder="ex. ZNIEFF, gaz…"></label>
-    <span class="compte" id="f-compte"></span>
+    <span class="compte" id="f-compte" aria-live="polite"></span>
   </div>
   <div class="grille g-detail">
     <div class="table-defile"><table id="t-ind"><thead><tr>
