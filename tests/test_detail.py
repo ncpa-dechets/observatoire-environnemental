@@ -2,6 +2,7 @@
 Tests du détail des sources : écriture (scripts/detail.py), DPE et bâtiments (scripts 14 et 25), retard et panne
 (scripts/maj.py). Sans réseau. Usage : python -m pytest tests/test_detail.py
 """
+import importlib.util
 import sqlite3
 import sys
 from pathlib import Path
@@ -109,3 +110,85 @@ def test_date_detail(tmp_path, monkeypatch):
 def test_tables_de():
     assert detail.tables_de(["cbs_bruit", "classement_sonore"]) == ["detail_batiments_logements"]
     assert detail.tables_de(["inpn"]) == []
+
+
+# --------------------------------------------------------------------------- scripts de collecte
+def script(nom: str):
+    spec = importlib.util.spec_from_file_location(nom, RACINE / "scripts" / nom)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.fixture
+def ademe(monkeypatch):
+    """Script 14 avec l'API ADEME simulée : installer(pages, total) ; `appels` garde les paramètres demandés."""
+    mod = script("14_dpe_ademe.py")
+    mod.appels = []
+
+    def installer(pages: list[list[dict]], total: int):
+        def get_json(url, params=None, **k):
+            mod.appels.append(params)
+            i = 0 if params else int(url.rsplit("=", 1)[1])
+            suite = {"next": f"https://exemple/lines?page={i + 1}"} if i + 1 < len(pages) else {}
+            return {"total": total, "results": pages[i], **suite}
+        monkeypatch.setattr(mod, "get_json", get_json)
+        return mod
+    return installer
+
+
+def ligne_ademe(numero: str, code="14009", etiquette="D", **autres) -> dict:
+    return {"numero_dpe": numero, "code_insee_ban": code, "etiquette_dpe": etiquette, "etiquette_ges": "B",
+            "type_batiment": "maison", "date_etablissement_dpe": "2024-05-28", "score_ban": 0.8,
+            "conso_5_usages_par_m2_ep": 200.5, "coordonnee_cartographique_x_ban": 473000.0,
+            "coordonnee_cartographique_y_ban": 6913000.0, **autres}
+
+
+def test_dpe_toutes_les_pages(ademe, tmp_path):
+    sans_position = {k: v for k, v in ligne_ademe("C", "14117", "G").items() if "coordonnee" not in k}
+    mod = ademe([[ligne_ademe("A"), ligne_ademe("B")], [sans_position]], 3)
+    d = mod.lire_dpe()
+    assert list(d.numero_dpe) == ["A", "B", "C"] and list(d.code_insee) == ["14009", "14009", "14117"]
+    assert d.geometry.isna().tolist() == [False, False, True] and d.geometry[0] == POINT
+    assert d.conso_ep_m2[0] == 200.5 and d.type_logement[0] == "maison"
+    detail.ecrire_detail("detail_dpe", d, tmp_path)                      # toutes les colonnes de la table, rien d'autre
+
+
+def test_dpe_aucune_adresse(ademe):
+    mod = ademe([[ligne_ademe("A")]], 1)
+    mod.lire_dpe()
+    demandes = mod.appels[0]["select"].split(",")
+    assert "numero_dpe" in demandes
+    assert not [c for c in demandes if any(m in c for m in ("adresse", "voie", "rue", "identifiant_ban", "complement"))]
+
+
+@pytest.mark.parametrize("pages, total, mot", [
+    ([[ligne_ademe("A")]], 2, "1 reçus sur 2"),
+    ([[ligne_ademe("A")], [ligne_ademe("A")]], 2, "en double"),
+    ([[ligne_ademe("A", etiquette="H")]], 1, "étiquettes inconnues.*H"),
+    ([[ligne_ademe("A", code="75056")]], 1, "75056"),
+])
+def test_dpe_lecture_douteuse_arretee(ademe, pages, total, mot):
+    with pytest.raises(SystemExit, match=mot):
+        ademe(pages, total).lire_dpe()
+
+
+def test_dpe_indicateurs(ademe):
+    d = pd.DataFrame({"code_insee": ["14009"] * 3 + ["14117"], "etiquette_dpe": list("ADGF")})
+    v = {(x["code_insee"], x["indicateur"]): x["valeur"] for x in script("14_dpe_ademe.py").indicateurs(d, 2026)}
+    assert v["14009", "nb_dpe_logements"] == 3 and v["14009", "part_dpe_fg"] == pytest.approx(33.3333, abs=1e-4)
+    assert v["14012", "nb_dpe_logements"] == 0 and v["14012", "part_dpe_fg"] is None     # aucun DPE : part absente
+    assert v[commun.SIREN_NCPA, "nb_dpe_logements"] == 4 and v[commun.SIREN_NCPA, "part_dpe_fg"] == 50
+    assert len(v) == 2 * 39
+
+
+def test_detail_batiments(tmp_path):
+    bat = gpd.GeoDataFrame({"cleabs": ["B1", "B2"], "nombre_de_logements": [2, 1], "logements": [2.0, 1.0],
+                            "index_right": [0, 0], "code_insee": "14009", "lden55": [True, False],
+                            "depassement": [False, False]},
+                           geometry=[shapely.Point(473000.123456, 6913000.987654), POINT], crs=commun.LAMBERT93)
+    d = script("25_bruit.py").detail_batiments(bat)
+    assert d.geometry[0] == shapely.Point(473000.12, 6913000.99)
+    detail.ecrire_detail("detail_batiments_logements", d, tmp_path)
+    lu = detail.lire_detail("detail_batiments_logements", tmp_path)
+    assert (lu.nb_logements * lu.bruit_lden55).sum() == 2 and not lu.bruit_depassement.any()
