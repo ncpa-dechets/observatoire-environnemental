@@ -223,3 +223,10 @@ compressés, on s'arrête et on décide avec le responsable.
 - Organisation interne de `base.py`, calcul de l'empreinte, enregistrement de `v_valeurs` pour que QGIS l'affiche.
 - Types et noms exacts des colonnes de détail, d'après les champs réellement fournis par chaque source.
 - Moyen d'exécuter les contraintes SQL dans PostgreSQL.
+
+## Interface pour les agents (ajout du 28/12/2026, demandé par l'utilisateur)
+
+- **Site** : page `#donnees`, hors du menu, liée en bas de page. Elle lit la dernière version sur l'API publique de GitHub à
+  son ouverture ; sans réponse, les liens stables restent. Le site n'est toujours pas construit à partir de la base.
+- **Classeurs Excel** : joints à chaque version. Une version sans eux est republiée, même à contenu égal.
+- **Console** : bloc « Base de données ». Il lance les mêmes commandes que le terminal et ne publie jamais.

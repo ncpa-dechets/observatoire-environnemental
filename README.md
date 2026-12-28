@@ -178,6 +178,7 @@ scripts/
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
+  excel.py                     classeurs Excel tirés de la base (base.py excel, et à chaque version publiée)
   base.py, base_schema.py      base consolidée (GeoPackage) : construction, contrôles, versions datées ; tables et liens
   detail.py                    détail des sources : écriture contrôlée et lecture des tables detail_…
   vers_postgres.py             charge la base consolidée dans PostgreSQL/PostGIS, ou l'écrit en fichier SQL
@@ -322,6 +323,16 @@ sources. La table `dictionnaire` décrit chaque colonne. Le site n'en dépend pa
 <https://github.com/ncpa-dechets/observatoire-environnemental/releases/latest/download/observatoire_ncpa.gpkg.zip>.
 Les versions précédentes restent dans *Releases* : c'est là que se retrouvent les anciennes valeurs d'un chiffre révisé.
 
+**Pour les agents** : la page `#donnees` du site (lien « Télécharger les données » en bas de page, absente du menu) propose
+les fichiers de la dernière version, sa date et son contenu. Hors du menu ne veut pas dire protégée : elle est publique,
+comme la base. Deux classeurs Excel accompagnent la base, tirés d'elle par `scripts/excel.py` :
+
+- `observatoire_ncpa_indicateurs.xlsx` : dernières valeurs (une colonne par commune), toutes les années, définitions, sources ;
+- `observatoire_ncpa_habitat.xlsx` : un DPE ou un bâtiment de logements par ligne.
+
+**Sans ligne de commande** : `console.bat`, bloc « Base de données » : construire et vérifier, exporter en Excel, écrire le
+fichier pour PostgreSQL, reprendre la version publiée, ouvrir le dossier. La console ne publie jamais de version.
+
 **Dans QGIS** : glisser le fichier, même compressé, dans la fenêtre. Pour cartographier un indicateur, filtrer
 `v_valeurs` sur un indicateur et une année, puis la joindre à `communes` (`code_territoire` = `code_insee`).
 Les tables `couche_…` sont simplifiées pour le web : ne pas y calculer de surface.
@@ -360,13 +371,13 @@ détail manque ou est en retard est relue avant son échéance.
 **Construire sur un poste** :
 
 ```bash
-python scripts/base.py reprendre       # facultatif : détail de la dernière version publiée (demande l'outil gh)
+python scripts/base.py reprendre       # facultatif : détail de la dernière version publiée
 python scripts/base.py construire      # → sorties/observatoire_ncpa.gpkg, quelques secondes, sans réseau
 python scripts/base.py verifier        # compare la base aux fichiers du projet
+python scripts/base.py excel           # → classeurs Excel, dans sorties/
 ```
 
-Sans `gh`, télécharger la dernière version par le lien ci-dessus, puis
-`python scripts/base.py reprendre --fichier observatoire_ncpa.gpkg.zip`. Sans détail du tout, la base se construit quand
+Depuis une archive déjà téléchargée : `python scripts/base.py reprendre --fichier observatoire_ncpa.gpkg.zip`. Sans détail du tout, la base se construit quand
 même : `verifier` signale les tables absentes. Un détail d'une autre date que les valeurs du dépôt est une erreur :
 mettre le dépôt à jour, ou relancer la source (`python scripts/maj.py --sources dpe,bruit`).
 
