@@ -9,6 +9,8 @@ Console locale de l'observatoire : une page dans le navigateur qui suit le dossi
 - Dépôt GitHub : vérifie les nouveautés toutes les 15 min, les récupère sur demande ; enregistre et envoie les données
   (data/processed et les fichiers déposés à la main, comme l'export ORECAN) sur demande seulement (la collecte
   mensuelle reste celle de GitHub).
+- Base consolidée : la construit et la vérifie, reprend le détail de la dernière version publiée, en tire des classeurs
+  Excel et un fichier pour PostgreSQL (scripts/base.py, vers_postgres.py). Rien n'est publié depuis le poste.
 - Option « automatique » : lance les sources échues quand le poste est allumé (désactivée par défaut).
 
 N'écoute que sur 127.0.0.1. Aucune dépendance en plus de celles des scripts.
@@ -30,8 +32,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
+import detail
 import maj
-from commun import RACINE, SORTIES
+from commun import PROCESSED, RACINE, SORTIES, session
 
 PAGE = Path(__file__).with_name("console.html")
 DIST = RACINE / "dist"
@@ -41,6 +44,11 @@ SURVEILLES = [RACINE / "data" / "config", RACINE / "src"]
 # les dépôts privés (classeur des données internes)
 PUBLIES = ["data/processed", *(d for n, d in maj.DEPOTS.items() if n not in maj.PRIVES)]
 PAS_SURVEILLANCE_S = 3
+BASE = SORTIES / "observatoire_ncpa.gpkg"                  # base.FICHIER, sans importer geopandas à l'ouverture
+FICHIER_SQL = SORTIES / "observatoire_ncpa.sql"
+EXPORTS_BASE = [SORTIES / "observatoire_ncpa_indicateurs.xlsx", SORTIES / "observatoire_ncpa_habitat.xlsx", FICHIER_SQL]
+API_VERSION = "https://api.github.com/repos/ncpa-dechets/observatoire-environnemental/releases/latest"
+JOUR_COLLECTE = 3              # .github/workflows/maj-donnees.yml
 ATTENTE_STABLE_S = 2           # une rafale d'enregistrements ne déclenche qu'une construction
 PAS_GIT_S = 15 * 60
 PAS_AUTO_S = 60 * 60
@@ -203,6 +211,7 @@ def boucle_git():
             lire_git(fetch=True)
         except Exception as e:
             ETAT_GIT["erreur"] = str(e)
+        lire_version_publiee()
         time.sleep(PAS_GIT_S)
 
 
@@ -215,6 +224,75 @@ def boucle_auto():
                     TACHE.lancer("mise à jour automatique (sources échues)", [[sys.executable, "maj.py"]])
             except SystemExit:
                 pass
+
+
+# --------------------------------------------------------------------------- base consolidée
+VERSION_PUBLIEE = {"etat": "inconnue", "date": None}       # « ok », « aucune » ou « inconnue » (GitHub injoignable)
+
+
+def lire_version_publiee():
+    try:
+        r = session.get(API_VERSION, timeout=30)
+        if r.status_code == 404:
+            VERSION_PUBLIEE.update(etat="aucune", date=None)
+        elif r.ok:
+            VERSION_PUBLIEE.update(etat="ok", date=r.json()["published_at"][:10])
+    except Exception:                              # réseau coupé : dernier état connu gardé
+        pass
+
+
+def prochaine_collecte(jour: date) -> date:
+    if jour.day < JOUR_COLLECTE:
+        return jour.replace(day=JOUR_COLLECTE)
+    return date(jour.year + jour.month // 12, jour.month % 12 + 1, JOUR_COLLECTE)
+
+
+def etat_base() -> dict:
+    """`etat` : absente, perimee (données plus récentes), a_verifier, ecarts ou conforme."""
+    e = {"publiee": VERSION_PUBLIEE, "prochaine": prochaine_collecte(date.today()).isoformat(), "etat": "absente",
+         "date": None, "taille": None, "exports": [], "sans_detail": not any(detail.DOSSIER.glob("*.gpkg"))}
+    if not BASE.exists():
+        return e
+    vue = BASE.stat()
+    donnees = [PROCESSED / "indicateurs.csv", PROCESSED / "journal_sources.csv", *detail.DOSSIER.glob("*.gpkg")]
+    controle = lire_reglages().get("base_controle", {})
+    if any(f.exists() and f.stat().st_mtime > vue.st_mtime for f in donnees):
+        e["etat"] = "perimee"
+    elif controle.get("mtime") != vue.st_mtime:
+        e["etat"] = "a_verifier"
+    else:
+        e["etat"] = "conforme" if controle["ok"] else "ecarts"
+    quand = lambda s: datetime.fromtimestamp(s.st_mtime).isoformat(timespec="seconds")
+    e |= {"date": quand(vue), "taille": vue.st_size}
+    e["exports"] = [{"nom": f.name, "date": quand(f.stat()), "taille": f.stat().st_size,
+                     "ancien": f.stat().st_mtime < vue.st_mtime} for f in EXPORTS_BASE if f.exists()]
+    return e
+
+
+def lancer_base(quoi: str) -> bool:
+    """Un export part toujours d'une base à jour et conforme : elle est refaite et vérifiée avant, au besoin."""
+    py = lambda *args: [sys.executable, *args]
+    refaire = [py("base.py", "construire"), py("base.py", "verifier")]
+    avant = [] if etat_base()["etat"] == "conforme" else refaire
+    nom, commandes = {
+        "construire": ("construction et contrôle de la base", refaire),
+        "reprendre": ("reprise de la version publiée", [py("base.py", "reprendre"), *refaire]),
+        "excel": ("classeurs Excel", [*avant, py("base.py", "excel")]),
+        "sql": ("fichier pour PostgreSQL", [*avant, py("vers_postgres.py", "--sql", str(FICHIER_SQL))]),
+    }[quoi]
+
+    def fini(code):
+        if py("base.py", "verifier") in commandes and BASE.exists():
+            ecrire_reglages(lire_reglages() | {"base_controle": {"mtime": BASE.stat().st_mtime,
+                                                                 "ok": "Base conforme" in TACHE.lignes}})
+    return TACHE.lancer(nom, commandes, fini)
+
+
+def ouvrir_dossier(dossier: Path):
+    if sys.platform == "win32":
+        os.startfile(dossier)
+    else:
+        subprocess.Popen(["open" if sys.platform == "darwin" else "xdg-open", str(dossier)])
 
 
 # --------------------------------------------------------------------------- état pour la page
@@ -251,7 +329,7 @@ def etat() -> dict:
                   "fin": TACHE.fin.isoformat(timespec="seconds") if TACHE.fin else None, "lignes": len(TACHE.lignes)},
         "git": ETAT_GIT, "surveillance": SURVEILLANCE | {"dossiers": [str(d.relative_to(RACINE)).replace("\\", "/")
                                                                        for d in SURVEILLES if d.exists()]},
-        "reglages": lire_reglages(),
+        "reglages": lire_reglages(), "base": etat_base(),
     }
 
 
@@ -279,6 +357,13 @@ def action(chemin: str, corps: dict) -> tuple[int, dict]:
         r = lire_reglages() | {"auto": bool(corps.get("auto"))}
         ecrire_reglages(r)
         return 200, {"ok": True, "reglages": r}
+    if chemin == "/api/base/dossier":
+        SORTIES.mkdir(exist_ok=True)
+        ouvrir_dossier(SORTIES)
+        return 200, {"ok": True}
+    if chemin in ("/api/base/construire", "/api/base/reprendre", "/api/base/excel", "/api/base/sql"):
+        ok = lancer_base(chemin.rsplit("/", 1)[1])
+        return (202, {"ok": True}) if ok else (409, {"ok": False, "message": "Une tâche est déjà en cours."})
     if chemin == "/api/git/verifier":
         lire_git(fetch=True)
         return 200, {"ok": True}

@@ -114,6 +114,19 @@ dt{color:var(--ardoise)} dd{margin:0}
 
   <div class="pile">
     <section class="bloc">
+      <h2>Base de données <span id="base-etat"></span></h2>
+      <p class="muted petit" style="margin:0 0 10px">Toutes les données de l'observatoire en un seul fichier, à ouvrir dans QGIS ou à transformer en Excel.</p>
+      <dl id="base-infos"></dl>
+      <div class="actions" id="base-actions" style="margin:12px 0 0">
+        <button class="btn principal" data-base="construire" title="Assemble la base à partir des données de ce dossier, puis la compare à ces données">Construire et vérifier</button>
+        <button class="btn" data-base="excel" title="Classeurs Excel : indicateurs et habitat">Exporter en Excel</button>
+        <button class="btn" data-base="sql" title="Fichier SQL à transmettre à la personne qui gère le serveur PostgreSQL">Fichier pour PostgreSQL</button>
+        <button class="btn" data-base="reprendre" title="Télécharge la dernière version publiée pour en reprendre les DPE et les bâtiments">Reprendre la version publiée</button>
+        <button class="btn" data-base="dossier">Ouvrir le dossier</button>
+      </div>
+    </section>
+
+    <section class="bloc">
       <h2>Dernière mise à jour</h2>
       <div id="derniere"></div>
     </section>
@@ -216,6 +229,28 @@ function rendreCote(e){
   $('auto').checked = !!e.reglages.auto;
 }
 
+const taille = o=>o >= 1e6 ? (o / 1e6).toLocaleString('fr-FR', {maximumFractionDigits:1}) + ' Mo' : Math.max(1, Math.round(o / 1e3)) + ' Ko';
+const ETATS_BASE = {
+  absente: ['p-neutre', 'pas encore construite', ''],
+  perimee: ['p-faire', 'à reconstruire', 'Les données de ce dossier ont changé depuis sa construction.'],
+  a_verifier: ['p-faire', 'à vérifier', ''],
+  ecarts: ['p-echec', 'écarts trouvés', 'La base ne correspond pas aux données du dossier : le détail est dans le journal. En général, il suffit de récupérer les nouveautés de GitHub ou de relancer la source citée.'],
+  conforme: ['p-ok', 'conforme', ''],
+};
+function rendreBase(e){
+  const b = e.base, [cls, mot, aide] = ETATS_BASE[b.etat];
+  $('base-etat').innerHTML = pastille(cls, mot);
+  const publiee = b.publiee.etat === 'ok' ? `version du ${jour(b.publiee.date)}` : b.publiee.etat === 'aucune' ? 'aucune version pour l\'instant' : 'date inconnue (GitHub injoignable)';
+  $('base-infos').innerHTML = `<dt>Sur ce poste</dt><dd>${b.date ? `construite le ${heure(b.date)}, ${taille(b.taille)}` : 'pas encore construite'}${aide ? `<br><span class="muted petit">${aide}</span>` : ''}</dd>
+    ${b.sans_detail ? `<dt>Habitat</dt><dd class="petit">Les DPE et les bâtiments ne sont pas sur ce poste : ni dans la base, ni en Excel. ${b.publiee.etat === 'aucune' ? 'Ils viendront avec la première version publiée.' : '« Reprendre la version publiée » les récupère.'}</dd>` : ''}
+    ${b.exports.length ? `<dt>Exports</dt><dd>${b.exports.map(x=>`<code>${esc(x.nom)}</code><br><span class="muted petit">${heure(x.date)}, ${taille(x.taille)}${x.ancien ? ', plus ancien que la base' : ''}</span>`).join('<br>')}</dd>` : ''}
+    <dt>Publiée sur GitHub</dt><dd>${publiee}</dd>
+    <dt>Prochaine collecte</dt><dd>${jour(b.prochaine)}, par GitHub</dd>`;
+  document.querySelectorAll('[data-base]').forEach(x=>{
+    x.disabled = x.dataset.base !== 'dossier' && (e.tache.en_cours || (x.dataset.base === 'reprendre' && b.publiee.etat === 'aucune'));
+  });
+}
+
 function rendreStatut(t){
   const s = $('statut');
   if(t.en_cours){ s.className = 'pastille p-cours'; s.textContent = 'En cours : ' + t.nom }
@@ -277,6 +312,7 @@ async function rafraichir(){
     rendreSources(e);
     rendreGit(e.git);
     rendreCote(e);
+    rendreBase(e);
     await lireJournal(e.tache);
     await lireRapport(e);
     if(ETAIT_EN_COURS && !e.tache.en_cours) RAPPORT_VU = null;      /* fin de tâche : relire le rapport au tour suivant */
@@ -301,6 +337,9 @@ $('b-echues').addEventListener('click', ()=>poster('/api/maj', {sans_lourds:sans
 $('b-tout').addEventListener('click', ()=>{
   const n = ETAT.sources.filter(x=>!(sansLourds() && x.lourd)).length;
   if(confirm(`Relancer les ${n} scripts ?${sansLourds() ? ' (gros téléchargements écartés)' : ' Environ 1 Go de téléchargements et une heure de collecte.'}`)) poster('/api/maj', {tout:true, sans_lourds:sansLourds()});
+});
+$('base-actions').addEventListener('click', ev=>{
+  const b = ev.target.closest('button[data-base]'); if(b) poster('/api/base/' + b.dataset.base);
 });
 $('b-construire').addEventListener('click', ()=>poster('/api/construire'));
 $('auto').addEventListener('change', ev=>poster('/api/reglages', {auto:ev.target.checked}));
