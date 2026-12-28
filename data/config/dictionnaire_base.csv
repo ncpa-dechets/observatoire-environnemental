@@ -1,0 +1,283 @@
+table;colonne;description
+*;fid;Numéro de ligne technique, refait à chaque construction : ne pas s'en servir comme identifiant
+*;geom;Géométrie en Lambert 93 (EPSG:2154)
+communes;;Les 38 communes de NCPA, contour plein IGN (ADMIN EXPRESS) : à utiliser pour les calculs de surface
+communes;code_insee;Code INSEE actuel de la commune
+communes;nom;Nom de la commune
+communes;code_epci;SIREN de l'intercommunalité (NCPA : 200065563)
+communes;code_siren;SIREN de la commune
+communes;code_postal;Code postal
+communes;code_canton;Code INSEE du canton
+communes;code_arrondissement;Code INSEE de l'arrondissement
+communes;superficie_km2;Superficie du contour en km², comme l'indicateur superficie_ha
+territoires;;Les territoires auxquels une valeur se rapporte : les 38 communes et NCPA
+territoires;code_territoire;Code INSEE de la commune, ou SIREN de NCPA (200065563)
+territoires;nom;Nom de la commune, ou NCPA
+territoires;type;commune ou epci
+themes;;Thèmes du plan de l'observatoire
+themes;id;Identifiant du thème
+themes;theme;Libellé du thème
+themes;contenu;Ce que couvre le thème
+themes;composantes;Composantes du PCAET concernées, séparées par |
+themes;couvert_v0;Thème couvert par la première version de l'observatoire (oui ou non)
+sources;;Producteurs et jeux de données, avec leur licence
+sources;code_source;Identifiant de la source
+sources;producteur;Organisme producteur
+sources;jeu;Jeu de données utilisé
+sources;acces;Mode d'accès (API, fichier, WFS…)
+sources;url;Adresse de la source
+sources;licence;Licence de réutilisation : à respecter pour toute valeur ou couche issue de cette source
+sources;rythme;Rythme de mise à jour chez le producteur
+indicateurs;;Définition de chaque indicateur, y compris ceux qui n'ont pas encore de valeur
+indicateurs;id;Identifiant de l'indicateur
+indicateurs;libelle;Libellé complet
+indicateurs;court;Libellé court
+indicateurs;theme_id;Thème (themes.id)
+indicateurs;composante;Composante environnementale du PCAET
+indicateurs;id_action_pcaet;Action du PCAET à laquelle l'indicateur se rattache (pcaet_actions.code)
+indicateurs;unite;Unité des valeurs
+indicateurs;decimales;Nombre de décimales affichées sur le site
+indicateurs;agregation;Règle qui donne la valeur de NCPA à partir des communes : somme, distinct, union, ratio, max, territoire (valeur connue pour NCPA seulement), categorie
+indicateurs;code_source;Source (sources.code_source)
+indicateurs;calcul;Mode de calcul
+indicateurs;lecture;Précautions de lecture
+indicateurs;representation;Représentation sur la carte : aplats, cercles ou categories
+indicateurs;decoupage;Méthode de classes de la carte : vide (Jenks), quantiles ou seuils
+indicateurs;seuils;Bornes des classes, ou codes des catégories, séparés par |
+indicateurs;libelles_seuils;Libellé de chaque classe ou catégorie, séparés par |
+indicateurs;palette;Palette de la carte : vide (séquentielle), divergente, divergente_inverse, ou une couleur par catégorie
+indicateurs;parent;Indicateur dont celui-ci est un détail : la somme des détails donne le parent (indicateurs.id)
+valeurs;;Toutes les valeurs de l'observatoire : une ligne par territoire, indicateur et année
+valeurs;code_territoire;Commune ou NCPA (territoires.code_territoire)
+valeurs;indicateur;Indicateur (indicateurs.id)
+valeurs;annee;"Année de la valeur ; selon l'indicateur, année de collecte ou millésime (voir indicateurs.lecture)"
+valeurs;valeur;"Valeur dans l'unité de l'indicateur ; vide = donnée absente, à ne pas confondre avec zéro"
+valeurs;statut;Vide pour une valeur ordinaire, sinon : partiel, provisoire, année en cours, dont non localisées, estimée
+valeurs;date_collecte;Date de la collecte qui a produit la valeur
+collectes;;Dernière collecte de chaque source
+collectes;code_source;Source (sources.code_source)
+collectes;date_collecte;Date de la dernière collecte
+collectes;millesime;Millésime ou période couverte
+collectes;nb_lignes;Nombre de lignes produites
+collectes;url;Adresse interrogée
+collectes;remarque;Remarque sur la collecte
+pcaet_actions;;Les 97 actions du cahier 4 du PCAET (projet 2025)
+pcaet_actions;code;Code de l'action
+pcaet_actions;axe;Numéro de l'axe
+pcaet_actions;axe_libelle;Libellé de l'axe
+pcaet_actions;libelle;Libellé court de l'action
+pcaet_actions;phare;Action-phare (oui ou vide)
+pcaet_actions;donnee_source;Données qui permettraient de suivre l'action
+pcaet_actions;dispo;Disponibilité des données de suivi : O données ouvertes, P en partie ouvertes, D à demander à un partenaire, I données NCPA
+pcaet_actions;statut;"Statut par défaut ; l'avancement validé est dans pcaet_avancement"
+pcaet_actions;origine;Document d'origine
+pcaet_actions;vigilance_ees;Points de vigilance de l'évaluation environnementale stratégique
+pcaet_actions;remarque;Remarque
+pcaet_actions_indicateurs;;Indicateurs reliés à chaque action du PCAET
+pcaet_actions_indicateurs;code_action;Action (pcaet_actions.code)
+pcaet_actions_indicateurs;indicateur;Indicateur (indicateurs.id)
+pcaet_fiches;;Contenu des fiches actions du cahier 4, extrait du document
+pcaet_fiches;code;Action (pcaet_actions.code)
+pcaet_fiches;axe;Numéro de l'axe
+pcaet_fiches;axe_libelle_long;Libellé complet de l'axe
+pcaet_fiches;objectif_op;Objectif opérationnel
+pcaet_fiches;libelle;Libellé de l'action dans la fiche
+pcaet_fiches;maitre_ouvrage;Porteur de l'action
+pcaet_fiches;partenaires;Partenaires
+pcaet_fiches;cout;Coût annoncé, en texte
+pcaet_fiches;echeance;Échéance annoncée, en texte
+pcaet_fiches;secteurs;Secteurs concernés, séparés par |
+pcaet_fiches;cibles;Publics visés
+pcaet_fiches;indicateurs_suivi;Indicateurs de suivi prévus par la fiche, séparés par |
+pcaet_fiches;impacts;Impacts attendus, séparés par |
+pcaet_fiches;autres_benefices;Autres bénéfices
+pcaet_fiches;descriptif;Descriptif de l'action
+pcaet_fiches;page;Page du document
+pcaet_fiches;version;Version du document dont la fiche est extraite
+pcaet_avancement;;"Avancement des actions, tel que validé par NCPA ; vide tant qu'aucun avancement n'est validé"
+pcaet_avancement;code;Action (pcaet_actions.code)
+pcaet_avancement;avancement;Pas commencée, En cours, Réalisée, Abandonnée ou Reportée
+pcaet_avancement;commentaire;Commentaire du service
+pcaet_avancement;mis_a_jour;Date de mise à jour indiquée par le service
+pcaet_avancement;service;Service
+pcaet_avancement;date_validation;Date de validation
+pcaet_cibles;;Objectifs chiffrés du PCAET, provisoires jusqu'à son approbation
+pcaet_cibles;groupe;Groupe d'objectifs
+pcaet_cibles;libelle;Libellé de l'objectif
+pcaet_cibles;indicateur;Indicateur qui permet de le suivre (indicateurs.id)
+pcaet_cibles;annee_ref;Année de référence
+pcaet_cibles;valeur_ref;Valeur de référence, dans l'unité de l'objectif
+pcaet_cibles;annee;Année visée
+pcaet_cibles;valeur;Valeur visée, dans l'unité de l'objectif
+pcaet_cibles;evolution;Évolution visée depuis l'année de référence, en %
+pcaet_cibles;unite;Unité de l'objectif : peut différer de celle de l'indicateur (GWh et MWh par exemple)
+pcaet_cibles;version;Version de l'objectif
+pcaet_cibles;source;Document source
+pcaet_cibles;remarque;Remarque
+pcaet_etat_initial;;État de départ chiffré par l'évaluation environnementale stratégique : repères hors séries
+pcaet_etat_initial;libelle;Libellé
+pcaet_etat_initial;indicateur_lie;Indicateur comparable, s'il existe (indicateurs.id)
+pcaet_etat_initial;annee;Année
+pcaet_etat_initial;valeur;Valeur, dans l'unité de la colonne unite
+pcaet_etat_initial;unite;Unité
+pcaet_etat_initial;source;Source citée par le document
+pcaet_etat_initial;page_ees;Page de l'évaluation environnementale stratégique
+pcaet_etat_initial;remarque;Remarque
+pcaet_indicateurs_p92;;Les 25 indicateurs environnementaux de la page 92 (dispositif de suivi de l'évaluation environnementale)
+pcaet_indicateurs_p92;libelle;Libellé
+pcaet_indicateurs_p92;unite;Unité
+pcaet_indicateurs_p92;composantes;Composantes concernées, séparées par |
+pcaet_indicateurs_p92;source;Source prévue
+pcaet_indicateurs_p92;dispo;Disponibilité des données : O données ouvertes, P en partie ouvertes, D à demander à un partenaire, I données NCPA
+pcaet_indicateurs_p92;indicateur_lie;Indicateurs correspondants (indicateurs.id), séparés par |
+pcaet_indicateurs_p92;remarque;Remarque
+v_valeurs;;Vue à plat de la table valeurs, avec les libellés, l'unité, le producteur et la licence
+v_valeurs;code_territoire;Code INSEE de la commune, ou SIREN de NCPA
+v_valeurs;territoire;Nom de la commune, ou NCPA
+v_valeurs;type;commune ou epci : filtrer sur l'un des deux avant toute somme
+v_valeurs;indicateur;Identifiant de l'indicateur
+v_valeurs;libelle;Libellé de l'indicateur
+v_valeurs;theme;Libellé du thème
+v_valeurs;annee;Année de la valeur
+v_valeurs;valeur;"Valeur ; vide = donnée absente, à ne pas confondre avec zéro"
+v_valeurs;unite;Unité
+v_valeurs;statut;Statut de la valeur (voir valeurs.statut)
+v_valeurs;producteur;Producteur de la source
+v_valeurs;licence;Licence de la source
+v_valeurs;date_collecte;Date de la collecte
+dictionnaire;;Description de chaque table et de chaque colonne de la base
+dictionnaire;nom_table;Table ou vue
+dictionnaire;colonne;"Colonne ; vide sur la ligne qui décrit la table"
+dictionnaire;type;Type de la colonne
+dictionnaire;description;Description
+version;;Version de la base : une seule ligne
+version;date_construction;Date et heure de construction
+version;commit_git;Version du dépôt (commit) dont les données sont tirées
+version;version_schema;Numéro du schéma : augmente quand une table ou une colonne est renommée ou retirée
+version;empreinte;Résumé du contenu, hors dates de collecte : identique d'une version à l'autre si rien n'a changé
+couche_*;id;Identifiant de l'objet
+couche_*;id_mnhn;Identifiant national du site (INPN)
+couche_*;nom;Nom
+couche_*;nom_site;Nom du site ou de la zone
+couche_*;type;Type d'objet
+couche_*;cat;Catégorie, utilisée pour les couleurs de la carte
+couche_*;commune;Nom de la commune
+couche_*;code_insee;Code INSEE de la commune
+couche_*;adresse;Adresse
+couche_*;annee;Année des données
+couche_*;url;Lien vers la notice
+couche_*;url_fiche;Lien vers la fiche du site
+couche_abords_mh;;Abords des monuments historiques, fusionnés. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_amenagements_cyclables;;Aménagements cyclables (Geovelo, d'après OpenStreetMap, ODbL). Tracés simplifiés et découpés à NCPA + 1 km : ne pas y calculer de longueur
+couche_amenagements_cyclables;cat;voie_verte, piste, bande (bande ou double sens cyclable) ou autre
+couche_arrets_tc;;Arrêts de transport en commun desservis dans NCPA (GTFS Normandie), un mardi
+couche_arrets_tc;lignes;Lignes qui desservent l'arrêt (liste JSON)
+couche_arrets_tc;passages;Nombre de passages le mardi retenu
+couche_arrets_tc;cat;Mode : train, car (Nomad Car) ou bus
+couche_baignade;;Sites de baignade de NCPA
+couche_baignade;qualite;Classement de la qualité de l'eau
+couche_baignade;type;eau de mer ou eau douce
+couche_bruit_lden;;Zones exposées au bruit des routes et du fer (indice Lden, cartes stratégiques 2022). Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_bruit_lden;cat;Borne basse de la classe, en dB(A)
+couche_classement_sonore;;Voies classées bruyantes (classement sonore 2024). Tracés simplifiés et découpés à NCPA + 1 km : ne pas y calculer de longueur
+couche_classement_sonore;cat;Catégorie de la voie, de 1 (la plus bruyante) à 5
+couche_classement_sonore;type;Route ou Voie ferrée
+couche_classement_sonore;largeur;Largeur du secteur affecté par le bruit de part et d'autre de la voie, en mètres
+couche_covoiturage;;Lieux de covoiturage (base nationale) dans NCPA + 1 km
+couche_covoiturage;places;"Nombre de places ; vide si non renseigné"
+couche_eclairage_nocturne;;Changements d'éclairage public détectés par satellite, par commune (Cerema). Contours communaux simplifiés : utiliser la table communes pour les surfaces
+couche_eclairage_nocturne;cat;Dernier changement détecté : E extinction en cœur de nuit, R extinction partielle ou rénovation, A abandon de l'extinction ou extension, D extension du parc, X aucun, HT non étudiée (trop peu éclairée)
+couche_eclairage_nocturne;detail;Changements détectés et leur date
+couche_eclairage_nocturne;radiance;Radiance nocturne moyenne de l'année, en nW/cm²/sr
+couche_eclairage_nocturne;annee;Année de la radiance
+couche_erosion_cotiere;;Évolution du trait de côte : un point par profil, tous les 50 m (Cerema, INEC version 2026)
+couche_erosion_cotiere;cat;Évolution 2000–2020 : recul, stable (non perceptible), avancee, ouvrage (côte fixée), manquant (traits de côte manquants)
+couche_erosion_cotiere;milieu;Type de côte
+couche_erosion_cotiere;taux_1950_2020;"Taux d'évolution 1950–2020 en m/an ; négatif = recul"
+couche_erosion_cotiere;taux_2000_2020;"Taux d'évolution 2000–2020 en m/an ; négatif = recul"
+couche_erosion_cotiere;taux_2010_2020;"Taux d'évolution 2010–2020 en m/an ; négatif = recul"
+couche_icpe;;Installations classées pour la protection de l'environnement localisées dans NCPA (Géorisques)
+couche_icpe;regime;Régime de l'installation
+couche_icpe;seveso;Statut Seveso
+couche_icpe;etat;État de l'activité
+couche_icpe;aiot;Identifiant de l'installation (code AIOT)
+couche_irep;;Établissements de NCPA qui ont déclaré des rejets polluants depuis 2003 (IREP, Géorisques)
+couche_irep;ape;Activité de l'établissement (libellé APE)
+couche_irep;eprtr;Activité au sens du registre européen E-PRTR
+couche_irep;cat;actif (déclarations récentes) ou ancien (plus de déclaration depuis deux ans)
+couche_irep;premiere;Première année de déclaration
+couche_irep;derniere;Dernière année de déclaration
+couche_irep;polluants;Quantités déclarées la dernière année : liste JSON [milieu, polluant, kg/an]
+couche_irep;sous_seuil;Polluants déclarés sous le seuil la dernière année (liste JSON)
+couche_irep;hist_co2;CO₂ fossile par année : liste JSON [année, t/an]
+couche_irep;hist_nox;Oxydes d'azote par année : liste JSON [année, t/an]
+couche_irep;hist_so2;Oxydes de soufre par année : liste JSON [année, t/an]
+couche_irep;hist_dd;Déchets dangereux produits par année : liste JSON [année, t/an]
+couche_irve;;Stations de recharge pour véhicules électriques dans NCPA + 1 km (base nationale IRVE)
+couche_irve;amenageur;Aménageur
+couche_irve;implantation;Type d'implantation
+couche_irve;acces;Conditions d'accès
+couche_irve;nb_pdc;Nombre de points de charge
+couche_irve;kw_max;"Puissance du point de charge le plus puissant, en kW ; 0 = valeur déclarée ainsi par l'aménageur"
+couche_lieux_culture;;Lieux culturels de NCPA (base Basilic)
+couche_lieux_culture;cat;Groupe : bibliotheque, cinema, librairie ou autre
+couche_lieux_culture;label;Label ou appellation
+couche_monuments_historiques;;Monuments historiques localisés dans NCPA (base Mérimée)
+couche_monuments_historiques;cat;classe ou inscrit
+couche_monuments_historiques;protection;Dates et types de protection
+couche_monuments_historiques;siecle;Siècles de construction
+couche_natura2000;;Sites Natura 2000. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_protection_forte;;Protections fortes ou foncières : arrêtés de biotope, réserves, Conservatoire du littoral. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_rge;;Établissements RGE situés dans NCPA à la date de collecte (ADEME)
+couche_rge;id;SIRET de l'établissement
+couche_rge;domaines;Domaines de travaux qualifiés (liste JSON)
+couche_rge;metas;Groupes de domaines (liste JSON)
+couche_sites_proteges;;Sites classés et inscrits. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_sites_proteges;cat;classe ou inscrit
+couche_spr;;Sites patrimoniaux remarquables. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_stations_eau;;Stations de mesure de la qualité des rivières et des nappes (Hub'Eau)
+couche_stations_eau;id;Code de la station (rivière) ou identifiant BSS du qualitomètre (nappe)
+couche_stations_eau;cat;riviere ou nappe
+couche_stations_eau;cours_eau;Cours d'eau (rivières seulement)
+couche_stations_eau;nitrates;Nitrates en mg/L, dernière année mesurée : percentile 90 en rivière, moyenne annuelle en nappe
+couche_stations_eau;an_nitrates;Année de la valeur de nitrates
+couche_stations_eau;phosphore;Phosphore total en mg/L, percentile 90 de la dernière année mesurée (rivières seulement)
+couche_stations_eau;an_phosphore;Année de la valeur de phosphore
+couche_stations_eau;marais;Commune du qualitomètre située à 20 % au moins dans la ZNIEFF II du marais de la Dives (nappes seulement)
+couche_stations_eau;chlorures;Chlorures en mg/L, moyenne de la dernière année mesurée (nappes)
+couche_stations_eau;an_chlorures;Année de la valeur de chlorures
+couche_stations_eau;hist_chlorures;Chlorures par année : liste JSON [année, mg/L]
+couche_stations_eau;conductivite;Conductivité à 25 °C en µS/cm, moyenne de la dernière année mesurée (nappes)
+couche_stations_eau;an_conductivite;Année de la valeur de conductivité
+couche_stations_eau;hist_conductivite;Conductivité par année : liste JSON [année, µS/cm]
+couche_stations_eau;sodium;Sodium en mg/L, moyenne de la dernière année mesurée (nappes)
+couche_stations_eau;an_sodium;Année de la valeur de sodium
+couche_step;;Stations d'épuration de NCPA, et stations voisines qui reçoivent des eaux de NCPA (base ERU)
+couche_step;id;Code national de la station
+couche_step;commune;Commune d'implantation
+couche_step;hors_ncpa;Station située hors de NCPA (1 = oui)
+couche_step;capacite;Capacité nominale, en équivalents-habitants
+couche_step;charge;Charge maximale entrante de l'année, en équivalents-habitants
+couche_step;taux;Charge maximale rapportée à la capacité, en %
+couche_step;annee;Année de l'export
+couche_step;equipement;Conformité de l'équipement : conforme, non_conforme ou inconnue
+couche_step;performance;Conformité des performances : conforme, non_conforme ou inconnue
+couche_step;cat;Conformité globale : conforme si équipement et performances le sont
+couche_step;cause;Cause de non-conformité
+couche_step;mise_en_service;Année de mise en service
+couche_step;maitre_ouvrage;Maître d'ouvrage
+couche_step;exploitant;Exploitant
+couche_step;filiere;Filière principale de traitement de l'eau
+couche_step;raccordees;Communes de NCPA raccordées (liste JSON)
+couche_step;autres_communes;Nombre de communes raccordées hors de NCPA
+couche_tvb_corridors;;Corridors écologiques (SRCE 2014, repris par le SRADDET). Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_tvb_corridors;cat;B1 bleu fragile, B2 bleu robuste, V1 vert fragile, V2 vert robuste, V3 vert très robuste
+couche_tvb_reservoirs;;Réservoirs de biodiversité (SRCE 2014). Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_tvb_reservoirs;cat;Milieu : humide, littoral, boise ou ouvert
+couche_unites_paysageres;;Unités paysagères (atlas des paysages, DREAL Normandie). Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_unites_paysageres;cat;Numéro de l'unité paysagère
+couche_znieff1;;ZNIEFF de type I. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_znieff2;;ZNIEFF de type II. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_zones_humides;;Zones humides inventoriées (DREAL Normandie), fusionnées par type. Couche simplifiée et découpée à NCPA + 1 km : ne pas y calculer de surface
+couche_zones_humides;id_mnhn;Type de zone humide (cette couche n'a pas d'identifiant national)
+couche_zones_humides;nom_site;Type de zone humide

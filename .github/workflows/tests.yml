@@ -34,6 +34,9 @@ jobs:
       - name: Contrôles de cohérence (bloquants)
         run: python scripts/check_data.py
 
+      - name: Base consolidée (construction et contrôles)
+        run: python scripts/base.py construire && python scripts/base.py verifier
+
       - name: Assemblage du fichier HTML
         run: python scripts/build_site.py
 

@@ -2,6 +2,7 @@
 Tests de la base consolidée (scripts/base.py), sans réseau, sur un jeu réduit : vrais référentiels, deux indicateurs.
 Usage : python -m pytest tests/test_base.py
 """
+import functools
 import json
 import shutil
 import sqlite3
@@ -39,6 +40,12 @@ def ecrire_couche(c: base.Chemins, nom: str, entites: list[dict]):
         json.dumps({"type": "FeatureCollection", "features": entites}, ensure_ascii=False), encoding="utf-8")
 
 
+@functools.cache
+def indicateurs_reduits():
+    d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
+    return d[d.indicateur.isin(INDICATEURS)]
+
+
 def creer_depot(dossier: Path) -> base.Chemins:
     c = base.Chemins(dossier / "config", dossier / "processed", dossier / "sources")
     shutil.copytree(RACINE / "data" / "config", c.config)
@@ -47,15 +54,17 @@ def creer_depot(dossier: Path) -> base.Chemins:
     shutil.copy2(RACINE / "data" / "sources" / "communes.geojson", c.sources)
     for n in ("journal_sources.csv", "avancement_actions.csv"):
         shutil.copy2(RACINE / "data" / "processed" / n, c.processed)
-    d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
-    ecrire(d[d.indicateur.isin(INDICATEURS)], c.processed / "indicateurs.csv")
+    ecrire(indicateurs_reduits(), c.processed / "indicateurs.csv")
     ecrire_couche(c, "points", [
         {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
-         "properties": {"nom": "Usine", "polluants": [["Air", "Méthane", 12.5]]}},
+         "properties": {"nom": "Usine", "adresse": "", "polluants": [["Air", "Méthane", 12.5]]}},
         {"type": "Feature", "geometry": None, "properties": {"nom": "Sans lieu", "polluants": []}}])
     ecrire_couche(c, "surfaces", [                     # nœud papillon : contour qui se croise
         {"type": "Feature", "properties": {"nom": "Marais"}, "geometry": {"type": "Polygon", "coordinates": [
             [[0.0, 49.2], [0.02, 49.22], [0.02, 49.2], [0.0, 49.22], [0.0, 49.2]]]}}])
+    with open(c.config / "dictionnaire_base.csv", "a", encoding="utf-8", newline="\n") as f:
+        f.write("couche_points;;Points d'essai\ncouche_points;polluants;Essai\ncouche_points;adresse;Essai\n"
+                "couche_surfaces;;Surfaces d'essai\n")
     (c.sources / "internes" / "classeur.csv").write_text("SENTINELLE_INTERNE", encoding="utf-8")
     return c
 
@@ -163,6 +172,10 @@ def test_couche_liste_en_json(fichier):
     assert json.loads(g.polluants.iloc[0]) == [["Air", "Méthane", 12.5]]
 
 
+def test_couche_texte_vide_absent(fichier):
+    assert lignes(fichier, "SELECT adresse FROM couche_points") == [(None,)]
+
+
 def test_couche_sans_geometrie_ecartee(depot, tmp_path, capsys):
     g, ecartees = base.lire_couche(depot.processed / "couches" / "points.geojson")
     assert (list(g.nom), ecartees) == (["Usine"], 1)
@@ -194,3 +207,75 @@ def test_couche_vide(depot, tmp_path):
     ecrire_couche(depot, "vide", [])
     f = base.construire(tmp_path / "b.gpkg", depot)
     assert lignes(f, "SELECT count(*) FROM couche_vide") == [(0,)]
+
+
+# --------------------------------------------------------------------------- dictionnaire, empreinte, contrôles
+def test_base_saine(fichier, tmp_path):
+    assert base.verifier(fichier, creer_depot(tmp_path)) == []
+
+
+@pytest.mark.parametrize("sql, mot", [
+    ("UPDATE valeurs SET valeur = valeur + 1 WHERE fid = 1", "valeurs"),
+    ("UPDATE valeurs SET valeur = 0 WHERE valeur IS NULL", "valeurs"),
+    ("UPDATE valeurs SET statut = 'estimée' WHERE fid = 1", "valeurs"),
+    ("DELETE FROM valeurs WHERE fid = 1", "valeurs"),
+    ("DELETE FROM territoires WHERE type = 'epci'", "territoires"),
+    ("DELETE FROM communes WHERE fid = 1", "communes"),
+    ("DROP TABLE couche_surfaces", "couche_surfaces"),
+])
+def test_base_alteree_refusee(fichier, tmp_path, sql, mot):
+    f = tmp_path / "alteree.gpkg"
+    shutil.copy2(fichier, f)
+    db = sqlite3.connect(f)
+    for (declencheur,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
+        db.execute(f'DROP TRIGGER "{declencheur}"')          # index spatial : fonctions absentes de sqlite3
+    db.execute(sql)
+    db.commit()
+    db.close()
+    erreurs = base.verifier(f, creer_depot(tmp_path))
+    assert any(mot in e for e in erreurs), erreurs
+
+
+def test_colonne_non_decrite(depot, tmp_path):
+    ecrire_couche(depot, "points", [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
+                                     "properties": {"nom": "Usine", "nouveau_champ": 1}}])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    erreurs = base.verifier(f, depot)
+    assert len(erreurs) == 1 and "couche_points.nouveau_champ" in erreurs[0]
+
+
+def test_dictionnaire(fichier):
+    d = {(t, c): (ty, de) for t, c, ty, de in
+         lignes(fichier, "SELECT nom_table, colonne, type, description FROM dictionnaire")}
+    assert d["valeurs", "annee"][0] == "INTEGER" and d["valeurs", None][1]
+    assert d["couche_points", "polluants"][1] == "Essai"             # ligne au nom exact
+    assert d["couche_points", "nom"][1]                              # ligne commune à toutes les couches
+    assert ("v_valeurs", "producteur") in d and ("communes", "geom") in d
+
+
+def test_version(fichier):
+    v = lignes(fichier, "SELECT version_schema, empreinte, length(date_construction) FROM version")
+    assert v == [(base_schema.VERSION_SCHEMA, base.empreinte(fichier), 19)]
+
+
+def test_empreinte_stable(fichier, depot, tmp_path):
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) == base.empreinte(fichier)
+
+
+def test_empreinte_ignore_les_dates(fichier, depot, tmp_path):
+    def f(d):
+        d["date_collecte"] = "2027-01-03"
+
+    def g(j):
+        f(j)
+        j["remarque"] = "situation au 2027-01-03"
+    modifier(depot.processed / "indicateurs.csv", f)
+    modifier(depot.processed / "journal_sources.csv", g)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) == base.empreinte(fichier)
+
+
+def test_empreinte_suit_les_valeurs(fichier, depot, tmp_path):
+    def f(d):
+        d.loc[0, "valeur"] = "1188"
+    modifier(depot.processed / "indicateurs.csv", f)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) != base.empreinte(fichier)

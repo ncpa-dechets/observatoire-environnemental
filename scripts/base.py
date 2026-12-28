@@ -7,14 +7,18 @@ modifie rien dans data/, et le site n'en dépend pas. Tables et liens : base_sch
 
 Usage :
   python scripts/base.py construire     assemble la base
+  python scripts/base.py verifier       la compare aux fichiers du projet ; code de sortie 1 au moindre écart
 """
 import argparse
+import hashlib
 import json
 import os
 import sqlite3
+import subprocess
 import sys
 from contextlib import closing
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 
 import geopandas as gpd
@@ -22,7 +26,7 @@ import pandas as pd
 import shapely
 
 import base_schema as schema
-from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, SIREN_NCPA, SORTIES, SOURCES, lire_csv
+from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv
 
 FICHIER = SORTIES / "observatoire_ncpa.gpkg"
 
@@ -97,8 +101,8 @@ def lire_couche(fichier: Path) -> tuple[gpd.GeoDataFrame, int]:
     """Couche web en Lambert 93, et nombre d'entités écartées faute de géométrie. Listes en texte JSON."""
     entites = json.loads(fichier.read_text(encoding="utf-8"))["features"]
     for e in entites:
-        e["properties"] = {k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else v
-                           for k, v in e["properties"].items()}
+        e["properties"] = {k: json.dumps(v, ensure_ascii=False) if isinstance(v, (list, dict)) else
+                           None if v == "" else v for k, v in e["properties"].items()}
     if not entites:
         return gpd.GeoDataFrame({"geometry": []}, geometry="geometry", crs=LAMBERT93), 0
     g = gpd.GeoDataFrame.from_features(entites, crs="EPSG:4326")
@@ -154,6 +158,61 @@ def renvois_inconnus(db: sqlite3.Connection) -> list[str]:
     return sorted(trouves)
 
 
+def tables(db: sqlite3.Connection, vues: bool = False) -> list[str]:
+    """Tables de la base (et ses vues), hors tables techniques de GeoPackage."""
+    types = "('table', 'view')" if vues else "('table')"
+    return [r[0] for r in db.execute("SELECT c.table_name FROM gpkg_contents c JOIN sqlite_master m "
+                                     f"ON m.name = c.table_name WHERE m.type IN {types} ORDER BY 1")]
+
+
+def colonnes(db: sqlite3.Connection, table: str) -> dict[str, str]:
+    return {r[1]: r[2] for r in db.execute(f'PRAGMA table_info("{table}")')}
+
+
+def dictionnaire(db: sqlite3.Connection, c: Chemins) -> list[dict]:
+    """Description de chaque table et colonne, d'après config/dictionnaire_base.csv : la ligne au nom exact, sinon celle
+    de `couche_*` pour une couche, sinon celle de `*`. Vide si rien ne la décrit : `verifier` le signale."""
+    d = lire_csv(c.config / "dictionnaire_base.csv")
+    textes = {(r.table, r.colonne): r.description for r in d.itertuples()}
+    lignes = []
+    for t in sorted({*tables(db, vues=True), "dictionnaire", "version"}):
+        sortes = [t, *(["couche_*"] if t.startswith("couche_") else []), "*"]
+        reelles = colonnes(db, t) or {"fid": "INTEGER"} | schema.COLONNES.get(t, {})     # tables écrites après
+        lignes.append({"nom_table": t, "colonne": "", "type": "", "description": textes.get((t, ""), "")})
+        lignes += [{"nom_table": t, "colonne": col, "type": ty,
+                    "description": next((textes[s, col] for s in sortes if textes.get((s, col))), "")}
+                   for col, ty in reelles.items()]
+    return lignes
+
+
+def commit_git() -> str:
+    """Commit du dépôt au moment de la construction, vide hors d'un dépôt Git."""
+    try:
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=RACINE, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+# `collectes` contient des dates du jour jusque dans ses remarques ; les deux autres décrivent la base elle-même
+HORS_EMPREINTE = {"collectes", "dictionnaire", "version"}
+
+
+def empreinte(fichier: Path) -> str:
+    """Résumé du contenu, sans les dates de collecte ni l'ordre des lignes : identique tant que rien n'a changé."""
+    h = hashlib.sha256()
+    with closing(sqlite3.connect(fichier)) as db:
+        for t in tables(db):
+            if t in HORS_EMPREINTE:
+                continue
+            cols = sorted(set(colonnes(db, t)) - {"fid", "date_collecte"})
+            h.update(repr((t, cols)).encode())
+            noms = ", ".join(f'"{c}"' for c in cols)
+            for ligne in sorted(repr(r) for r in db.execute(f'SELECT {noms} FROM "{t}"')):
+                h.update(ligne.encode())
+    return h.hexdigest()
+
+
 def assembler(fichier: Path, c: Chemins):
     communes = lire_communes(c)
     communes.to_file(fichier, layer="communes", driver="GPKG", promote_to_multi=True)
@@ -171,6 +230,11 @@ def assembler(fichier: Path, c: Chemins):
             raise ErreurBase("Renvois inconnus : " + " ; ".join(rompus[:10]))
         db.execute(f"CREATE VIEW v_valeurs AS {schema.VUE_VALEURS}")
         inscrire(db, "v_valeurs")
+        ecrire_table(db, "dictionnaire", pd.DataFrame(dictionnaire(db, c)))
+        db.commit()
+        ecrire_table(db, "version", pd.DataFrame([{
+            "date_construction": datetime.now().isoformat(sep=" ", timespec="seconds"), "commit_git": commit_git(),
+            "version_schema": str(schema.VERSION_SCHEMA), "empreinte": empreinte(fichier)}]))
         db.commit()
         db.execute("VACUUM")
 
@@ -193,19 +257,70 @@ def construire(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> Path:
     return fichier
 
 
+# --------------------------------------------------------------------------- contrôles
+def ecarts_valeurs(db: sqlite3.Connection, c: Chemins) -> list[str]:
+    """Différences entre la table `valeurs` et indicateurs.csv, le fichier dont le site est tiré."""
+    csv = lire_csv(c.processed / "indicateurs.csv")
+    attendu = {(r.code_insee, r.indicateur, int(r.annee)): (float(r.valeur) if r.valeur else None, r.statut or None)
+               for r in csv.itertuples()}
+    lu = {r[:3]: r[3:] for r in db.execute("SELECT code_territoire, indicateur, annee, valeur, statut FROM valeurs")}
+    differents = [k for k in attendu.keys() | lu.keys() if k not in lu or k not in attendu or attendu[k] != lu[k]]
+    return [f"valeurs : {len(differents)} différence(s) avec indicateurs.csv, par exemple {sorted(differents)[:3]}"
+            ] if differents else []
+
+
+def erreurs_geometrie(fichier: Path, couche: str) -> list[str]:
+    g = gpd.read_file(fichier, layer=couche)
+    if g.crs is None or g.crs.to_epsg() != 2154:
+        return [f"{couche} : projection {g.crs} au lieu de {LAMBERT93}"]
+    mauvaises = int((g.geometry.isna() | ~g.geometry.is_valid).sum())
+    return [f"{couche} : {mauvaises} géométrie(s) absente(s) ou invalide(s)"] if mauvaises else []
+
+
+def verifier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> list[str]:
+    """Contrôles bloquants avant publication ; liste vide = base conforme aux fichiers du projet."""
+    if not fichier.exists():
+        return [f"{fichier} absente : lancer d'abord « python scripts/base.py construire »"]
+    erreurs = []
+    with closing(sqlite3.connect(fichier)) as db:
+        etat = db.execute("PRAGMA integrity_check").fetchone()[0]
+        if etat != "ok":
+            return [f"fichier abîmé : {etat}"]
+        presentes = tables(db)
+        couches = sorted(f"couche_{f.stem}" for f in (chemins.processed / "couches").glob("*.geojson"))
+        absentes = [t for t in ["communes", *schema.TABLES, *couches] if t not in presentes]
+        if absentes:
+            return [f"tables absentes : {', '.join(absentes)}"]
+        for t, n in (("communes", NB_COMMUNES), ("territoires", NB_COMMUNES + 1)):
+            lu = db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
+            if lu != n:
+                erreurs.append(f"{t} : {lu} lignes, {n} attendues")
+        erreurs += renvois_inconnus(db)
+        erreurs += ecarts_valeurs(db, chemins)
+        erreurs += [f"{t}{'.' + c if c else ''} : à décrire dans data/config/dictionnaire_base.csv" for t, c in
+                    db.execute("SELECT nom_table, colonne FROM dictionnaire WHERE description IS NULL ORDER BY fid")]
+    for t in ["communes", *couches]:
+        erreurs += erreurs_geometrie(fichier, t)
+    return erreurs
+
+
 # --------------------------------------------------------------------------- programme
 def compter(fichier: Path) -> dict[str, int]:
     """Nombre de lignes de chaque table de données."""
     with closing(sqlite3.connect(fichier)) as db:
-        noms = [r[0] for r in db.execute("SELECT c.table_name FROM gpkg_contents c JOIN sqlite_master m "
-                                         "ON m.name = c.table_name WHERE m.type = 'table' ORDER BY 1")]
-        return {n: db.execute(f'SELECT count(*) FROM "{n}"').fetchone()[0] for n in noms}
+        return {n: db.execute(f'SELECT count(*) FROM "{n}"').fetchone()[0] for n in tables(db)}
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["construire"])
-    ap.parse_args()
+    ap.add_argument("commande", choices=["construire", "verifier"])
+    commande = ap.parse_args().commande
+    if commande == "verifier":
+        erreurs = verifier()
+        for e in erreurs:
+            print(f"ERREUR  {e}")
+        print(f"{len(erreurs)} erreur(s)" if erreurs else "Base conforme")
+        return 1 if erreurs else 0
     f = construire()
     for nom, n in compter(f).items():
         print(f"  {nom:<32} {n:>7}")

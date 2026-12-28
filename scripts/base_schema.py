@@ -39,6 +39,8 @@ COLONNES: dict[str, dict[str, str]] = {
                                   "remarque", annee=E, valeur=R, page_ees=E),
     "pcaet_indicateurs_p92": _textes("libelle", "unite", "composantes", "source", "dispo", "indicateur_lie",
                                      "remarque"),
+    "dictionnaire": _textes("nom_table", "colonne", "type", "description"),
+    "version": _textes("date_construction", "commit_git", "version_schema", "empreinte", version_schema=E),
 }
 
 CLES: dict[str, tuple[str, ...]] = {
