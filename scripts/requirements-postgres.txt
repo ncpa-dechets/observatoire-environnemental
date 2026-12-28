@@ -1,0 +1,2 @@
+# Seulement pour charger la base consolidée dans un serveur PostgreSQL (scripts/vers_postgres.py sans --sql)
+psycopg[binary]>=3.2,<4

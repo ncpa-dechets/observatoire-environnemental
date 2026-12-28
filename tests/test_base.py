@@ -1,0 +1,416 @@
+"""
+Tests de la base consolidée (scripts/base.py), sans réseau, sur un jeu réduit : vrais référentiels, deux indicateurs.
+Usage : python -m pytest tests/test_base.py
+"""
+import functools
+import json
+import shutil
+import sqlite3
+import sys
+import zipfile
+from pathlib import Path
+
+import geopandas as gpd
+import pyogrio
+import pytest
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "scripts"))
+import base  # noqa: E402
+import base_schema  # noqa: E402
+import commun  # noqa: E402
+
+pytestmark = pytest.mark.base
+INDICATEURS = ["population", "nitrates_rivieres_p90"]      # l'un complet, l'autre avec des valeurs absentes
+TEXTE_DIFFICILE = "L'été ; « 5 % »\nligne 2"
+
+
+def ecrire(df, chemin: Path):
+    df.to_csv(chemin, sep=commun.SEP, index=False, encoding="utf-8", lineterminator="\n")
+
+
+def modifier(chemin: Path, fonction):
+    """Relit un CSV du dépôt d'essai, le fait modifier par `fonction`, le réécrit."""
+    df = commun.lire_csv(chemin)
+    fonction(df)
+    ecrire(df, chemin)
+
+
+def ecrire_couche(c: base.Chemins, nom: str, entites: list[dict]):
+    (c.processed / "couches" / f"{nom}.geojson").write_text(
+        json.dumps({"type": "FeatureCollection", "features": entites}, ensure_ascii=False), encoding="utf-8")
+
+
+@functools.cache
+def indicateurs_reduits():
+    d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
+    return d[d.indicateur.isin(INDICATEURS)]
+
+
+def creer_depot(dossier: Path) -> base.Chemins:
+    c = base.Chemins(dossier / "config", dossier / "processed", dossier / "sources")
+    shutil.copytree(RACINE / "data" / "config", c.config)
+    (c.processed / "couches").mkdir(parents=True)
+    (c.sources / "internes").mkdir(parents=True)
+    shutil.copy2(RACINE / "data" / "sources" / "communes.geojson", c.sources)
+    for n in ("journal_sources.csv", "avancement_actions.csv"):
+        shutil.copy2(RACINE / "data" / "processed" / n, c.processed)
+    ecrire(indicateurs_reduits(), c.processed / "indicateurs.csv")
+    ecrire_couche(c, "points", [
+        {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
+         "properties": {"nom": "Usine", "adresse": "", "polluants": [["Air", "Méthane", 12.5]]}},
+        {"type": "Feature", "geometry": None, "properties": {"nom": "Sans lieu", "polluants": []}}])
+    ecrire_couche(c, "surfaces", [                     # nœud papillon : contour qui se croise
+        {"type": "Feature", "properties": {"nom": "Marais"}, "geometry": {"type": "Polygon", "coordinates": [
+            [[0.0, 49.2], [0.02, 49.22], [0.02, 49.2], [0.0, 49.22], [0.0, 49.2]]]}}])
+    with open(c.config / "dictionnaire_base.csv", "a", encoding="utf-8", newline="\n") as f:
+        f.write("couche_points;;Points d'essai\ncouche_points;polluants;Essai\ncouche_points;adresse;Essai\n"
+                "couche_surfaces;;Surfaces d'essai\n")
+    (c.sources / "internes" / "classeur.csv").write_text("SENTINELLE_INTERNE", encoding="utf-8")
+    return c
+
+
+@pytest.fixture
+def depot(tmp_path) -> base.Chemins:
+    """Un dépôt d'essai propre au test, qui peut le modifier."""
+    return creer_depot(tmp_path)
+
+
+@pytest.fixture(scope="module")
+def fichier(tmp_path_factory) -> Path:
+    """Base construite une fois, sur un dépôt d'essai non modifié : à lire seulement."""
+    d = tmp_path_factory.mktemp("base")
+    return base.construire(d / "b.gpkg", creer_depot(d))
+
+
+def lignes(fichier: Path, requete: str) -> list[tuple]:
+    db = sqlite3.connect(fichier)
+    try:
+        return db.execute(requete).fetchall()
+    finally:
+        db.close()
+
+
+# --------------------------------------------------------------------------- communes, référentiels, valeurs
+def test_valeurs_identiques_au_csv(depot, fichier):
+    csv = commun.lire_csv(depot.processed / "indicateurs.csv")
+    lu = {(c, i, str(a)): v for c, i, a, v in
+          lignes(fichier, "SELECT code_territoire, indicateur, annee, valeur FROM valeurs")}
+    assert lu == {(r.code_insee, r.indicateur, r.annee): (float(r.valeur) if r.valeur else None)
+                  for r in csv.itertuples()}
+    assert None in lu.values()                      # absence ≠ zéro
+    assert lignes(fichier, "PRAGMA foreign_key_check") == []
+
+
+def test_communes_et_territoires(fichier):
+    com = gpd.read_file(fichier, layer="communes")
+    assert len(com) == 38 and com.crs.to_epsg() == 2154 and com.is_valid.all()
+    a = com.set_index("code_insee").loc["14009"]
+    assert (a.nom, a.code_epci) == ("Amfreville", commun.SIREN_NCPA)
+    # la superficie publiée sur le site (contour IGN), pas celle de communes_ncpa.csv, qui s'en écarte jusqu'à 10 %
+    site = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
+    site = site[(site.indicateur == "superficie_ha") & (site.code_insee == "14009")].valeur.astype(float).iloc[0]
+    assert a.superficie_km2 == pytest.approx(site / 100, abs=1e-3)
+    assert dict(lignes(fichier, "SELECT type, count(*) FROM territoires GROUP BY type")) == {"commune": 38, "epci": 1}
+
+
+def test_vue_lisible(fichier):
+    v = pyogrio.read_dataframe(fichier, layer="v_valeurs")
+    r = v[(v.code_territoire == "14009") & (v.indicateur == "population") & (v.annee == 2006)].iloc[0]
+    assert (r.territoire, r.valeur, r.unite, r.licence) == ("Amfreville", 1187, "hab", "Licence Ouverte 2.0")
+
+
+def test_actions_indicateurs_eclates(depot, fichier):
+    a = commun.lire_csv(depot.config / "pcaet_actions.csv")
+    attendu = {(r.code, i) for r in a.itertuples() for i in r.indicateurs.split("|") if i}
+    lu = lignes(fichier, "SELECT code_action, indicateur FROM pcaet_actions_indicateurs")
+    assert attendu and len(lu) == len(attendu) and set(lu) == attendu
+
+
+def test_textes_difficiles(depot, tmp_path):
+    def f(a):
+        a.loc[0, "remarque"] = TEXTE_DIFFICILE
+    modifier(depot.config / "pcaet_actions.csv", f)
+    lu = lignes(base.construire(tmp_path / "b.gpkg", depot), "SELECT remarque FROM pcaet_actions ORDER BY fid LIMIT 1")
+    assert lu == [(TEXTE_DIFFICILE,)]
+
+
+def test_aucune_chaine_vide(fichier):
+    for t in ["communes", *base_schema.TABLES]:
+        for c in [r[1] for r in lignes(fichier, f'PRAGMA table_info("{t}")')]:
+            assert lignes(fichier, f"SELECT count(*) FROM \"{t}\" WHERE \"{c}\" = ''") == [(0,)], f"{t}.{c}"
+
+
+def test_rien_d_interne(fichier):
+    assert b"SENTINELLE_INTERNE" not in fichier.read_bytes()
+
+
+def test_renvoi_inconnu_refuse(depot, tmp_path):
+    def f(d):
+        d.loc[0, "indicateur"] = "inconnu"
+    modifier(depot.processed / "indicateurs.csv", f)
+    with pytest.raises(base.ErreurBase, match="valeurs.*inconnu"):
+        base.construire(tmp_path / "b.gpkg", depot)
+    assert list(tmp_path.glob("*.gpkg*")) == []
+
+
+def test_base_verrouillee(depot, tmp_path, monkeypatch):
+    f = tmp_path / "b.gpkg"
+    f.write_bytes(b"ancienne base")
+
+    def refuse(*a):
+        raise PermissionError("fichier utilisé")
+    monkeypatch.setattr(base.os, "replace", refuse)
+    with pytest.raises(base.ErreurBase, match="ouverte dans un autre logiciel"):
+        base.construire(f, depot)
+    assert f.read_bytes() == b"ancienne base"
+    assert [p.name for p in tmp_path.glob("*.gpkg*")] == ["b.gpkg"]
+
+
+# --------------------------------------------------------------------------- couches
+def test_couche_liste_en_json(fichier):
+    g = gpd.read_file(fichier, layer="couche_points")
+    assert json.loads(g.polluants.iloc[0]) == [["Air", "Méthane", 12.5]]
+
+
+def test_couche_texte_vide_absent(fichier):
+    assert lignes(fichier, "SELECT adresse FROM couche_points") == [(None,)]
+
+
+def test_couche_sans_geometrie_ecartee(depot, tmp_path, capsys):
+    g, ecartees = base.lire_couche(depot.processed / "couches" / "points.geojson")
+    assert (list(g.nom), ecartees) == (["Usine"], 1)
+    base.construire(tmp_path / "b.gpkg", depot)
+    assert "points : 1 entité(s) sans géométrie écartée(s)" in capsys.readouterr().out
+
+
+def test_couche_invalide_reparee(fichier):
+    g = gpd.read_file(fichier, layer="couche_surfaces")
+    assert g.crs.to_epsg() == 2154 and g.is_valid.all()
+    assert set(g.geom_type) <= {"Polygon", "MultiPolygon"} and g.area.iloc[0] > 1e6
+
+
+def test_reparation_garde_la_dimension(depot):
+    # surface avec une antenne sans épaisseur : la réparation en ferait une collection surface + ligne
+    ecrire_couche(depot, "antenne", [{"type": "Feature", "properties": {"nom": "a"}, "geometry": {
+        "type": "Polygon", "coordinates": [[[0.0, 49.2], [0.01, 49.2], [0.02, 49.2], [0.01, 49.2], [0.01, 49.21],
+                                            [0.0, 49.21], [0.0, 49.2]]]}}])
+    g, _ = base.lire_couche(depot.processed / "couches" / "antenne.geojson")
+    assert g.is_valid.all() and set(g.geom_type) <= {"Polygon", "MultiPolygon"}
+
+
+def test_toutes_les_couches_presentes(depot, fichier):
+    tables = {n for n, _ in pyogrio.list_layers(fichier) if n.startswith("couche_")}
+    assert tables == {f"couche_{p.stem}" for p in (depot.processed / "couches").glob("*.geojson")}
+
+
+def test_couche_vide(depot, tmp_path):
+    ecrire_couche(depot, "vide", [])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    assert lignes(f, "SELECT count(*) FROM couche_vide") == [(0,)]
+
+
+# --------------------------------------------------------------------------- dictionnaire, empreinte, contrôles
+def test_base_saine(fichier, tmp_path):
+    assert base.verifier(fichier, creer_depot(tmp_path)) == []
+
+
+@pytest.mark.parametrize("sql, mot", [
+    ("UPDATE valeurs SET valeur = valeur + 1 WHERE fid = 1", "valeurs"),
+    ("UPDATE valeurs SET valeur = 0 WHERE valeur IS NULL", "valeurs"),
+    ("UPDATE valeurs SET statut = 'estimée' WHERE fid = 1", "valeurs"),
+    ("DELETE FROM valeurs WHERE fid = 1", "valeurs"),
+    ("DELETE FROM territoires WHERE type = 'epci'", "territoires"),
+    ("DELETE FROM communes WHERE fid = 1", "communes"),
+    ("DROP TABLE couche_surfaces", "couche_surfaces"),
+])
+def test_base_alteree_refusee(fichier, tmp_path, sql, mot):
+    f = tmp_path / "alteree.gpkg"
+    shutil.copy2(fichier, f)
+    db = sqlite3.connect(f)
+    for (declencheur,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
+        db.execute(f'DROP TRIGGER "{declencheur}"')          # index spatial : fonctions absentes de sqlite3
+    db.execute(sql)
+    db.commit()
+    db.close()
+    erreurs = base.verifier(f, creer_depot(tmp_path))
+    assert any(mot in e for e in erreurs), erreurs
+
+
+def test_colonne_non_decrite(depot, tmp_path):
+    ecrire_couche(depot, "points", [{"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
+                                     "properties": {"nom": "Usine", "nouveau_champ": 1}}])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    erreurs = base.verifier(f, depot)
+    assert len(erreurs) == 1 and "couche_points.nouveau_champ" in erreurs[0]
+
+
+def test_dictionnaire(fichier):
+    d = {(t, c): (ty, de) for t, c, ty, de in
+         lignes(fichier, "SELECT nom_table, colonne, type, description FROM dictionnaire")}
+    assert d["valeurs", "annee"][0] == "INTEGER" and d["valeurs", None][1]
+    assert d["couche_points", "polluants"][1] == "Essai"             # ligne au nom exact
+    assert d["couche_points", "nom"][1]                              # ligne commune à toutes les couches
+    assert ("v_valeurs", "producteur") in d and ("communes", "geom") in d
+
+
+def test_version(fichier):
+    v = lignes(fichier, "SELECT version_schema, empreinte, length(date_construction) FROM version")
+    assert v == [(base_schema.VERSION_SCHEMA, base.empreinte(fichier), 19)]
+
+
+def test_empreinte_stable(fichier, depot, tmp_path):
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) == base.empreinte(fichier)
+
+
+def test_empreinte_ignore_les_dates(fichier, depot, tmp_path):
+    def f(d):
+        d["date_collecte"] = "2027-01-03"
+
+    def g(j):
+        f(j)
+        j["remarque"] = "situation au 2027-01-03"
+    modifier(depot.processed / "indicateurs.csv", f)
+    modifier(depot.processed / "journal_sources.csv", g)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) == base.empreinte(fichier)
+
+
+def test_empreinte_suit_les_valeurs(fichier, depot, tmp_path):
+    def f(d):
+        d.loc[0, "valeur"] = "1188"
+    modifier(depot.processed / "indicateurs.csv", f)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) != base.empreinte(fichier)
+
+
+# --------------------------------------------------------------------------- versions publiées
+def test_prochaine_version():
+    assert base.prochaine_version("2027-01-03", []) == "base-2027-01-03"
+    assert base.prochaine_version("2027-01-03", ["base-2027-01-03"]) == "base-2027-01-03-2"
+    assert base.prochaine_version("2027-01-03", ["base-2027-01-03", "base-2027-01-03-2"]) == "base-2027-01-03-3"
+
+
+def test_derniere_version():
+    # ni l'ordre de la liste, ni l'ordre alphabétique (-10 < -2), ni une étiquette étrangère ne trompent
+    assert base.derniere_version(["v9", "base-2027-01-03-2", "base-2027-01-03-10", "base-2026-12-31"]) \
+        == "base-2027-01-03-10"
+    assert base.derniere_version(["v9"]) is None
+
+
+def test_description(fichier):
+    d = base.description(fichier)
+    assert base.lire_empreinte(d) == base.empreinte(fichier)
+    assert "Geovelo" in d and "Atmo Normandie" in d and "ODbL" in d
+    assert "ORECAN" in d and "à préciser" in d
+    assert "| valeurs | " in d and "| communes | 38 |" in d
+    assert "Données internes NCPA" not in d                          # aucune ligne interne publiée à ce jour
+    assert base.lire_empreinte("autre texte") is None
+
+
+class FauxGitHub:
+    """Remplace `gh` : garde les appels, répond avec les versions données {étiquette: description}."""
+
+    def __init__(self, versions: dict[str, str]):
+        self.versions, self.appels, self.contenu = versions, [], None
+
+    def __call__(self, *args: str) -> str:
+        self.appels.append(args)
+        if args[:2] == ("release", "list"):
+            return json.dumps([{"tagName": t} for t in self.versions])
+        if args[:2] == ("release", "view"):
+            return json.dumps({"body": self.versions[args[2]]})
+        if args[:2] == ("release", "create"):
+            archive = Path(args[3])
+            assert archive.name == "observatoire_ncpa.gpkg.zip"
+            self.contenu = zipfile.ZipFile(archive).namelist()
+            return ""
+        raise AssertionError(args)
+
+    @property
+    def creees(self) -> list[str]:
+        return [a[2] for a in self.appels if a[:2] == ("release", "create")]
+
+
+@pytest.fixture
+def github(monkeypatch):
+    def installer(versions):
+        g = FauxGitHub(versions)
+        monkeypatch.setattr(base, "gh", g)
+        return g
+    return installer
+
+
+def test_publier_inchange(fichier, depot, github):
+    g = github({"base-2026-12-01": "Empreinte : `" + "0" * 64 + "`", "base-2026-12-03": base.description(fichier)})
+    assert base.publier(fichier, depot) is None
+    assert g.creees == []
+
+
+def test_publier_change(fichier, depot, github):
+    g = github({"base-2026-12-03": "Empreinte : `" + "0" * 64 + "`"})
+    etiquette = base.publier(fichier, depot)
+    assert g.creees == [etiquette] and etiquette.startswith("base-20")
+    assert g.contenu == ["observatoire_ncpa.gpkg"]
+
+
+def test_publier_premiere_version(fichier, depot, github):
+    g = github({})
+    assert g.creees == [] and base.publier(fichier, depot) == g.creees[0]
+
+
+def test_publier_refuse_base_fausse(fichier, depot, github):
+    g = github({})
+
+    def f(d):
+        d.loc[0, "valeur"] = "1"
+    modifier(depot.processed / "indicateurs.csv", f)
+    with pytest.raises(base.ErreurBase, match="valeurs"):
+        base.publier(fichier, depot)
+    assert g.appels == []
+
+
+def test_gh_en_echec(monkeypatch):
+    def echec(*a, **k):
+        raise base.subprocess.CalledProcessError(1, "gh", stderr="HTTP 403")
+    monkeypatch.setattr(base.subprocess, "run", echec)
+    with pytest.raises(base.ErreurBase, match="HTTP 403"):
+        base.gh("release", "list")
+
+
+# --------------------------------------------------------------------------- relecture finale
+def test_couche_types_stables(depot, tmp_path):
+    # une valeur manquante ne doit pas changer un entier en décimal, ni un booléen en texte
+    point = {"type": "Point", "coordinates": [-0.1, 49.28]}
+    ecrire_couche(depot, "types", [
+        {"type": "Feature", "geometry": point, "properties": {"places": 12, "marais": True, "taux": 1.0}},
+        {"type": "Feature", "geometry": point, "properties": {"places": None, "marais": False, "taux": 2.0}},
+        {"type": "Feature", "geometry": point, "properties": {}}])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    types = {r[1]: r[2] for r in lignes(f, "PRAGMA table_info(couche_types)")}
+    assert (types["places"], types["marais"], types["taux"]) == ("INTEGER", "BOOLEAN", "REAL")
+    assert lignes(f, "SELECT places, marais, taux FROM couche_types ORDER BY fid") \
+        == [(12, 1, 1.0), (None, 0, 2.0), (None, None, None)]
+
+
+def test_journal_abandonne(fichier, depot, tmp_path):
+    # un logiciel interrompu pendant une écriture laisse un « -wal », que SQLite appliquerait à la nouvelle base
+    f, wal = tmp_path / "b.gpkg", tmp_path / "b.gpkg-wal"
+    shutil.copy(fichier, f)
+    db = sqlite3.connect(f)
+    db.execute("PRAGMA journal_mode = WAL")
+    db.execute("UPDATE valeurs SET valeur = -1")
+    db.commit()
+    reste = wal.read_bytes()
+    db.close()
+    wal.write_bytes(reste)
+    base.construire(f, depot)
+    assert not wal.exists()
+    assert base.verifier(f, depot) == []
+
+
+def test_gh_sans_reponse(monkeypatch):
+    def bloque(*a, timeout=None, **k):
+        assert timeout
+        raise base.subprocess.TimeoutExpired("gh", timeout)
+    monkeypatch.setattr(base.subprocess, "run", bloque)
+    with pytest.raises(base.ErreurBase, match="sans réponse"):
+        base.gh("release", "list")

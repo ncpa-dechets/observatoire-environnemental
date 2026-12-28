@@ -64,7 +64,7 @@ jobs:
         run: node --test tests/site.test.cjs
 
       - name: Tests Python (sans réseau)
-        run: python -m pytest -q tests/
+        run: python -m pytest -q --ignore=tests/test_base.py --ignore=tests/test_vers_postgres.py tests/
 
       - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b  # v5.0.0
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa  # v3.0.1

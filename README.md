@@ -124,6 +124,7 @@ data/
                                partie 6) : unité et composantes concernées
     pcaet_etat_initial.csv     état de départ chiffré par l'EES (ORECAN 2014, ENR 2016, ALDO), repères hors séries
     sources.csv                producteurs, jeux, licences
+    dictionnaire_base.csv      description de chaque table et colonne de la base consolidée
   sources/       Contours communaux IGN (pleins pour les calculs, simplifiés pour le web) ; populations/ : séries de
                  population municipale (INSEE, depuis 2006) et de population DGF (OFGL), déposées à la main (format
                  long : code_insee_actuel;annee;indicateur;population ; le fichier aux années les plus récentes est
@@ -176,9 +177,12 @@ scripts/
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
+  base.py, base_schema.py      base consolidée (GeoPackage) : construction, contrôles, versions datées ; tables et liens
+  vers_postgres.py             charge la base consolidée dans PostgreSQL/PostGIS, ou l'écrit en fichier SQL
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
 tests/           tests Node sur le fichier construit
-sorties/         observatoire.gpkg pour QGIS (communes + zonages) — ignoré par Git
+sorties/         observatoire_ncpa.gpkg : base consolidée ; observatoire.gpkg : zonages non simplifiés pour QGIS (scripts
+                 02, 28, 30) — ignoré par Git
 ```
 
 ## Mettre à jour les données
@@ -268,7 +272,7 @@ python scripts/35_irep.py                # ≈ 90 Mo la première fois (une arch
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
-pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # fonctions communes, sans réseau
+pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # sans réseau
 ```
 
 Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affichage des accents en console.
@@ -304,6 +308,58 @@ site qu'une fois une valeur validée ; l'onglet PCAET montre l'avancement de cha
 chaque axe. Ajouter un indicateur interne : une ligne `int_…` de source `ncpa_interne` dans `indicateurs_def.csv`,
 il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué dans
 `docs/superpowers/specs/2026-12-10-tri-indicateurs-internes.md`.
+
+## Base de données consolidée
+
+Un seul fichier réunit les données de l'observatoire : `observatoire_ncpa.gpkg`, un GeoPackage, c'est-à-dire une base
+SQLite avec des géométries. Il contient les 38 communes et leurs contours, toutes les valeurs, les définitions des
+indicateurs, les thèmes, les sources et leurs licences, le PCAET et les couches de la carte. La table `dictionnaire`
+décrit chaque colonne. Le site n'en dépend pas : les deux sont tirés des mêmes fichiers.
+
+**Télécharger la dernière version** (lien stable, actif dès la première version publiée) :
+<https://github.com/ncpa-dechets/observatoire-environnemental/releases/latest/download/observatoire_ncpa.gpkg.zip>.
+Les versions précédentes restent dans *Releases* : c'est là que se retrouvent les anciennes valeurs d'un chiffre révisé.
+
+**Dans QGIS** : glisser le fichier, même compressé, dans la fenêtre. Pour cartographier un indicateur, filtrer
+`v_valeurs` sur un indicateur et une année, puis la joindre à `communes` (`code_territoire` = `code_insee`).
+Les tables `couche_…` sont simplifiées pour le web : ne pas y calculer de surface.
+
+**En SQL** (DB Browser for SQLite, Python, R…), la vue `v_valeurs` donne tout à plat :
+
+```sql
+SELECT territoire, annee, valeur, unite, producteur
+FROM v_valeurs
+WHERE indicateur = 'conso_elec_gaz_mwh' AND type = 'commune' AND annee = 2024
+ORDER BY valeur DESC;
+```
+
+Une valeur vide est une donnée absente, pas un zéro. NCPA a ses propres lignes (`type = 'epci'`) : filtrer sur `type`
+avant toute somme.
+
+**Construire sur un poste** :
+
+```bash
+python scripts/base.py construire      # → sorties/observatoire_ncpa.gpkg, quelques secondes, sans réseau
+python scripts/base.py verifier        # compare la base aux fichiers du projet
+```
+
+**Dans PostgreSQL** (extension PostGIS nécessaire) :
+
+```bash
+python scripts/vers_postgres.py --sql observatoire.sql   # fichier SQL autonome, à transmettre ou à exécuter
+pip install -r scripts/requirements-postgres.txt         # une fois, pour charger directement
+python scripts/vers_postgres.py                          # connexion par PGHOST, PGDATABASE, PGUSER… et pgpass
+```
+
+Le schéma `observatoire` est réservé à la base : **toutes ses tables sont remplacées à chaque chargement**, y compris
+celles qu'on y aurait ajoutées. Mettre ses propres tables et vues dans un autre schéma ; si une vue dépend de la base, le
+chargement s'arrête sans rien changer et la nomme.
+
+**Licences** : il n'y a pas de licence unique. Chaque valeur garde celle de sa source (table `sources`, vue `v_valeurs`) ;
+la page de chaque version liste celles qui diffèrent de la Licence Ouverte (ODbL notamment).
+
+**Une nouvelle colonne ou une nouvelle couche** entre d'elle-même dans la base ; il reste à la décrire dans
+`data/config/dictionnaire_base.csv`, sinon `verifier` le signale et la version n'est pas publiée.
 
 ## Ajouter un indicateur ou une source
 
@@ -365,6 +421,8 @@ il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué 
   (*Actions → Mise à jour des données → Run workflow*) : une liste de scripts, ou tout. Le rapport s'affiche dans le
   résumé du job, les journaux sont gardés 30 jours (artefact `journaux-maj`). Si une source échoue, les autres sont
   quand même enregistrées et le job finit en échec, ce qui déclenche le courriel de GitHub.
+- **Base consolidée** : à la fin du même workflow, une version datée (`base-AAAA-MM-JJ`) est publiée dans *Releases* si
+  le contenu a changé. Une erreur à cette étape fait finir le job en échec, sans toucher aux données ni au site.
 - **Tests** (`tests.yml`) : à chaque pull request vers `main`, tests Python, contrôles de cohérence, assemblage et
   tests du site ; ne publie rien.
 - **Publication du site** (`publication.yml`) : après chaque mise à jour (même partielle), à chaque push qui touche
