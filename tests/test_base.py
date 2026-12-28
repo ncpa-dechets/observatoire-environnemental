@@ -404,13 +404,16 @@ class FauxGitHub:
 
     def __init__(self, versions: dict[str, str], base_publiee: Path | None = None):
         self.versions, self.base_publiee, self.appels, self.contenu = versions, base_publiee, [], None
+        self.fichiers = ["observatoire_ncpa.gpkg.zip", "observatoire_ncpa_indicateurs.xlsx",
+                         "observatoire_ncpa_habitat.xlsx"]
+        self.envoyes = []
 
     def __call__(self, *args: str) -> str:
         self.appels.append(args)
         if args[:2] == ("release", "list"):
             return json.dumps([{"tagName": t} for t in self.versions])
         if args[:2] == ("release", "view"):
-            return json.dumps({"body": self.versions[args[2]]})
+            return json.dumps({"body": self.versions[args[2]], "assets": [{"name": n} for n in self.fichiers]})
         if args[:2] == ("release", "download"):
             if not self.base_publiee:
                 raise base.ErreurBase("GitHub (release download) : HTTP 502")
@@ -420,6 +423,7 @@ class FauxGitHub:
             archive = Path(args[3])
             assert archive.name == "observatoire_ncpa.gpkg.zip"
             self.contenu = zipfile.ZipFile(archive).namelist()
+            self.envoyes = [Path(a).name for a in args[3:args.index("--title")] if Path(a).stat().st_size]
             return ""
         raise AssertionError(args)
 
@@ -448,6 +452,14 @@ def test_publier_change(fichier, depot, github):
     etiquette = base.publier(fichier, depot)
     assert g.creees == [etiquette] and etiquette.startswith("base-20")
     assert g.contenu == ["observatoire_ncpa.gpkg"]
+    assert g.envoyes == g.fichiers
+
+
+def test_publier_fichiers_incomplets(fichier, depot, github):
+    # version publiée avant les classeurs Excel : même contenu, mais rien à télécharger pour les agents
+    g = github({"base-2026-12-03": base.description(fichier)})
+    g.fichiers = g.fichiers[:1]
+    assert [base.publier(fichier, depot)] == g.creees
 
 
 def test_publier_premiere_version(fichier, depot, github):
@@ -538,6 +550,22 @@ def test_reprendre_un_fichier(fichier, depot, tmp_path, github):
     for f in (mauvais, tmp_path / "absent.zip"):
         with pytest.raises(base.ErreurBase, match=f.name):
             base.reprendre(f, depot)
+
+
+def test_reprendre_sans_gh(fichier, depot, tmp_path, monkeypatch):
+    def absent(*args):
+        raise base.OutilAbsent("gh")
+
+    class Reponse:
+        status_code = 404
+    monkeypatch.setattr(base, "gh", absent)
+    monkeypatch.setattr(base.session, "head", lambda *a, **k: Reponse)
+    monkeypatch.setattr(base, "telecharger", lambda url, destination: archiver(fichier, destination.parent))
+    (depot.detail / "detail_dpe.gpkg").unlink()
+    assert base.reprendre(chemins=depot) is None                      # aucune version : rien à reprendre
+    Reponse.status_code = 200
+    assert base.reprendre(chemins=depot) == "la dernière version publiée"
+    assert detail.date_detail("detail_dpe", depot.detail) == commun.AUJOURDHUI
 
 
 def test_gh_en_echec(monkeypatch):

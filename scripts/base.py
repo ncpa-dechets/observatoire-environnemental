@@ -7,11 +7,12 @@ des sources (data/detail, voir detail.py) ; le site n'en dépend pas. Tables et 
 
 Usage :
   python scripts/base.py reprendre      remet dans data/detail le détail de la dernière version publiée, sauf s'il y est
-                                        déjà plus récent (outil `gh` ; sans lui : --fichier <archive téléchargée>)
+                                        déjà plus récent (--fichier <archive> : depuis une archive déjà téléchargée)
   python scripts/base.py construire     assemble la base
   python scripts/base.py verifier       la compare aux fichiers du projet ; code de sortie 1 au moindre écart
   python scripts/base.py publier        la vérifie, puis en publie une version datée sur GitHub si son contenu a changé
                                         (fait par le workflow de mise à jour ; demande l'outil `gh` connecté)
+  python scripts/base.py excel          en tire des classeurs Excel, dans sorties/ (voir excel.py)
 """
 import argparse
 import hashlib
@@ -30,18 +31,26 @@ from pathlib import Path
 
 import geopandas as gpd
 import pandas as pd
+import requests
 import shapely
 
 import base_schema as schema
 import detail
-from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv
+import excel
+from commun import (CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv,
+                    session, telecharger)
 
 FICHIER = SORTIES / "observatoire_ncpa.gpkg"
 ARCHIVE = f"{FICHIER.name}.zip"
+DERNIERE = "https://github.com/ncpa-dechets/observatoire-environnemental/releases/latest/download/" + ARCHIVE
 
 
 class ErreurBase(SystemExit):
     """Base impossible à construire ou à publier : message pour l'utilisateur, code de sortie 1."""
+
+
+class OutilAbsent(ErreurBase):
+    """L'outil `gh` n'est pas installé."""
 
 
 @dataclass(frozen=True)
@@ -434,6 +443,7 @@ def description(fichier: Path) -> str:
     lignes = [f"Base de données consolidée de l'observatoire environnemental de NCPA, construite le {construite}.", "",
               "GeoPackage (base SQLite avec géométries), lisible dans QGIS sans décompresser. La table `dictionnaire` "
               "décrit chaque colonne, la vue `v_valeurs` donne toutes les valeurs à plat.", "",
+              "Les classeurs Excel en sont tirés : mêmes valeurs, sans les géométries.", "",
               f"Dernière collecte ({jour}) : {', '.join(sources)}.", "",
               "## Licences", "",
               f"Chaque donnée garde la licence de sa source (table `sources`) : {LICENCE_COURANTE}, sauf :", ""]
@@ -456,9 +466,7 @@ def gh(*args: str) -> str:
     except subprocess.TimeoutExpired:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : sans réponse après 2 minutes")
     except FileNotFoundError:
-        raise ErreurBase("Outil « gh » introuvable. La publication se fait par le workflow de mise à jour ; pour "
-                         "reprendre le détail, télécharger la dernière version (lien dans le README), puis "
-                         "« python scripts/base.py reprendre --fichier <archive> »")
+        raise OutilAbsent("Outil « gh » introuvable : la publication se fait par le workflow de mise à jour")
     except subprocess.CalledProcessError as e:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : {(e.stderr or '').strip()}")
 
@@ -468,12 +476,26 @@ def versions_publiees() -> list[str]:
         gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
 
 
+def telecharger_derniere(dossier: Path) -> Path | None:
+    """Dernière version publiée, par son lien public (poste sans `gh`) ; None s'il n'y en a pas encore."""
+    try:
+        if session.head(DERNIERE, allow_redirects=True, timeout=30).status_code == 404:
+            return None
+    except requests.RequestException as e:
+        raise ErreurBase(f"GitHub injoignable : {e}")
+    return telecharger(DERNIERE, dossier / ARCHIVE)
+
+
 def reprendre(archive: Path | None = None, chemins: Chemins = CHEMINS) -> str | None:
     """Remet le détail d'une version publiée dans data/detail ; None s'il n'existe encore aucune version.
 
     Une table inutilisable (autres colonnes, commune disparue) est laissée de côté : sa source sera relue."""
     with tempfile.TemporaryDirectory() as tmp:
-        nom = archive.name if archive else derniere_version(versions_publiees())
+        try:
+            nom = archive.name if archive else derniere_version(versions_publiees())
+        except OutilAbsent:
+            archive = telecharger_derniere(Path(tmp))
+            nom = "la dernière version publiée" if archive else None
         if nom is None:
             return None
         if archive is None:
@@ -510,13 +532,16 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
     if erreurs:
         raise ErreurBase("Base non publiée : " + " ; ".join(erreurs[:10]))
     etiquettes, texte = versions_publiees(), description(fichier)
+    fichiers = {ARCHIVE, *excel.attendus(fichier)}
     derniere = derniere_version(etiquettes)
     if derniere:
-        precedent = json.loads(gh("release", "view", derniere, "--json", "body"))["body"].replace("\r\n", "\n")
+        vue = json.loads(gh("release", "view", derniere, "--json", "body,assets"))
+        precedent = vue["body"].replace("\r\n", "\n")
         perdues = sorted((tables_publiees(precedent) & set(schema.DETAIL)) - tables_publiees(texte))
         if perdues:
             raise ErreurBase(f"Base non publiée : {', '.join(perdues)} absente, alors que {derniere} la contient")
-        if lire_empreinte(precedent) == lire_empreinte(texte):
+        # même contenu, mais fichiers à télécharger incomplets (version d'avant les classeurs) : nouvelle version
+        if lire_empreinte(precedent) == lire_empreinte(texte) and fichiers <= {a["name"] for a in vue["assets"]}:
             return None
     with closing(sqlite3.connect(fichier)) as db:
         commit, = db.execute("SELECT commit_git FROM version").fetchone()
@@ -526,7 +551,8 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(fichier, FICHIER.name)
         notes.write_text(texte, encoding="utf-8")
-        gh("release", "create", etiquette, str(archive), "--title", f"Base consolidée du {etiquette[5:15]}",
+        classeurs = [str(f) for f in excel.ecrire(fichier, Path(tmp))]
+        gh("release", "create", etiquette, str(archive), *classeurs, "--title", f"Base consolidée du {etiquette[5:15]}",
            "--notes-file", str(notes), "--latest", *(["--target", commit] if commit else []))
     return etiquette
 
@@ -536,8 +562,8 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier"])
-    ap.add_argument("--fichier", type=Path, help="reprendre : archive déjà téléchargée, au lieu de passer par gh")
+    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier", "excel"])
+    ap.add_argument("--fichier", type=Path, help="reprendre : archive déjà téléchargée, au lieu de la dernière version en ligne")
     args = ap.parse_args()
     commande = args.commande
     if args.fichier and commande != "reprendre":
@@ -557,6 +583,12 @@ def main() -> int:
     if commande == "publier":
         etiquette = publier()
         print(f"Version publiée : {etiquette}" if etiquette else "Contenu inchangé : pas de nouvelle version")
+        return 0
+    if commande == "excel":
+        if not FICHIER.exists():
+            raise ErreurBase("Base absente : lancer d'abord « python scripts/base.py construire »")
+        for f in excel.ecrire(FICHIER, SORTIES):
+            print(f"{f} : {f.stat().st_size / 1e6:.1f} Mo")
         return 0
     f = construire()
     for nom, n in compter(f).items():
