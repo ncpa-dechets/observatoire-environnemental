@@ -178,6 +178,7 @@ scripts/
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
+  projet_qgis.py               projet QGIS livré avec la base : groupes, couleurs, indicateurs clés
   excel.py                     classeurs Excel tirés de la base (base.py excel, et à chaque version publiée)
   base.py, base_schema.py      base consolidée (GeoPackage) : construction, contrôles, versions datées ; tables et liens
   detail.py                    détail des sources : écriture contrôlée et lecture des tables detail_…
@@ -333,8 +334,14 @@ comme la base. Deux classeurs Excel accompagnent la base, tirés d'elle par `scr
 **Sans ligne de commande** : `console.bat`, bloc « Base de données » : construire et vérifier, exporter en Excel, écrire le
 fichier pour PostgreSQL, reprendre la version publiée, ouvrir le dossier. La console ne publie jamais de version.
 
-**Dans QGIS** : glisser le fichier, même compressé, dans la fenêtre. Pour cartographier un indicateur, filtrer
-`v_valeurs` sur un indicateur et une année, puis la joindre à `communes` (`code_territoire` = `code_insee`).
+**Dans QGIS** : décompresser l'archive (clic droit, *Extraire tout*), puis ouvrir `observatoire_ncpa.qgz` sans le séparer de
+la base. Les couches y sont rangées par thème, aux couleurs du site, avec une vingtaine d'indicateurs par commune : cercles
+pour les valeurs absolues, aplats pour les relatives. Pour en afficher un autre : dupliquer une couche du même type, clic
+droit, *Filtrer*, remplacer l'identifiant de l'indicateur et l'année (table « Définition des indicateurs »), puis refaire les
+classes dans *Propriétés > Symbologie*. Le projet est écrit par `scripts/projet_qgis.py`, sans QGIS, à chaque version : une
+nouvelle couche y entre d'elle-même, en gris, dans « Autres couches » tant qu'elle n'est pas décrite dans `COUCHES`. Après un
+changement de présentation, augmenter `VERSION_PROJET` pour que la base soit republiée. Testé avec QGIS 3.44 et 4.4.
+
 Les tables `couche_…` sont simplifiées pour le web : ne pas y calculer de surface.
 
 **En SQL** (DB Browser for SQLite, Python, R…), la vue `v_valeurs` donne tout à plat :
@@ -375,6 +382,7 @@ python scripts/base.py reprendre       # facultatif : détail de la dernière ve
 python scripts/base.py construire      # → sorties/observatoire_ncpa.gpkg, quelques secondes, sans réseau
 python scripts/base.py verifier        # compare la base aux fichiers du projet
 python scripts/base.py excel           # → classeurs Excel, dans sorties/
+python scripts/base.py qgis            # → projet QGIS, à côté de la base
 ```
 
 Depuis une archive déjà téléchargée : `python scripts/base.py reprendre --fichier observatoire_ncpa.gpkg.zip`. Sans détail du tout, la base se construit quand

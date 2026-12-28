@@ -107,7 +107,8 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Première campagne de saisie avec les chargés de mission
 - [ ] Comparaison Calvados / Normandie quand la source le permet
 - [x] Atlas des communes imprimable (page `#atlas`)
-- [ ] Export XLSX ; atlas QGIS branché sur le GeoPackage
+- [x] Export XLSX ; projet QGIS livré avec le GeoPackage (couches groupées, indicateurs clés)
+- [ ] Atlas QGIS (mise en page imprimable) branché sur le GeoPackage
 
 ## Phase 4 — Mai 2027 : automatisation et transmission
 
