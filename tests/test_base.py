@@ -451,7 +451,7 @@ def test_publier_change(fichier, depot, github):
     g = github({"base-2026-12-03": "Empreinte : `" + "0" * 64 + "`"})
     etiquette = base.publier(fichier, depot)
     assert g.creees == [etiquette] and etiquette.startswith("base-20")
-    assert g.contenu == ["observatoire_ncpa.gpkg"]
+    assert g.contenu == ["observatoire_ncpa.gpkg", "observatoire_ncpa.qgz", "LISEZ-MOI.txt"]
     assert g.envoyes == g.fichiers
 
 
@@ -459,6 +459,17 @@ def test_publier_fichiers_incomplets(fichier, depot, github):
     # version publiée avant les classeurs Excel : même contenu, mais rien à télécharger pour les agents
     g = github({"base-2026-12-03": base.description(fichier)})
     g.fichiers = g.fichiers[:1]
+    assert [base.publier(fichier, depot)] == g.creees
+
+
+def test_publier_projet_qgis_change(fichier, depot, github, monkeypatch):
+    texte = base.description(fichier)
+    github({"base-2026-12-03": texte})
+    assert base.publier(fichier, depot) is None
+    g = github({"base-2026-12-03": texte.replace("Projet QGIS : `", "Autre : `")})        # version d'avant le projet
+    assert [base.publier(fichier, depot)] == g.creees
+    monkeypatch.setattr(base.projet_qgis, "VERSION_PROJET", 99)
+    g = github({"base-2026-12-03": texte})
     assert [base.publier(fichier, depot)] == g.creees
 
 

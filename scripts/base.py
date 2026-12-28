@@ -13,6 +13,7 @@ Usage :
   python scripts/base.py publier        la vérifie, puis en publie une version datée sur GitHub si son contenu a changé
                                         (fait par le workflow de mise à jour ; demande l'outil `gh` connecté)
   python scripts/base.py excel          en tire des classeurs Excel, dans sorties/ (voir excel.py)
+  python scripts/base.py qgis           écrit à côté d'elle un projet QGIS prêt à ouvrir (voir projet_qgis.py)
 """
 import argparse
 import hashlib
@@ -37,6 +38,7 @@ import shapely
 import base_schema as schema
 import detail
 import excel
+import projet_qgis
 from commun import (CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv,
                     session, telecharger)
 
@@ -441,7 +443,8 @@ def description(fichier: Path) -> str:
         licences = db.execute("SELECT producteur, jeu, licence FROM sources JOIN collectes USING (code_source) "
                               "WHERE licence <> ? AND nb_lignes > 0 ORDER BY 1", (LICENCE_COURANTE,)).fetchall()
     lignes = [f"Base de données consolidée de l'observatoire environnemental de NCPA, construite le {construite}.", "",
-              "GeoPackage (base SQLite avec géométries), lisible dans QGIS sans décompresser. La table `dictionnaire` "
+              *lisez_moi_archive(), "",
+              "GeoPackage : base SQLite avec géométries. La table `dictionnaire` "
               "décrit chaque colonne, la vue `v_valeurs` donne toutes les valeurs à plat.", "",
               "Les classeurs Excel en sont tirés : mêmes valeurs, sans les géométries.", "",
               f"Dernière collecte ({jour}) : {', '.join(sources)}.", "",
@@ -450,12 +453,24 @@ def description(fichier: Path) -> str:
     lignes += [f"- {p}, {j} : **{lic}**" for p, j, lic in licences]
     lignes += ["", "## Contenu", "", "| Table | Lignes |", "|---|--:|"]
     lignes += [f"| {t} | {n} |" for t, n in compter(fichier).items()]
-    return "\n".join([*lignes, "", f"Empreinte : `{empreinte_lue}`", ""])
+    return "\n".join([*lignes, "", f"Empreinte : `{empreinte_lue}`", f"Projet QGIS : `{projet_qgis.VERSION_PROJET}`", ""])
 
 
 def lire_empreinte(texte: str) -> str | None:
     m = re.search(r"Empreinte : `([0-9a-f]{64})`", texte)
     return m.group(1) if m else None
+
+
+def lire_projet(texte: str) -> str | None:
+    """Présentation du projet QGIS livré avec une version ; None avant le premier projet."""
+    m = re.search(r"Projet QGIS : `(\d+)`", texte)
+    return m.group(1) if m else None
+
+
+def lisez_moi_archive() -> list[str]:
+    return [f"Décompresser {ARCHIVE} (clic droit, Extraire tout), puis ouvrir {projet_qgis.PROJET} dans QGIS (testé avec "
+            "3.44 et 4.4) : couches rangées par thème et indicateurs par commune, déjà mis en couleurs.",
+            f"Garder les deux fichiers dans le même dossier. {FICHIER.name} s'ouvre aussi seul, dans QGIS ou en SQL."]
 
 
 def gh(*args: str) -> str:
@@ -540,8 +555,9 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
         perdues = sorted((tables_publiees(precedent) & set(schema.DETAIL)) - tables_publiees(texte))
         if perdues:
             raise ErreurBase(f"Base non publiée : {', '.join(perdues)} absente, alors que {derniere} la contient")
-        # même contenu, mais fichiers à télécharger incomplets (version d'avant les classeurs) : nouvelle version
-        if lire_empreinte(precedent) == lire_empreinte(texte) and fichiers <= {a["name"] for a in vue["assets"]}:
+        # même contenu, mais fichiers incomplets (avant les classeurs) ou projet QGIS dépassé : nouvelle version
+        if (lire_empreinte(precedent) == lire_empreinte(texte) and lire_projet(precedent) == lire_projet(texte)
+                and fichiers <= {a["name"] for a in vue["assets"]}):
             return None
     with closing(sqlite3.connect(fichier)) as db:
         commit, = db.execute("SELECT commit_git FROM version").fetchone()
@@ -550,6 +566,8 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
         archive, notes = Path(tmp) / ARCHIVE, Path(tmp) / "notes.md"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(fichier, FICHIER.name)
+            z.write(projet_qgis.ecrire(fichier, Path(tmp) / projet_qgis.PROJET, FICHIER.name), projet_qgis.PROJET)
+            z.writestr("LISEZ-MOI.txt", "\r\n\r\n".join(lisez_moi_archive()) + "\r\n")
         notes.write_text(texte, encoding="utf-8")
         classeurs = [str(f) for f in excel.ecrire(fichier, Path(tmp))]
         gh("release", "create", etiquette, str(archive), *classeurs, "--title", f"Base consolidée du {etiquette[5:15]}",
@@ -562,7 +580,7 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier", "excel"])
+    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier", "excel", "qgis"])
     ap.add_argument("--fichier", type=Path, help="reprendre : archive déjà téléchargée, au lieu de la dernière version en ligne")
     args = ap.parse_args()
     commande = args.commande
@@ -584,11 +602,12 @@ def main() -> int:
         etiquette = publier()
         print(f"Version publiée : {etiquette}" if etiquette else "Contenu inchangé : pas de nouvelle version")
         return 0
-    if commande == "excel":
+    if commande in ("excel", "qgis"):
         if not FICHIER.exists():
             raise ErreurBase("Base absente : lancer d'abord « python scripts/base.py construire »")
-        for f in excel.ecrire(FICHIER, SORTIES):
-            print(f"{f} : {f.stat().st_size / 1e6:.1f} Mo")
+        for f in excel.ecrire(FICHIER, SORTIES) if commande == "excel" else [
+                projet_qgis.ecrire(FICHIER, SORTIES / projet_qgis.PROJET)]:
+            print(f"{f} : {f.stat().st_size / 1e6:.2f} Mo")
         return 0
     f = construire()
     for nom, n in compter(f).items():
