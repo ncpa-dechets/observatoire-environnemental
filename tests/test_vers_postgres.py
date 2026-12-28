@@ -1,9 +1,11 @@
 """
 Tests du chargement dans PostgreSQL (scripts/vers_postgres.py). La fabrication du fichier SQL demande ogr2ogr (QGIS ou
-GDAL) ; les tests marqués `postgres` demandent un serveur PostGIS jetable, désigné par PGHOST, PGUSER, PGPASSWORD…
+GDAL). Les tests marqués `postgres` ne se lancent qu'avec OBSERVATOIRE_TEST_PG=1, sur le serveur PostGIS désigné par
+PGHOST, PGUSER, PGPASSWORD… : ils y créent chacun leur base, supprimée ensuite, et ne touchent à aucune autre.
 """
 import os
 import sqlite3
+import uuid
 from pathlib import Path
 
 import pytest
@@ -14,7 +16,8 @@ import base_schema
 import vers_postgres
 
 pytestmark = pytest.mark.base
-serveur = pytest.mark.skipif(not os.environ.get("PGHOST"), reason="pas de serveur PostgreSQL (PGHOST)")
+serveur = pytest.mark.skipif(os.environ.get("OBSERVATOIRE_TEST_PG") != "1",
+                             reason="serveur PostgreSQL non demandé (OBSERVATOIRE_TEST_PG=1)")
 
 
 @pytest.fixture(scope="module")
@@ -39,6 +42,7 @@ def sql(gpkg) -> Path:
 
 def test_sql_autonome(sql):
     t = sql.read_text(encoding="utf-8")
+    assert t.startswith("SET client_encoding = 'UTF8';\n")            # psql suit sinon l'encodage de Windows
     assert t.count("\nBEGIN;") == 1 and t.count("\nCOMMIT;") == 1
     assert "CASCADE" not in t and "\nCOPY " not in t
     assert t.count("FOREIGN KEY") == len(base_schema.ETRANGERES)
@@ -65,12 +69,20 @@ def test_ogr2ogr_absent(tmp_path, monkeypatch):
 
 # --------------------------------------------------------------------------- avec un serveur
 @pytest.fixture
-def pg():
+def pg(monkeypatch):
+    """Connexion à une base neuve, propre au test ; `charger` y est dirigé par PGDATABASE."""
     psycopg = pytest.importorskip("psycopg")
-    with psycopg.connect(autocommit=True) as c:
-        c.execute("DROP VIEW IF EXISTS public.ma_vue")
-        yield c
-        c.execute("DROP VIEW IF EXISTS public.ma_vue")
+    nom = f"essai_observatoire_{uuid.uuid4().hex[:12]}"
+    with psycopg.connect(autocommit=True) as admin:
+        admin.execute(f'CREATE DATABASE "{nom}"')
+        try:
+            monkeypatch.setenv("PGDATABASE", nom)
+            with psycopg.connect(autocommit=True) as c:
+                # un fichier de service (PGSERVICE) peut imposer une autre base que PGDATABASE
+                assert c.execute("SELECT current_database()").fetchone() == (nom,)
+                yield c
+        finally:
+            admin.execute(f'DROP DATABASE "{nom}" WITH (FORCE)')
 
 
 @serveur

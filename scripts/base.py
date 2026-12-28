@@ -111,6 +111,11 @@ def lire_couche(fichier: Path) -> tuple[gpd.GeoDataFrame, int]:
     if not entites:
         return gpd.GeoDataFrame({"geometry": []}, geometry="geometry", crs=LAMBERT93), 0
     g = gpd.GeoDataFrame.from_features(entites, crs="EPSG:4326")
+    # sinon une seule valeur manquante change un entier en décimal et un booléen en texte
+    for col in g.columns.drop("geometry"):
+        types = {type(e["properties"].get(col)) for e in entites} - {type(None)}
+        if types in ({int}, {bool}):
+            g[col] = g[col].astype("Int64" if types == {int} else "boolean")
     g = g[g.geometry.notna() & ~g.geometry.is_empty].to_crs(LAMBERT93)
     g["geometry"] = [reparer(x) for x in g.geometry]
     g = g[g.geometry.notna()].reset_index(drop=True)
@@ -256,6 +261,9 @@ def construire(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> Path:
         except PermissionError:
             raise ErreurBase(f"{fichier} est ouverte dans un autre logiciel (QGIS ?) : fermez-la, puis relancez. "
                              f"L'ancienne base est intacte.")
+        # journaux d'un logiciel interrompu : SQLite appliquerait à la nouvelle base les écritures de l'ancienne
+        for suite in ("-wal", "-shm", "-journal"):
+            fichier.with_name(fichier.name + suite).unlink(missing_ok=True)
     finally:
         for reste in fichier.parent.glob(f"{provisoire.name}*"):
             reste.unlink(missing_ok=True)
@@ -365,7 +373,9 @@ def gh(*args: str) -> str:
     """Outil en ligne de commande de GitHub ; toute erreur arrête la publication."""
     try:
         return subprocess.run(["gh", *args], cwd=RACINE, capture_output=True, text=True, encoding="utf-8",
-                              check=True).stdout
+                              check=True, timeout=120).stdout
+    except subprocess.TimeoutExpired:
+        raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : sans réponse après 2 minutes")
     except FileNotFoundError:
         raise ErreurBase("Outil « gh » introuvable : la publication se fait par le workflow de mise à jour")
     except subprocess.CalledProcessError as e:

@@ -42,10 +42,10 @@ indicateurs;code_source;Source (sources.code_source)
 indicateurs;calcul;Mode de calcul
 indicateurs;lecture;Précautions de lecture
 indicateurs;representation;Représentation sur la carte : aplats, cercles ou categories
-indicateurs;decoupage;Méthode de classes de la carte : vide (Jenks), quantiles ou seuils
+indicateurs;decoupage;Méthode de classes de la carte : jenks (ou vide), quantiles ou seuils
 indicateurs;seuils;Bornes des classes, ou codes des catégories, séparés par |
 indicateurs;libelles_seuils;Libellé de chaque classe ou catégorie, séparés par |
-indicateurs;palette;Palette de la carte : vide (séquentielle), divergente, divergente_inverse, ou une couleur par catégorie
+indicateurs;palette;Palette de la carte : sequentielle (ou vide), divergente, divergente_inverse, ou une couleur par catégorie
 indicateurs;parent;Indicateur dont celui-ci est un détail : la somme des détails donne le parent (indicateurs.id)
 valeurs;;Toutes les valeurs de l'observatoire : une ligne par territoire, indicateur et année
 valeurs;code_territoire;Commune ou NCPA (territoires.code_territoire)
@@ -66,7 +66,7 @@ pcaet_actions;code;Code de l'action
 pcaet_actions;axe;Numéro de l'axe
 pcaet_actions;axe_libelle;Libellé de l'axe
 pcaet_actions;libelle;Libellé court de l'action
-pcaet_actions;phare;Action-phare (oui ou vide)
+pcaet_actions;phare;Action-phare (oui ou non)
 pcaet_actions;donnee_source;Données qui permettraient de suivre l'action
 pcaet_actions;dispo;Disponibilité des données de suivi : O données ouvertes, P en partie ouvertes, D à demander à un partenaire, I données NCPA
 pcaet_actions;statut;"Statut par défaut ; l'avancement validé est dans pcaet_avancement"
@@ -243,7 +243,7 @@ couche_stations_eau;nitrates;Nitrates en mg/L, dernière année mesurée : perce
 couche_stations_eau;an_nitrates;Année de la valeur de nitrates
 couche_stations_eau;phosphore;Phosphore total en mg/L, percentile 90 de la dernière année mesurée (rivières seulement)
 couche_stations_eau;an_phosphore;Année de la valeur de phosphore
-couche_stations_eau;marais;Commune du qualitomètre située à 20 % au moins dans la ZNIEFF II du marais de la Dives (nappes seulement)
+couche_stations_eau;marais;Commune du qualitomètre située à 20 % au moins dans la ZNIEFF II du marais de la Dives : vrai ou faux (1 ou 0 en SQLite), vide pour les rivières
 couche_stations_eau;chlorures;Chlorures en mg/L, moyenne de la dernière année mesurée (nappes)
 couche_stations_eau;an_chlorures;Année de la valeur de chlorures
 couche_stations_eau;hist_chlorures;Chlorures par année : liste JSON [année, mg/L]
@@ -255,7 +255,7 @@ couche_stations_eau;an_sodium;Année de la valeur de sodium
 couche_step;;Stations d'épuration de NCPA, et stations voisines qui reçoivent des eaux de NCPA (base ERU)
 couche_step;id;Code national de la station
 couche_step;commune;Commune d'implantation
-couche_step;hors_ncpa;Station située hors de NCPA (1 = oui)
+couche_step;hors_ncpa;Station située hors de NCPA : vrai ou faux (1 ou 0 en SQLite)
 couche_step;capacite;Capacité nominale, en équivalents-habitants
 couche_step;charge;Charge maximale entrante de l'année, en équivalents-habitants
 couche_step;taux;Charge maximale rapportée à la capacité, en %

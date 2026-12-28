@@ -272,7 +272,7 @@ python scripts/35_irep.py                # ≈ 90 Mo la première fois (une arch
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
-pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # fonctions communes, sans réseau
+pip install -r scripts/requirements-dev.txt && python -m pytest tests/   # sans réseau
 ```
 
 Sous Windows, préfixer au besoin par `set PYTHONIOENCODING=utf-8` pour l'affichage des accents en console.

@@ -374,3 +374,43 @@ def test_gh_en_echec(monkeypatch):
     monkeypatch.setattr(base.subprocess, "run", echec)
     with pytest.raises(base.ErreurBase, match="HTTP 403"):
         base.gh("release", "list")
+
+
+# --------------------------------------------------------------------------- relecture finale
+def test_couche_types_stables(depot, tmp_path):
+    # une valeur manquante ne doit pas changer un entier en décimal, ni un booléen en texte
+    point = {"type": "Point", "coordinates": [-0.1, 49.28]}
+    ecrire_couche(depot, "types", [
+        {"type": "Feature", "geometry": point, "properties": {"places": 12, "marais": True, "taux": 1.0}},
+        {"type": "Feature", "geometry": point, "properties": {"places": None, "marais": False, "taux": 2.0}},
+        {"type": "Feature", "geometry": point, "properties": {}}])
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    types = {r[1]: r[2] for r in lignes(f, "PRAGMA table_info(couche_types)")}
+    assert (types["places"], types["marais"], types["taux"]) == ("INTEGER", "BOOLEAN", "REAL")
+    assert lignes(f, "SELECT places, marais, taux FROM couche_types ORDER BY fid") \
+        == [(12, 1, 1.0), (None, 0, 2.0), (None, None, None)]
+
+
+def test_journal_abandonne(fichier, depot, tmp_path):
+    # un logiciel interrompu pendant une écriture laisse un « -wal », que SQLite appliquerait à la nouvelle base
+    f, wal = tmp_path / "b.gpkg", tmp_path / "b.gpkg-wal"
+    shutil.copy(fichier, f)
+    db = sqlite3.connect(f)
+    db.execute("PRAGMA journal_mode = WAL")
+    db.execute("UPDATE valeurs SET valeur = -1")
+    db.commit()
+    reste = wal.read_bytes()
+    db.close()
+    wal.write_bytes(reste)
+    base.construire(f, depot)
+    assert not wal.exists()
+    assert base.verifier(f, depot) == []
+
+
+def test_gh_sans_reponse(monkeypatch):
+    def bloque(*a, timeout=None, **k):
+        assert timeout
+        raise base.subprocess.TimeoutExpired("gh", timeout)
+    monkeypatch.setattr(base.subprocess, "run", bloque)
+    with pytest.raises(base.ErreurBase, match="sans réponse"):
+        base.gh("release", "list")

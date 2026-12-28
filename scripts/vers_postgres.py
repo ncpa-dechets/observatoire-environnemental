@@ -96,7 +96,7 @@ def ecrire_sql(gpkg: Path, sortie: Path) -> Path:
         # ogr2ogr ouvre une transaction par table ; ici une seule pour l'ensemble
         corps = [x for x in brut.read_text(encoding="utf-8").split("\n") if x not in ("BEGIN;", "COMMIT;")]
     vue = [f"SET LOCAL search_path TO {SCHEMA}, public;", f"CREATE VIEW {SCHEMA}.v_valeurs AS", f"{schema.VUE_VALEURS};"]
-    texte = "\n".join([f"-- Base consolidée de l'observatoire environnemental de NCPA, schéma « {SCHEMA} »", ENTETE,
+    texte = "\n".join(["SET client_encoding = 'UTF8';", f"-- Base consolidée de l'observatoire environnemental de NCPA, schéma « {SCHEMA} »", ENTETE,
                        *corps, *cles_et_liens(geo), *vue, "COMMIT;", ""])
     sortie.write_text(texte, encoding="utf-8", newline="\n")
     return sortie
