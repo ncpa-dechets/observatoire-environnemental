@@ -392,11 +392,18 @@ def test_description(fichier):
     assert base.lire_empreinte("autre texte") is None
 
 
+def archiver(fichier: Path, dossier: Path) -> Path:
+    archive = dossier / "observatoire_ncpa.gpkg.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.write(fichier, "observatoire_ncpa.gpkg")
+    return archive
+
+
 class FauxGitHub:
     """Remplace `gh` : garde les appels, répond avec les versions données {étiquette: description}."""
 
-    def __init__(self, versions: dict[str, str]):
-        self.versions, self.appels, self.contenu = versions, [], None
+    def __init__(self, versions: dict[str, str], base_publiee: Path | None = None):
+        self.versions, self.base_publiee, self.appels, self.contenu = versions, base_publiee, [], None
 
     def __call__(self, *args: str) -> str:
         self.appels.append(args)
@@ -404,6 +411,11 @@ class FauxGitHub:
             return json.dumps([{"tagName": t} for t in self.versions])
         if args[:2] == ("release", "view"):
             return json.dumps({"body": self.versions[args[2]]})
+        if args[:2] == ("release", "download"):
+            if not self.base_publiee:
+                raise base.ErreurBase("GitHub (release download) : HTTP 502")
+            archiver(self.base_publiee, Path(args[args.index("--dir") + 1]))
+            return ""
         if args[:2] == ("release", "create"):
             archive = Path(args[3])
             assert archive.name == "observatoire_ncpa.gpkg.zip"
@@ -418,8 +430,8 @@ class FauxGitHub:
 
 @pytest.fixture
 def github(monkeypatch):
-    def installer(versions):
-        g = FauxGitHub(versions)
+    def installer(versions, base_publiee=None):
+        g = FauxGitHub(versions, base_publiee)
         monkeypatch.setattr(base, "gh", g)
         return g
     return installer
@@ -452,6 +464,80 @@ def test_publier_refuse_base_fausse(fichier, depot, github):
     with pytest.raises(base.ErreurBase, match="valeurs"):
         base.publier(fichier, depot)
     assert g.appels == []
+
+
+def test_publier_refuse_detail_perdu(fichier, depot, tmp_path, github):
+    g = github({"base-2026-12-03": base.description(fichier)})
+    assert {"detail_dpe", "valeurs"} <= base.tables_publiees(base.description(fichier))
+    (depot.detail / "detail_dpe.gpkg").unlink()
+    with pytest.raises(base.ErreurBase, match="detail_dpe.*base-2026-12-03"):
+        base.publier(base.construire(tmp_path / "b.gpkg", depot), depot)
+    assert g.creees == []
+
+
+def test_publier_table_nouvelle_en_attente(depot, tmp_path, github):
+    g = github({"base-2026-12-03": "| valeurs | 12 |\n\nEmpreinte : `" + "0" * 64 + "`"})
+    (depot.detail / "detail_dpe.gpkg").unlink()
+    assert base.publier(base.construire(tmp_path / "b.gpkg", depot), depot) == g.creees[0]
+
+
+# --------------------------------------------------------------------------- reprise du détail
+def vider(c: base.Chemins):
+    for f in c.detail.iterdir():
+        f.unlink()
+
+
+def test_reprendre(fichier, depot, tmp_path, github):
+    github({"base-2026-12-01": "", "base-2026-12-03": ""}, fichier)
+    shutil.rmtree(depot.detail)                                      # machine neuve de GitHub
+    assert base.reprendre(chemins=depot) == "base-2026-12-03"
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    assert base.verifier(f, depot) == [] and base.empreinte(f) == base.empreinte(fichier)
+
+
+def test_reprendre_garde_le_plus_recent(fichier, depot, tmp_path, github, capsys):
+    ancienne = alterer(fichier, tmp_path, "UPDATE detail_dpe SET date_collecte = '2020-01-01'")
+    github({"base-2026-12-03": ""}, ancienne)
+    avant = (depot.detail / "detail_dpe.gpkg").read_bytes()
+    base.reprendre(chemins=depot)
+    assert (depot.detail / "detail_dpe.gpkg").read_bytes() == avant
+    assert "detail_dpe" in capsys.readouterr().out
+
+
+def test_reprendre_sans_version(depot, github):
+    github({"v9": ""})
+    assert base.reprendre(chemins=depot) is None
+
+
+def test_reprendre_en_echec(depot, github):
+    github({"base-2026-12-03": ""})
+    with pytest.raises(base.ErreurBase, match="502"):
+        base.reprendre(chemins=depot)
+
+
+@pytest.mark.parametrize("sql", [
+    "DROP TABLE detail_dpe",                                         # version du lot 1
+    "ALTER TABLE detail_dpe DROP COLUMN ges_m2",                     # version d'avant l'ajout d'une colonne
+    "UPDATE detail_dpe SET code_insee = '14999' WHERE fid = 1",      # commune fusionnée depuis
+])
+def test_reprendre_table_inutilisable(fichier, depot, tmp_path, github, capsys, sql):
+    github({"base-2026-12-03": ""}, alterer(fichier, tmp_path, sql))
+    vider(depot)
+    assert base.reprendre(chemins=depot) == "base-2026-12-03"
+    assert [f.name for f in depot.detail.iterdir()] == ["detail_batiments_logements.gpkg"]
+    assert "detail_dpe" in capsys.readouterr().out
+
+
+def test_reprendre_un_fichier(fichier, depot, tmp_path, github):
+    g = github({})
+    vider(depot)
+    base.reprendre(archiver(fichier, tmp_path), depot)
+    assert len(list(depot.detail.iterdir())) == 2 and g.appels == []
+    mauvais = tmp_path / "page.zip"
+    mauvais.write_text("<html>", encoding="utf-8")
+    for f in (mauvais, tmp_path / "absent.zip"):
+        with pytest.raises(base.ErreurBase, match=f.name):
+            base.reprendre(f, depot)
 
 
 def test_gh_en_echec(monkeypatch):

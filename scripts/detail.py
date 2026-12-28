@@ -76,13 +76,13 @@ def ecrire_detail(table: str, lignes, dossier: Path = DOSSIER) -> Path:
     return f
 
 
-def date_detail(table: str, dossier: Path = DOSSIER) -> str | None:
-    """Date de collecte du détail ; None s'il est absent, illisible ou écrit avec d'autres colonnes que le schéma."""
-    f = dossier / f"{table}.gpkg"
-    if not f.exists():
+def date_table(fichier: Path, table: str) -> str | None:
+    """Date de collecte de la table de détail d'un GeoPackage ; None si elle est absente, illisible ou écrite avec
+    d'autres colonnes que le schéma."""
+    if not fichier.exists():
         return None
     try:
-        with closing(sqlite3.connect(f)) as db:
+        with closing(sqlite3.connect(fichier)) as db:
             if {r[1] for r in db.execute(f'PRAGMA table_info("{table}")')} - {"fid", "geom"} \
                     != set(schema.DETAIL[table].colonnes):
                 return None
@@ -91,9 +91,17 @@ def date_detail(table: str, dossier: Path = DOSSIER) -> str | None:
         return None
 
 
-def lire_detail(table: str, dossier: Path = DOSSIER):
-    """Détail enregistré, aux types du schéma ; None quand `date_detail` n'en donne pas la date."""
-    if date_detail(table, dossier) is None:
+def lire_table(fichier: Path, table: str):
+    """Table de détail d'un GeoPackage, aux types du schéma ; None quand `date_table` n'en donne pas la date."""
+    if date_table(fichier, table) is None:
         return None
     import geopandas as gpd
-    return typer(table, gpd.read_file(dossier / f"{table}.gpkg", layer=table))
+    return typer(table, gpd.read_file(fichier, layer=table))
+
+
+def date_detail(table: str, dossier: Path = DOSSIER) -> str | None:
+    return date_table(dossier / f"{table}.gpkg", table)
+
+
+def lire_detail(table: str, dossier: Path = DOSSIER):
+    return lire_table(dossier / f"{table}.gpkg", table)

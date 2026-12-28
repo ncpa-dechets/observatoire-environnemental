@@ -6,6 +6,8 @@ La base est refaite en entier à chaque fois à partir de data/config, data/proc
 des sources (data/detail, voir detail.py) ; le site n'en dépend pas. Tables et liens : base_schema.py.
 
 Usage :
+  python scripts/base.py reprendre      remet dans data/detail le détail de la dernière version publiée, sauf s'il y est
+                                        déjà plus récent (outil `gh` ; sans lui : --fichier <archive téléchargée>)
   python scripts/base.py construire     assemble la base
   python scripts/base.py verifier       la compare aux fichiers du projet ; code de sortie 1 au moindre écart
   python scripts/base.py publier        la vérifie, puis en publie une version datée sur GitHub si son contenu a changé
@@ -35,6 +37,7 @@ import detail
 from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv
 
 FICHIER = SORTIES / "observatoire_ncpa.gpkg"
+ARCHIVE = f"{FICHIER.name}.zip"
 
 
 class ErreurBase(SystemExit):
@@ -453,9 +456,52 @@ def gh(*args: str) -> str:
     except subprocess.TimeoutExpired:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : sans réponse après 2 minutes")
     except FileNotFoundError:
-        raise ErreurBase("Outil « gh » introuvable : la publication se fait par le workflow de mise à jour")
+        raise ErreurBase("Outil « gh » introuvable. La publication se fait par le workflow de mise à jour ; pour "
+                         "reprendre le détail, télécharger la dernière version (lien dans le README), puis "
+                         "« python scripts/base.py reprendre --fichier <archive> »")
     except subprocess.CalledProcessError as e:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : {(e.stderr or '').strip()}")
+
+
+def versions_publiees() -> list[str]:
+    return [v["tagName"] for v in json.loads(
+        gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
+
+
+def reprendre(archive: Path | None = None, chemins: Chemins = CHEMINS) -> str | None:
+    """Remet le détail d'une version publiée dans data/detail ; None s'il n'existe encore aucune version.
+
+    Une table inutilisable (autres colonnes, commune disparue) est laissée de côté : sa source sera relue."""
+    with tempfile.TemporaryDirectory() as tmp:
+        nom = archive.name if archive else derniere_version(versions_publiees())
+        if nom is None:
+            return None
+        if archive is None:
+            gh("release", "download", nom, "--pattern", ARCHIVE, "--dir", tmp)
+            archive = Path(tmp) / ARCHIVE
+        try:
+            with zipfile.ZipFile(archive) as z:
+                ancienne = Path(z.extract(FICHIER.name, tmp))
+        except (OSError, KeyError, zipfile.BadZipFile) as e:
+            raise ErreurBase(f"{archive.name} : archive de la base illisible ({e})")
+        for t in schema.DETAIL:
+            date, locale = detail.date_table(ancienne, t), detail.date_detail(t, chemins.detail)
+            if date is None:
+                print(f"  {t} : absente de {nom}, ou écrite avec d'autres colonnes ; à collecter")
+            elif locale and locale >= date:
+                print(f"  {t} : détail local du {locale} gardé")
+            else:
+                try:
+                    detail.enregistrer(t, detail.lire_table(ancienne, t), chemins.detail)
+                    print(f"  {t} : détail du {date} repris")
+                except SystemExit as e:
+                    print(f"  {e} ; à collecter")
+    return nom
+
+
+def tables_publiees(texte: str) -> set[str]:
+    """Tables d'une version, d'après le tableau « Contenu » de sa description."""
+    return set(re.findall(r"^\| (\w+) \| \d+ \|$", texte, re.MULTILINE))
 
 
 def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
@@ -463,17 +509,20 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
     erreurs = verifier(fichier, chemins)
     if erreurs:
         raise ErreurBase("Base non publiée : " + " ; ".join(erreurs[:10]))
-    etiquettes = [v["tagName"] for v in json.loads(
-        gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
-    derniere, texte = derniere_version(etiquettes), description(fichier)
-    if derniere and lire_empreinte(json.loads(gh("release", "view", derniere, "--json", "body"))["body"]) \
-            == lire_empreinte(texte):
-        return None
+    etiquettes, texte = versions_publiees(), description(fichier)
+    derniere = derniere_version(etiquettes)
+    if derniere:
+        precedent = json.loads(gh("release", "view", derniere, "--json", "body"))["body"].replace("\r\n", "\n")
+        perdues = sorted((tables_publiees(precedent) & set(schema.DETAIL)) - tables_publiees(texte))
+        if perdues:
+            raise ErreurBase(f"Base non publiée : {', '.join(perdues)} absente, alors que {derniere} la contient")
+        if lire_empreinte(precedent) == lire_empreinte(texte):
+            return None
     with closing(sqlite3.connect(fichier)) as db:
         commit, = db.execute("SELECT commit_git FROM version").fetchone()
     etiquette = prochaine_version(f"{datetime.now():%Y-%m-%d}", etiquettes)
     with tempfile.TemporaryDirectory() as tmp:
-        archive, notes = Path(tmp) / f"{FICHIER.name}.zip", Path(tmp) / "notes.md"
+        archive, notes = Path(tmp) / ARCHIVE, Path(tmp) / "notes.md"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(fichier, FICHIER.name)
         notes.write_text(texte, encoding="utf-8")
@@ -487,8 +536,16 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["construire", "verifier", "publier"])
-    commande = ap.parse_args().commande
+    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier"])
+    ap.add_argument("--fichier", type=Path, help="reprendre : archive déjà téléchargée, au lieu de passer par gh")
+    args = ap.parse_args()
+    commande = args.commande
+    if args.fichier and commande != "reprendre":
+        ap.error("--fichier ne sert qu'à « reprendre »")
+    if commande == "reprendre":
+        nom = reprendre(args.fichier)
+        print(f"Détail repris de {nom}" if nom else "Aucune version publiée : rien à reprendre")
+        return 0
     if commande == "verifier":
         erreurs = verifier()
         for e in erreurs:

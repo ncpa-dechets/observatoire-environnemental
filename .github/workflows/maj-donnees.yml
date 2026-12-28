@@ -50,6 +50,16 @@ jobs:
         with:
           node-version: "22"
 
+      # Le détail des sources (DPE un par un…) n'est pas dans le dépôt : il vient de la dernière base publiée.
+      # Un échec n'arrête ni la collecte ni le site ; la base n'est alors pas publiée, et le job finit en échec.
+      - name: Reprendre le détail de la dernière base
+        id: reprise
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python scripts/base.py reprendre
+
       - name: Mise à jour, contrôles, site et tests
         id: maj
         env:
@@ -88,13 +98,19 @@ jobs:
       # Après l'enregistrement : une erreur ici fait finir le job en échec, sans toucher aux données ni au site.
       # Depuis main seulement : la version publiée est publique. Temps limité, pour ne pas faire annuler le job.
       - name: Base consolidée (version datée si le contenu a changé)
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.reprise.outcome == 'success'
         timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           python scripts/base.py construire
           python scripts/base.py publier
+
+      - name: Signaler une reprise impossible
+        if: ${{ !cancelled() && steps.reprise.outcome == 'failure' }}
+        run: |
+          echo "::error::Détail de la dernière base non repris : données et site à jour, mais aucune base publiée ce jour"
+          exit 1
 
       - name: Signaler les sources en échec
         if: ${{ !cancelled() && steps.maj.outputs.echecs != '' && steps.maj.outputs.echecs != '0' }}
