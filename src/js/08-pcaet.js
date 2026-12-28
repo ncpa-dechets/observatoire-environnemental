@@ -4,6 +4,16 @@
    ========================================================================== */
 const FPC = {axe:'', dispo:'', filtre:'', av:''};
 const etatAv = a=>a.av ? a.av.s : 'à renseigner';
+/* tant qu'aucun service n'a saisi d'avancement, la page n'en parle pas : ni étiquette, ni barre, ni filtre */
+const avancementSaisi = ()=>D.actions.some(a=>a.av);
+
+/* trois volets, chacun son adresse : #pcaet (trajectoires), #pcaet/actions, #pcaet/indicateurs */
+const VOLETS_PCAET = ['trajectoires', 'actions', 'indicateurs'];
+function choisirVolet(arg){
+  const v = VOLETS_PCAET.includes(arg) ? arg : VOLETS_PCAET[0];
+  VOLETS_PCAET.forEach(x=>{ $('pcaet-v-' + x).hidden = x !== v });
+  document.querySelectorAll('#pcaet-choix button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.volet === v)));
+}
 
 function lienIndicateur(i){
   if(!IND[i]) return '';
@@ -61,7 +71,7 @@ function surTrajectoire(t, a){
   return t.pts[t.pts.length - 1][1];
 }
 
-/* Graphique d'une trajectoire : série constatée (aire et trait bleu-vert), trajectoire visée (tirets rouges, objectifs
+/* Graphique d'une trajectoire : série constatée (aire et trait bleu-vert), trajectoire visée (tirets noirs, objectifs
    cerclés et chiffrés), écart à la dernière année connue (segment vert ou rouge entre la valeur et le repère).
    Au survol (souris, doigt ou flèches du clavier), un curseur suit les années et l'infobulle donne constaté, visé et écart. */
 let NB_TRAJ = 0;                     /* le même graphique peut être sur deux pages : un dégradé par dessin */
@@ -78,7 +88,7 @@ function graphiqueTrajectoire(conteneur, ind, t){
   const dec = pas < 1 ? 1 : 0, dv = max < 100 ? 1 : 0;
   const nb = v=>fmt(v / e.div, dv), f = v=>nb(v) + ' ' + e.u;
   const P = pts=>pts.map(([a, v])=>`${x(a).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
-  const BLEU = '#2A6F7F', ROUGE = '#B91E27', VERT = '#4F7A35', id = `tr-${ind.replace(/\W/g, '')}-${++NB_TRAJ}`;
+  const BLEU = '#2A6F7F', VISEE = '#1B211F', ROUGE = '#B91E27', VERT = '#4F7A35', id = `tr-${ind.replace(/\W/g, '')}-${++NB_TRAJ}`;
   const y0 = y(0), [aF, vF] = [t.aFin, t.vFin];
 
   let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(IND[ind].l)} : série constatée et trajectoire visée par le PCAET">
@@ -96,11 +106,11 @@ function graphiqueTrajectoire(conteneur, ind, t){
   /* série constatée : aire dégradée sous le trait */
   s += `<polygon points="${x(t.obs[0][0]).toFixed(1)},${y0} ${P(t.obs)} ${x(aF).toFixed(1)},${y0}" fill="url(#${id})"/>`;
   /* trajectoire visée */
-  s += `<polyline points="${P(t.pts)}" fill="none" stroke="${ROUGE}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" opacity=".85"/>`;
+  s += `<polyline points="${P(t.pts)}" fill="none" stroke="${VISEE}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" opacity=".85"/>`;
   /* écart à la dernière année connue */
   const coulEcart = t.ok ? VERT : ROUGE;
   s += `<line x1="${x(aF)}" x2="${x(aF)}" y1="${y(vF).toFixed(1)}" y2="${y(t.attendu).toFixed(1)}" stroke="${coulEcart}" stroke-width="3" stroke-linecap="round" opacity=".45"/>`
-    + `<path d="M${x(aF)},${(y(t.attendu) - 4).toFixed(1)}l4,4l-4,4l-4,-4z" fill="#fff" stroke="${ROUGE}" stroke-width="1.5"/>`;
+    + `<path d="M${x(aF)},${(y(t.attendu) - 4).toFixed(1)}l4,4l-4,4l-4,-4z" fill="#fff" stroke="${VISEE}" stroke-width="1.5"/>`;
   s += `<polyline points="${P(t.obs)}" fill="none" stroke="${BLEU}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
   s += t.obs.slice(0, -1).map(([a, v])=>`<circle cx="${x(a).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.4" fill="${BLEU}" stroke="#fff" stroke-width="1"/>`).join('');
   /* dernière valeur : point appuyé, chiffre du côté opposé à la trajectoire */
@@ -110,12 +120,12 @@ function graphiqueTrajectoire(conteneur, ind, t){
   /* objectifs : anneau et valeur, posée du côté libre de la ligne (au-dessus si elle monte, en dessous si elle descend) */
   t.pts.slice(1).forEach(([a, v], i)=>{
     const monte = v >= t.pts[i][1], dernier = i === t.pts.length - 2;
-    s += `<circle cx="${x(a).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="#fff" stroke="${ROUGE}" stroke-width="2.2"/>`
-      + `<text class="traj-val" x="${(x(a) + (dernier ? 6 : 0)).toFixed(1)}" y="${(y(v) + (monte ? -11 : 20)).toFixed(1)}" text-anchor="${dernier ? 'end' : 'middle'}" fill="${ROUGE}">${nb(v)}</text>`;
+    s += `<circle cx="${x(a).toFixed(1)}" cy="${y(v).toFixed(1)}" r="5.5" fill="#fff" stroke="${VISEE}" stroke-width="2.2"/>`
+      + `<text class="traj-val" x="${(x(a) + (dernier ? 6 : 0)).toFixed(1)}" y="${(y(v) + (monte ? -11 : 20)).toFixed(1)}" text-anchor="${dernier ? 'end' : 'middle'}" fill="${VISEE}">${nb(v)}</text>`;
   });
   /* curseur de survol */
   s += `<g class="traj-curseur" style="opacity:0"><line y1="${g.h - 6}" y2="${y0}" stroke="#1B211F" stroke-opacity=".35" stroke-dasharray="2 2"/>
-    <circle class="c-obs" r="5" fill="${BLEU}" stroke="#fff" stroke-width="2"/><circle class="c-vise" r="4.5" fill="#fff" stroke="${ROUGE}" stroke-width="2"/></g>`;
+    <circle class="c-obs" r="5" fill="${BLEU}" stroke="#fff" stroke-width="2"/><circle class="c-vise" r="4.5" fill="#fff" stroke="${VISEE}" stroke-width="2"/></g>`;
   s += `<rect class="traj-zone" x="${g.gauche}" y="0" width="${W - g.gauche - g.d}" height="${y0}" fill="transparent"/></svg>`;
 
   conteneur.innerHTML = s;
@@ -189,7 +199,7 @@ function cartesTrajectoires(){
       <div class="graph traj-graph" data-traj="${ind}"></div>
       <div class="legende traj-legende">
         <span><svg width="26" height="10" aria-hidden="true"><line x1="1" x2="25" y1="5" y2="5" stroke="#2A6F7F" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="5" r="2.6" fill="#2A6F7F"/></svg>${esc(IND[ind].c)} (observatoire)</span>
-        <span><svg width="26" height="12" aria-hidden="true"><line x1="1" x2="25" y1="6" y2="6" stroke="#B91E27" stroke-width="1.6" stroke-dasharray="5 3"/><circle cx="13" cy="6" r="4" fill="#fff" stroke="#B91E27" stroke-width="2"/></svg>Trajectoire et objectifs</span>
+        <span><svg width="26" height="12" aria-hidden="true"><line x1="1" x2="25" y1="6" y2="6" stroke="#1B211F" stroke-width="1.6" stroke-dasharray="5 3"/><circle cx="13" cy="6" r="4" fill="#fff" stroke="#1B211F" stroke-width="2"/></svg>Trajectoire et objectifs</span>
         <span><svg width="12" height="16" aria-hidden="true"><line x1="6" x2="6" y1="2" y2="14" stroke="${t.ok ? '#4F7A35' : '#B91E27'}" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>Écart au repère</span></div>
       <ul class="petit objectifs">${objectifs}</ul>
       <p class="petit muted">Départ : ${c0.v0 != null ? `${fmt(c0.v0, c0.v0 % 1 ? 1 : 0)} ${esc(c0.u)} en ${c0.a0} dans le PCAET, ` : ''}${f(t.ref)} dans la série actuelle.
@@ -198,7 +208,8 @@ function cartesTrajectoires(){
   }).join('');
 }
 
-RENDU.pcaet = function(){
+RENDU.pcaet = function(arg){
+  choisirVolet(arg);
   const A = D.actions;
   const avecInd = A.filter(a=>a.ind.some(i=>IND[i]));
   const traj = [...new Set(D.cibles.map(c=>c.ind))].map(trajectoire).filter(Boolean);
@@ -206,15 +217,17 @@ RENDU.pcaet = function(){
     ['Fiches actions', A.length, `cahier 4, projet de juin 2025 (123 actions en comptant les déclinaisons communales)`],
     ['Actions-phares', A.filter(a=>a.phare).length, `${A.filter(porteNCPA).length} actions portées par NCPA, ${A.length - A.filter(porteNCPA).length} par les communes ou d'autres acteurs`],
     ["Actions déjà suivies par l'observatoire", avecInd.length, 'au moins un indicateur calculé'],
-    ['Objectifs sur la trajectoire', `${traj.filter(t=>t.ok).length} / ${traj.length}`, "énergie, GES et air, à la dernière année connue"],
   ].map(([l, v, m])=>`<div class="tuile" style="cursor:default"><span class="lib">${l}</span><span class="val">${v}</span><span class="meta">${m}</span></div>`).join('');
 
+  const tenus = traj.filter(t=>t.ok).length;
+  $('pcaet-bilan').innerHTML = `<b>${tenus} objectif${tenus > 1 ? 's' : ''} sur ${traj.length}</b> ${tenus > 1 ? 'sont' : 'est'} sur la trajectoire, à la dernière année connue (énergie, gaz à effet de serre, air).`;
   $('pcaet-cibles').innerHTML = cartesTrajectoires();
   $('pcaet-cibles').querySelectorAll('[data-traj]').forEach(el=>graphiqueTrajectoire(el, el.dataset.traj, trajectoire(el.dataset.traj)));
 
   $('pcaet-dispo').innerHTML = `<h3 style="margin-top:0">Actions (${A.length})</h3>${barreDispo(A)}
-    <h3>Avancement des actions</h3>${barreAvancement(A)}
-    <h3>Indicateurs environnementaux de la page 92 (${D.p92.length})</h3>${barreDispo(D.p92)}`;
+    ${avancementSaisi() ? `<h3>Avancement des actions</h3>${barreAvancement(A)}` : ''}`;
+  $('pcaet-dispo92').innerHTML = barreDispo(D.p92);
+  $('pc-av-champ').hidden = !avancementSaisi();
 
   const axes = [...new Map(A.map(a=>[a.axe, a.axe_l])).entries()];
   const sel = $('pc-axe');
@@ -264,6 +277,7 @@ function detailFiche(a){
 }
 
 function listeActions(){
+  const avance = avancementSaisi();
   const A = D.actions.filter(a=>(!FPC.axe || a.axe === +FPC.axe) && (!FPC.dispo || a.dispo === FPC.dispo)
     && (FPC.filtre !== 'phare' || a.phare) && (FPC.filtre !== 'ind' || a.ind.some(i=>IND[i]))
     && (FPC.filtre !== 'ncpa' || porteNCPA(a)) && (FPC.filtre !== 'autres' || !porteNCPA(a))
@@ -272,14 +286,14 @@ function listeActions(){
   const axes = [...new Map(A.map(a=>[a.axe, a.axe_l])).entries()];
   $('pcaet-axes').innerHTML = axes.map(([n, l])=>{
     let obj = null;
-    return `<div class="carte-bloc axe-bloc"><div class="eyebrow">Axe ${n}</div><h2>${esc(l)}</h2>${barreAvancement(D.actions.filter(a=>a.axe === n), false)}`
+    return `<div class="carte-bloc axe-bloc"><div class="eyebrow">Axe ${n}</div><h2>${esc(l)}</h2>${avance ? barreAvancement(D.actions.filter(a=>a.axe === n), false) : ''}`
     + A.filter(a=>a.axe === n).map(a=>{
         const titreObj = a.obj && a.obj !== obj ? `<div class="obj-op">${esc(a.obj)}</div>` : '';
         obj = a.obj;
         return `${titreObj}<div class="action">
         <span class="code"><b>${a.code}</b>${a.phare ? ' <span class="phare" title="Action-phare">★</span>' : ''}</span>
         <span>${esc(a.l)}<br><span class="petit muted">${esc(a.mo || '')}${a.ech ? ' · ' + esc(a.ech) : ''}</span></span>
-        <span style="text-align:right"><span class="tag dispo-${a.dispo}" title="${LIB_DISPO[a.dispo]}">${a.dispo}</span><br><span class="tag av-${LIB_AV[etatAv(a)]}">${esc(etatAv(a))}</span></span>
+        <span style="text-align:right"><span class="tag dispo-${a.dispo}" title="${LIB_DISPO[a.dispo]}">${a.dispo}</span>${avance ? `<br><span class="tag av-${LIB_AV[etatAv(a)]}">${esc(etatAv(a))}</span>` : ''}</span>
         ${a.ind.some(i=>IND[i]) ? `<span class="ind">${a.ind.map(lienIndicateur).join('')}</span>` : ''}
         ${a.rem ? `<span class="rem petit muted">${esc(a.rem)}</span>` : ''}
         ${a.av && (a.av.c || a.av.d) ? `<span class="rem petit">${esc(a.av.c)}${a.av.d ? ` <span class="muted">· mis à jour le ${dateFr(a.av.d)}${a.av.srv ? ', ' + esc(a.av.srv) : ''}</span>` : ''}</span>` : ''}

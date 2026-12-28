@@ -131,7 +131,7 @@ test('projet QGIS : mêmes noms et mêmes couleurs que la carte du site', () => 
 });
 
 test('un seul onglet « Fiches et rapports » et un choix du type de document sur ses trois pages', () => {
-  assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, 6);
+  assert.equal((html.match(/<nav class="onglets"[\s\S]*?<\/nav>/)[0].match(/<button /g) || []).length, DATA.essentiel.menu ? 7 : 6);
   assert.match(html, /data-p="commune" data-groupe="commune atlas rapport">Fiches et rapports</);
   assert.doesNotMatch(html, /data-p="(atlas|rapport)"/);
   for(const p of ['commune','atlas','rapport']){
@@ -365,7 +365,7 @@ test('graphiques : composants SVG', () => {
   a.run(`var b = document.createElement('div'); barres100(b, [{lib:'ZNIEFF I', ind:'part_znieff1'}, {lib:'Natura 2000', ind:'part_natura2000'}])`);
   assert.match(a.run('b.innerHTML'), /ZNIEFF I/);
   a.run(`var p = document.createElement('div'); profil(p, '14117', idsPour('aplats'))`);
-  assert.equal((a.run('p.innerHTML').match(/fill="#B91E27"/g) || []).length, a.run(`idsPour('aplats').filter(i => val(i, '14117') != null).length`));
+  assert.equal((a.run('p.innerHTML').match(new RegExp(`fill="${a.run('COUL_SEL')}"`, 'g')) || []).length, a.run(`idsPour('aplats').filter(i => val(i, '14117') != null).length`));
   a.run(`var c = document.createElement('div'); classement(c, 'conso_elec_gaz_mwh_hab', ${DERNIERE('conso_elec_gaz_mwh_hab')}, '14117', {limite: 12})`);
   assert.match(a.run('c.innerHTML'), /tout afficher/i);
   assert.equal((a.run('c.innerHTML').match(/<circle/g) || []).length, 12);
@@ -482,9 +482,9 @@ test('profil : une valeur nulle sans dispersion reste au bord gauche', () => {
   const a = app();
   a.run(`var p = document.createElement('div'); profil(p, '14117', ['part_natura2000'])`);
   assert.equal(a.run(`val('part_natura2000', '14117')`), 0);
-  const rouge = a.run('p.innerHTML').match(/<circle cx="([\d.]+)"[^>]*fill="#B91E27"/);
-  assert.ok(rouge, 'marque de la commune');
-  assert.equal(+rouge[1], 170);
+  const point = a.run('p.innerHTML').match(new RegExp(`<circle cx="([\\d.]+)"[^>]*fill="${a.run('COUL_SEL')}"`));
+  assert.ok(point, 'marque de la commune');
+  assert.equal(+point[1], 170);
 });
 
 test('revue : le tiroir suit les réglages de la carte', () => {
@@ -557,7 +557,7 @@ test('revue : variation lissée, écart absolu pour les petits effectifs et un d
 
 test('revue : adresse mal formée ou code de commune hérité', () => {
   const a = app();
-  for(const [h, page] of [['#indicateurs?q=%E9', 'indicateurs'], ['#commune/%E9', 'commune'], ['#%', 'synthese']]){
+  for(const [h, page] of [['#indicateurs?q=%E9', 'indicateurs'], ['#commune/%E9', 'commune'], ['#%', a.run('accueil()')]]){
     a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`);
     assert.equal(a.json(`lireAdresse()`).page, page);
   }
@@ -1164,6 +1164,53 @@ test('essentiel : sans message, la page renvoie à la synthèse', () => {
   a.run(`ESSENTIEL.messages = []; RENDU.essentiel('', {})`);
   assert.match(a.node('ess-liste').innerHTML, /href="#synthese"/);
   assert.equal(a.node('ess-presenter').hidden, true);
+});
+
+test('accueil : « L\'essentiel » une fois au menu et s\'il reste un message, sinon la synthèse', () => {
+  const a = app(), page = h => { a.run(`globalThis.location = {hash: ${JSON.stringify(h)}}`); return a.run('lireAdresse().page') };
+  a.run('ESSENTIEL.menu = true');
+  assert.equal(page(''), ESSENTIEL.messages.length ? 'essentiel' : 'synthese');
+  assert.equal(page('#synthese'), 'synthese');
+  a.run('ESSENTIEL.menu = false'); assert.equal(page(''), 'synthese');
+  a.run('ESSENTIEL.menu = true; ESSENTIEL.messages = []'); assert.equal(page(''), 'synthese');
+  assert.match(html, /<a class="logo" href="#"/);
+});
+
+test('synthèse : deux ou trois chiffres par thème, les autres repliés, aucun perdu', () => {
+  const a = app();
+  const cles = a.json('CHIFFRES_CLES'), phares = a.json('CHIFFRES_PHARES');
+  assert.deepEqual(Object.keys(phares).sort(), cles.map(x => x[0]).sort());
+  for(const [t, ids] of cles){
+    assert.ok(phares[t].length >= 2 && phares[t].length <= 3, t);
+    phares[t].forEach(i => { assert.ok(ids.includes(i), `${t} : ${i}`); assert.ok(DATA.indicateurs[i], i) });
+  }
+  a.run(`RENDU.synthese('', {})`);
+  const h = a.node('synthese-tuiles').innerHTML, compte = s => (s.match(/class="tuile"/g) || []).length;
+  assert.equal(compte(h), cles.flatMap(x => x[1]).filter(i => DATA.indicateurs[i]).length);
+  assert.equal(compte(h.replace(/<details[^]*?<\/details>/g, '')), Object.values(phares).flat().length);
+});
+
+test('PCAET : trois volets, une adresse chacun, avancement tu tant que rien n\'est saisi', () => {
+  const a = app(), ouverts = () => a.json(`VOLETS_PCAET.filter(v => !$('pcaet-v-' + v).hidden)`);
+  for(const [arg, v] of [['', 'trajectoires'], ['actions', 'actions'], ['indicateurs', 'indicateurs'], ['inconnu', 'trajectoires']]){
+    a.run(`RENDU.pcaet('${arg}', {})`);
+    assert.deepEqual(ouverts(), [v]);
+  }
+  a.run(`D.actions.forEach(x => { x.av = null }); RENDU.pcaet('actions', {})`);
+  assert.doesNotMatch(a.node('pcaet-axes').innerHTML + a.node('pcaet-dispo').innerHTML, /à renseigner|avancement/);
+  assert.equal(a.node('pc-av-champ').hidden, true);
+  a.run(`D.actions[0].av = {s:'En cours', c:'', d:'', srv:''}; RENDU.pcaet('actions', {})`);
+  assert.match(a.node('pcaet-axes').innerHTML, /En cours[^]*à renseigner/);
+  assert.equal(a.node('pc-av-champ').hidden, false);
+});
+
+test('carte : les pressions en brun, quel que soit le découpage, et les mêmes teintes dans QGIS', () => {
+  const a = app(), P = a.json('PRESSION');
+  for(const m of ['defaut', 'jenks', 'quantiles'])
+    a.json(`classesInd('part_artif', undefined, '${m}')`).forEach(c => assert.ok(c.zero || P.includes(c.couleur), m));
+  a.json(`classesInd('part_znieff1')`).forEach(c => assert.ok(c.zero || a.json('SEQ').includes(c.couleur)));
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  assert.deepEqual(JSON.parse(py.match(/^PRESSION = (\[.*\])/m)[1]), P);
 });
 
 test('essentiel : première carte du guide une fois au menu', () => {

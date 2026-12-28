@@ -19,15 +19,43 @@ const CHIFFRES_CLES = [
   ['patrimoine', ['nb_monuments_historiques','nb_mh_classes','part_espaces_patrimoniaux','part_abords_mh','part_sites_inscrits','part_logements_espaces_patrimoniaux','part_dpe_fg_espaces_patrimoniaux','nb_lieux_culturels']],
 ];
 
+/* chiffres montrés d'emblée, deux ou trois par thème, dans cet ordre ; les autres de CHIFFRES_CLES sont repliés sous
+   « Voir tout le thème ». Le rapport NCPA et l'export gardent la liste complète. */
+const CHIFFRES_PHARES = {
+  socle: ['population','population_dgf'],
+  biodiversite: ['part_zones_humides','part_protection_forte','densite_haies_ml_ha'],
+  eau: ['jours_secheresse_alerte','nitrates_nappes_moy','part_conformite_pc'],
+  littoral: ['part_eaip_sm','part_cote_recul_2000_2020','nb_sites_baignade_excellents'],
+  climat: ['ecart_temp_1961_1990','jours_chauds_25'],
+  air: ['emissions_nox_t','emissions_pm25_t'],
+  sols: ['part_artif','conso_enaf_depuis_2021_ha','rythme_enaf_vs_ref'],
+  agriculture: ['part_prairies_perm','part_bio','nb_exploitations'],
+  risques: ['nb_catnat','part_rga_moyen_fort','part_eaip_ce'],
+  energie: ['part_conso_fossile','ges_orecan_teqco2','taux_couverture_orecan'],
+  habitat: ['part_res_secondaires','part_dpe_fg','part_rp_fioul'],
+  tourisme: ['rapport_pop_dgf_municipale','ecart_pop_dgf_municipale'],
+  services: ['part_capacite_step_conforme','taux_charge_step'],
+  mobilite: ['part_navettes_voiture','km_cyclable','part_vp_rechargeables'],
+  patrimoine: ['nb_monuments_historiques','part_espaces_patrimoniaux'],
+};
+
 /* couleur de famille des thèmes : bande des tuiles et sommaire de la synthèse */
 const COULEUR_THEME = {
   socle:'#5F6B6D',
   biodiversite:'#5E6B45', sols:'#5E6B45', agriculture:'#5E6B45',
   eau:'#2A6F7F', littoral:'#2A6F7F',
   climat:'#C27A2C', air:'#C27A2C', energie:'#C27A2C',
-  risques:'#B91E27',
+  risques:'#7A4019',
   habitat:'#7A5A86', tourisme:'#7A5A86', services:'#7A5A86', mobilite:'#7A5A86', patrimoine:'#7A5A86',
 };
+/* tuiles d'un thème : les chiffres phares, puis les autres dans un volet replié */
+function tuilesTheme(t, ids){
+  const connus = ids.filter(i=>IND[i]), phares = (CHIFFRES_PHARES[t] || []).filter(i=>connus.includes(i));
+  const vus = phares.length ? phares : connus.slice(0, 3), suite = connus.filter(i=>!vus.includes(i));
+  return `<div class="grille g3">${vus.map(tuile).join('')}</div>`
+    + (suite.length ? `<details class="theme-suite"><summary>Voir tout le thème <span class="muted">(${suite.length} autre${suite.length > 1 ? 's' : ''} chiffre${suite.length > 1 ? 's' : ''})</span></summary>
+      <div class="grille g4">${suite.map(tuile).join('')}</div></details>` : '');
+}
 function tuile(ind){
   if(!IND[ind]) return '';
   const a = derniere(ind), v = val(ind, NCPA, a);
@@ -68,7 +96,7 @@ RENDU.synthese = function(){
   $('synthese-tuiles').innerHTML = sommaire + CHIFFRES_CLES.map(([t, ids])=>{
     const th = THEME[t];
     return `<div class="theme-bloc"${teinte(t)}><div class="theme-tete" id="theme-${t}"><h2>${esc(th.l)}</h2>${th.comp.map(c=>`<span class="puce-comp">${esc(c)}</span>`).join('')}</div>
-      <div class="grille g4">${ids.map(tuile).join('')}</div></div>`;
+      ${tuilesTheme(t, ids)}</div>`;
   }).join('');
   document.querySelectorAll('.sommaire-themes button').forEach(b=>b.addEventListener('click', ()=>{
     const c = $(b.dataset.cible); if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -104,5 +132,5 @@ RENDU.synthese = function(){
     <h3>Suivi du PCAET</h3>
     <p class="petit" style="margin:0">${avecInd} actions sur ${D.actions.length} ont déjà un indicateur dans l'observatoire ·
       ${p92} indicateur${p92 > 1 ? 's' : ''} sur ${D.p92.length} de la page 92 ${p92 > 1 ? 'sont suivis' : 'est suivi'}, dont certains approchés.
-      <a href="#pcaet">Voir le suivi</a>.</p>`;
+      <a href="#pcaet/actions">Voir le suivi</a>.</p>`;
 };

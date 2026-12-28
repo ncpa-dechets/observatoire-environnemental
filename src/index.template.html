@@ -7,7 +7,7 @@
 <!-- @@VENDOR_CSS@@ -->
 <style>
 :root{
-  --rouge:#B91E27; --rouge-clair:#F3DDDE;
+  --rouge:#B91E27; --rouge-clair:#F3DDDE;   /* marque et alerte (retard, erreur) seulement */
   --vert:#B1B993; --vert-fonce:#5E6B45; --vert-clair:#EEF0E6;
   --maree:#2A6F7F; --maree-clair:#DCE9EC;
   --encre:#1B211F; --ardoise:#5F6B6D; --sable:#F6F4EF; --craie:#FFFFFF; --trait:#E2DED5;
@@ -28,7 +28,7 @@ body{font-family:Calibri,"Segoe UI",Carlito,system-ui,sans-serif;background:var(
 h1,h2,h3,h4{margin:0;font-weight:600;letter-spacing:-.015em}
 a{color:var(--maree)}
 button,select,input{font:inherit}
-.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--rouge);font-weight:700}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ardoise);font-weight:700}
 .muted{color:var(--ardoise)}
 .petit{font-size:12.5px}
 
@@ -55,7 +55,7 @@ nav.onglets button{background:none;border:0;border-bottom:2px solid transparent;
   color:var(--ardoise);cursor:pointer;white-space:nowrap;font-size:14px}
 nav.onglets button:hover{color:var(--encre)}
 nav.onglets button.on{color:var(--encre);font-weight:600;border-bottom-color:var(--rouge)}
-nav.onglets button:focus-visible{outline:2px solid var(--rouge);outline-offset:-2px}
+nav.onglets button:focus-visible{outline:2px solid var(--maree);outline-offset:-2px}
 
 /* ---------- pages ---------- */
 main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
@@ -78,7 +78,7 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .tuile{position:relative;background:var(--craie);border:1px solid var(--trait);border-radius:10px;padding:13px 15px;
   display:flex;flex-direction:column;gap:3px;min-height:124px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
 .tuile:hover{border-color:var(--vert);box-shadow:var(--ombre)}
-.tuile:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.tuile:focus-visible{outline:2px solid var(--maree);outline-offset:2px}
 /* bande de couleur du thème (synthèse) */
 .theme-bloc .tuile{border-left:4px solid var(--t, var(--trait))}
 .theme-bloc .tuile:hover{border-left-color:var(--t, var(--vert))}
@@ -95,13 +95,20 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .theme-tete h2{font-size:17px}
 .theme-tete h2::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;background:var(--t, var(--vert));
   margin-right:8px;vertical-align:1px}
+/* autres chiffres du thème, repliés */
+.theme-suite{margin-top:8px}
+.theme-suite>summary{cursor:pointer;width:max-content;max-width:100%;font-size:13px;font-weight:600;color:var(--maree);padding:5px 2px}
+.theme-suite>summary .muted{font-weight:400}
+.theme-suite>summary:hover{text-decoration:underline;text-underline-offset:2px}
+.theme-suite>summary:focus-visible{outline:2px solid var(--maree);outline-offset:2px;border-radius:4px}
+.theme-suite>.grille{margin-top:6px}
 /* sommaire de la synthèse */
 .sommaire-themes{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .sommaire-themes button{font-size:12.5px;cursor:pointer;background:var(--craie);color:var(--encre);border:1px solid var(--trait);
   border-radius:20px;padding:3px 11px 3px 9px;display:inline-flex;align-items:center;gap:6px}
 .sommaire-themes button i{width:8px;height:8px;border-radius:2px;background:var(--t, var(--vert))}
 .sommaire-themes button:hover{border-color:var(--t, var(--vert));background:var(--sable)}
-.sommaire-themes button:focus-visible{outline:2px solid var(--rouge);outline-offset:1px}
+.sommaire-themes button:focus-visible{outline:2px solid var(--maree);outline-offset:1px}
 #synthese-graphes{scroll-margin-top:calc(var(--h-entete, 92px) + 12px)}
 /* bandeau d'identité, à l'impression seulement */
 .entete-impression{display:none}
@@ -116,7 +123,7 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .av-realisee{background:var(--av-fait);color:#fff}.av-abandonnee{background:var(--av-abandon);color:#fff}
 .av-reportee{background:var(--av-report);color:#fff}.av-vide{background:var(--av-vide);color:#5F6B6D}
 .empile .av-pas-commencee,.empile .av-vide{color:#222}.empile.mini{height:8px;margin:2px 0 8px}.empile.mini div{min-width:4px}
-.phare{color:var(--rouge);font-weight:700}
+.phare{color:#A8651B;font-weight:700}
 .statut{font-size:10.5px;color:var(--ardoise);border:1px dashed #C9C4B8;border-radius:8px;padding:0 5px;margin-left:4px;
   white-space:nowrap;cursor:help}
 .code{font-family:Consolas,"Cascadia Mono",monospace;font-size:12px;color:var(--ardoise)}
@@ -127,11 +134,11 @@ th{text-align:left;font-weight:600;font-size:12px;color:var(--ardoise);padding:7
   background:var(--vert-clair);position:sticky;top:0}
 td{padding:6px 8px;border-bottom:1px solid #EEEBE4;vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
-tr.groupe td{background:#F4F3EE;font-weight:600;color:var(--rouge);font-size:12.5px}
+tr.groupe td{background:#F4F3EE;font-weight:600;color:var(--vert-fonce);font-size:12.5px}
 tr.ncpa td{background:#FBF7F0;font-weight:600}
 tr.cliquable{cursor:pointer}
 tr.cliquable:hover td{background:#F7F7F2}
-tr.sel td{background:var(--rouge-clair)}
+tr.sel td{background:var(--maree-clair)}
 .pastille{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(0,0,0,.18);flex:none}
 table.repartition{font-size:13px}
 table.repartition td{padding:5px 6px}
@@ -142,6 +149,7 @@ table.repartition.compacte td,table.repartition.compacte th{padding:4px 3px}
 
 /* filtres */
 .filtres{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.filtres label[hidden]{display:none!important}
 .filtres label{display:flex;flex-direction:column;gap:2px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;
   font-weight:700;color:var(--ardoise)}
 .filtres select,.filtres input{font-size:13.5px;padding:5px 8px;border:1px solid var(--trait);border-radius:6px;
@@ -232,7 +240,7 @@ i.zero{background:#FBFAF7}
 .tiroir-reperes{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
 .tiroir-reperes td{padding:4px 0;border-top:1px solid var(--trait);color:var(--ardoise)}
 .tiroir-reperes td:last-child{text-align:right;color:var(--encre)}
-.tiroir-reperes .rouge{color:var(--rouge)}
+.tiroir-reperes .repere{color:var(--encre)}
 .tiroir-bloc{border-top:1px solid var(--trait);padding:10px 0 4px}
 .tiroir-titre{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--ardoise);margin-bottom:6px}
 .carte-tiroir svg{display:block;width:100%;max-width:348px;height:auto;overflow:visible}
@@ -248,6 +256,14 @@ i.zero{background:#FBFAF7}
 @media (max-width:1000px){
   .carte-panneau{width:min(290px, calc(100% - 24px))}
   .carte-tiroir{top:auto;left:0;width:auto;height:45vh;border-left:0;border-top:1px solid var(--trait)}
+}
+/* téléphone : la bascule plan / photo passe sous le zoom, à la verticale, et le volet s'arrête avant cette colonne ;
+   sinon elle recouvre « déplier » et les réglages deviennent inaccessibles */
+@media (max-width:620px){
+  .carte-panneau{width:min(290px, calc(100% - 88px))}
+  .carte-fond{top:84px;right:10px;flex-direction:column}
+  .carte-fond button{padding:7px 9px}
+  .panneau-tete button{padding:7px 6px}
 }
 
 /* graphiques */
@@ -275,7 +291,7 @@ i.zero{background:#FBFAF7}
 .choix-doc button+button{border-left:1px solid var(--trait)}
 .choix-doc button:hover{color:var(--encre)}
 .choix-doc button[aria-pressed="true"]{background:var(--vert-clair);color:var(--encre);font-weight:600;cursor:default}
-.choix-doc button:focus-visible{outline:2px solid var(--rouge);outline-offset:-2px}
+.choix-doc button:focus-visible{outline:2px solid var(--maree);outline-offset:-2px}
 @media (max-width:620px){.choix-doc{width:auto}.choix-doc button{flex:1 1 100%}.choix-doc button+button{border-left:0;border-top:1px solid var(--trait)}}
 .deplier{border:0;background:none;cursor:pointer;color:var(--ardoise);font-size:12px;padding:0 6px 0 0;width:18px}
 tr.enfant td:first-child{padding-left:30px}
@@ -310,7 +326,7 @@ tr.enfant b{font-weight:500}
 .traj-chiffres small{font-size:11px;color:var(--ardoise)}
 .etat-ok-txt{color:#3F5F2A!important}.etat-ecart-txt{color:var(--rouge)!important}
 .traj-graph{outline:none;border-radius:6px;touch-action:pan-y}
-.traj-graph:focus-visible{box-shadow:0 0 0 2px var(--rouge-clair)}
+.traj-graph:focus-visible{box-shadow:0 0 0 2px var(--maree)}
 .traj-graph svg{overflow:visible}
 .traj-graph .traj-zone{cursor:crosshair}
 .traj-graph .traj-curseur{transition:opacity .12s;pointer-events:none}
@@ -319,7 +335,7 @@ tr.enfant b{font-weight:500}
 .traj-graph .infobulle{transform:translate(-50%,-100%);white-space:nowrap;line-height:1.5;padding:7px 10px;
   box-shadow:0 4px 14px rgba(27,33,31,.18)}
 .traj-graph .infobulle i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
-.traj-graph .infobulle i.tirets{background:repeating-linear-gradient(90deg,#F2A3A7 0 4px,transparent 4px 6px)}
+.traj-graph .infobulle i.tirets{background:repeating-linear-gradient(90deg,#FFFFFF 0 4px,transparent 4px 6px)}
 .traj-graph .infobulle .gris{color:#B8C0C1;font-size:11px}
 .traj-legende svg{vertical-align:middle;margin-right:6px}
 @media (max-width:620px){.traj-chiffres b{font-size:14px;white-space:normal}.traj-chiffres div{padding:6px 7px}}
@@ -333,7 +349,7 @@ tr.enfant b{font-weight:500}
 .fiche-tete{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
 .mini-carte svg{width:100%;height:auto;display:block}
 .mini-carte path{fill:#E9E7E0;stroke:#fff;stroke-width:.6}
-.mini-carte path.sel{fill:var(--rouge)}
+.mini-carte path.sel{fill:var(--maree)}
 .mini-carte path[data-code]{cursor:pointer;transition:fill .12s}
 .mini-carte path[data-code]:not(.sel):hover{fill:var(--seq-3)}
 .mini-carte .aide-carte{margin:8px 0 0}
@@ -383,7 +399,7 @@ tr.enfant b{font-weight:500}
 .atlas-tete{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:18px;align-items:start;margin-bottom:12px}
 .atlas-tete h2{font-size:26px;margin:4px 0 4px}
 .atlas-tete p{margin:0}
-.atlas-situation path.sel{fill:var(--rouge)}
+.atlas-situation path.sel{fill:var(--maree)}
 .atlas-bloc{margin-top:14px}
 .atlas-bloc h3{font-size:15px;margin:0 0 6px}
 .atlas-tableaux h3.atlas-theme{font-size:14px;color:var(--vert-fonce)}
@@ -403,7 +419,7 @@ tr.enfant b{font-weight:500}
 /* rapport NCPA */
 .rapport-tete h2{font-size:24px;margin:4px 0 6px}
 .rapport-graphes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
-@media (max-width:800px){.rapport-graphes{grid-template-columns:1fr}}
+@media (max-width:800px){.rapport-graphes{grid-template-columns:minmax(0,1fr)}}
 .rapport-graphe h3{font-size:14px;margin:0 0 4px}
 .rapport-tableau tr.enfant td:first-child{padding-left:18px;font-size:12px}
 .rapport-qui{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
@@ -421,7 +437,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 /* glossaire : sigle souligné en pointillé, une infobulle unique (01d-glossaire.js) */
 .glossary-term{border-bottom:1px dotted currentColor;cursor:help;border-radius:2px}
 .glossary-term:hover{border-bottom-style:solid}
-.glossary-term:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.glossary-term:focus-visible{outline:2px solid var(--maree);outline-offset:2px}
 .glossary-term[aria-expanded="true"]{background:var(--maree-clair)}
 .glossary-popover{position:fixed;z-index:1000;left:0;top:0;box-sizing:border-box;width:max-content;
   max-width:min(300px,calc(100vw - 16px));background:var(--craie);color:var(--encre);border:1px solid var(--trait);
@@ -431,7 +447,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 .glossary-popover strong{display:block;margin:0 0 3px;font-size:13.5px;line-height:1.3;color:var(--encre)}
 .glossary-popover p{margin:0;color:var(--ardoise)}
 .glossary-popover a{display:inline-block;margin-top:7px;font-size:12.5px;color:var(--maree);text-underline-offset:2px}
-.glossary-popover a:focus-visible{outline:2px solid var(--rouge);outline-offset:2px;border-radius:2px}
+.glossary-popover a:focus-visible{outline:2px solid var(--maree);outline-offset:2px;border-radius:2px}
 .glossary-arrow{position:absolute;left:var(--fleche-x,50%);width:10px;height:10px;margin-left:-6px;background:var(--craie);
   border:1px solid var(--trait);transform:rotate(45deg)}
 .glossary-popover[data-placement="top"] .glossary-arrow{bottom:-6px;border-top:0;border-left:0}
@@ -460,8 +476,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 .guide-volet{display:flex;gap:12px;align-items:flex-start;text-decoration:none;color:inherit;background:var(--craie);
   border:1px solid var(--trait);border-top:3px solid var(--g);border-radius:10px;padding:14px 14px 12px;
   transition:border-color .15s,box-shadow .15s,transform .15s}
+/* sept cartes : la première sur toute la largeur, les six autres en grille pleine */
+.guide-volet[data-guide-p="essentiel"]{grid-column:1 / -1}
 .guide-volet:hover{border-color:var(--g);box-shadow:var(--ombre);transform:translateY(-1px)}
-.guide-volet:focus-visible{outline:2px solid var(--rouge);outline-offset:2px}
+.guide-volet:focus-visible{outline:2px solid var(--maree);outline-offset:2px}
 .guide-picto{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;color:var(--g);
   background:color-mix(in srgb, var(--g) 12%, #fff)}
 .guide-txt{display:flex;flex-direction:column;gap:2px;min-width:0;align-self:stretch}
@@ -481,21 +499,28 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 .guide-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:16px}
 .guide-actions .btn.plein{font-size:14px;padding:8px 18px}
 .guide-masquer{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ardoise);cursor:pointer}
-.guide-masquer input{margin:0;accent-color:var(--rouge)}
+.guide-masquer input{margin:0;accent-color:var(--maree)}
 @media (max-width:860px){.guide-volets{grid-template-columns:repeat(2,minmax(0,1fr))}.guide-bas{grid-template-columns:1fr}}
 @media (max-width:560px){.guide-volets{grid-template-columns:1fr}.guide-corps{padding:20px 16px 18px}.guide-tete h2{font-size:20px}
   .guide-desc{margin-bottom:4px}}
 @media (prefers-reduced-motion:reduce){.guide[open]{animation:none}.guide-volet,.guide-volet:hover{transition:none;transform:none}}
 @media print{.guide{display:none!important}}
 
-@media (max-width:1180px){.g-detail{grid-template-columns:1fr}.g-detail .table-defile{max-height:52vh}}
+@media (max-width:1180px){.g-detail{grid-template-columns:minmax(0,1fr)}.g-detail .table-defile{max-height:52vh}}
 @media (max-width:1000px){
   .g3,.g4{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .fiche-tete,.g2,.g-detail{grid-template-columns:1fr}
+  .fiche-tete,.g2,.g-detail{grid-template-columns:minmax(0,1fr)}
+  /* un tableau trop large défile dans son cadre, sans élargir la page */
+  #sources-table,#pcaet-p92,#pcaet-etat0,#fiche-contenu,.rapport-graphe{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .rapport-tableau{display:block;overflow-x:auto}
+  .filtres label{min-width:0;max-width:100%}.filtres select{max-width:100%}
   .fiche-cote{position:static;max-height:none;overflow:visible}
   main,.entete-1,nav.onglets{padding-left:14px;padding-right:14px}
 }
-@media (max-width:620px){.g3,.g4{grid-template-columns:1fr}.actions{margin-left:0;width:100%}.actions button{flex:1}
+@media (max-width:620px){.g3,.g4{grid-template-columns:minmax(0,1fr)}
+  .action{grid-template-columns:62px minmax(0,1fr) auto;overflow-wrap:anywhere}.action .ind,.action .rem,.action .vig,.action .fiche{grid-column:1 / -1}
+  .action .fiche dl{grid-template-columns:minmax(0,1fr)}.action .fiche dd{margin-bottom:5px}
+  .actions{margin-left:0;width:100%}.actions button{flex:1}
   .entete-1{flex-wrap:wrap;gap:8px 14px}.logo img{height:34px;width:auto}.entete-1 .sep{display:none}
   #fiche-contenu table,#atlas-doc table,#rapport-doc table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}.distinct{grid-template-columns:1fr}.fiche-cles{grid-template-columns:repeat(2,minmax(0,1fr))}.fiche-cles .tuile .val{font-size:21px}}
 @media print{
@@ -594,7 +619,7 @@ body.presentation{overflow:hidden}
 <body>
 <header class="entete">
   <div class="entete-1">
-    <a class="logo" href="#synthese" title="Retour à la synthèse"><img src="@@LOGO@@" alt="Normandie Cabourg Pays d'Auge, communauté de communes" width="122" height="44"></a>
+    <a class="logo" href="#" title="Retour à l'accueil"><img src="@@LOGO@@" alt="Normandie Cabourg Pays d'Auge, communauté de communes" width="122" height="44"></a>
     <span class="sep" aria-hidden="true"></span>
     <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · <span data-compte="communes">38</span> communes · données ouvertes</span></div>
     <span class="badge-v0" title="Première esquisse : sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
@@ -817,15 +842,22 @@ body.presentation{overflow:hidden}
         ils restent provisoires jusqu'à l'approbation. Les statuts d'avancement seront renseignés avec les services.</p>
     </div>
   </div>
-  <div class="grille g4" id="pcaet-tuiles"></div>
-  <div class="carte-bloc" style="margin:14px 0 0">
+  <div class="choix-doc" id="pcaet-choix" role="group" aria-label="Partie du suivi">
+    <button type="button" data-volet="trajectoires" aria-pressed="true">Trajectoires</button><button type="button" data-volet="actions" aria-pressed="false">Fiches actions</button><button type="button" data-volet="indicateurs" aria-pressed="false">Indicateurs réglementaires</button>
+  </div>
+  <div id="pcaet-v-trajectoires">
+  <div class="carte-bloc">
     <h2>Trajectoires des objectifs chiffrés</h2>
+    <p id="pcaet-bilan" style="margin:0 0 6px"></p>
     <p class="petit muted">Séries de l'observatoire (inventaires ORECAN et Atmo Normandie, valeurs de NCPA) face aux
       objectifs du PCAET. Les inventaires ont été révisés depuis la stratégie : chaque objectif est appliqué en
       pourcentage à la valeur actuelle de son année de référence, les valeurs publiées sont rappelées dessous. La ligne
       droite entre l'année de référence et 2030 est un repère de lecture : le PCAET ne fixe pas d'étapes intermédiaires.</p>
   </div>
   <div class="grille g2" id="pcaet-cibles" style="margin-top:14px"></div>
+  </div>
+  <div id="pcaet-v-actions" hidden>
+  <div class="grille g3" id="pcaet-tuiles"></div>
   <div class="carte-bloc" style="margin:14px 0">
     <h2>Disponibilité des données de suivi</h2>
     <div id="pcaet-dispo"></div>
@@ -834,14 +866,17 @@ body.presentation{overflow:hidden}
     <label>Axe<select id="pc-axe"></select></label>
     <label>Disponibilité<select id="pc-dispo"><option value="">Toutes</option><option value="O">O · données ouvertes</option><option value="P">P · en partie ouvertes</option><option value="D">D · à demander</option><option value="I">I · données NCPA</option></select></label>
     <label>Affichage<select id="pc-filtre"><option value="">Toutes les actions</option><option value="phare">Actions-phares</option><option value="ind">Avec un indicateur dans l'observatoire</option><option value="ncpa">Portées par NCPA</option><option value="autres">Portées par les communes ou d'autres acteurs</option><option value="vig">Avec des points de vigilance (EES)</option></select></label>
-    <label>Avancement<select id="pc-av"><option value="">Tous</option><option>Pas commencée</option><option>En cours</option><option>Réalisée</option><option>Reportée</option><option>Abandonnée</option><option>à renseigner</option></select></label>
+    <label id="pc-av-champ">Avancement<select id="pc-av"><option value="">Tous</option><option>Pas commencée</option><option>En cours</option><option>Réalisée</option><option>Reportée</option><option>Abandonnée</option><option>à renseigner</option></select></label>
     <span class="compte" id="pc-compte"></span>
   </div>
   <div class="grille g2" id="pcaet-axes"></div>
-  <div class="carte-bloc" style="margin-top:14px">
+  </div>
+  <div id="pcaet-v-indicateurs" hidden>
+  <div class="carte-bloc">
     <h2>Les 25 indicateurs environnementaux du PCAET (p. 92)</h2>
     <p class="petit muted">Dispositif de suivi de l'évaluation environnementale stratégique (cahier 1, partie 6) :
       suivi annuel ou au moins tous les trois ans par le comité technique du PCAET.</p>
+    <div id="pcaet-dispo92" style="margin-bottom:12px"></div>
     <div id="pcaet-p92"></div>
   </div>
   <div class="carte-bloc" style="margin-top:14px">
@@ -850,6 +885,7 @@ body.presentation{overflow:hidden}
       Ce sont des repères : les méthodes diffèrent de celles des sources suivies par l'observatoire (Atmo Normandie,
       inventaire CITEPA 2016, ALDO actuel). Ces valeurs ne sont donc pas ajoutées aux séries.</p>
     <div id="pcaet-etat0"></div>
+  </div>
   </div>
 </section>
 

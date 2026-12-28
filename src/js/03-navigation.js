@@ -3,6 +3,8 @@
    #carte?ind=part_znieff1&annee=2026 · #commune/14117 · #indicateurs?theme=sols
    ========================================================================== */
 const PAGES = ['synthese','carte','indicateurs','commune','atlas','rapport','pcaet','sources','donnees','essentiel'];
+/* page d'accueil (adresse vide ou inconnue) : « L'essentiel » une fois au menu, tant qu'il lui reste un message ; sinon la synthèse */
+const accueil = ()=>ESSENTIEL.menu && ESSENTIEL.messages.length ? 'essentiel' : 'synthese';
 const RENDU = {};           /* page → fonction(arg, params), déclarée par chaque module */
 /* un onglet peut réunir plusieurs pages (data-groupe) : « Fiches et rapports » = fiche commune, atlas, rapport NCPA,
    choisies en haut de page (.choix-doc) */
@@ -17,7 +19,7 @@ function lireAdresse(){
   const [p, ...reste] = chemin.split('/').map(decoder);
   let params = {};
   try { params = Object.fromEntries(new URLSearchParams(q)) } catch(e){ /* réglages illisibles : valeurs par défaut */ }
-  return {page: PAGES.includes(p) ? p : 'synthese', arg: reste.join('/'), params};
+  return {page: PAGES.includes(p) ? p : accueil(), arg: reste.join('/'), params};
 }
 function adresse(page, arg = '', params = {}){
   const q = new URLSearchParams(Object.entries(params).filter(([,v])=>v!=='' && v!=null)).toString();
@@ -103,8 +105,11 @@ function demarrer(){
   /* la fiche rouvre la dernière commune consultée */
   const allerDoc = p=>aller(p, p === 'commune' ? FICHE_CODE : '');
   document.querySelectorAll('#onglets button').forEach(b=>b.addEventListener('click', ()=>allerDoc(b.dataset.p)));
-  document.querySelectorAll('.choix-doc button').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('.choix-doc button[data-doc]').forEach(b=>b.addEventListener('click', ()=>{
     if(b.getAttribute('aria-pressed') !== 'true') allerDoc(b.dataset.doc);
+  }));
+  document.querySelectorAll('#pcaet-choix button').forEach(b=>b.addEventListener('click', ()=>{
+    if(b.getAttribute('aria-pressed') !== 'true') aller('pcaet', b.dataset.volet === VOLETS_PCAET[0] ? '' : b.dataset.volet);
   }));
   window.addEventListener('hashchange', afficher);
   $('copier-lien').addEventListener('click', ()=>{

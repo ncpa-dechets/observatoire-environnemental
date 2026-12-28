@@ -1,6 +1,6 @@
 /* ==========================================================================
    13. GUIDE DE VISITE : fenêtre d'accueil qui présente les pages de l'observatoire
-   Ouverte d'elle-même à chaque arrivée sur la synthèse (un lien partagé vers une autre page va droit au but),
+   Ouverte d'elle-même à chaque arrivée sur l'accueil (un lien partagé vers une autre page va droit au but),
    sauf si le visiteur a coché « Ne plus afficher ce guide à l'arrivée » ; rouverte à tout moment par le bouton
    « Guide de visite » de l'en-tête. Le choix est noté dans le navigateur (localStorage) ; sans stockage possible,
    le guide s'ouvre à chaque arrivée.
@@ -37,11 +37,11 @@ function voletsGuide(){
     {p: 'indicateurs', c: '#5F6B6D', titre: 'Indicateurs', accroche: 'Tous les chiffres, filtrables',
       texte: `${n.indicateurs} indicateurs à trier par thème ou par action du plan climat, avec l'évolution et le classement des communes. Export en tableur (CSV).`,
       lien: 'Parcourir les indicateurs'},
-    {p: 'commune', c: '#B91E27', titre: 'Fiches et rapports', accroche: 'Des documents prêts à imprimer',
+    {p: 'commune', c: '#44618A', titre: 'Fiches et rapports', accroche: 'Des documents prêts à imprimer',
       texte: 'La fiche d\'une commune, l\'atlas de plusieurs communes ou le rapport d\'ensemble de NCPA, à imprimer en PDF ou à télécharger.',
       lien: 'Ouvrir une fiche'},
     {p: 'pcaet', c: '#C27A2C', titre: 'Suivi du PCAET', accroche: 'Où en est le plan climat',
-      texte: `Les objectifs chiffrés du plan climat face aux données observées, et les ${n.actions} fiches actions avec leur avancement.`,
+      texte: `Les objectifs chiffrés du plan climat face aux données observées, et les ${n.actions} fiches actions${avancementSaisi() ? ' avec leur avancement' : ''}.`,
       lien: 'Suivre le plan climat'},
     {p: 'sources', c: '#7A5A86', titre: 'Sources et méthode', accroche: 'D\'où viennent les chiffres',
       texte: `Les ${n.sources} sources de données ouvertes, leur millésime et leur date de collecte, les règles de calcul et les points de vigilance.`,
@@ -138,7 +138,7 @@ function brancherGuide(){
     fermerGuide();
     aller('commune', code);
   });
-  /* arrivée sur l'accueil (adresse vide ou #synthese sans réglage), sauf si le visiteur l'a masqué */
+  /* arrivée sur l'accueil (adresse vide ou page d'accueil sans réglage), sauf si le visiteur l'a masqué */
   const h = location.hash.replace(/^#/, '');
-  if(!guideMasque() && (h === '' || h === 'synthese')) ouvrirGuide();
+  if(!guideMasque() && (h === '' || h === accueil())) ouvrirGuide();
 }

@@ -14,7 +14,7 @@ const BANDEAU_ESSENTIEL = 'Version de travail, non validée';
 const serieNcpa = ind=>annees(ind).map(a=>({x: a, y: val(ind, NCPA, a), s: statut(ind, NCPA, a)}));
 const GRAPHES_ESSENTIEL = {
   sols: (el, m)=>histogramme(el, m.ind, serieNcpa(m.ind),
-    m.refs.map((r, i)=>({v: r.v, l: r.l, couleur: i ? '#B91E27' : '#5F6B6D', tiret: true}))),
+    m.refs.map((r, i)=>({v: r.v, l: r.l, couleur: i ? '#1B211F' : '#5F6B6D', tiret: i > 0}))),
   eau: (el, m)=>histogramme(el, m.ind, serieNcpa(m.ind)),
   deplacements: el=>barres100(el, [['Voiture', 'part_navettes_voiture'], ['À pied', 'part_navettes_marche'], ['Vélo', 'part_navettes_velo'],
     ['Transports en commun', 'part_navettes_tc']].filter(([, ind])=>IND[ind]).map(([lib, ind])=>({lib, ind})), 'Part des actifs (barre pleine = 100 %).'),

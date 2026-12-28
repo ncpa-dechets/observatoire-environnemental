@@ -121,7 +121,7 @@ function htmlTiroir(code, e, zones = []){
       <div class="valeur">${n}${u && n !== 'n.d.' ? `<small>${esc(u)}</small>` : ''} ${badgeStatut(statut(ind, code, a))}</div>
       <div class="petit muted">${metaInd(ind, a)}</div>
       <table class="tiroir-reperes"><tr><td>Rang parmi les communes</td><td>${r ? `<b>${r.rang}</b> / ${r.sur}` : 'n.d.'}</td></tr>
-        <tr><td>NCPA</td><td><b class="rouge">${fmtU(ind, val(ind, NCPA, a))}</b></td></tr>
+        <tr><td>NCPA</td><td><b class="repere">${fmtU(ind, val(ind, NCPA, a))}</b></td></tr>
         <tr><td>Médiane des communes</td><td>${fmtU(ind, med)}</td></tr></table></div>`;
   if(evol) h += `<div class="tiroir-bloc"><div class="tiroir-titre">Évolution ${annees(ind)[0]}–${derniere(ind)}</div>${evol}</div>`;
   h += `<div class="tiroir-bloc"><div class="tiroir-titre">Classement ${a}</div><div class="tiroir-graph" data-ind="${ind}" data-annee="${a}"></div></div>`;
@@ -191,10 +191,10 @@ function courbeTiroir(ind, code){
   const xy = pts.map((p, i)=>[X(i), Y(p[1])]), [x0, y0] = xy[0], [xf, yf] = xy[xy.length - 1];
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Évolution : ${esc(IND[ind].c)}">`
     + `<text x="0" y="13" font-size="12" fill="#5F6B6D">${pts[0][0]} : ${fmtInd(ind, pts[0][1])}</text>`
-    + `<text x="${W}" y="13" font-size="12.5" font-weight="600" fill="#B91E27" text-anchor="end">${pts[pts.length - 1][0]} : ${fmtInd(ind, pts[pts.length - 1][1])}</text>`
+    + `<text x="${W}" y="13" font-size="12.5" font-weight="600" fill="${COULEUR_CERCLES}" text-anchor="end">${pts[pts.length - 1][0]} : ${fmtInd(ind, pts[pts.length - 1][1])}</text>`
     + `<line x1="${g}" x2="${W - d}" y1="${H - b0 + 4}" y2="${H - b0 + 4}" stroke="#ECE9E2"/>`
     + `<polyline points="${xy.map(([x, y])=>x.toFixed(1) + ',' + y.toFixed(1)).join(' ')}" fill="none" stroke="${COULEUR_CERCLES}" stroke-width="2"/>`
-    + `<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${COULEUR_CERCLES}"/><circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="4" fill="#B91E27"/>`
+    + `<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="3" fill="${COULEUR_CERCLES}"/><circle cx="${xf.toFixed(1)}" cy="${yf.toFixed(1)}" r="4" fill="${COULEUR_CERCLES}"/>`
     + `<text x="0" y="${H - 2}" font-size="11.5" fill="#5F6B6D">${pts[0][0]}</text>`
     + `<text x="${W}" y="${H - 2}" font-size="11.5" fill="#5F6B6D" text-anchor="end">${pts[pts.length - 1][0]}</text></svg>`;
 }
@@ -395,7 +395,7 @@ function fermerTiroir(){
   selectionCarte();
 }
 function selectionCarte(){
-  if(CARTE_PRETE) LMAP.setFilter('communes-sel', ['==', ['get', 'code_insee'], ETAT.com || '']);
+  if(CARTE_PRETE) ['communes-sel-fond', 'communes-sel'].forEach(id=>LMAP.setFilter(id, ['==', ['get', 'code_insee'], ETAT.com || '']));
 }
 
 RENDU.carte = function(arg, p){
@@ -476,8 +476,11 @@ function ajouteCouches(){
   });
   LMAP.addLayer({id:'communes-survol', type:'line', source:'communes', filter:['==',['get','code_insee'],''],
     paint:{'line-color':'#1B211F','line-width':2.5}}, avant);
+  /* commune choisie : trait noir sur liseré blanc, lisible sur toutes les teintes et sur la photo */
+  LMAP.addLayer({id:'communes-sel-fond', type:'line', source:'communes', filter:['==',['get','code_insee'],''],
+    paint:{'line-color':'#FFFFFF','line-width':7}}, avant);
   LMAP.addLayer({id:'communes-sel', type:'line', source:'communes', filter:['==',['get','code_insee'],''],
-    paint:{'line-color':'#B91E27','line-width':3}}, avant);
+    paint:{'line-color':'#1B211F','line-width':3.2}}, avant);
 
   /* cercles proportionnels : grands dessous (circle-sort-key), au-dessus des zonages, sous les ICPE */
   LMAP.addSource('centres', {type:'geojson', data:PTS});

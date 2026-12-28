@@ -20,11 +20,12 @@ from xml.etree import ElementTree as ET
 import base_schema as schema
 
 PROJET = "observatoire_ncpa.qgz"
-VERSION_PROJET = 1            # à augmenter quand la présentation change : la base est alors republiée
+VERSION_PROJET = 2            # à augmenter quand la présentation change : la base est alors republiée
 VERSION_QGIS = "3.28.0-Firenze"       # version annoncée : la plus ancienne visée, pour ne pas alarmer à l'ouverture
 
 SEQ = ["#EEF1E6", "#CFD8B8", "#9FB27F", "#6B8A4E", "#3F5F2C"]                                     # 01-outils.js
 DIV = ["#3F5F2C", "#9FB27F", "#F2C9A0", "#D9774A", "#B91E27"]
+PRESSION = ["#F8EFDF", "#EBCB9B", "#D79C58", "#A9652A", "#663512"]
 ZERO, CERCLES, AUTRE = "#FBFAF7", "#2A6F7F", "#8C877E"
 SRSID = {2154: 145, 3857: 3857}      # numéro interne de QGIS : sans lui, il ignore le code EPSG
 DIAMETRE_MAX = 14             # mm, pour la plus grande valeur communale
@@ -100,7 +101,7 @@ COUCHES: dict[str, dict[str, Couche]] = {
     },
     "Mobilité": {
         "couche_arrets_tc": Couche("Arrêts de transport en commun", "#1B211F", {
-            "train": ("Gare (train)", "#B91E27"), "car": ("Car régional", "#1B211F"), "bus": ("Bus urbain", "#8C877E")}),
+            "train": ("Gare (train)", "#1F5FA8"), "car": ("Car régional", "#1B211F"), "bus": ("Bus urbain", "#8C877E")}),
         "couche_irve": Couche("Stations de recharge (IRVE)", "#1E9E5A"),
         "couche_covoiturage": Couche("Lieux de covoiturage", "#C2741A"),
         "couche_amenagements_cyclables": Couche("Aménagements cyclables", "#1E9E5A", {
@@ -108,8 +109,8 @@ COUCHES: dict[str, dict[str, Couche]] = {
             "bande": ("Bande ou double sens", "#C2741A"), "autre": ("Autre aménagement", "#8C877E")}),
     },
     "Patrimoine et culture": {
-        "couche_monuments_historiques": Couche("Monuments historiques", "#B91E27", {
-            "classe": ("Classé (au moins en partie)", "#B91E27"), "inscrit": ("Inscrit", "#E9A84C")}),
+        "couche_monuments_historiques": Couche("Monuments historiques", "#7B3B6B", {
+            "classe": ("Classé (au moins en partie)", "#7B3B6B"), "inscrit": ("Inscrit", "#E9A84C")}),
         "couche_lieux_culture": Couche("Lieux culturels", "#00869E", {
             "bibliotheque": ("Bibliothèque", "#00869E"), "cinema": ("Cinéma", "#C4502E"),
             "librairie": ("Librairie, presse", "#B88A12"), "autre": ("Autre (spectacle, musée)", "#7B57B0")}),
@@ -170,7 +171,7 @@ def classes(valeurs: list[float], decimales: int, seuils: list[float], libelles:
     v = sorted(valeurs)
     if not v:
         return []
-    pal = {"divergente": DIV, "divergente_inverse": DIV[::-1]}.get(palette, SEQ)
+    pal = {"divergente": DIV, "divergente_inverse": DIV[::-1], "pression": PRESSION}.get(palette, SEQ)
     if seuils:
         bornes = [min(v[0], seuils[0]), *seuils, max(v[-1], seuils[-1])]
         noms = [f"moins de {nombre(seuils[0], decimales)}",

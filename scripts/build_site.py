@@ -32,8 +32,8 @@ ORDRE_COUCHES = ["eclairage_nocturne", "unites_paysageres", "tvb_corridors", "zo
 
 
 # page « L'essentiel » (élus) : False = hors du menu, avec le bandeau « Version de travail, non validée » ;
-# True = premier onglet et première carte du guide de visite
-ESSENTIEL_AU_MENU = False
+# True = page d'accueil, premier onglet et première carte du guide de visite
+ESSENTIEL_AU_MENU = True
 ONGLET_ESSENTIEL = '<button data-p="essentiel">L\'essentiel</button>'
 
 

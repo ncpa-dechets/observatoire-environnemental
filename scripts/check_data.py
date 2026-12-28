@@ -92,7 +92,7 @@ def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
                 erreurs.append(f"{ind} : seuils absents ou non croissants « {r.seuils} »")
             elif r.libelles_seuils and len(r.libelles_seuils.split("|")) != len(s) + 1:
                 erreurs.append(f"{ind} : {len(s) + 1} libellés de seuils attendus")
-        if r.palette not in ("", "sequentielle", "divergente", "divergente_inverse"):
+        if r.palette not in ("", "sequentielle", "pression", "divergente", "divergente_inverse"):
             erreurs.append(f"{ind} : palette « {r.palette} » inconnue")
         if r.parent:
             if r.parent not in defs.index:

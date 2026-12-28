@@ -148,8 +148,8 @@ function seriesEnfants(ind){
 function empileParent(conteneur, ind, code = NCPA){
   const ref = ind === 'conso_enaf_ha' ? val('conso_enaf_2011_2020_ha', code, 2020) : null;
   barresEmpilees(conteneur, {annees: annees(enfants(ind)[0]), series: seriesEnfants(ind), code, unite: IND[ind].u,
-    refs: ref != null ? [{v: ref/10, l:'Moyenne 2011–2020', couleur:'#5F6B6D', tiret:true},
-                         {v: ref/20, l:'Moitié (trajectoire ZAN)', couleur:'#B91E27', tiret:true}] : []});
+    refs: ref != null ? [{v: ref/10, l:'Moyenne 2011–2020', couleur:'#5F6B6D'},
+                         {v: ref/20, l:'Moitié (trajectoire ZAN)', couleur:'#1B211F', tiret:true}] : []});
 }
 
 /* courbe d'évolution miniature (tuiles) ; '' si moins de deux années renseignées */
@@ -270,7 +270,7 @@ function fondProfil(P, code, opts = {}){
   });
   return corps;
 }
-/* fond partagé des profils de l'atlas : toutes les communes dans le tapis ; le point rouge de chaque fiche
+/* fond partagé des profils de l'atlas : toutes les communes dans le tapis ; le point de chaque fiche
    recouvre le trait de sa propre commune */
 const defsProfil = (ids, id = 'profil-fond')=>`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><g id="${id}">${
   fondProfil(lignesProfil(ids), '')}</g></defs></svg>`;
@@ -282,14 +282,14 @@ function profil(conteneur, code, ids, opts = {}){
     const v = val(ind, code, a);
     const titreV = `<title>${esc(D.communes[code])} : ${fmtU(ind, v)}</title>`;
     if(v != null) corps += v > hi
-      ? `<polygon points="${G + L - 1},${yy - 5} ${G + L + 7},${yy} ${G + L - 1},${yy + 5}" fill="#B91E27" stroke="#fff" stroke-width="1.5">${titreV}</polygon>`
-      : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="4.5" fill="#B91E27" stroke="#fff" stroke-width="2">${titreV}</circle>`;
+      ? `<polygon points="${G + L - 1},${yy - 5} ${G + L + 7},${yy} ${G + L - 1},${yy + 5}" fill="${COUL_SEL}" stroke="#fff" stroke-width="1.5">${titreV}</polygon>`
+      : `<circle cx="${X(v).toFixed(1)}" cy="${yy}" r="4.5" fill="${COUL_SEL}" stroke="#fff" stroke-width="2">${titreV}</circle>`;
     corps += `<text x="${W}" y="${yy + 4}" font-size="11.5" fill="#1B211F" font-weight="600" text-anchor="end">${fmtU(ind, v)}</text>`;
   });
   const pastille = (style)=>`<i style="${style}"></i>`;
   conteneur.innerHTML = `<svg viewBox="0 0 ${W} ${P.H}" role="${opts.lien ? 'group' : 'img'}" aria-label="Profil de ${esc(D_NOM(code))} parmi les communes" class="profil-svg">${corps}</svg>`
     + `<div class="legende profil-legende">`
-    + `<span>${pastille('width:9px;height:9px;border-radius:50%;background:var(--rouge);border:0')}${esc(D_NOM(code))}</span>`
+    + `<span>${pastille('width:9px;height:9px;border-radius:50%;background:var(--maree);border:0')}${esc(D_NOM(code))}</span>`
     + `<span>${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0;margin-right:3px')}${pastille('width:1.5px;height:12px;border-radius:0;background:#7E8A6A;opacity:.6;border:0')}les autres communes</span>`
     + `<span>${pastille('width:22px;height:8px;border-radius:4px;background:#E4E7DA;border:0')}la moitié des communes</span>`
     + `<span>${pastille('width:2px;height:14px;border-radius:1px;background:#1B211F;border:0')}NCPA</span>`
@@ -359,10 +359,10 @@ function classement(conteneur, ind, annee, selection, opts = {}){
     const y = 10 + k * pas, sel = c === selection, st = statut(ind, c, annee);
     let lib = `${debut + k + 1}. ${D.communes[c]}`;
     if(k0 && lib.length > 22) lib = lib.slice(0, 21) + '…';
-    svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" fill="${sel ? '#B91E27' : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}><title>${esc(D.communes[c])}</title>${esc(lib)}</text>`
-      + `<line x1="${X0.toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#E8B4B7' : '#CFD8B8'}" stroke-width="${k0 ? 2.5 : 2}"/>`
-      + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="${rc}" fill="${sel ? '#B91E27' : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
-      + `<text x="${((v < 0 ? X0 : X(v)) + 8).toFixed(1)}" y="${y + 4}" font-size="${fv}" fill="${sel ? '#B91E27' : '#5F6B6D'}" ${sel ? 'font-weight="700"' : ''}>${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
+    svg += `<text x="${G - 8}" y="${y + 4}" text-anchor="end" font-size="${fs}" fill="${sel ? COUL_SEL : '#1B211F'}" ${sel ? 'font-weight="700"' : ''}><title>${esc(D.communes[c])}</title>${esc(lib)}</text>`
+      + `<line x1="${X0.toFixed(1)}" x2="${X(v).toFixed(1)}" y1="${y}" y2="${y}" stroke="${sel ? '#9CC3CC' : '#CFD8B8'}" stroke-width="${k0 ? 2.5 : 2}"/>`
+      + `<circle cx="${X(v).toFixed(1)}" cy="${y}" r="${rc}" fill="${sel ? COUL_SEL : '#6B8A4E'}"><title>${esc(D.communes[c])} : ${fmtU(ind, v)}</title></circle>`
+      + `<text x="${((v < 0 ? X0 : X(v)) + 8).toFixed(1)}" y="${y + 4}" font-size="${fv}" fill="${sel ? COUL_SEL : '#5F6B6D'}" ${sel ? 'font-weight="700"' : ''}>${fmtInd(ind, v)}${st ? '*' : ''}</text>`;
   });
   if(min < 0) svg += `<line x1="${X0.toFixed(1)}" x2="${X0.toFixed(1)}" y1="2" y2="${H - 2}" stroke="#9AA3A4"/>`;
   if(ref != null) svg += `<line x1="${X(ref).toFixed(1)}" x2="${X(ref).toFixed(1)}" y1="2" y2="${H - 2}" stroke="#1B211F" stroke-opacity=".55" stroke-dasharray="3 3"/>`;

@@ -42,7 +42,7 @@ function classes(valeurs, opts = {}){
   const v = valeurs.filter(x=>x != null && !isNaN(x)).sort((a, b)=>a - b);
   if(!v.length) return [];
   /* divergente_inverse : une valeur élevée est favorable (séquestration), les verts en haut */
-  const pal = palette === 'divergente' ? DIV : palette === 'divergente_inverse' ? [...DIV].reverse() : SEQ;
+  const pal = palette === 'divergente' ? DIV : palette === 'divergente_inverse' ? [...DIV].reverse() : palette === 'pression' ? PRESSION : SEQ;
 
   if(methode === 'seuils' && seuils.length){
     /* une classe par intervalle, même vide : la légende garde tous les libellés */
@@ -95,7 +95,7 @@ function classesInd(ind, annee = derniere(ind), methode = 'defaut'){
   if(m === 'seuils' && !(i.seuils || []).length) m = 'jenks';
   return classes(valeursCommunes(ind, annee).map(x=>x[1]), m === 'seuils'
     ? {methode:m, seuils:i.seuils, libelles:i.libSeuils || [], palette:i.pal || 'sequentielle'}
-    : {methode:m, palette:'sequentielle'});
+    : {methode:m, palette:i.pal === 'pression' ? 'pression' : 'sequentielle'});
 }
 
 function couleurDe(v, cl){

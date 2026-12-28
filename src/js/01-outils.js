@@ -31,10 +31,15 @@ const pastille = c=>`<i class="pastille" style="background:${c}"></i>`;
 
 /* une teinte, du clair au foncé (variables --seq-* du gabarit) */
 const SEQ = ['#EEF1E6','#CFD8B8','#9FB27F','#6B8A4E','#3F5F2C'];
+/* pressions et risques (artificialisation, nitrates, bruit…) : du sable au brun ; le vert dirait « favorable » et le rouge est
+   réservé à l'alerte. `palette` = pression dans indicateurs_def.csv ; mêmes teintes dans projet_qgis.py */
+const PRESSION = ['#F8EFDF','#EBCB9B','#D79C58','#A9652A','#663512'];
 const ABSENT = '#F2F0EB';                    /* fond des hachures « donnée absente » */
 const ZERO = '#FBFAF7';                      /* classe « 0 », distincte de l'absence */
 /* divergente : dans la trajectoire (verts) → au-delà (rouges) */
 const DIV = ['#3F5F2C','#9FB27F','#F2C9A0','#D9774A','#B91E27'];
+/* commune choisie dans les graphiques, les mini-cartes et les classements (--maree) */
+const COUL_SEL = '#2A6F7F';
 /* catégorielles, ordre fixe, validées (dataviz/validate_palette.js, mode clair) ; le gris final = « autre » */
 const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
@@ -167,7 +172,7 @@ const DEF_COUCHES = {
   rge:{l:'Entreprises RGE', c:'#7B57B0', t:'habitat', points:true,
     infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br><span class="muted">${(p.domaines || []).map(esc).join(' · ')}</span>`},
   arrets_tc:{l:'Arrêts de transport en commun', c:'#1B211F', t:'mobilite', points:true,
-    couleurs:{train:'#B91E27', car:'#1B211F', bus:'#8C877E'}, libelles:{train:'Gare (train)', car:'Car régional', bus:'Bus urbain'},
+    couleurs:{train:'#1F5FA8', car:'#1B211F', bus:'#8C877E'}, libelles:{train:'Gare (train)', car:'Car régional', bus:'Bus urbain'},
     infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}<br>${(p.lignes || []).map(esc).join(', ')} · <b>${p.passages}</b> passage${p.passages > 1 ? 's' : ''} le mardi de référence`},
   covoiturage:{l:'Lieux de covoiturage', c:'#C2741A', t:'mobilite', points:true,
     infobulle:p=>`<b>${esc(p.nom && p.nom !== 'NC' ? p.nom : 'Lieu de covoiturage')}</b> · ${esc(p.type || '')}`
@@ -181,8 +186,8 @@ const DEF_COUCHES = {
   sites_proteges:{l:'Sites classés et inscrits', c:'#4F8F2A', t:'patrimoine', opacite:0.25,
     couleurs:{classe:'#2E6B1F', inscrit:'#9FB27F'}, libelles:{classe:'Site classé', inscrit:'Site inscrit'}},
   spr:{l:'Site patrimonial remarquable', c:'#7B57B0', t:'patrimoine', opacite:0.25},
-  monuments_historiques:{l:'Monuments historiques', c:'#B91E27', t:'patrimoine', points:true,
-    couleurs:{classe:'#B91E27', inscrit:'#E9A84C'}, libelles:{classe:'Classé (au moins en partie)', inscrit:'Inscrit'},
+  monuments_historiques:{l:'Monuments historiques', c:'#7B3B6B', t:'patrimoine', points:true,
+    couleurs:{classe:'#7B3B6B', inscrit:'#E9A84C'}, libelles:{classe:'Classé (au moins en partie)', inscrit:'Inscrit'},
     infobulle:p=>`<b>${esc(p.nom)}</b> · ${esc(p.commune)}${p.siecle ? ` <span class="muted">${esc(p.siecle)}</span>` : ''}`
       + `<br>${esc(p.protection || '')}${lienFiche(p.url, 'notice Mérimée')}`},
   lieux_culture:{l:'Lieux culturels', c:'#00869E', t:'patrimoine', points:true,

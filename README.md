@@ -4,7 +4,8 @@ Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCP
 Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
 pour NCPA, et les restitue dans une page unique :
 
-- **Synthèse** : chiffres clés par thème avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
+- **Synthèse** : deux ou trois chiffres par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout
+  le thème », avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
@@ -30,7 +31,8 @@ pour NCPA, et les restitue dans une page unique :
   - les trois documents se téléchargent aussi en un fichier HTML autonome (« Télécharger (HTML) ») : lisible sans
     connexion, infobulles des graphiques et sommaire cliquables, liens vers l'observatoire en ligne, valeurs du jour
     de l'export ; pas de carte MapLibre (les mini-cartes SVG sont reprises) ;
-- **Suivi du PCAET** : trajectoires des objectifs chiffrés (énergie, GES, polluants) face aux séries de
+- **Suivi du PCAET**, en trois volets (`#pcaet`, `#pcaet/actions`, `#pcaet/indicateurs`) ; l'avancement n'apparaît qu'une
+  fois un premier état saisi : trajectoires des objectifs chiffrés (énergie, GES, polluants) face aux séries de
   l'observatoire ; 97 fiches actions du cahier 4 par axe et objectif opérationnel (porteur, coût, échéance, indicateurs
   de suivi prévus), reliées à une donnée quand elle existe ; disponibilité des données (O / P / D / I) ; 25 indicateurs
   de la page 92 ;
@@ -42,11 +44,11 @@ clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la lig
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
 
-**L'essentiel** (`#essentiel`, hors du menu jusqu'à sa validation) : sept messages pour les élus, chacun avec un constat,
+**L'essentiel** (`#essentiel`, page d'accueil) : sept messages pour les élus, chacun avec un constat,
 un chiffre, un graphique et une question à débattre. « Présenter » les projette un par écran, « Imprimer » donne deux
 pages A4. Voir [Messages pour les élus](#messages-pour-les-élus).
 
-**Guide de visite** : à chaque arrivée sur la synthèse, une fenêtre présente les six pages (une carte par page,
+**Guide de visite** : à chaque arrivée sur la page d'accueil, une fenêtre présente les pages du menu (une carte par page,
 qui y mène), un accès direct à la fiche d'une commune et trois astuces (lien par vue, sigles, millésimes). Une case
 « Ne plus afficher ce guide à l'arrivée » le masque aux visites suivantes ; le choix est noté dans le navigateur
 (`localStorage`, clé `observatoire-ncpa.guide-masque`) et se décoche en rouvrant le guide. Un lien partagé vers une
@@ -331,8 +333,9 @@ Les phrases de la page `#essentiel` sont dans `data/config/messages_elus.csv`, l
 - **Phrase contredite par une nouvelle donnée** (un retard rattrapé, par exemple) : le message disparaît de la page et une
   alerte « à relire » en donne la raison. Rien n'est bloqué. La condition de chaque message est dans `essentiel.py`.
 - **Ajouter un message** : une ligne dans le fichier et une fonction dans `essentiel.py` (mesures et condition).
-- **Mettre la page au menu** : `ESSENTIEL_AU_MENU = True` dans `scripts/build_site.py`. Elle devient le premier onglet et
-  la première carte du guide, et le bandeau « Version de travail, non validée » disparaît.
+- **Mettre la page au menu** : `ESSENTIEL_AU_MENU = True` dans `scripts/build_site.py`. C'est le cas depuis le 28/12/2026 : elle est la
+  page d'accueil, le premier onglet et la première carte du guide, sans le bandeau « Version de travail, non validée ».
+  Avec `False`, ou si tous les messages sont retirés, l'accueil redevient la synthèse.
 
 Hors du menu ne veut pas dire réservé : la page s'ouvre avec son lien, et ses textes sont lisibles dans le dépôt.
 
@@ -442,7 +445,7 @@ la page de chaque version liste celles qui diffèrent de la Licence Ouverte (ODb
    | `seuils` | ex. `25\|50\|100\|200` | bornes de référence, croissantes (avec `decoupage=seuils`) |
    | `libelles_seuils` | un libellé par classe (n + 1), séparés par `\|` | légende des classes de référence |
    | (catégories) | `seuils` = codes, `libelles_seuils` = un libellé par code, `palette` = une couleur `#rrggbb` par code | légende et couleurs fixes ; ni rang ni médiane : la carte, le tiroir, le catalogue et le rapport montrent la répartition des communes par catégorie |
-   | `palette` | vide (séquentielle), `divergente` ou `divergente_inverse` | divergente quand une cible sépare « dans la trajectoire » et « au-delà » ; inverse quand une valeur élevée est favorable ; sur un indicateur en `cercles`, `divergente` fait des cercles signés (surface ∝ valeur absolue, couleur selon le signe, `libelles_seuils` = « négatif\|positif ») |
+   | `palette` | vide (séquentielle, verts), `pression` (bruns), `divergente` ou `divergente_inverse` | pression quand une valeur élevée est défavorable (artificialisation, nitrates, bruit, risques) ; divergente quand une cible sépare « dans la trajectoire » et « au-delà » ; inverse quand une valeur élevée est favorable ; sur un indicateur en `cercles`, `divergente` fait des cercles signés (surface ∝ valeur absolue, couleur selon le signe, `libelles_seuils` = « négatif\|positif ») |
    | `parent` | identifiant d'un indicateur | détail d'un total (secteur, destination) : même représentation, somme des détails = parent |
 2. Écrire un script `NN_<source>.py` qui produit des lignes `{code_insee, indicateur, annee, valeur, statut}` et appelle
    `ecrire_indicateurs()` puis `journal()` (voir `03_georisques.py`, le plus simple).
