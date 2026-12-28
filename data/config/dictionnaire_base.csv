@@ -155,6 +155,34 @@ version;date_construction;Date et heure de construction
 version;commit_git;Version du dépôt (commit) dont les données sont tirées
 version;version_schema;Numéro du schéma : augmente quand une table ou une colonne est renommée ou retirée
 version;empreinte;Résumé du contenu, hors dates de collecte : identique d'une version à l'autre si rien n'a changé
+version;tables_en_attente;Tables de détail prévues mais pas encore collectées, séparées par |
+detail_*;code_insee;Code INSEE actuel de la commune
+detail_*;code_source;Source du détail : voir la table sources (licence)
+detail_*;date_collecte;Date de lecture de la source (AAAA-MM-JJ)
+detail_dpe;;"Diagnostics de performance énergétique de maisons et d'appartements depuis juillet 2021, un par ligne, sans adresse. Échantillon des logements vendus, loués ou rénovés, pas le parc entier ; un logement diagnostiqué deux fois y figure deux fois"
+detail_dpe;geom;Position donnée par l'ADEME, en Lambert 93 (EPSG:2154). Environ une sur quatre est approchée : voir statut_geocodage. Vide si inconnue
+detail_dpe;code_insee;Code INSEE de la commune, d'après l'adresse du diagnostic (pas d'après la position)
+detail_dpe;numero_dpe;Numéro du diagnostic à l'ADEME
+detail_dpe;date_etablissement;Date d'établissement du diagnostic (AAAA-MM-JJ)
+detail_dpe;etiquette_dpe;Étiquette énergie, de A à G (F et G : passoires énergétiques)
+detail_dpe;etiquette_ges;Étiquette climat (émissions de gaz à effet de serre), de A à G
+detail_dpe;type_logement;maison ou appartement
+detail_dpe;methode;Diagnostic propre au logement, ou déduit de celui de l'immeuble
+detail_dpe;periode_construction;Période de construction
+detail_dpe;surface_m2;Surface habitable du logement, en m²
+detail_dpe;conso_ep_m2;Consommation conventionnelle des 5 usages en énergie primaire, en kWh par m² et par an
+detail_dpe;conso_ef_m2;Consommation conventionnelle des 5 usages en énergie finale, en kWh par m² et par an
+detail_dpe;ges_m2;Émissions des 5 usages, en kg de CO₂ équivalent par m² et par an
+detail_dpe;energie_chauffage;Énergie principale de chauffage
+detail_dpe;energie_ecs;Énergie principale de l'eau chaude sanitaire
+detail_dpe;statut_geocodage;Position trouvée à l'adresse, ou approchée faute de correspondance dans la Base Adresse Nationale
+detail_dpe;score_geocodage;Confiance dans la position, de 0 à 1
+detail_batiments_logements;;Bâtiments de la BD TOPO (IGN) qui comptent au moins un logement
+detail_batiments_logements;geom;Point intérieur du bâtiment, en Lambert 93 (EPSG:2154)
+detail_batiments_logements;cleabs;Identifiant du bâtiment dans la BD TOPO
+detail_batiments_logements;nb_logements;Nombre de logements estimé par la BD TOPO, résidences secondaires comprises
+detail_batiments_logements;bruit_lden55;Point situé en zone de bruit des infrastructures, Lden de 55 dB ou plus : vrai ou faux (1 ou 0 en SQLite)
+detail_batiments_logements;bruit_depassement;Point situé dans une zone où le bruit dépasse les valeurs limites : vrai ou faux (1 ou 0 en SQLite)
 couche_*;id;Identifiant de l'objet
 couche_*;id_mnhn;Identifiant national du site (INPN)
 couche_*;nom;Nom

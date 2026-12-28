@@ -49,6 +49,15 @@ def test_sql_autonome(sql):
     assert t.index("DROP TABLE") < t.index("CREATE TABLE") < t.index("FOREIGN KEY") < t.index("CREATE VIEW")
 
 
+def test_sql_sans_detail(sql, tmp_path):
+    c = creer_depot(tmp_path)
+    for f in c.detail.iterdir():
+        f.unlink()
+    t = vers_postgres.ecrire_sql(base.construire(tmp_path / "b.gpkg", c), tmp_path / "b.sql").read_text(encoding="utf-8")
+    assert "detail_dpe_cle" in sql.read_text(encoding="utf-8")
+    assert "detail_dpe_" not in t and t.count("FOREIGN KEY") == len(base_schema.ETRANGERES) - 4
+
+
 def test_qgis_le_plus_recent(tmp_path, monkeypatch):
     for v in ("QGIS 3.9.1", "QGIS 3.44.7", "QGIS 4.4.0", "QGIS 4.10.0"):
         (tmp_path / v / "bin").mkdir(parents=True)
@@ -100,6 +109,9 @@ def test_chargement_deux_fois(gpkg, sql, pg):
     assert pg.execute("SELECT DISTINCT ST_SRID(geom) FROM observatoire.communes").fetchall() == [(2154,)]
     assert pg.execute("SELECT territoire, valeur FROM observatoire.v_valeurs WHERE code_territoire = '14009' "
                       "AND indicateur = %s AND annee = 2006", (INDICATEURS[0],)).fetchone() == ("Amfreville", 1187)
+    assert pg.execute("SELECT count(*), count(geom), count(surface_m2) FROM observatoire.detail_dpe").fetchone() == (4, 3, 3)
+    assert pg.execute("SELECT sum(nb_logements) FILTER (WHERE bruit_lden55) FROM observatoire.detail_batiments_logements"
+                      ).fetchone() == (12,)
     liens = pg.execute("SELECT count(*) FROM information_schema.table_constraints WHERE table_schema = 'observatoire' "
                        "AND constraint_type = 'FOREIGN KEY'").fetchone()
     assert liens == (len(base_schema.ETRANGERES),)

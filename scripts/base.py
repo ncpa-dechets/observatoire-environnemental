@@ -2,10 +2,12 @@
 Base de données consolidée : assemble les données déjà collectées en un seul fichier GeoPackage (une base SQLite avec
 géométries), sorties/observatoire_ncpa.gpkg.
 
-La base est refaite en entier à chaque fois à partir de data/config, data/processed et des contours communaux ; elle ne
-modifie rien dans data/, et le site n'en dépend pas. Tables et liens : base_schema.py.
+La base est refaite en entier à chaque fois à partir de data/config, data/processed, des contours communaux et du détail
+des sources (data/detail, voir detail.py) ; le site n'en dépend pas. Tables et liens : base_schema.py.
 
 Usage :
+  python scripts/base.py reprendre      remet dans data/detail le détail de la dernière version publiée, sauf s'il y est
+                                        déjà plus récent (outil `gh` ; sans lui : --fichier <archive téléchargée>)
   python scripts/base.py construire     assemble la base
   python scripts/base.py verifier       la compare aux fichiers du projet ; code de sortie 1 au moindre écart
   python scripts/base.py publier        la vérifie, puis en publie une version datée sur GitHub si son contenu a changé
@@ -31,9 +33,11 @@ import pandas as pd
 import shapely
 
 import base_schema as schema
+import detail
 from commun import CONFIG, LAMBERT93, NB_COMMUNES, NOM_NCPA, PROCESSED, RACINE, SIREN_NCPA, SORTIES, SOURCES, lire_csv
 
 FICHIER = SORTIES / "observatoire_ncpa.gpkg"
+ARCHIVE = f"{FICHIER.name}.zip"
 
 
 class ErreurBase(SystemExit):
@@ -45,9 +49,10 @@ class Chemins:
     config: Path
     processed: Path
     sources: Path
+    detail: Path
 
 
-CHEMINS = Chemins(CONFIG, PROCESSED, SOURCES)
+CHEMINS = Chemins(CONFIG, PROCESSED, SOURCES, detail.DOSSIER)
 
 
 # --------------------------------------------------------------------------- lecture des fichiers du projet
@@ -181,12 +186,12 @@ def colonnes(db: sqlite3.Connection, table: str) -> dict[str, str]:
 
 def dictionnaire(db: sqlite3.Connection, c: Chemins) -> list[dict]:
     """Description de chaque table et colonne, d'après config/dictionnaire_base.csv : la ligne au nom exact, sinon celle
-    de `couche_*` pour une couche, sinon celle de `*`. Vide si rien ne la décrit : `verifier` le signale."""
+    de `couche_*` ou `detail_*` pour une couche ou un détail, sinon celle de `*`. Vide si rien ne la décrit : `verifier` le signale."""
     d = lire_csv(c.config / "dictionnaire_base.csv")
     textes = {(r.table, r.colonne): r.description for r in d.itertuples()}
     lignes = []
     for t in sorted({*tables(db, vues=True), "dictionnaire", "version"}):
-        sortes = [t, *(["couche_*"] if t.startswith("couche_") else []), "*"]
+        sortes = [t, *(f"{p}*" for p in ("couche_", "detail_") if t.startswith(p)), "*"]
         reelles = colonnes(db, t) or {"fid": "INTEGER"} | schema.COLONNES.get(t, {})     # tables écrites après
         lignes.append({"nom_table": t, "colonne": "", "type": "", "description": textes.get((t, ""), "")})
         lignes += [{"nom_table": t, "colonne": col, "type": ty,
@@ -231,8 +236,16 @@ def assembler(fichier: Path, c: Chemins):
         if ecartees:
             print(f"  {f.stem} : {ecartees} entité(s) sans géométrie écartée(s)")
         couche.to_file(fichier, layer=f"couche_{f.stem}", driver="GPKG")
+    en_attente = []
+    for t, prevu in schema.DETAIL.items():
+        g = detail.lire_detail(t, c.detail)
+        if g is None:
+            en_attente.append(t)
+        else:
+            g.to_file(fichier, layer=t, driver="GPKG", geometry_type=prevu.geometrie)
     with closing(sqlite3.connect(fichier)) as db:
-        db.execute('CREATE UNIQUE INDEX communes_cle ON communes (code_insee)')
+        for t in ["communes", *(t for t in schema.DETAIL if t not in en_attente)]:
+            db.execute(f'CREATE UNIQUE INDEX "{t}_cle" ON "{t}" ({", ".join(schema.CLES[t])})')
         for table, df in lire_tables(c, communes).items():
             ecrire_table(db, table, df)
         rompus = renvois_inconnus(db)
@@ -244,7 +257,8 @@ def assembler(fichier: Path, c: Chemins):
         db.commit()
         ecrire_table(db, "version", pd.DataFrame([{
             "date_construction": datetime.now().isoformat(sep=" ", timespec="seconds"), "commit_git": commit_git(),
-            "version_schema": str(schema.VERSION_SCHEMA), "empreinte": empreinte(fichier)}]))
+            "version_schema": str(schema.VERSION_SCHEMA), "empreinte": empreinte(fichier),
+            "tables_en_attente": "|".join(en_attente)}]))
         db.commit()
         db.execute("VACUUM")
 
@@ -282,11 +296,70 @@ def ecarts_valeurs(db: sqlite3.Connection, c: Chemins) -> list[str]:
             ] if differents else []
 
 
-def erreurs_geometrie(fichier: Path, couche: str) -> list[str]:
+# Indicateurs publiés recalculés depuis le détail : table, indicateur, calcul, valeur d'une commune sans aucune ligne
+RECALCULS: list[tuple[str, str, str, float | None]] = [
+    ("detail_dpe", "nb_dpe_logements", "count(*)", 0),
+    ("detail_dpe", "part_dpe_fg", "100.0 * sum(etiquette_dpe IN ('F', 'G')) / count(*)", None),
+    ("detail_batiments_logements", "logements_bruit_lden55", "sum(nb_logements * bruit_lden55)", 0),
+    ("detail_batiments_logements", "logements_bruit_depassement", "sum(nb_logements * bruit_depassement)", 0),
+    ("detail_batiments_logements", "part_logements_bruit_lden55",
+     "100.0 * sum(nb_logements * bruit_lden55) / sum(nb_logements)", None),
+]
+
+
+def ecarts_recalcul(db: sqlite3.Connection, table: str) -> list[str]:
+    """Indicateurs dont la dernière année publiée ne se retrouve pas à partir de la table de détail."""
+    erreurs = []
+    communes = [r[0] for r in db.execute("SELECT code_insee FROM communes")]
+    for indicateur, calcul, sans_ligne in [r[1:] for r in RECALCULS if r[0] == table]:
+        calcules = dict.fromkeys([*communes, SIREN_NCPA], sans_ligne)
+        calcules |= dict(db.execute(f'SELECT code_insee, {calcul} FROM "{table}" GROUP BY code_insee'))
+        calcules[SIREN_NCPA] = db.execute(f'SELECT {calcul} FROM "{table}"').fetchone()[0]
+        publies = dict(db.execute("SELECT code_territoire, valeur FROM valeurs WHERE indicateur = ?1 AND annee = "
+                                  "(SELECT max(annee) FROM valeurs WHERE indicateur = ?1)", (indicateur,)))
+        decimales, = db.execute("SELECT decimales FROM indicateurs WHERE id = ?", (indicateur,)).fetchone()
+        tolerance = 0.5 * 10 ** -(decimales + 2) + 1e-9              # l'arrondi de commun.ecrire_indicateurs
+        differents = [k for k in sorted(calcules.keys() | publies.keys())
+                      if k not in calcules or k not in publies or (calcules[k] is None) != (publies[k] is None)
+                      or calcules[k] is not None and abs(calcules[k] - publies[k]) > tolerance]
+        if differents:
+            k = differents[0]
+            erreurs.append(f"{table} : {indicateur} ne se recalcule pas pour {len(differents)} territoire(s), par "
+                           f"exemple {k} (publié {publies.get(k)}, recalculé {calcules.get(k)})")
+    return erreurs
+
+
+def erreurs_detail(db: sqlite3.Connection, table: str) -> list[str]:
+    """Codes inconnus, détail d'une autre collecte que les valeurs, indicateurs qui ne se recalculent pas."""
+    erreurs = []
+    for t, c, visee, vc in schema.ETRANGERES:
+        if t == table:
+            erreurs += [f"{table}.{c} : « {v} » absent de {visee}" for v, in db.execute(
+                f'SELECT DISTINCT "{c}" FROM "{t}" WHERE "{c}" IS NULL OR "{c}" NOT IN (SELECT "{vc}" FROM "{visee}")')]
+    source = schema.DETAIL[table].source
+    dates = [r[0] for r in db.execute(f'SELECT DISTINCT date_collecte FROM "{table}"')]
+    valeurs = [r[0] for r in db.execute("SELECT date_collecte FROM collectes WHERE code_source = ?", (source,))]
+    if dates != valeurs:
+        return erreurs + [f"{table} : détail du {', '.join(map(str, dates))}, valeurs de {source} du "
+                          f"{', '.join(map(str, valeurs))} ; relancer la collecte de cette source"]
+    return erreurs + ecarts_recalcul(db, table)
+
+
+def avertissements(fichier: Path = FICHIER) -> list[str]:
+    """Ce qui manque à la base sans la rendre fausse : les tables de détail pas encore collectées."""
+    with closing(sqlite3.connect(fichier)) as db:
+        presentes = tables(db)
+    return [f"{t} absente : elle se remplit par la collecte de sa source ({d.source}) ou par « base.py reprendre »"
+            for t, d in schema.DETAIL.items() if t not in presentes]
+
+
+def erreurs_geometrie(fichier: Path, couche: str, sans_position: bool = False) -> list[str]:
+    """`sans_position` : une ligne peut n'avoir aucune géométrie (détail)."""
     g = gpd.read_file(fichier, layer=couche)
     if g.crs is None or g.crs.to_epsg() != 2154:
         return [f"{couche} : projection {g.crs} au lieu de {LAMBERT93}"]
-    mauvaises = int((g.geometry.isna() | ~g.geometry.is_valid).sum())
+    absentes = g.geometry.isna()
+    mauvaises = int((~absentes & ~g.geometry.is_valid | absentes & (not sans_position)).sum())
     return [f"{couche} : {mauvaises} géométrie(s) absente(s) ou invalide(s)"] if mauvaises else []
 
 
@@ -301,19 +374,25 @@ def verifier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> list[str]:
             return [f"fichier abîmé : {etat}"]
         presentes = tables(db)
         couches = sorted(f"couche_{f.stem}" for f in (chemins.processed / "couches").glob("*.geojson"))
-        absentes = [t for t in ["communes", *schema.TABLES, *couches] if t not in presentes]
+        details = [t for t in schema.DETAIL if t in presentes]
+        collectes = [t for t in schema.DETAIL if detail.date_detail(t, chemins.detail)]
+        absentes = [t for t in ["communes", *schema.TABLES, *couches, *collectes] if t not in presentes]
         if absentes:
-            return [f"tables absentes : {', '.join(absentes)}"]
+            return [f"tables absentes : {', '.join(absentes)} ; reconstruire la base"]
         for t, n in (("communes", NB_COMMUNES), ("territoires", NB_COMMUNES + 1)):
             lu = db.execute(f"SELECT count(*) FROM {t}").fetchone()[0]
             if lu != n:
                 erreurs.append(f"{t} : {lu} lignes, {n} attendues")
         erreurs += renvois_inconnus(db)
         erreurs += ecarts_valeurs(db, chemins)
+        for t in details:
+            erreurs += erreurs_detail(db, t)
         erreurs += [f"{t}{'.' + c if c else ''} : à décrire dans data/config/dictionnaire_base.csv" for t, c in
                     db.execute("SELECT nom_table, colonne FROM dictionnaire WHERE description IS NULL ORDER BY fid")]
     for t in ["communes", *couches]:
         erreurs += erreurs_geometrie(fichier, t)
+    for t in details:
+        erreurs += erreurs_geometrie(fichier, t, sans_position=True)
     return erreurs
 
 
@@ -377,9 +456,52 @@ def gh(*args: str) -> str:
     except subprocess.TimeoutExpired:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : sans réponse après 2 minutes")
     except FileNotFoundError:
-        raise ErreurBase("Outil « gh » introuvable : la publication se fait par le workflow de mise à jour")
+        raise ErreurBase("Outil « gh » introuvable. La publication se fait par le workflow de mise à jour ; pour "
+                         "reprendre le détail, télécharger la dernière version (lien dans le README), puis "
+                         "« python scripts/base.py reprendre --fichier <archive> »")
     except subprocess.CalledProcessError as e:
         raise ErreurBase(f"GitHub ({' '.join(args[:2])}) : {(e.stderr or '').strip()}")
+
+
+def versions_publiees() -> list[str]:
+    return [v["tagName"] for v in json.loads(
+        gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
+
+
+def reprendre(archive: Path | None = None, chemins: Chemins = CHEMINS) -> str | None:
+    """Remet le détail d'une version publiée dans data/detail ; None s'il n'existe encore aucune version.
+
+    Une table inutilisable (autres colonnes, commune disparue) est laissée de côté : sa source sera relue."""
+    with tempfile.TemporaryDirectory() as tmp:
+        nom = archive.name if archive else derniere_version(versions_publiees())
+        if nom is None:
+            return None
+        if archive is None:
+            gh("release", "download", nom, "--pattern", ARCHIVE, "--dir", tmp)
+            archive = Path(tmp) / ARCHIVE
+        try:
+            with zipfile.ZipFile(archive) as z:
+                ancienne = Path(z.extract(FICHIER.name, tmp))
+        except (OSError, KeyError, zipfile.BadZipFile) as e:
+            raise ErreurBase(f"{archive.name} : archive de la base illisible ({e})")
+        for t in schema.DETAIL:
+            date, locale = detail.date_table(ancienne, t), detail.date_detail(t, chemins.detail)
+            if date is None:
+                print(f"  {t} : absente de {nom}, ou écrite avec d'autres colonnes ; à collecter")
+            elif locale and locale >= date:
+                print(f"  {t} : détail local du {locale} gardé")
+            else:
+                try:
+                    detail.enregistrer(t, detail.lire_table(ancienne, t), chemins.detail)
+                    print(f"  {t} : détail du {date} repris")
+                except SystemExit as e:
+                    print(f"  {e} ; à collecter")
+    return nom
+
+
+def tables_publiees(texte: str) -> set[str]:
+    """Tables d'une version, d'après le tableau « Contenu » de sa description."""
+    return set(re.findall(r"^\| (\w+) \| \d+ \|$", texte, re.MULTILINE))
 
 
 def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
@@ -387,17 +509,20 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
     erreurs = verifier(fichier, chemins)
     if erreurs:
         raise ErreurBase("Base non publiée : " + " ; ".join(erreurs[:10]))
-    etiquettes = [v["tagName"] for v in json.loads(
-        gh("release", "list", "--exclude-drafts", "--limit", "1000", "--json", "tagName"))]
-    derniere, texte = derniere_version(etiquettes), description(fichier)
-    if derniere and lire_empreinte(json.loads(gh("release", "view", derniere, "--json", "body"))["body"]) \
-            == lire_empreinte(texte):
-        return None
+    etiquettes, texte = versions_publiees(), description(fichier)
+    derniere = derniere_version(etiquettes)
+    if derniere:
+        precedent = json.loads(gh("release", "view", derniere, "--json", "body"))["body"].replace("\r\n", "\n")
+        perdues = sorted((tables_publiees(precedent) & set(schema.DETAIL)) - tables_publiees(texte))
+        if perdues:
+            raise ErreurBase(f"Base non publiée : {', '.join(perdues)} absente, alors que {derniere} la contient")
+        if lire_empreinte(precedent) == lire_empreinte(texte):
+            return None
     with closing(sqlite3.connect(fichier)) as db:
         commit, = db.execute("SELECT commit_git FROM version").fetchone()
     etiquette = prochaine_version(f"{datetime.now():%Y-%m-%d}", etiquettes)
     with tempfile.TemporaryDirectory() as tmp:
-        archive, notes = Path(tmp) / f"{FICHIER.name}.zip", Path(tmp) / "notes.md"
+        archive, notes = Path(tmp) / ARCHIVE, Path(tmp) / "notes.md"
         with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
             z.write(fichier, FICHIER.name)
         notes.write_text(texte, encoding="utf-8")
@@ -411,12 +536,22 @@ def publier(fichier: Path = FICHIER, chemins: Chemins = CHEMINS) -> str | None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Base de données consolidée de l'observatoire")
-    ap.add_argument("commande", choices=["construire", "verifier", "publier"])
-    commande = ap.parse_args().commande
+    ap.add_argument("commande", choices=["reprendre", "construire", "verifier", "publier"])
+    ap.add_argument("--fichier", type=Path, help="reprendre : archive déjà téléchargée, au lieu de passer par gh")
+    args = ap.parse_args()
+    commande = args.commande
+    if args.fichier and commande != "reprendre":
+        ap.error("--fichier ne sert qu'à « reprendre »")
+    if commande == "reprendre":
+        nom = reprendre(args.fichier)
+        print(f"Détail repris de {nom}" if nom else "Aucune version publiée : rien à reprendre")
+        return 0
     if commande == "verifier":
         erreurs = verifier()
         for e in erreurs:
             print(f"ERREUR  {e}")
+        for a in avertissements() if FICHIER.exists() else []:
+            print(f"À noter  {a}")
         print(f"{len(erreurs)} erreur(s)" if erreurs else "Base conforme")
         return 1 if erreurs else 0
     if commande == "publier":

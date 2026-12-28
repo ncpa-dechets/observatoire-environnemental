@@ -6,6 +6,8 @@ dans l'ordre du fichier, puis les contrôles, la construction du site et les tes
 
 - Une source en échec n'arrête pas les autres : les fichiers de data/processed sont remis dans l'état d'avant ce
   script, ses valeurs déjà publiées restent en place. Un script dont le prérequis a échoué est sauté.
+  Même règle pour le détail des sources (data/detail), qui n'alimente que la base consolidée.
+- Sur GitHub, une source dont le détail manque ou est plus ancien que ses valeurs est « à faire » avant son échéance.
 - Une source déposée à la main (DEPOTS : export ORECAN, fichier des populations) est aussi « à faire », sur un
   poste, quand un fichier plus récent que sa dernière collecte a été déposé.
 - Le rapport sorties/rapport_maj.md donne, par script : état, valeurs ajoutées, modifiées ou retirées, plus fortes
@@ -37,6 +39,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import detail
 from commun import CONFIG, PROCESSED, RACINE, SIREN_NCPA, SORTIES, definitions, lire_csv
 
 SCRIPTS = RACINE / "scripts"
@@ -80,15 +83,25 @@ def etats(c: pd.DataFrame) -> pd.DataFrame:
     j = lire_csv(f).set_index("code_source").date_collecte if f.exists() else pd.Series(dtype=str)
     aujourd_hui = date.today()
     passages = lire_resultat().get("scripts", {})
-    derniere, echu, depot = [], [], []
+    derniere, echu, depot, retard = [], [], [], []
     for r in c.itertuples():
         dates = [j.get(s) for s in r.sources]
         d = None if any(not x for x in dates) else min(date.fromisoformat(x) for x in dates)
         nouveau = depot_nouveau(r.nom, d, passages.get(r.nom) or {})
         derniere.append(d)
         depot.append(nouveau)
-        echu.append(d is None or nouveau or (aujourd_hui - d).days >= r.echeance_jours - MARGE_JOURS)
-    return c.assign(derniere=derniere, echu=echu, depot_nouveau=depot)
+        retard.append(detail_en_retard(r.sources, j))
+        echu.append(d is None or nouveau or retard[-1] or (aujourd_hui - d).days >= r.echeance_jours - MARGE_JOURS)
+    return c.assign(derniere=derniere, echu=echu, depot_nouveau=depot, detail_retard=retard)
+
+
+def detail_en_retard(sources: list[str], j: pd.Series) -> bool:
+    """Détail absent, ou plus ancien que les valeurs de sa source (collectées depuis un poste, qui n'envoie que les
+    valeurs). Sur GitHub seulement (variable CI) : c'est là que la base est publiée."""
+    if not os.environ.get("CI"):
+        return False
+    dates = {t: detail.date_detail(t, detail.DOSSIER) for t in detail.tables_de(sources)}
+    return any(d is None or d < j.get(detail.schema.DETAIL[t].source, "") for t, d in dates.items())
 
 
 def depot_nouveau(nom: str, derniere: date | None, passage: dict) -> bool:
@@ -116,20 +129,25 @@ def afficher_liste(c: pd.DataFrame):
     for r in c.itertuples():
         d = r.derniere.isoformat() if r.derniere else "jamais"
         print(f"{r.nom:<22} {d:<18} {r.echeance_jours:>6} j  {'à faire' if r.echu else 'à jour'}"
-              f"{'  (lourd)' if r.lourd == 'oui' else ''}{'  (nouveau fichier déposé)' if r.depot_nouveau else ''}")
+              f"{'  (lourd)' if r.lourd == 'oui' else ''}{'  (nouveau fichier déposé)' if r.depot_nouveau else ''}"
+              f"{'  (détail à collecter)' if r.detail_retard else ''}")
 
 
 # --------------------------------------------------------------------------- exécution
-def sauvegarder(dossier: Path):
+def sauvegarder(dossier: Path, sources: list[str]):
+    """Copie ce que le script de ces sources peut modifier."""
     for n in SAUVEGARDES:
         p = PROCESSED / n
         if p.is_dir():
             shutil.copytree(p, dossier / n)
         elif p.exists():
             shutil.copy2(p, dossier / n)
+    for t in detail.tables_de(sources):
+        if (detail.DOSSIER / f"{t}.gpkg").exists():
+            shutil.copy2(detail.DOSSIER / f"{t}.gpkg", dossier)
 
 
-def restaurer(dossier: Path):
+def restaurer(dossier: Path, sources: list[str]):
     for n in SAUVEGARDES:
         src, dst = dossier / n, PROCESSED / n
         if src.is_dir():
@@ -137,6 +155,12 @@ def restaurer(dossier: Path):
             shutil.copytree(src, dst)
         elif src.exists():
             shutil.copy2(src, dst)
+    for t in detail.tables_de(sources):                  # un détail qui n'existait pas avant le script est retiré
+        src, dst = dossier / f"{t}.gpkg", detail.DOSSIER / f"{t}.gpkg"
+        if src.exists():
+            shutil.copy2(src, dst)
+        else:
+            dst.unlink(missing_ok=True)
 
 
 def lancer(commande: list[str], journal: Path, delai: int = DELAI_SCRIPT_S) -> tuple[int, str]:
@@ -273,10 +297,10 @@ def main() -> int:
         print(f"\n=== {r.nom} ({r.script})", flush=True)
         avant, t0 = valeurs(), time.monotonic()
         with tempfile.TemporaryDirectory() as tmp:
-            sauvegarder(Path(tmp))
+            sauvegarder(Path(tmp), r.sources)
             code, fin = lancer([sys.executable, r.script], JOURNAUX / f"{r.nom}.log")
             if code != 0:
-                restaurer(Path(tmp))
+                restaurer(Path(tmp), r.sources)
         duree = f"{(time.monotonic() - t0) / 60:.1f} min"
         if code != 0:
             echoues.add(r.nom)

@@ -11,6 +11,7 @@ Deux archives Atom de geo-ide, téléchargées dans data/raw/bruit/ si absentes 
 Les zones sont fusionnées avant tout calcul de part (une maison au carrefour de deux routes n'est comptée qu'une fois).
 Les logements exposés sont ceux des bâtiments de la BD TOPO (WFS Géoplateforme, `nombre_de_logements` > 0) dont le
 point intérieur tombe dans la zone : une approche, les CBS ne publiant la population exposée que par infrastructure.
+Ces bâtiments vont aussi, un par un, dans la base consolidée (detail_batiments_logements).
 
 Usage : python scripts/25_bruit.py   (après 01_referentiel_communes.py)
 """
@@ -22,6 +23,7 @@ import shapely
 
 from commun import (LAMBERT93, RAW, SIREN_NCPA, contours_2154, ecrire_couche, ecrire_indicateurs, journal,
                     parts_surface, resume, telecharger, wfs_pages)
+from detail import ecrire_detail
 
 ATOM = ("https://atom.geo-ide.developpement-durable.gouv.fr/atomArchive/GetResource"
         "?id=fr-120066022-orphan-{}&dataType=datasetAggregate")
@@ -64,6 +66,14 @@ def logements_bdtopo(emprise) -> gpd.GeoDataFrame:
     g["geometry"] = g.geometry.representative_point()
     g["logements"] = pd.to_numeric(g.nombre_de_logements).fillna(0)
     return g
+
+
+def detail_batiments(bat: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
+    """Bâtiments rattachés à leur commune et situés par rapport au bruit → colonnes de detail_batiments_logements."""
+    return gpd.GeoDataFrame({"code_insee": bat.code_insee, "cleabs": bat.cleabs, "nb_logements": bat.logements,
+                             "bruit_lden55": bat.lden55, "bruit_depassement": bat.depassement},
+                            geometry=gpd.points_from_xy(bat.geometry.x.round(2), bat.geometry.y.round(2)),
+                            crs=LAMBERT93)
 
 
 def ajouter(lignes, code, ind, annee, v):
@@ -160,6 +170,7 @@ def main():
     cls = [l for l in lignes if l["annee"] == ANNEE_CLASSEMENT]
     ecrire_indicateurs(cbs, "cbs_bruit")
     df = ecrire_indicateurs(cls, "classement_sonore")
+    ecrire_detail("detail_batiments_logements", detail_batiments(bat))
     journal("cbs_bruit", "CBS 4e échéance (2022), BD TOPO courante", len(cbs), ATOM.format(CBS),
             f"{len(a_ld)} zones Lden, {len(bat)} bâtiments avec logements")
     journal("classement_sonore", "arrêté du 11 septembre 2024", len(cls), ATOM.format(CLASSEMENT),
