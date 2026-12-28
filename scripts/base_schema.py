@@ -3,11 +3,14 @@ Schéma de la base consolidée : tables, clés et liens, décrits une seule fois
 PostgreSQL (vers_postgres.py).
 
 Chaque table a un `fid` entier (exigé par GeoPackage), une clé naturelle unique (CLES) et ses liens (ETRANGERES).
-`communes` et les couches portent une géométrie : elles sont écrites par geopandas, sans liens côté GeoPackage.
+`communes`, les couches et le détail des sources (DETAIL) portent une géométrie : ils sont écrits par geopandas, sans
+liens côté GeoPackage.
 """
+from typing import NamedTuple
+
 VERSION_SCHEMA = 1            # à augmenter quand une table ou une colonne est renommée ou retirée
 
-T, E, R = "TEXT", "INTEGER", "REAL"
+T, E, R, B = "TEXT", "INTEGER", "REAL", "BOOLEAN"
 
 
 def _textes(*noms: str, **types: str) -> dict[str, str]:
@@ -43,6 +46,28 @@ COLONNES: dict[str, dict[str, str]] = {
     "version": _textes("date_construction", "commit_git", "version_schema", "empreinte", version_schema=E),
 }
 
+
+class TableDetail(NamedTuple):
+    source: str                 # code_source : celle dont le journal date le détail
+    geometrie: str
+    colonnes: dict[str, str]
+
+
+def _detail(source: str, geometrie: str, *noms: str, **types: str) -> TableDetail:
+    """Table de détail ; code_insee, code_source et date_collecte sont communes à toutes."""
+    return TableDetail(source, geometrie, _textes("code_insee", *noms, "code_source", "date_collecte", **types))
+
+
+# Détail des sources, écrit par les scripts de collecte (detail.py). Jamais d'adresse : la base est publique.
+DETAIL: dict[str, TableDetail] = {
+    "detail_dpe": _detail("ademe_dpe", "Point", "numero_dpe", "date_etablissement", "etiquette_dpe", "etiquette_ges",
+                          "type_logement", "methode", "periode_construction", "surface_m2", "conso_ep_m2",
+                          "conso_ef_m2", "ges_m2", "energie_chauffage", "energie_ecs", "statut_geocodage",
+                          "score_geocodage", surface_m2=R, conso_ep_m2=R, conso_ef_m2=R, ges_m2=R, score_geocodage=R),
+    "detail_batiments_logements": _detail("cbs_bruit", "Point", "cleabs", "nb_logements", "bruit_lden55",
+                                          "bruit_depassement", nb_logements=E, bruit_lden55=B, bruit_depassement=B),
+}
+
 CLES: dict[str, tuple[str, ...]] = {
     "communes": ("code_insee",),
     "territoires": ("code_territoire",),
@@ -55,6 +80,8 @@ CLES: dict[str, tuple[str, ...]] = {
     "pcaet_actions_indicateurs": ("code_action", "indicateur"),
     "pcaet_fiches": ("code",),
     "pcaet_avancement": ("code",),
+    "detail_dpe": ("numero_dpe",),
+    "detail_batiments_logements": ("cleabs",),
 }
 
 # (table, colonne, table visée, colonne visée)
@@ -73,6 +100,7 @@ ETRANGERES: list[tuple[str, str, str, str]] = [
     ("pcaet_avancement", "code", "pcaet_actions", "code"),
     ("pcaet_cibles", "indicateur", "indicateurs", "id"),
     ("pcaet_etat_initial", "indicateur_lie", "indicateurs", "id"),
+    *((t, c, visee, c) for t in DETAIL for c, visee in (("code_insee", "communes"), ("code_source", "sources"))),
 ]
 
 
