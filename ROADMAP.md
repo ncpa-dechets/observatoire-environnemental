@@ -112,6 +112,10 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 ## Phase 4 — Mai 2027 : automatisation et transmission
 
 - [x] Orchestrateur `scripts/maj.py` (scripts échus ou choisis, échec isolé, rapport) ; workflow mensuel le 3
+- [x] Base consolidée, lot 1 : GeoPackage unique (valeurs, référentiels, couches, PCAET), contrôles, versions datées,
+  chargement dans PostgreSQL
+- [ ] Base consolidée, lot 2 : détail des sources, une étape à la fois — a. habitat (DPE, bâtiments), b. eau (analyses,
+  prélèvements), c. nature (haies, habitats, zones humides), d. agriculture (parcelles PAC), e. risques et entreprises
 - [ ] Cache des téléchargements bruts sur GitHub ; ticket automatique si une source échoue
 - [x] Console locale (`console.bat`) : suivi des sources, mise à jour à la demande, surveillance du dossier, GitHub
 - [ ] Passation DSI (serveur EPCI, `--publier <dossier>`)
