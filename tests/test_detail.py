@@ -3,6 +3,7 @@ Tests du détail des sources : écriture (scripts/detail.py), DPE et bâtiments 
 (scripts/maj.py). Sans réseau. Usage : python -m pytest tests/test_detail.py
 """
 import importlib.util
+import shutil
 import sqlite3
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "scripts"))
 import commun  # noqa: E402
 import detail  # noqa: E402
+import maj  # noqa: E402
 
 pytestmark = pytest.mark.base
 POINT = shapely.Point(473000, 6913000)
@@ -192,3 +194,57 @@ def test_detail_batiments(tmp_path):
     detail.ecrire_detail("detail_batiments_logements", d, tmp_path)
     lu = detail.lire_detail("detail_batiments_logements", tmp_path)
     assert (lu.nb_logements * lu.bruit_lden55).sum() == 2 and not lu.bruit_depassement.any()
+
+
+# --------------------------------------------------------------------------- maj.py : retard et panne
+@pytest.fixture
+def poste(tmp_path, monkeypatch):
+    """Dossiers de travail d'essai ; journal du projet, où dpe et bruit viennent d'être collectés."""
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    shutil.copy2(RACINE / "data" / "processed" / "indicateurs.csv", processed)
+    j = commun.lire_csv(RACINE / "data" / "processed" / "journal_sources.csv").assign(date_collecte=commun.AUJOURDHUI)
+    j.to_csv(processed / "journal_sources.csv", sep=commun.SEP, index=False, encoding="utf-8")
+    monkeypatch.setattr(maj, "PROCESSED", processed)
+    monkeypatch.setattr(maj, "RAPPORT", tmp_path / "rapport.md")
+    monkeypatch.setattr(maj, "RESULTAT", tmp_path / "derniere.json")
+    monkeypatch.setattr(maj, "JOURNAUX", tmp_path / "journaux")
+    monkeypatch.setattr(detail, "DOSSIER", tmp_path / "detail")
+    for v in ("CI", "GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT"):
+        monkeypatch.delenv(v, raising=False)
+    return tmp_path
+
+
+def a_faire() -> set[str]:
+    e = maj.etats(maj.collecte())
+    return set(e[e.echu & ~e.depot_nouveau].nom)                         # hors fichiers déposés, datés du clonage
+
+
+def test_detail_en_retard(poste, monkeypatch):
+    assert a_faire() == set()                                            # sur un poste, le détail absent n'oblige à rien
+    monkeypatch.setenv("CI", "true")
+    assert a_faire() == {"dpe", "bruit"}
+    detail.ecrire_detail("detail_batiments_logements", batiments_essai(), poste / "detail")
+    monkeypatch.setattr(detail, "AUJOURDHUI", "2020-01-01")              # valeurs envoyées depuis un poste, sans le détail
+    detail.ecrire_detail("detail_dpe", dpe_essai(), poste / "detail")
+    assert a_faire() == {"dpe"}
+
+
+@pytest.mark.parametrize("avant", [True, False])
+def test_panne_remet_le_detail(poste, monkeypatch, avant):
+    dpe, bat = poste / "detail" / "detail_dpe.gpkg", poste / "detail" / "detail_batiments_logements.gpkg"
+    if avant:
+        detail.ecrire_detail("detail_dpe", dpe_essai(), poste / "detail")
+    detail.ecrire_detail("detail_batiments_logements", batiments_essai(), poste / "detail")
+    attendu, autre = dpe.read_bytes() if avant else None, bat.read_bytes()
+
+    def lancer(commande, journal, delai=0):
+        if commande[-1] != "14_dpe_ademe.py":
+            return 0, ""
+        dpe.write_bytes(b"nouveau detail")                               # écrit, puis le script s'arrête
+        return 1, "panne"
+    monkeypatch.setattr(maj, "lancer", lancer)
+    monkeypatch.setattr(sys, "argv", ["maj.py", "--sources", "dpe", "--sans-site"])
+    assert maj.main() == 0
+    assert (dpe.read_bytes() if dpe.exists() else None) == attendu and bat.read_bytes() == autre
+    assert "échec" in (poste / "rapport.md").read_text(encoding="utf-8")
