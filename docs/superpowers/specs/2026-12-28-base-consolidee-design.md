@@ -111,8 +111,9 @@ Noms en français, minuscules, sans accent. Une valeur absente est `NULL`, jamai
 
 ### 3. Tables de détail
 
-Déclarées dans `data/config/tables_detail.csv` (table, source, clé, type de géométrie, description) et écrites par une
-nouvelle fonction `ecrire_detail()` de `commun.py`, qui refuse une table non déclarée, une clé en double ou un code
+Déclarées dans `scripts/base_schema.py` (colonnes, source, clé, type de géométrie), décrites dans
+`dictionnaire_base.csv` et écrites par `ecrire_detail()`, dans `scripts/detail.py` (choix validés avec le plan du lot 2a,
+au lieu d'un `tables_detail.csv` et de `commun.py`), qui refuse une table non déclarée, une clé en double ou un code
 hors des 38 communes. Un fichier par table, écrit à côté puis renommé.
 
 Chaque ligne porte `code_insee` (code actuel), `code_source` et `date_collecte`. Un objet à cheval sur plusieurs
@@ -123,7 +124,7 @@ indicateurs publiés.
 | Étape | Table | Script | Contenu |
 |---|---|---|---|
 | a. Habitat | `detail_dpe` | 14 | numéro, date, étiquettes énergie et GES, type, période de construction, surface, consommation, énergie de chauffage, position ; **sans adresse** |
-| | `detail_batiments_logements` | 25 | identifiant BD TOPO, nombre de logements, point intérieur |
+| | `detail_batiments_logements` | 25 | identifiant BD TOPO, nombre de logements, point intérieur, en zone de bruit ou non |
 | b. Eau | `detail_stations_eau`, `detail_analyses_eau` | 20 | stations ; analyses de nitrates, phosphore, chlorures, conductivité, sodium, avec un indicateur « retenue dans le calcul » |
 | | `detail_prelevements_eau` | 11 | volume par ouvrage, usage et année |
 | | `detail_controles_eau_potable` | 11 | conformité de chaque prélèvement (pas les valeurs mesurées) |
@@ -149,7 +150,7 @@ indicateurs publiés.
   ce qui rattrape une collecte faite depuis la console d'un poste (elle envoie les valeurs, pas le détail).
 - **Reprise impossible** alors qu'une version existe : la collecte et le site continuent, mais aucune base n'est
   publiée ce jour-là, et le job finit en échec pour prévenir. Absence de toute version (première fois) : on continue.
-- **Sur un poste** : `python scripts/base.py reprendre` puis `construire`. Une table de détail absente est signalée,
+- **Sur un poste** : `python scripts/base.py reprendre` (sans `gh` : `--fichier <archive téléchargée>`) puis `construire`. Une table de détail absente est signalée,
   sans bloquer.
 - **Sur GitHub**, une table absente bloque la publication si la version précédente la contenait (elle aurait été perdue
   en route). Une table nouvelle dont la première collecte a échoué ne bloque rien : `version` la note « en attente ».

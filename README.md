@@ -138,6 +138,7 @@ data/
     avancement_actions.csv     avancement validé des actions : code;avancement;commentaire;mis_a_jour;service;date_validation
     couches/*.geojson          zonages découpés sur NCPA + 1 km, ICPE
   raw/           Téléchargements bruts horodatés — ignoré par Git
+  detail/        Détail des sources pour la base consolidée (DPE un par un…) — ignoré par Git
 scripts/
   commun.py                    référentiel, Lambert 93, écriture au format long, journal, passage des anciens codes INSEE
   01_referentiel_communes.py   populations municipale (séries depuis 2006) et DGF, rapport des deux, superficie
@@ -178,6 +179,7 @@ scripts/
   check_data.py                contrôles bloquants
   build_site.py                assemble dist/index.html
   base.py, base_schema.py      base consolidée (GeoPackage) : construction, contrôles, versions datées ; tables et liens
+  detail.py                    détail des sources : écriture contrôlée et lecture des tables detail_…
   vers_postgres.py             charge la base consolidée dans PostgreSQL/PostGIS, ou l'écrit en fichier SQL
 src/             gabarit HTML et modules JavaScript (chargés dans l'ordre des numéros)
 tests/           tests Node sur le fichier construit
@@ -313,8 +315,8 @@ il entre dans le classeur suivant. Le tri des indicateurs retenus est expliqué 
 
 Un seul fichier réunit les données de l'observatoire : `observatoire_ncpa.gpkg`, un GeoPackage, c'est-à-dire une base
 SQLite avec des géométries. Il contient les 38 communes et leurs contours, toutes les valeurs, les définitions des
-indicateurs, les thèmes, les sources et leurs licences, le PCAET et les couches de la carte. La table `dictionnaire`
-décrit chaque colonne. Le site n'en dépend pas : les deux sont tirés des mêmes fichiers.
+indicateurs, les thèmes, les sources et leurs licences, le PCAET, les couches de la carte et le détail de certaines
+sources. La table `dictionnaire` décrit chaque colonne. Le site n'en dépend pas : les deux sont tirés des mêmes fichiers.
 
 **Télécharger la dernière version** (lien stable, actif dès la première version publiée) :
 <https://github.com/ncpa-dechets/observatoire-environnemental/releases/latest/download/observatoire_ncpa.gpkg.zip>.
@@ -336,12 +338,37 @@ ORDER BY valeur DESC;
 Une valeur vide est une donnée absente, pas un zéro. NCPA a ses propres lignes (`type = 'epci'`) : filtrer sur `type`
 avant toute somme.
 
+**Le détail des sources** (tables `detail_…`) donne les objets un par un derrière les indicateurs. Pour l'instant, l'habitat :
+
+- `detail_dpe` : chaque diagnostic de performance énergétique de logement depuis juillet 2021, avec étiquettes, surface,
+  consommations, énergies et position, **sans adresse**. C'est un échantillon des logements vendus, loués ou rénovés, pas
+  le parc entier. Une position sur quatre environ est approchée (`statut_geocodage`) : pour compter par commune, se servir
+  de `code_insee`, pas de la position.
+- `detail_batiments_logements` : chaque bâtiment de la BD TOPO qui compte un logement ou plus, et sa situation par rapport
+  aux zones de bruit.
+
+```sql
+-- part de F et G selon l'énergie de chauffage
+SELECT energie_chauffage, count(*) AS dpe, round(100.0 * sum(etiquette_dpe IN ('F', 'G')) / count(*), 1) AS part_fg
+FROM detail_dpe GROUP BY 1 ORDER BY dpe DESC;
+```
+
+Les scripts de collecte écrivent ce détail dans `data/detail/` (hors de Git), `base.py verifier` en recalcule les
+indicateurs publiés. Sur GitHub, chaque collecte repart du détail de la dernière version publiée ; une source dont le
+détail manque ou est en retard est relue avant son échéance.
+
 **Construire sur un poste** :
 
 ```bash
+python scripts/base.py reprendre       # facultatif : détail de la dernière version publiée (demande l'outil gh)
 python scripts/base.py construire      # → sorties/observatoire_ncpa.gpkg, quelques secondes, sans réseau
 python scripts/base.py verifier        # compare la base aux fichiers du projet
 ```
+
+Sans `gh`, télécharger la dernière version par le lien ci-dessus, puis
+`python scripts/base.py reprendre --fichier observatoire_ncpa.gpkg.zip`. Sans détail du tout, la base se construit quand
+même : `verifier` signale les tables absentes. Un détail d'une autre date que les valeurs du dépôt est une erreur :
+mettre le dépôt à jour, ou relancer la source (`python scripts/maj.py --sources dpe,bruit`).
 
 **Dans PostgreSQL** (extension PostGIS nécessaire) :
 
@@ -423,6 +450,8 @@ la page de chaque version liste celles qui diffèrent de la Licence Ouverte (ODb
   quand même enregistrées et le job finit en échec, ce qui déclenche le courriel de GitHub.
 - **Base consolidée** : à la fin du même workflow, une version datée (`base-AAAA-MM-JJ`) est publiée dans *Releases* si
   le contenu a changé. Une erreur à cette étape fait finir le job en échec, sans toucher aux données ni au site.
+  Le détail des sources est repris de la version précédente au début du job ; s'il ne peut pas l'être, ou si une table
+  de détail a disparu, aucune base n'est publiée ce jour-là.
 - **Tests** (`tests.yml`) : à chaque pull request vers `main`, tests Python, contrôles de cohérence, assemblage et
   tests du site ; ne publie rien.
 - **Publication du site** (`publication.yml`) : après chaque mise à jour (même partielle), à chaque push qui touche
