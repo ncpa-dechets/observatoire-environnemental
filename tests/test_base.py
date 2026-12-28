@@ -1,0 +1,138 @@
+"""
+Tests de la base consolidée (scripts/base.py), sans réseau, sur un jeu réduit : vrais référentiels, deux indicateurs.
+Usage : python -m pytest tests/test_base.py
+"""
+import json
+import shutil
+import sqlite3
+import sys
+from pathlib import Path
+
+import geopandas as gpd
+import pyogrio
+import pytest
+
+RACINE = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RACINE / "scripts"))
+import base  # noqa: E402
+import base_schema  # noqa: E402
+import commun  # noqa: E402
+
+pytestmark = pytest.mark.base
+INDICATEURS = ["population", "nitrates_rivieres_p90"]      # l'un complet, l'autre avec des valeurs absentes
+TEXTE_DIFFICILE = "L'été ; « 5 % »\nligne 2"
+
+
+def ecrire(df, chemin: Path):
+    df.to_csv(chemin, sep=commun.SEP, index=False, encoding="utf-8", lineterminator="\n")
+
+
+def modifier(chemin: Path, fonction):
+    """Relit un CSV du dépôt d'essai, le fait modifier par `fonction`, le réécrit."""
+    df = commun.lire_csv(chemin)
+    fonction(df)
+    ecrire(df, chemin)
+
+
+@pytest.fixture
+def depot(tmp_path) -> base.Chemins:
+    c = base.Chemins(tmp_path / "config", tmp_path / "processed", tmp_path / "sources")
+    shutil.copytree(RACINE / "data" / "config", c.config)
+    (c.processed / "couches").mkdir(parents=True)
+    (c.sources / "internes").mkdir(parents=True)
+    shutil.copy2(RACINE / "data" / "sources" / "communes.geojson", c.sources)
+    for n in ("journal_sources.csv", "avancement_actions.csv"):
+        shutil.copy2(RACINE / "data" / "processed" / n, c.processed)
+    d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
+    ecrire(d[d.indicateur.isin(INDICATEURS)], c.processed / "indicateurs.csv")
+    (c.sources / "internes" / "classeur.csv").write_text("SENTINELLE_INTERNE", encoding="utf-8")
+    return c
+
+
+@pytest.fixture
+def fichier(depot, tmp_path) -> Path:
+    return base.construire(tmp_path / "b.gpkg", depot)
+
+
+def lignes(fichier: Path, requete: str) -> list[tuple]:
+    db = sqlite3.connect(fichier)
+    try:
+        return db.execute(requete).fetchall()
+    finally:
+        db.close()
+
+
+# --------------------------------------------------------------------------- communes, référentiels, valeurs
+def test_valeurs_identiques_au_csv(depot, fichier):
+    csv = commun.lire_csv(depot.processed / "indicateurs.csv")
+    lu = {(c, i, str(a)): v for c, i, a, v in
+          lignes(fichier, "SELECT code_territoire, indicateur, annee, valeur FROM valeurs")}
+    assert lu == {(r.code_insee, r.indicateur, r.annee): (float(r.valeur) if r.valeur else None)
+                  for r in csv.itertuples()}
+    assert None in lu.values()                      # absence ≠ zéro
+    assert lignes(fichier, "PRAGMA foreign_key_check") == []
+
+
+def test_communes_et_territoires(fichier):
+    com = gpd.read_file(fichier, layer="communes")
+    assert len(com) == 38 and com.crs.to_epsg() == 2154 and com.is_valid.all()
+    a = com.set_index("code_insee").loc["14009"]
+    assert (a.nom, a.code_epci) == ("Amfreville", commun.SIREN_NCPA)
+    # la superficie publiée sur le site (contour IGN), pas celle de communes_ncpa.csv, qui s'en écarte jusqu'à 10 %
+    site = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
+    site = site[(site.indicateur == "superficie_ha") & (site.code_insee == "14009")].valeur.astype(float).iloc[0]
+    assert a.superficie_km2 == pytest.approx(site / 100, abs=1e-3)
+    assert dict(lignes(fichier, "SELECT type, count(*) FROM territoires GROUP BY type")) == {"commune": 38, "epci": 1}
+
+
+def test_vue_lisible(fichier):
+    v = pyogrio.read_dataframe(fichier, layer="v_valeurs")
+    r = v[(v.code_territoire == "14009") & (v.indicateur == "population") & (v.annee == 2006)].iloc[0]
+    assert (r.territoire, r.valeur, r.unite, r.licence) == ("Amfreville", 1187, "hab", "Licence Ouverte 2.0")
+
+
+def test_actions_indicateurs_eclates(depot, fichier):
+    a = commun.lire_csv(depot.config / "pcaet_actions.csv")
+    attendu = {(r.code, i) for r in a.itertuples() for i in r.indicateurs.split("|") if i}
+    lu = lignes(fichier, "SELECT code_action, indicateur FROM pcaet_actions_indicateurs")
+    assert attendu and len(lu) == len(attendu) and set(lu) == attendu
+
+
+def test_textes_difficiles(depot, tmp_path):
+    def f(a):
+        a.loc[0, "remarque"] = TEXTE_DIFFICILE
+    modifier(depot.config / "pcaet_actions.csv", f)
+    lu = lignes(base.construire(tmp_path / "b.gpkg", depot), "SELECT remarque FROM pcaet_actions ORDER BY fid LIMIT 1")
+    assert lu == [(TEXTE_DIFFICILE,)]
+
+
+def test_aucune_chaine_vide(fichier):
+    for t in ["communes", *base_schema.TABLES]:
+        for c in [r[1] for r in lignes(fichier, f'PRAGMA table_info("{t}")')]:
+            assert lignes(fichier, f"SELECT count(*) FROM \"{t}\" WHERE \"{c}\" = ''") == [(0,)], f"{t}.{c}"
+
+
+def test_rien_d_interne(fichier):
+    assert b"SENTINELLE_INTERNE" not in fichier.read_bytes()
+
+
+def test_renvoi_inconnu_refuse(depot, tmp_path):
+    def f(d):
+        d.loc[0, "indicateur"] = "inconnu"
+    modifier(depot.processed / "indicateurs.csv", f)
+    with pytest.raises(base.ErreurBase, match="valeurs.*inconnu"):
+        base.construire(tmp_path / "b.gpkg", depot)
+    assert list(tmp_path.glob("*.gpkg*")) == []
+
+
+def test_base_verrouillee(depot, tmp_path, monkeypatch):
+    f = tmp_path / "b.gpkg"
+    f.write_bytes(b"ancienne base")
+
+    def refuse(*a):
+        raise PermissionError("fichier utilisé")
+    monkeypatch.setattr(base.os, "replace", refuse)
+    with pytest.raises(base.ErreurBase, match="ouverte dans un autre logiciel"):
+        base.construire(f, depot)
+    assert f.read_bytes() == b"ancienne base"
+    assert [p.name for p in tmp_path.glob("*.gpkg*")] == ["b.gpkg"]

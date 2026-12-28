@@ -44,7 +44,7 @@ jobs:
           command -v 7z || sudo apt-get install -y p7zip-full
 
       - name: Tests des fonctions communes (sans réseau)
-        run: python -m pytest -q tests/
+        run: python -m pytest -q -m "not base and not postgres" tests/
 
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020  # v4.4.0
         with:

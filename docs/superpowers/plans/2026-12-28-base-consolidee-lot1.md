@@ -52,7 +52,7 @@ source (`data/detail/`, `ecrire_detail()`, `base.py reprendre`) fera l'objet d'u
 
 ---
 
-### Tâche 1 : Communes, référentiels et valeurs
+### Task 1: Communes, référentiels et valeurs
 
 **Files:**
 - Create : `scripts/base_schema.py`, `scripts/base.py`, `tests/test_base.py`, `pytest.ini`
@@ -158,7 +158,7 @@ def test_base_verrouillee(depot, tmp_path, monkeypatch): ...
 - [ ] **Étape 7 : Vérifier.** Tests verts ; sur les données réelles, 58 133 lignes dans `valeurs`.
 - [ ] **Étape 8 : Commit** `Base consolidée : communes, référentiels et valeurs`.
 
-### Tâche 2 : Couches cartographiques
+### Task 2: Couches cartographiques
 
 **Files:** Modify : `scripts/base.py`, `tests/test_base.py`
 
@@ -191,7 +191,7 @@ def test_toutes_les_couches_presentes(depot, tmp_path): ...
   `amenagements_cyclables`.
 - [ ] **Étape 4 : Commit** `Base consolidée : couches cartographiques`.
 
-### Tâche 3 : Dictionnaire, empreinte et contrôles
+### Task 3: Dictionnaire, empreinte et contrôles
 
 **Files:**
 - Create : `data/config/dictionnaire_base.csv` (`table;colonne;description`)
@@ -245,7 +245,7 @@ def test_empreinte_suit_les_valeurs(depot, tmp_path): ...  # une valeur changée
 - [ ] **Étape 5 : Vérifier** : tests verts, `verifier` sans erreur sur les données réelles.
 - [ ] **Étape 6 : Commit** `Base consolidée : dictionnaire, empreinte et contrôles`.
 
-### Tâche 4 : Versions datées sur GitHub
+### Task 4: Versions datées sur GitHub
 
 **Files:** Modify : `scripts/base.py`, `tests/test_base.py`, `.github/workflows/maj-donnees.yml`
 
@@ -283,7 +283,7 @@ def test_publier_refuse_base_fausse(depot, tmp_path, monkeypatch): ...  # Erreur
   poste.
 - [ ] **Étape 5 : Commit** `Base consolidée : versions datées`.
 
-### Tâche 5 : PostgreSQL
+### Task 5: PostgreSQL
 
 **Files:**
 - Create : `scripts/vers_postgres.py`, `scripts/requirements-postgres.txt` (`psycopg[binary]>=3.2,<4`),
@@ -334,7 +334,7 @@ def test_vue_exterieure_protegee(sql, pg): ...
   rendu le dit.
 - [ ] **Étape 5 : Commit** `Base consolidée : chargement dans PostgreSQL`.
 
-### Tâche 6 : Documentation et essai réel
+### Task 6: Documentation et essai réel
 
 **Files:** Modify : `README.md`, `ROADMAP.md`
 
