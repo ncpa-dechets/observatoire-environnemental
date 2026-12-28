@@ -65,12 +65,14 @@ def liste(colonnes) -> str:
     return ", ".join(f'"{c}"' for c in colonnes)
 
 
-def cles_et_liens(couches: list[str]) -> list[str]:
-    """Clés naturelles, index géographiques, puis liens entre tables et leurs index."""
+def cles_et_liens(tables: list[str], couches: list[str]) -> list[str]:
+    """Clés naturelles, index géographiques, puis liens entre tables et leurs index. Une table de détail peut manquer."""
     ordres = [f'ALTER TABLE {SCHEMA}."{t}" ADD CONSTRAINT "{t}_cle" UNIQUE ({liste(c)});'
-              for t, c in schema.CLES.items()]
+              for t, c in schema.CLES.items() if t in tables]
     ordres += [f'CREATE INDEX "{t}_geom_idx" ON {SCHEMA}."{t}" USING gist (geom);' for t in couches]
     for t, c, visee, vc in schema.ETRANGERES:
+        if t not in tables:
+            continue
         ordres.append(f'ALTER TABLE {SCHEMA}."{t}" ADD CONSTRAINT "{t}_{c}_lien" FOREIGN KEY ("{c}") '
                       f'REFERENCES {SCHEMA}."{visee}" ("{vc}");')
         if schema.CLES.get(t, ("",))[0] != c:              # sinon l'index de la clé suffit
@@ -97,7 +99,7 @@ def ecrire_sql(gpkg: Path, sortie: Path) -> Path:
         corps = [x for x in brut.read_text(encoding="utf-8").split("\n") if x not in ("BEGIN;", "COMMIT;")]
     vue = [f"SET LOCAL search_path TO {SCHEMA}, public;", f"CREATE VIEW {SCHEMA}.v_valeurs AS", f"{schema.VUE_VALEURS};"]
     texte = "\n".join(["SET client_encoding = 'UTF8';", f"-- Base consolidée de l'observatoire environnemental de NCPA, schéma « {SCHEMA} »", ENTETE,
-                       *corps, *cles_et_liens(geo), *vue, "COMMIT;", ""])
+                       *corps, *cles_et_liens(tables, geo), *vue, "COMMIT;", ""])
     sortie.write_text(texte, encoding="utf-8", newline="\n")
     return sortie
 

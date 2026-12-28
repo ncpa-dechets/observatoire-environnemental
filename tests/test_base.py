@@ -7,6 +7,7 @@ import json
 import shutil
 import sqlite3
 import sys
+import tempfile
 import zipfile
 from pathlib import Path
 
@@ -19,9 +20,19 @@ sys.path.insert(0, str(RACINE / "scripts"))
 import base  # noqa: E402
 import base_schema  # noqa: E402
 import commun  # noqa: E402
+import detail  # noqa: E402
+from test_detail import batiments_essai, dpe_essai  # noqa: E402
 
 pytestmark = pytest.mark.base
 INDICATEURS = ["population", "nitrates_rivieres_p90"]      # l'un complet, l'autre avec des valeurs absentes
+# Valeurs publiées qui correspondent au détail d'essai (test_detail.py) ; autres communes : 0, ou part absente
+RECALCULES = {
+    "nb_dpe_logements": {"14009": "3", "14117": "1", commun.SIREN_NCPA: "4"},
+    "part_dpe_fg": {"14009": "33.333", "14117": "100", commun.SIREN_NCPA: "50"},
+    "logements_bruit_lden55": {"14009": "2", "14117": "10", commun.SIREN_NCPA: "12"},
+    "logements_bruit_depassement": {"14117": "10", commun.SIREN_NCPA: "10"},
+    "part_logements_bruit_lden55": {"14009": "66.667", "14117": "100", commun.SIREN_NCPA: "92.308"},
+}
 TEXTE_DIFFICILE = "L'été ; « 5 % »\nligne 2"
 
 
@@ -44,11 +55,24 @@ def ecrire_couche(c: base.Chemins, nom: str, entites: list[dict]):
 @functools.cache
 def indicateurs_reduits():
     d = commun.lire_csv(RACINE / "data" / "processed" / "indicateurs.csv")
-    return d[d.indicateur.isin(INDICATEURS)]
+    d = d[d.indicateur.isin([*INDICATEURS, *RECALCULES])].copy()
+    for i, valeurs in RECALCULES.items():
+        ici = d.indicateur == i
+        d.loc[ici, "valeur"] = d[ici].code_insee.map(valeurs).fillna("" if i.startswith("part_") else "0")
+    return d
+
+
+@functools.cache
+def details_essai() -> dict[str, bytes]:
+    """Fichiers du détail d'essai, écrits une seule fois."""
+    with tempfile.TemporaryDirectory() as tmp:
+        return {f.name: f.read_bytes() for f in (
+            detail.ecrire_detail("detail_dpe", dpe_essai(), Path(tmp)),
+            detail.ecrire_detail("detail_batiments_logements", batiments_essai(), Path(tmp)))}
 
 
 def creer_depot(dossier: Path) -> base.Chemins:
-    c = base.Chemins(dossier / "config", dossier / "processed", dossier / "sources")
+    c = base.Chemins(dossier / "config", dossier / "processed", dossier / "sources", dossier / "detail")
     shutil.copytree(RACINE / "data" / "config", c.config)
     (c.processed / "couches").mkdir(parents=True)
     (c.sources / "internes").mkdir(parents=True)
@@ -56,6 +80,13 @@ def creer_depot(dossier: Path) -> base.Chemins:
     for n in ("journal_sources.csv", "avancement_actions.csv"):
         shutil.copy2(RACINE / "data" / "processed" / n, c.processed)
     ecrire(indicateurs_reduits(), c.processed / "indicateurs.csv")
+    c.detail.mkdir()
+    for nom, contenu in details_essai().items():
+        (c.detail / nom).write_bytes(contenu)
+
+    def collecte_du_jour(j):
+        j.loc[j.code_source.isin(["ademe_dpe", "cbs_bruit"]), "date_collecte"] = commun.AUJOURDHUI
+    modifier(c.processed / "journal_sources.csv", collecte_du_jour)
     ecrire_couche(c, "points", [
         {"type": "Feature", "geometry": {"type": "Point", "coordinates": [0.05, 49.2]},
          "properties": {"nom": "Usine", "adresse": "", "polluants": [["Air", "Méthane", 12.5]]}},
@@ -89,6 +120,19 @@ def lignes(fichier: Path, requete: str) -> list[tuple]:
         return db.execute(requete).fetchall()
     finally:
         db.close()
+
+
+def alterer(fichier: Path, dossier: Path, sql: str) -> Path:
+    """Copie de la base, modifiée par `sql`."""
+    f = dossier / "alteree.gpkg"
+    shutil.copy2(fichier, f)
+    db = sqlite3.connect(f)
+    for (declencheur,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
+        db.execute(f'DROP TRIGGER "{declencheur}"')          # index spatial : fonctions absentes de sqlite3
+    db.execute(sql)
+    db.commit()
+    db.close()
+    return f
 
 
 # --------------------------------------------------------------------------- communes, référentiels, valeurs
@@ -225,16 +269,58 @@ def test_base_saine(fichier, tmp_path):
     ("DROP TABLE couche_surfaces", "couche_surfaces"),
 ])
 def test_base_alteree_refusee(fichier, tmp_path, sql, mot):
-    f = tmp_path / "alteree.gpkg"
-    shutil.copy2(fichier, f)
-    db = sqlite3.connect(f)
-    for (declencheur,) in db.execute("SELECT name FROM sqlite_master WHERE type = 'trigger'").fetchall():
-        db.execute(f'DROP TRIGGER "{declencheur}"')          # index spatial : fonctions absentes de sqlite3
-    db.execute(sql)
-    db.commit()
-    db.close()
-    erreurs = base.verifier(f, creer_depot(tmp_path))
+    erreurs = base.verifier(alterer(fichier, tmp_path, sql), creer_depot(tmp_path))
     assert any(mot in e for e in erreurs), erreurs
+
+
+# --------------------------------------------------------------------------- détail des sources
+def test_detail_dans_la_base(fichier):
+    g = gpd.read_file(fichier, layer="detail_dpe").set_index("numero_dpe")
+    assert len(g) == 4 and g.crs.to_epsg() == 2154 and g.geometry.isna().sum() == 1       # DPE sans position gardé
+    b = lignes(fichier, "SELECT code_insee, sum(nb_logements * bruit_lden55) FROM detail_batiments_logements GROUP BY 1")
+    assert b == [("14009", 2), ("14117", 10)]
+    assert lignes(fichier, "SELECT tables_en_attente FROM version") == [(None,)]
+
+
+@pytest.mark.parametrize("table, sql, mots", [
+    ("detail_dpe", "DELETE FROM detail_dpe WHERE etiquette_dpe = 'A'", ["nb_dpe_logements", "14009"]),
+    ("detail_dpe", "UPDATE detail_dpe SET etiquette_dpe = 'G' WHERE etiquette_dpe = 'A'", ["part_dpe_fg", "14009"]),
+    ("detail_dpe", "UPDATE detail_dpe SET code_insee = '75056' WHERE etiquette_dpe = 'A'", ["code_insee", "75056"]),
+    ("detail_dpe", "UPDATE detail_dpe SET date_collecte = '2020-01-01'", ["2020-01-01", commun.AUJOURDHUI]),
+    ("detail_batiments_logements", "UPDATE detail_batiments_logements SET bruit_lden55 = 1", ["logements_bruit_lden55"]),
+    ("detail_batiments_logements", "UPDATE detail_batiments_logements SET bruit_depassement = 0",
+     ["logements_bruit_depassement"]),
+    ("detail_batiments_logements", "UPDATE detail_batiments_logements SET nb_logements = 5 WHERE bruit_lden55 = 0",
+     ["part_logements_bruit_lden55"]),
+])
+def test_detail_altere_refuse(fichier, tmp_path, table, sql, mots):
+    erreurs = [e for e in base.verifier(alterer(fichier, tmp_path, sql), creer_depot(tmp_path)) if table in e]
+    assert any(all(m in e for m in mots) for e in erreurs), erreurs
+
+
+def test_detail_absent(depot, tmp_path):
+    (depot.detail / "detail_dpe.gpkg").unlink()
+    f = base.construire(tmp_path / "b.gpkg", depot)
+    assert base.verifier(f, depot) == []                             # signalé, sans bloquer
+    avis = base.avertissements(f)
+    assert len(avis) == 1 and "detail_dpe" in avis[0]
+    assert lignes(f, "SELECT tables_en_attente FROM version") == [("detail_dpe",)]
+
+
+def test_detail_arrive_apres_la_base(depot, tmp_path):
+    f = depot.detail / "detail_dpe.gpkg"
+    f.rename(tmp_path / "ailleurs.gpkg")
+    b = base.construire(tmp_path / "b.gpkg", depot)
+    (tmp_path / "ailleurs.gpkg").rename(f)
+    assert any("detail_dpe" in e for e in base.verifier(b, depot))
+
+
+def test_empreinte_et_detail(fichier, depot, tmp_path, monkeypatch):
+    monkeypatch.setattr(detail, "AUJOURDHUI", "2027-01-03")
+    detail.ecrire_detail("detail_dpe", dpe_essai(), depot.detail)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) == base.empreinte(fichier)
+    detail.ecrire_detail("detail_dpe", dpe_essai().assign(etiquette_ges="C"), depot.detail)
+    assert base.empreinte(base.construire(tmp_path / "b.gpkg", depot)) != base.empreinte(fichier)
 
 
 def test_colonne_non_decrite(depot, tmp_path):
