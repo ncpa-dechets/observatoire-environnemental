@@ -127,6 +127,7 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] LISEZMOI complété, passation à un collègue
 - [x] Version élus : page « L'essentiel », sept messages rédigés, présentation et impression sur deux pages
 - [x] « L'essentiel » : messages validés, en tête de la synthèse (page d'accueil), sans onglet à part
+- [x] Synthèse : barre d'accès rapide vers une commune (sa fiche) ou un indicateur (carte ou évolution)
 - [ ] « L'essentiel » : objectifs du PCAET approuvé
 
 ## Pièges connus

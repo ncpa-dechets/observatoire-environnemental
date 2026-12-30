@@ -4,7 +4,8 @@ Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCP
 Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
 pour NCPA, et les restitue dans une page unique :
 
-- **Synthèse** (page d'accueil) : d'abord « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
+- **Synthèse** (page d'accueil) : barre d'accès rapide vers une commune ou un indicateur (`src/js/05c-acces-rapide.js`,
+  mêmes synonymes que la page Indicateurs), puis « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
   par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, flux d'énergie des énergies aux secteurs (diagramme de Sankey, année au choix, avec ou
   sans l'industrie), climat futur (projections 2030, 2050 et 2100 avec leur fourchette), électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;

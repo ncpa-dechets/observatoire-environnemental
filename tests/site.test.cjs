@@ -23,7 +23,7 @@ class Element {
     this.classList = {toggle(){}, add(){}, remove(){}}; this.markup = '' }
   set innerHTML(v){ this.markup = v } get innerHTML(){ return this.markup }
   appendChild(e){ this.children.push(e); return e } remove(){}
-  addEventListener(){} querySelector(){ return null } querySelectorAll(){ return [] } click(){}
+  addEventListener(){} setAttribute(){} removeAttribute(){} querySelector(){ return null } querySelectorAll(){ return [] } click(){}
 }
 function app(){
   const nodes = new Map();
@@ -1318,4 +1318,35 @@ test('recherche : tableau par paliers, synonymes annoncés, issue quand rien ne 
   a.run(`RENDU.indicateurs('', {})`);
   assert.equal(a.node('f-note').hidden, true);
   assert.doesNotMatch(corps(), /class="palier"/);
+});
+
+/* ---------- accès rapide de la synthèse (05c-acces-rapide.js) ---------- */
+test('accès rapide : communes et indicateurs, chacun vers la bonne page', () => {
+  const a = app(), s = q => a.json(`suggestionsAcces(${JSON.stringify(q)})`);
+  const vers = q => s(q).items.map(x => x.vers), defaut = q => { const r = s(q); return r.items[r.defaut]?.vers };
+  for(const q of ['cabourg', 'CABOURG', '14117', 'cab']) assert.deepEqual(vers(q)[0], ['commune', '14117', {}], q);
+  assert.deepEqual(defaut('cabourg'), ['commune', '14117', {}]);
+  assert.ok(vers('canicule').some(v => v[2].ind === 'jours_chauds_25'));
+  assert.equal(defaut('canicule')[2].ind, 'jours_chauds_25');                    // un seul résultat : droit au but
+  assert.deepEqual(defaut('eau'), ['indicateurs', '', {q: 'eau'}]);              // plusieurs : la liste complète
+  // même règle que les tuiles : carte si la valeur existe par commune, sinon évolution
+  for(const q of ['eau', 'climat', 'logements vacants']) for(const [page, , p] of vers(q)) if(p.ind)
+    assert.equal(page, a.run(`communal('${p.ind}')`) ? 'carte' : 'indicateurs', p.ind);
+  assert.ok(vers('eau').filter(v => !v[2].q).length <= 6);
+  assert.match(s('eau').items.at(-1).lib, new RegExp(`Voir les ${a.run(`rechercherIndicateurs('eau').size`)} indicateurs`));
+  for(const q of ['', ' ', 'c', 'de la', 'xyzxyz']) assert.deepEqual(s(q).items, [], q);
+});
+
+test('accès rapide : chaque commune se retrouve par son nom et par son code', () => {
+  const a = app();
+  assert.deepEqual(a.json(`CODES.filter(c => [D.communes[c], c].some(q => { const r = suggestionsAcces(q); return r.items[r.defaut]?.vers[1] !== c }))`), []);
+});
+
+test('accès rapide : panneau sûr et accessible, champ en tête de la synthèse', () => {
+  const a = app(), h = q => a.run(`panneauAcces(suggestionsAcces(${JSON.stringify(q)}), ${JSON.stringify(q)})`);
+  assert.match(h('canicule'), /role="option"[^]*Recherche étendue à/);
+  assert.match(h('<b>xyzxyz'), /Aucun résultat[^]*&lt;b&gt;xyzxyz/);
+  assert.equal(h('c'), '');
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<h1>/)[0];
+  assert.match(page, /id="acces-champ"[^>]*role="combobox"/);
 });

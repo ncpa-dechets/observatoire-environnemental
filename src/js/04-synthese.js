@@ -126,6 +126,7 @@ function preparerFutur(){
 }
 
 RENDU.synthese = function(arg, params){
+  preparerAcces();
   rendreEssentiel(params);
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
   const sommaire = `<nav class="sommaire-themes" aria-label="Aller au thème">${CHIFFRES_CLES.map(([t])=>
