@@ -44,6 +44,9 @@ const COUL_SEL = '#2A6F7F';
 const PAL_SECTEURS = ['#00869E','#C2741A','#7B57B0','#4F8F2A','#A8A39A'];      /* résidentiel, tertiaire, industrie, agriculture, non affecté */
 const PAL_DESTINATIONS = ['#C4502E','#00869E','#B88A12','#6A55A8','#8C877E'];  /* habitat, activité, mixte, infrastructures, inconnue */
 const PAL_ENERGIE = ['#00869E','#C2741A'];                                     /* électricité, gaz */
+/* flux d'énergie : fossile, électricité, renouvelable ; brun et vert plus écartés que ceux des secteurs, que confond un
+   lecteur daltonien (le vert, clair, est toujours doublé d'une étiquette) */
+const PAL_FAMILLES_ENERGIE = ['#A9501C','#00869E','#7DB342'];
 /* GES d'ORECAN : mêmes couleurs que les secteurs de l'Agence ORE pour résidentiel, tertiaire, industrie, agriculture */
 const PAL_GES = ['#00869E','#C2741A','#B88A12','#C9C4B8','#4F8F2A','#7B57B0','#8C877E'];  /* rés., tert., routier, autres transports, agri., industrie, déchets */
 const PAL_CHALEUR = ['#8A5A2B','#00869E','#B88A12','#C4502E','#E0A100'];      /* bois domestique, aérothermie, bois collectif, géothermie, solaire */

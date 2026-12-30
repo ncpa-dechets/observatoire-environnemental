@@ -55,6 +55,10 @@ const GRAPHES_THEME = {
   agriculture: IND.specialisation_agricole ? [{titre: `Communes par spécialisation agricole, ${derniere('specialisation_agricole')}`,
     dessin: el=>{ el.innerHTML = htmlRepartition('specialisation_agricole') }}] : [],
 };
+if(ANNEES_FLUX.length) GRAPHES_THEME.energie = [{large: true, titre: `Consommation d'énergie finale, des énergies aux secteurs, ${ANNEES_FLUX.at(-1)}`,
+  note: 'Inventaire ORECAN (Atmo Normandie), climat réel. Transport routier : trafic des routes du territoire, autoroute A13 comprise. '
+    + 'L\'électricité n\'est pas comptée fossile : son contenu dépend du mix national.',
+  dessin: el=>sankey(el, ANNEES_FLUX.at(-1))}];
 const DECOMPOSITION = {conso_enaf_ha: 'destination', ges_orecan_teqco2: 'secteur', ges_teqco2: 'secteur', prod_chaleur_enr_mwh: 'filière'};
 function graphesTheme(t){
   const propres = (GRAPHES_THEME[t] || []).filter(g=>g.dessin || (IND[g.ind] && annees(g.ind).length > 1)).map(g=>g.dessin ? g
@@ -62,13 +66,15 @@ function graphesTheme(t){
   const decomposes = IDS.filter(i=>IND[i].t === t && !IND[i].parent && enfants(i).length && annees(enfants(i)[0]).length > 1)
     .map(i=>({titre: `${IND[i].l}, par ${DECOMPOSITION[i] || (i.startsWith('conso_') ? 'secteur' : 'usage')}`,
       dessin: el=>empileParent(el, i)}));
-  return [...decomposes, ...propres];
+  /* pleine largeur d'abord : sinon il laisse un vide dans la grille à deux colonnes */
+  return [...propres.filter(g=>g.large), ...decomposes, ...propres.filter(g=>!g.large)];
 }
 /* emplacement vide : le graphique y est dessiné une fois le document inséré (dessinerGraphesRapport),
    pour garder les infobulles de survol, que la seule copie du dessin en texte perdrait */
 function htmlGraphe(g){
   RAPPORT_GRAPHES.push(g);
-  return `<div class="rapport-graphe"><h3>${esc(g.titre)}</h3><div class="graph" data-graphe="${RAPPORT_GRAPHES.length - 1}"></div></div>`;
+  return `<div class="rapport-graphe${g.large ? ' large' : ''}"><h3>${esc(g.titre)}</h3><div class="graph" data-graphe="${RAPPORT_GRAPHES.length - 1}"></div>`
+    + `${g.note ? `<p class="petit muted">${esc(g.note)}</p>` : ''}</div>`;
 }
 function dessinerGraphesRapport(){
   document.querySelectorAll('#rapport-doc .graph[data-graphe]').forEach(el=>{

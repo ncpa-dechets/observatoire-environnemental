@@ -5,7 +5,8 @@ Il collecte des données ouvertes, les range au format long, calcule des indicat
 pour NCPA, et les restitue dans une page unique :
 
 - **Synthèse** (page d'accueil) : d'abord « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
-  par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, électricité et gaz par secteur ou par énergie,
+  par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, flux d'énergie des énergies aux secteurs (diagramme de Sankey, année au choix, avec ou
+  sans l'industrie), électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
@@ -144,6 +145,8 @@ data/
   processed/     VERSIONNÉ
     indicateurs.csv            format long : code_insee;commune;theme;composante;id_action_pcaet;indicateur;annee;valeur;unite;statut;source;date_collecte
     journal_sources.csv        date de collecte, millésime, nombre de lignes par source
+    flux_energie.csv           consommation d'énergie finale de NCPA, énergie × secteur (ORECAN) : annee;energie;secteur;valeur_gwh ;
+                               lu par le diagramme de flux, à part des indicateurs (double emploi avec l'Agence ORE)
     avancement_actions.csv     avancement validé des actions : code;avancement;commentaire;mis_a_jour;service;date_validation
     couches/*.geojson          zonages découpés sur NCPA + 1 km, ICPE
   raw/           Téléchargements bruts horodatés — ignoré par Git
@@ -178,7 +181,8 @@ scripts/
   26_carbone_aldo.py           stocks et flux de carbone des sols, forêts et produits bois (ADEME, ALDO)
   27_assainissement.py         stations d'épuration : capacité, charge, conformité, communes raccordées (base ERU)
   28_patrimoine.py             monuments historiques, espaces protégés (ABF), logements et DPE, lieux culturels, paysages
-  29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, chaleur renouvelable, historiques GES et PV
+  29_orecan.py                 inventaire ORECAN : énergies hors électricité et gaz, flux énergie × secteur, chaleur renouvelable,
+                               historiques GES et PV
   30_carhab.py                 habitats naturels et semi-naturels (CarHab)
   34_donnees_internes.py       données internes : lignes validées du classeur de suivi (valeurs, avancement des actions)
   35_irep.py                   rejets polluants et déchets des établissements industriels (IREP)

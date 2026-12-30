@@ -2,7 +2,7 @@
 Assemble l'observatoire en UN fichier HTML autonome : dist/index.html.
 
 Entrées : src/index.template.html, src/js/*.js (ordre alphabétique), vendor/ (MapLibre),
-          data/config/*.csv, data/processed/indicateurs.csv, journal_sources.csv, couches/*.geojson,
+          data/config/*.csv, data/processed/indicateurs.csv, journal_sources.csv, flux_energie.csv, couches/*.geojson,
           data/sources/communes_simpl.geojson
 Sortie  : dist/index.html (seuls les fonds de carte demandent internet)
 
@@ -53,6 +53,15 @@ def avancements() -> dict:
         return {}
     return {a.code: {"s": a.avancement, "c": a.commentaire, "d": a.mis_a_jour, "srv": a.service}
             for a in lire_csv(f).itertuples()}
+
+
+def flux_energie() -> list:
+    """Consommation d'énergie finale par énergie et secteur : [année, énergie, secteur, GWh], flux nuls exclus."""
+    f = PROCESSED / "flux_energie.csv"
+    if not f.exists():
+        return []
+    return [[int(r.annee), r.energie, r.secteur, float(r.valeur_gwh)]
+            for r in lire_csv(f).itertuples() if float(r.valeur_gwh) > 0]
 
 
 def messages_elus(v) -> dict:
@@ -135,6 +144,7 @@ def donnees() -> dict:
                   for e in lire_csv(CONFIG / "pcaet_etat_initial.csv").itertuples()],
         "sources": sources,
         "essentiel": messages_elus(v),
+        "fluxEnergie": flux_energie(),
     }
 
 

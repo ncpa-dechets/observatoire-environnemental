@@ -946,6 +946,9 @@ test('export HTML : infobulles portables, page autonome, boutons des trois docum
   const tip = boite.children[0];
   assert.equal(tip.innerHTML, '<b>2020</b> · 12 ha');
   assert.equal(tip.style.left, '110px'); assert.equal(tip.style.top, '50px'); assert.equal(tip.style.opacity, 1);
+  tip.offsetWidth = 260;                                  // infobulle large : elle reste dans le cadre (320 px)
+  ecouteurs.mousemove({target: {closest: () => cible}});
+  assert.equal(tip.style.left, '130px');
   ecouteurs.mousemove({target: {closest: () => null}});
   assert.equal(tip.style.opacity, 0);
   // aucun module n'écrit la balise fermante en clair : elle fermerait le script du site
@@ -980,6 +983,43 @@ test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et phot
   assert.match(a.node('graph-ges').innerHTML, /<svg[\s\S]*kt éq\. CO₂/);
   assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
+});
+
+test('flux d’énergie : totaux des indicateurs, dessin complet, réglages, rapport', () => {
+  const a = app();
+  const ans = a.json('ANNEES_FLUX');
+  assert.deepEqual(ans, a.json(`annees('conso_energie_orecan_mwh')`));
+  // énergies et secteurs tous connus du dessin : aucun flux perdu en route
+  for(const [, e, s] of DATA.fluxEnergie){
+    assert.ok(a.run(`FLUX_ENERGIES.some(x => x.id === ${JSON.stringify(e)})`), e);
+    assert.ok(a.run(`FLUX_SECTEURS.some(x => x.id === ${JSON.stringify(s)})`), s);
+  }
+  for(const y of ans){
+    assert.equal(a.run(`totalFlux(fluxDe(${y})) * 1000`), a.run(`val('conso_energie_orecan_mwh', NCPA, ${y})`), `total ${y}`);
+    const part = a.run(`totalFamille(fluxDe(${y}), 'fossile') / totalFlux(fluxDe(${y})) * 100`);
+    assert.ok(Math.abs(part - a.run(`val('part_conso_fossile', NCPA, ${y})`)) < 0.01, `part fossile ${y}`);
+    for(const hors of [false, true]) for(const W of [300, 900]){
+      const svg = a.run(`svgFlux(${y}, {hors: ${hors}, W: ${W}})`);
+      assert.equal((svg.match(/<path class="flux /g) || []).length, a.run(`fluxDe(${y}, ${hors}).length`));
+      assert.doesNotMatch(svg, /NaN|undefined|Infinity/);
+      assert.equal(/Industrie/.test(svg), !hors);
+    }
+  }
+  // synthèse : dernière année par défaut, constat en titre, tableau ; puis une autre année hors industrie
+  a.run(`RENDU.synthese('', {})`);
+  assert.match(a.node('flux-titre').textContent, /^\d+ % de l'énergie consommée est fossile$/);
+  assert.match(a.node('flux-sous-titre').textContent, new RegExp(`, ${ans.at(-1)} : `));
+  assert.match(a.node('graph-flux').innerHTML, /class="legende"[^]*<svg class="sankey"/);
+  assert.match(a.node('flux-table').innerHTML, /Produits pétroliers[^]*Total/);
+  a.node('flux-annee').value = String(ans[0]); a.node('flux-hors-industrie').checked = true;
+  a.run('grapheFlux()');
+  assert.match(a.node('flux-titre').textContent, /hors industrie est fossile$/);
+  assert.match(a.node('flux-sous-titre').textContent, new RegExp(`, ${ans[0]} : `));
+  assert.equal(a.node('flux-note-industrie').hidden, true);
+  assert.doesNotMatch(a.node('flux-table').innerHTML, /Industrie/);
+  // rapport : en tête des graphiques du thème, pleine largeur
+  a.run(`RENDU.rapport('', {themes: 'energie'})`);
+  assert.match(a.node('rapport-doc').innerHTML, /rapport-graphes"><div class="rapport-graphe large"><h3>Consommation d&#39;énergie finale/);
 });
 
 test('dépendance énergétique et bilan carbone : ORECAN et ALDO, NCPA seulement', () => {

@@ -289,6 +289,34 @@ i.zero{background:#FBFAF7}
 .graph .grille-l{stroke:#ECE9E2;stroke-width:1}
 .infobulle{position:absolute;pointer-events:none;background:var(--encre);color:#fff;font-size:12px;padding:5px 8px;
   border-radius:6px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .1s;z-index:5}
+/* flux d'énergie (02b-sankey.js) : survoler un flux ou un bloc estompe les autres flux */
+.sankey text{font-size:13.5px;fill:var(--encre)}
+.sankey .valeur{font-size:12.5px;fill:var(--ardoise)}
+.sankey .colonne{font-size:12px;fill:var(--ardoise)}
+.sankey.etroit text{font-size:12px}.sankey.etroit .valeur{font-size:11.5px}
+.sankey .flux{fill:none;stroke-opacity:.42;transition:stroke-opacity .15s}
+.sankey:has(.flux:hover) .flux,.sankey:has(.noeud:hover) .flux{stroke-opacity:.1}
+.sankey:has(.n-e0:hover) .f-e0,
+.sankey:has(.n-e1:hover) .f-e1,
+.sankey:has(.n-e2:hover) .f-e2,
+.sankey:has(.n-e3:hover) .f-e3,
+.sankey:has(.n-e4:hover) .f-e4,
+.sankey:has(.n-e5:hover) .f-e5,
+.sankey:has(.n-s0:hover) .f-s0,
+.sankey:has(.n-s1:hover) .f-s1,
+.sankey:has(.n-s2:hover) .f-s2,
+.sankey:has(.n-s3:hover) .f-s3,
+.sankey:has(.n-s4:hover) .f-s4,
+.sankey:has(.n-s5:hover) .f-s5{stroke-opacity:.75}
+.sankey:has(.flux:hover) .flux:hover{stroke-opacity:.75}
+@media (prefers-reduced-motion:reduce){.sankey .flux{transition:none}}
+.bloc-large{grid-column:1/-1}
+.flux-reglages{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
+.flux-reglages label{cursor:pointer}
+.flux-reglages select{padding:3px 6px;border:1px solid var(--trait);border-radius:6px;background:var(--craie)}
+#bloc-flux details{margin-top:10px;font-size:13px}
+#bloc-flux summary{cursor:pointer;color:var(--maree);font-weight:600}
+#flux-table{overflow-x:auto;margin-top:6px}
 .barre100{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
 .barre100 .fond{height:14px;background:#ECE9E2;border-radius:3px;position:relative;overflow:hidden}
 .barre100 .fond span{position:absolute;top:0;bottom:0;left:0;background:var(--vert-fonce);border-radius:3px}
@@ -436,6 +464,7 @@ tr.enfant b{font-weight:500}
 .rapport-tete h2{font-size:24px;margin:4px 0 6px}
 .rapport-graphes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 22px}
 @media (max-width:800px){.rapport-graphes{grid-template-columns:minmax(0,1fr)}}
+.rapport-graphe.large{grid-column:1/-1}
 .rapport-graphe h3{font-size:14px;margin:0 0 4px}
 .rapport-tableau tr.enfant td:first-child{padding-left:18px;font-size:12px}
 .rapport-qui{display:block;font-size:10.5px;color:var(--ardoise);white-space:nowrap}
@@ -552,6 +581,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
   .table-defile{max-height:none;overflow:visible}
   .graph svg{max-height:9cm}
+  .graph svg.sankey{max-height:12cm}
+  .flux-reglages,#bloc-flux details{display:none}
   #fiche-contenu{break-inside:auto}
   .fiche-cote{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;break-inside:avoid}
   .fiche-sommaire,.aide-carte{display:none!important}
@@ -689,6 +720,17 @@ body.presentation{overflow:hidden}
   <div id="synthese-tuiles"></div>
   <div class="theme-tete" id="synthese-graphes"><h2>Graphiques de synthèse</h2></div>
   <div class="grille g2">
+    <div class="carte-bloc bloc-large" id="bloc-flux">
+      <div class="bloc-tete"><h2 id="flux-titre">Énergie consommée, des énergies aux secteurs</h2>
+        <div class="flux-reglages"><label>Année <select id="flux-annee"></select></label>
+          <label><input type="checkbox" id="flux-hors-industrie"> Hors industrie</label></div></div>
+      <p class="petit muted" style="margin:2px 0 8px" id="flux-sous-titre"></p>
+      <div id="graph-flux"></div>
+      <p class="petit muted" style="margin:10px 0 0"><span id="flux-note-industrie">La cimenterie de Ranville consomme l'essentiel de l'énergie fossile de l'industrie.</span>
+        Le transport routier compte le trafic des routes du territoire, A13 comprise. L'électricité est à part : son contenu fossile dépend du mix
+        national. Inventaire ORECAN (Atmo Normandie), climat réel, valeurs arrondies au GWh : les plus petits flux sont peu précis.</p>
+      <details><summary>Voir le tableau</summary><div id="flux-table"></div></details>
+    </div>
     <div class="carte-bloc">
       <div class="bloc-tete"><h2>Consommation d'électricité et de gaz</h2>
         <div class="bascule" role="group" aria-label="Décomposition" id="energie-vue">

@@ -114,6 +114,19 @@ def controle_semiologie(defs: pd.DataFrame, d: pd.DataFrame) -> list[str]:
     return erreurs
 
 
+def controle_flux(d: pd.DataFrame) -> tuple[list[str], list[str]]:
+    """Flux énergie × secteur (29_orecan.py) : leur somme est la consommation d'énergie finale publiée, chaque année."""
+    f = PROCESSED / "flux_energie.csv"
+    if not f.exists():
+        return [], ["flux_energie.csv absent : diagramme des flux d'énergie non affiché (lancer 29_orecan.py)"]
+    x = lire_csv(f)
+    somme = pd.to_numeric(x.valeur_gwh, errors="coerce").groupby(x.annee).sum(min_count=1) * 1000
+    total = d[(d.indicateur == "conso_energie_orecan_mwh") & (d.code_insee == SIREN_NCPA)].set_index("annee").v
+    ecarts = [a for a in sorted(set(somme.index) | set(total.index))
+              if not abs(somme.get(a, float("nan")) - total.get(a, float("nan"))) <= 1]
+    return ([f"flux_energie.csv ≠ consommation d'énergie finale : {', '.join(ecarts)}"] if ecarts else []), []
+
+
 def main() -> int:
     erreurs, alertes = [], []
     defs = definitions()
@@ -196,6 +209,9 @@ def main() -> int:
                 erreurs.append(f"{ind} {annee} : {com.v.notna().sum()} communes sur {len(codes())}")
 
     erreurs += controle_semiologie(defs, d)
+    e, al = controle_flux(d)
+    erreurs += e
+    alertes += al
 
     j = lire_csv(PROCESSED / "journal_sources.csv")
     sources = set(lire_csv(CONFIG / "sources.csv").code_source)

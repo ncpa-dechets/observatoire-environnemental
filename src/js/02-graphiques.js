@@ -27,7 +27,9 @@ function infobullesSvg(racine){
     if(!t){ t = document.createElement('div'); t.className = 'infobulle'; boite.appendChild(t) }
     const b = c.getBoundingClientRect(), r = boite.getBoundingClientRect(), W = svg.viewBox.baseVal.width || r.width;
     t.innerHTML = c.getAttribute('data-info');
-    t.style.left = (b.left - r.left + b.width / 2) + 'px';
+    /* centrée sur la zone survolée, sans sortir du cadre */
+    const demi = (t.offsetWidth || 0) / 2, x = b.left - r.left + b.width / 2;
+    t.style.left = Math.max(demi, Math.min(r.width - demi, x)) + 'px';
     t.style.top = Math.max(16, (+c.getAttribute('data-y') || 0) * r.width / W) + 'px';
     t.style.opacity = 1;
     if(ouverte && ouverte !== t) ouverte.style.opacity = 0;

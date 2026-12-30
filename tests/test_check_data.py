@@ -55,6 +55,22 @@ def ligne(d, ind, code, rang=1):
     return s.sort_values("annee", key=lambda a: a.astype(int)).index[rang]
 
 
+def test_flux_energie(controle, tmp_path):
+    """Les flux énergie × secteur publiés font la consommation finale ; un écart ou une année en moins bloque."""
+    x = commun.lire_csv(commun.PROCESSED / "flux_energie.csv")
+
+    def lancer(f):
+        f.to_csv(tmp_path / "flux_energie.csv", sep=commun.SEP, index=False, encoding="utf-8")
+        return controle()
+    code, sortie = lancer(x)
+    assert code == 0 and "flux_energie" not in sortie
+    faux = x.copy()
+    faux.loc[0, "valeur_gwh"] = str(float(faux.valeur_gwh[0]) + 1)
+    for f, annee in ((faux, x.annee[0]), (x[x.annee != x.annee.max()], x.annee.max())):
+        code, sortie = lancer(f)
+        assert code == 1 and re.search(rf"flux_energie\.csv ≠ .*{annee}", sortie)
+
+
 def test_donnees_publiees_passent(controle):
     code, sortie = controle()
     assert code == 0, sortie

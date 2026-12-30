@@ -22,6 +22,9 @@ On n'en prend que ce qui manquait, sans remplacer les sources déjà en place :
   consommation fossile par secteur, couverture de la consommation par la production renouvelable locale, intensité
   carbone de l'énergie (émissions de combustion, sans les procédés ni l'agriculture hors combustion), et, avec le
   flux de séquestration ALDO déjà collecté (26_carbone_aldo.py, à lancer avant), taux de compensation et bilan net.
+- Croisement énergie × secteur (data/processed/flux_energie.csv, GWh, une ligne par année, énergie et secteur) : le
+  diagramme de flux de la synthèse et du rapport. À part des indicateurs : l'électricité et le gaz y sont ceux
+  d'ORECAN, pour rester dans un même inventaire, et feraient double emploi avec ceux de l'Agence ORE.
 Les polluants ne sont pas repris : ce sont ceux d'Atmo Normandie, déjà collectés.
 
 Usage : python scripts/29_orecan.py
@@ -141,6 +144,18 @@ def consommation(t: pd.DataFrame) -> list[dict]:
     for c, ind in AUTRES_ENERGIES.items():
         lignes += lignes_serie(t[t.Combustible == c].groupby("Annee")[v].sum().reindex(ans).fillna(0), ind, 1000)
     return lignes
+
+
+def flux_energie(t: pd.DataFrame) -> pd.DataFrame:
+    """Consommation d'énergie finale par année, énergie et secteur (GWh), telle que publiée : un zéro reste un zéro."""
+    v = t.columns[-1]
+    inconnus = set(t.Activite) - set(FOSSILE_SECTEURS)
+    if inconnus:
+        raise SystemExit(f"ORECAN : secteurs de consommation non prévus {sorted(inconnus)}")
+    f = t[["Annee", "Combustible", "Activite", v]].set_axis(["annee", "energie", "secteur", "valeur_gwh"], axis=1)
+    if f.valeur_gwh.isna().any() or f.duplicated(["annee", "energie", "secteur"]).any():
+        raise SystemExit("ORECAN : consommation absente ou en double pour une énergie et un secteur")
+    return f.sort_values(["annee", "energie", "secteur"], ignore_index=True)
 
 
 def renouvelables(t: pd.DataFrame) -> list[dict]:
@@ -264,7 +279,9 @@ def main():
     conso, enr, g = (onglet(x, ONGLETS[k]) for k in ("conso", "enr", "ges"))
     lignes = consommation(conso) + renouvelables(enr) + ges(g)
     lignes += dependance(conso) + couverture(conso, enr) + intensite(conso, g) + bilan_carbone(g)
+    flux = flux_energie(conso)
     df = ecrire_indicateurs(lignes, "orecan")
+    flux.to_csv(PROCESSED / "flux_energie.csv", sep=SEP, index=False, encoding="utf-8", lineterminator="\n")
     journal("orecan", f"{millesime(x)} ; consommation et GES {conso.Annee.min()}–{conso.Annee.max()}, "
                       f"EnR {int(enr.Annee.min())}–{int(enr.Annee.max())}",
             len(lignes), "https://www.orecan.fr/", f"export {nom} déposé à la main, maille EPCI")

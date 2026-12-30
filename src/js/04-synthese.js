@@ -88,6 +88,34 @@ function grapheEnergie(vue){
   document.querySelectorAll('#energie-vue button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.vue === (vue || 'secteur'))));
 }
 
+/* flux d'énergie : année et périmètre au choix, dessin refait quand la largeur change */
+let FLUX_LARGEUR = 0;
+function grapheFlux(){
+  const a = +$('flux-annee').value || ANNEES_FLUX.at(-1), hors = !!$('flux-hors-industrie').checked;
+  const F = fluxDe(a, hors), T = totalFlux(F);
+  $('flux-titre').textContent = `${partFlux(totalFamille(F, 'fossile'), T)} de l'énergie consommée${hors ? ' hors industrie' : ''} est fossile`;
+  $('flux-sous-titre').textContent = `Consommation d'énergie finale de NCPA${hors ? ', hors industrie' : ''}, ${a} : ${fmt(T)} GWh, des énergies aux secteurs.`;
+  $('flux-note-industrie').hidden = hors;
+  sankey($('graph-flux'), a, {hors});
+  $('flux-table').innerHTML = tableFlux(a, hors);
+}
+function preparerFlux(){
+  const bloc = $('bloc-flux'), choix = $('flux-annee');
+  bloc.hidden = !ANNEES_FLUX.length;
+  if(bloc.hidden) return;
+  if(!choix.dataset.pret){
+    choix.dataset.pret = 1;
+    choix.innerHTML = [...ANNEES_FLUX].reverse().map(a=>`<option value="${a}">${a}</option>`).join('');
+    choix.addEventListener('change', grapheFlux);
+    $('flux-hors-industrie').addEventListener('change', grapheFlux);
+    if(typeof ResizeObserver !== 'undefined') new ResizeObserver(()=>{
+      const l = $('graph-flux').clientWidth;
+      if(l && l !== FLUX_LARGEUR){ FLUX_LARGEUR = l; grapheFlux() }
+    }).observe($('graph-flux'));
+  }
+  grapheFlux();
+}
+
 RENDU.synthese = function(arg, params){
   rendreEssentiel(params);
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
@@ -109,6 +137,7 @@ RENDU.synthese = function(arg, params){
     el.addEventListener('keydown', e=>{ if(e.key === 'Enter') go() });
   });
 
+  preparerFlux();
   grapheEnergie('secteur');
   document.querySelectorAll('#energie-vue button').forEach(b=>{
     if(!b.dataset.pret){ b.dataset.pret = 1; b.addEventListener('click', ()=>grapheEnergie(b.dataset.vue)) }

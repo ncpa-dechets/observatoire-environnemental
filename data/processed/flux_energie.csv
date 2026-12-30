@@ -1,0 +1,211 @@
+annee;energie;secteur;valeur_gwh
+2005;Autres énergies non renouvelables;Industrie hors branche énergie;2
+2005;Autres énergies renouvelables;Industrie hors branche énergie;64
+2005;Autres énergies renouvelables;Transport routier;5
+2005;Bois-énergie;Résidentiel;33
+2005;Electricité;Agriculture;1
+2005;Electricité;Industrie hors branche énergie;76
+2005;Electricité;Résidentiel;113
+2005;Electricité;Tertiaire;49
+2005;Electricité;Transport non routier;0
+2005;Electricité;Transport routier;0
+2005;Gaz Naturel;Agriculture;1
+2005;Gaz Naturel;Industrie hors branche énergie;67
+2005;Gaz Naturel;Résidentiel;112
+2005;Gaz Naturel;Tertiaire;15
+2005;Gaz Naturel;Transport routier;0
+2005;Produits pétroliers;Agriculture;12
+2005;Produits pétroliers;Industrie hors branche énergie;363
+2005;Produits pétroliers;Résidentiel;70
+2005;Produits pétroliers;Tertiaire;20
+2005;Produits pétroliers;Transport non routier;0
+2005;Produits pétroliers;Transport routier;356
+2008;Autres énergies non renouvelables;Industrie hors branche énergie;12
+2008;Autres énergies renouvelables;Industrie hors branche énergie;80
+2008;Autres énergies renouvelables;Transport routier;20
+2008;Bois-énergie;Résidentiel;31
+2008;Electricité;Agriculture;1
+2008;Electricité;Industrie hors branche énergie;78
+2008;Electricité;Résidentiel;123
+2008;Electricité;Tertiaire;54
+2008;Electricité;Transport non routier;0
+2008;Electricité;Transport routier;0
+2008;Gaz Naturel;Agriculture;1
+2008;Gaz Naturel;Industrie hors branche énergie;67
+2008;Gaz Naturel;Résidentiel;95
+2008;Gaz Naturel;Tertiaire;13
+2008;Gaz Naturel;Transport routier;0
+2008;Produits pétroliers;Agriculture;13
+2008;Produits pétroliers;Industrie hors branche énergie;368
+2008;Produits pétroliers;Résidentiel;75
+2008;Produits pétroliers;Tertiaire;28
+2008;Produits pétroliers;Transport non routier;0
+2008;Produits pétroliers;Transport routier;358
+2010;Autres énergies non renouvelables;Industrie hors branche énergie;0
+2010;Autres énergies renouvelables;Industrie hors branche énergie;53
+2010;Autres énergies renouvelables;Transport routier;21
+2010;Bois-énergie;Résidentiel;38
+2010;Electricité;Agriculture;1
+2010;Electricité;Industrie hors branche énergie;71
+2010;Electricité;Résidentiel;135
+2010;Electricité;Tertiaire;59
+2010;Electricité;Transport non routier;0
+2010;Electricité;Transport routier;0
+2010;Gaz Naturel;Agriculture;1
+2010;Gaz Naturel;Industrie hors branche énergie;79
+2010;Gaz Naturel;Résidentiel;97
+2010;Gaz Naturel;Tertiaire;13
+2010;Gaz Naturel;Transport routier;0
+2010;Produits pétroliers;Agriculture;13
+2010;Produits pétroliers;Industrie hors branche énergie;363
+2010;Produits pétroliers;Résidentiel;71
+2010;Produits pétroliers;Tertiaire;31
+2010;Produits pétroliers;Transport non routier;0
+2010;Produits pétroliers;Transport routier;353
+2012;Autres énergies non renouvelables;Industrie hors branche énergie;0
+2012;Autres énergies renouvelables;Industrie hors branche énergie;37
+2012;Autres énergies renouvelables;Transport routier;20
+2012;Bois-énergie;Résidentiel;36
+2012;Electricité;Agriculture;2
+2012;Electricité;Industrie hors branche énergie;79
+2012;Electricité;Résidentiel;142
+2012;Electricité;Tertiaire;42
+2012;Electricité;Transport non routier;0
+2012;Electricité;Transport routier;0
+2012;Gaz Naturel;Agriculture;1
+2012;Gaz Naturel;Industrie hors branche énergie;73
+2012;Gaz Naturel;Résidentiel;105
+2012;Gaz Naturel;Tertiaire;11
+2012;Gaz Naturel;Transport routier;0
+2012;Produits pétroliers;Agriculture;13
+2012;Produits pétroliers;Industrie hors branche énergie;357
+2012;Produits pétroliers;Résidentiel;58
+2012;Produits pétroliers;Tertiaire;22
+2012;Produits pétroliers;Transport non routier;0
+2012;Produits pétroliers;Transport routier;335
+2014;Autres énergies non renouvelables;Industrie hors branche énergie;6
+2014;Autres énergies renouvelables;Industrie hors branche énergie;51
+2014;Autres énergies renouvelables;Transport routier;23
+2014;Bois-énergie;Résidentiel;38
+2014;Electricité;Agriculture;1
+2014;Electricité;Industrie hors branche énergie;78
+2014;Electricité;Résidentiel;130
+2014;Electricité;Tertiaire;42
+2014;Electricité;Transport non routier;0
+2014;Electricité;Transport routier;0
+2014;Gaz Naturel;Agriculture;1
+2014;Gaz Naturel;Industrie hors branche énergie;71
+2014;Gaz Naturel;Résidentiel;91
+2014;Gaz Naturel;Tertiaire;9
+2014;Gaz Naturel;Transport routier;0
+2014;Produits pétroliers;Agriculture;13
+2014;Produits pétroliers;Industrie hors branche énergie;358
+2014;Produits pétroliers;Résidentiel;43
+2014;Produits pétroliers;Tertiaire;16
+2014;Produits pétroliers;Transport non routier;0
+2014;Produits pétroliers;Transport routier;351
+2015;Autres énergies non renouvelables;Industrie hors branche énergie;9
+2015;Autres énergies renouvelables;Industrie hors branche énergie;40
+2015;Autres énergies renouvelables;Transport routier;34
+2015;Bois-énergie;Résidentiel;42
+2015;Electricité;Agriculture;2
+2015;Electricité;Industrie hors branche énergie;73
+2015;Electricité;Résidentiel;134
+2015;Electricité;Tertiaire;43
+2015;Electricité;Transport non routier;0
+2015;Electricité;Transport routier;0
+2015;Gaz Naturel;Agriculture;1
+2015;Gaz Naturel;Industrie hors branche énergie;73
+2015;Gaz Naturel;Résidentiel;93
+2015;Gaz Naturel;Tertiaire;10
+2015;Gaz Naturel;Transport routier;1
+2015;Produits pétroliers;Agriculture;13
+2015;Produits pétroliers;Industrie hors branche énergie;312
+2015;Produits pétroliers;Résidentiel;43
+2015;Produits pétroliers;Tertiaire;15
+2015;Produits pétroliers;Transport non routier;0
+2015;Produits pétroliers;Transport routier;442
+2018;Autres énergies non renouvelables;Industrie hors branche énergie;11
+2018;Autres énergies renouvelables;Industrie hors branche énergie;46
+2018;Autres énergies renouvelables;Transport routier;29
+2018;Bois-énergie;Résidentiel;44
+2018;Electricité;Agriculture;2
+2018;Electricité;Industrie hors branche énergie;85
+2018;Electricité;Résidentiel;133
+2018;Electricité;Tertiaire;65
+2018;Electricité;Transport non routier;0
+2018;Electricité;Transport routier;0
+2018;Gaz Naturel;Agriculture;1
+2018;Gaz Naturel;Industrie hors branche énergie;75
+2018;Gaz Naturel;Résidentiel;89
+2018;Gaz Naturel;Tertiaire;27
+2018;Gaz Naturel;Transport routier;1
+2018;Produits pétroliers;Agriculture;11
+2018;Produits pétroliers;Industrie hors branche énergie;337
+2018;Produits pétroliers;Résidentiel;48
+2018;Produits pétroliers;Tertiaire;18
+2018;Produits pétroliers;Transport non routier;0
+2018;Produits pétroliers;Transport routier;378
+2019;Autres énergies non renouvelables;Industrie hors branche énergie;7
+2019;Autres énergies renouvelables;Industrie hors branche énergie;49
+2019;Autres énergies renouvelables;Transport routier;29
+2019;Bois-énergie;Résidentiel;44
+2019;Electricité;Agriculture;3
+2019;Electricité;Industrie hors branche énergie;38
+2019;Electricité;Résidentiel;167
+2019;Electricité;Tertiaire;81
+2019;Electricité;Transport non routier;0
+2019;Electricité;Transport routier;0
+2019;Gaz Naturel;Agriculture;1
+2019;Gaz Naturel;Industrie hors branche énergie;82
+2019;Gaz Naturel;Résidentiel;88
+2019;Gaz Naturel;Tertiaire;27
+2019;Gaz Naturel;Transport routier;1
+2019;Produits pétroliers;Agriculture;11
+2019;Produits pétroliers;Industrie hors branche énergie;322
+2019;Produits pétroliers;Résidentiel;45
+2019;Produits pétroliers;Tertiaire;16
+2019;Produits pétroliers;Transport non routier;0
+2019;Produits pétroliers;Transport routier;374
+2021;Autres énergies non renouvelables;Industrie hors branche énergie;2
+2021;Autres énergies renouvelables;Industrie hors branche énergie;43
+2021;Autres énergies renouvelables;Transport routier;30
+2021;Bois-énergie;Résidentiel;45
+2021;Electricité;Agriculture;3
+2021;Electricité;Industrie hors branche énergie;88
+2021;Electricité;Résidentiel;139
+2021;Electricité;Tertiaire;67
+2021;Electricité;Transport non routier;0
+2021;Electricité;Transport routier;0
+2021;Gaz Naturel;Agriculture;1
+2021;Gaz Naturel;Industrie hors branche énergie;86
+2021;Gaz Naturel;Résidentiel;91
+2021;Gaz Naturel;Tertiaire;23
+2021;Gaz Naturel;Transport routier;1
+2021;Produits pétroliers;Agriculture;13
+2021;Produits pétroliers;Industrie hors branche énergie;334
+2021;Produits pétroliers;Résidentiel;42
+2021;Produits pétroliers;Tertiaire;23
+2021;Produits pétroliers;Transport non routier;0
+2021;Produits pétroliers;Transport routier;373
+2023;Autres énergies non renouvelables;Industrie hors branche énergie;15
+2023;Autres énergies renouvelables;Industrie hors branche énergie;53
+2023;Autres énergies renouvelables;Transport routier;29
+2023;Bois-énergie;Résidentiel;45
+2023;Electricité;Agriculture;2
+2023;Electricité;Industrie hors branche énergie;82
+2023;Electricité;Résidentiel;121
+2023;Electricité;Tertiaire;64
+2023;Electricité;Transport non routier;0
+2023;Electricité;Transport routier;1
+2023;Gaz Naturel;Agriculture;0
+2023;Gaz Naturel;Industrie hors branche énergie;65
+2023;Gaz Naturel;Résidentiel;68
+2023;Gaz Naturel;Tertiaire;21
+2023;Gaz Naturel;Transport routier;1
+2023;Produits pétroliers;Agriculture;12
+2023;Produits pétroliers;Industrie hors branche énergie;294
+2023;Produits pétroliers;Résidentiel;34
+2023;Produits pétroliers;Tertiaire;15
+2023;Produits pétroliers;Transport non routier;0
+2023;Produits pétroliers;Transport routier;356
