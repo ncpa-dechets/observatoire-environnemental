@@ -2,7 +2,7 @@
    09. SOURCES ET MÉTHODE : journal des sources, règles de calcul, vigilance
    ========================================================================== */
 RENDU.sources = function(){
-  const nbInd = id=>IDS.filter(i=>IND[i].src === id).length;
+  const nbInd = id=>id === 'climadiag' ? CLIMAT_FUTUR.length : IDS.filter(i=>IND[i].src === id).length;
   $('sources-table').innerHTML = `<table><thead><tr><th>Producteur</th><th>Jeu de données</th><th>Accès</th><th>Millésime</th>
     <th>Collecte</th><th class="n">Lignes</th><th class="n">Indicateurs</th><th>Licence</th></tr></thead><tbody>`
     + D.sources.map(s=>`<tr id="source-${esc(s.id)}"><td><b>${esc(s.p)}</b></td><td>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.jeu)}</a>` : esc(s.jeu)}
@@ -27,6 +27,7 @@ RENDU.sources = function(){
     <li><b>CatNat</b> : mesure les événements reconnus depuis 1982, pas l'exposition actuelle au risque.</li>
     <li><b>Énergie</b> : à la commune, électricité et gaz de réseau seulement ; fioul, bois et carburants (ORECAN) sont connus pour NCPA seulement. Ratios par habitant permanent : les communes touristiques paraissent plus consommatrices.</li>
     <li><b>Production renouvelable</b> : le registre agrège les installations de moins de 36 kW, et une partie n'est rattachée à aucune commune. Le total NCPA les inclut.</li>
+    <li><b>Climat futur</b> : des projections, pas des observations. La médiane se lit avec sa fourchette ; la référence (1976-2005, pour NCPA) n'est pas celle des températures observées (1961-1990, Caen-Carpiquet).</li>
     <li><b>Consommation d'espaces</b> : issue des fichiers fonciers, elle mesure un flux annuel ; l'OCS GE (2020, 2023) mesure le stock artificialisé.</li>
     <li><b>Évolutions</b> : à partir de six années publiées, les tuiles comparent les moyennes des trois premières et des trois dernières (dix et dix à partir de trente années) ; en écart absolu pour les parts, les températures et les petits effectifs.</li>
     <li><b>Carbone (ALDO)</b> : stocks de référence régionaux appliqués aux surfaces du CITEPA, pas des mesures ; un ordre de grandeur, utile pour comparer et suivre la tendance.</li>

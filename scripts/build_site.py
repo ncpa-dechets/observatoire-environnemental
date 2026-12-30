@@ -2,8 +2,8 @@
 Assemble l'observatoire en UN fichier HTML autonome : dist/index.html.
 
 Entrées : src/index.template.html, src/js/*.js (ordre alphabétique), vendor/ (MapLibre),
-          data/config/*.csv, data/processed/indicateurs.csv, journal_sources.csv, flux_energie.csv, couches/*.geojson,
-          data/sources/communes_simpl.geojson
+          data/config/*.csv, data/processed/indicateurs.csv, journal_sources.csv, flux_energie.csv, climat_futur.csv,
+          couches/*.geojson, data/sources/communes_simpl.geojson
 Sortie  : dist/index.html (seuls les fonds de carte demandent internet)
 
 Usage : python scripts/build_site.py
@@ -62,6 +62,16 @@ def flux_energie() -> list:
         return []
     return [[int(r.annee), r.energie, r.secteur, float(r.valeur_gwh)]
             for r in lire_csv(f).itertuples() if float(r.valeur_gwh) > 0]
+
+
+def climat_futur() -> dict:
+    """Projections climatiques de NCPA : {indicateur: [[horizon, valeur, bas, haut], …]}, la référence d'abord."""
+    f = PROCESSED / "climat_futur.csv"
+    out = {}
+    if f.exists():
+        for r in lire_csv(f).sort_values("horizon").itertuples():
+            out.setdefault(r.indicateur, []).append([r.horizon, num(r.valeur), num(r.bas), num(r.haut)])
+    return out
 
 
 def messages_elus(v) -> dict:
@@ -145,6 +155,7 @@ def donnees() -> dict:
         "sources": sources,
         "essentiel": messages_elus(v),
         "fluxEnergie": flux_energie(),
+        "climatFutur": climat_futur(),
     }
 
 

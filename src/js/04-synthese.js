@@ -116,6 +116,15 @@ function preparerFlux(){
   grapheFlux();
 }
 
+function preparerFutur(){
+  $('bloc-futur').hidden = !CLIMAT_FUTUR.length;
+  if(!CLIMAT_FUTUR.length) return;
+  $('futur-titre').textContent = titreFutur();
+  $('futur-note').textContent = NOTE_FUTUR;
+  climatFutur($('graph-futur'));
+  $('futur-table').innerHTML = tableFutur();
+}
+
 RENDU.synthese = function(arg, params){
   rendreEssentiel(params);
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
@@ -125,9 +134,10 @@ RENDU.synthese = function(arg, params){
   $('synthese-tuiles').innerHTML = sommaire + CHIFFRES_CLES.map(([t, ids])=>{
     const th = THEME[t];
     return `<div class="theme-bloc"${teinte(t)}><div class="theme-tete" id="theme-${t}"><h2>${esc(th.l)}</h2>${th.comp.map(c=>`<span class="puce-comp">${esc(c)}</span>`).join('')}</div>
-      ${tuilesTheme(t, ids)}</div>`;
+      ${tuilesTheme(t, ids)}
+      ${t === 'climat' && CLIMAT_FUTUR.length ? '<p class="lien-futur"><button type="button" class="btn" data-cible="bloc-futur">Voir le climat futur (2030, 2050, 2100)</button></p>' : ''}</div>`;
   }).join('');
-  document.querySelectorAll('.sommaire-themes button').forEach(b=>b.addEventListener('click', ()=>{
+  document.querySelectorAll('#synthese-tuiles button[data-cible]').forEach(b=>b.addEventListener('click', ()=>{
     const c = $(b.dataset.cible); if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
   }));
   document.querySelectorAll('#synthese-tuiles .tuile').forEach(el=>{
@@ -138,6 +148,7 @@ RENDU.synthese = function(arg, params){
   });
 
   preparerFlux();
+  preparerFutur();
   grapheEnergie('secteur');
   document.querySelectorAll('#energie-vue button').forEach(b=>{
     if(!b.dataset.pret){ b.dataset.pret = 1; b.addEventListener('click', ()=>grapheEnergie(b.dataset.vue)) }

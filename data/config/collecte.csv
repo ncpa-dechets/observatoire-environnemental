@@ -34,3 +34,4 @@ especes;32_especes_gbif.py;gbif;180;;non;Espèces observées et effort d'observa
 eclairage;33_eclairage_nocturne.py;cerema_eclairage;365;;non;Pollution lumineuse : radiance nocturne VIIRS et extinctions détectées (Cerema, lecture à distance)
 internes;34_donnees_internes.py;ncpa_interne;365;;non;Données internes de NCPA : avancement des actions et chiffres validés (classeur déposé à la main)
 irep;35_irep.py;irep;180;orecan;oui;Rejets polluants et déchets des établissements industriels (IREP, ≈ 90 Mo)
+climat_futur;36_climat_futur.py;climadiag;180;;non;Climat futur : projections 2030, 2050 et 2100 (Climadiag Commune)

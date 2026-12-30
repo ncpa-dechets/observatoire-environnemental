@@ -127,6 +127,22 @@ def controle_flux(d: pd.DataFrame) -> tuple[list[str], list[str]]:
     return ([f"flux_energie.csv ≠ consommation d'énergie finale : {', '.join(ecarts)}"] if ecarts else []), []
 
 
+def controle_climat_futur() -> tuple[list[str], list[str]]:
+    """Projections climatiques (36_climat_futur.py) : référence et trois horizons par indicateur, valeur dans sa
+    fourchette, aucun nombre de jours négatif."""
+    f = PROCESSED / "climat_futur.csv"
+    if not f.exists():
+        return [], ["climat_futur.csv absent : bloc « Climat futur » non affiché (lancer 36_climat_futur.py)"]
+    x = lire_csv(f)
+    n = x[["valeur", "bas", "haut"]].apply(pd.to_numeric, errors="coerce")
+    ref = x.horizon == "1976-2005"
+    bon = (n.valeur >= 0) & (ref | ((n.bas >= 0) & (n.bas <= n.valeur) & (n.valeur <= n.haut)))
+    faux = [f"{r.indicateur} {r.horizon}" for r in x[~bon].itertuples()]
+    faux += [f"{i} (horizons {', '.join(h)})" for i, h in x.groupby("indicateur").horizon.apply(sorted).items()
+             if h != ["1976-2005", "2030", "2050", "2100"]]
+    return ([f"climat_futur.csv incohérent : {'; '.join(faux)}"] if faux or x.empty else []), []
+
+
 def main() -> int:
     erreurs, alertes = [], []
     defs = definitions()
@@ -209,9 +225,9 @@ def main() -> int:
                 erreurs.append(f"{ind} {annee} : {com.v.notna().sum()} communes sur {len(codes())}")
 
     erreurs += controle_semiologie(defs, d)
-    e, al = controle_flux(d)
-    erreurs += e
-    alertes += al
+    for e, al in (controle_flux(d), controle_climat_futur()):
+        erreurs += e
+        alertes += al
 
     j = lire_csv(PROCESSED / "journal_sources.csv")
     sources = set(lire_csv(CONFIG / "sources.csv").code_source)

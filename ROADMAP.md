@@ -44,7 +44,9 @@ D'après le plan de démarrage v2 (3 décembre 2026). Chaque phase est utilisabl
 - [ ] Eau, suite : pesticides (cours d'eau, nappes, eau distribuée), nitrates dans l'eau distribuée ; état écologique DCE
 - [x] **Chantier 3** — Littoral : indicateur national de l'érosion côtière (mise à jour 2026)
 - [x] Climat observé (Météo-France) ; air : émissions de polluants d'Atmo Normandie ; GES : inventaire CITEPA 2016
-- [ ] Climat : projections DRIAS / TRACC (pas d'accès automatisable repéré) ; air : indice ATMO quotidien
+- [x] Climat futur : projections 2030, 2050 et 2100 de Climadiag Commune (Météo-France, jeux par EPCI d'Ecolab)
+- [ ] Climat futur, suite : valeurs par commune (publiées, écarts faibles dans NCPA) ; vagues de chaleur et cumuls de
+  pluie (non repérés en décembre 2026) ; air : indice ATMO quotidien
 - [x] ORECAN (export de janvier 2026, déposé à la main) : seulement ce que les autres sources n'ont pas : produits pétroliers,
   bois et autres énergies, chaleur renouvelable, historiques GES (2005–2023) et photovoltaïque. CITEPA, Agence ORE, Atmo et
   ODRÉ restent les sources de référence. Industrie de Ranville : 60 % des GES en 2023, procédés hors combustion 33 %

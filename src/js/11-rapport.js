@@ -59,6 +59,7 @@ if(ANNEES_FLUX.length) GRAPHES_THEME.energie = [{large: true, titre: `Consommati
   note: 'Inventaire ORECAN (Atmo Normandie), climat réel. Transport routier : trafic des routes du territoire, autoroute A13 comprise. '
     + 'L\'électricité n\'est pas comptée fossile : son contenu dépend du mix national.',
   dessin: el=>sankey(el, ANNEES_FLUX.at(-1))}];
+if(CLIMAT_FUTUR.length) GRAPHES_THEME.climat.unshift({large: true, titre: titreFutur(), note: NOTE_FUTUR, dessin: climatFutur, source: 'climadiag'});
 const DECOMPOSITION = {conso_enaf_ha: 'destination', ges_orecan_teqco2: 'secteur', ges_teqco2: 'secteur', prod_chaleur_enr_mwh: 'filière'};
 function graphesTheme(t){
   const propres = (GRAPHES_THEME[t] || []).filter(g=>g.dessin || (IND[g.ind] && annees(g.ind).length > 1)).map(g=>g.dessin ? g
@@ -163,6 +164,8 @@ function htmlThemeRapport(t, e){
 
 function htmlSourcesRapport(e){
   const ids = new Set(e.themes.flatMap(idsRapport).map(i=>IND[i].src));
+  /* source d'un graphique sans indicateur (climat futur) */
+  if(e.blocs.includes('graphiques')) e.themes.flatMap(graphesTheme).forEach(g=>{ if(g.source) ids.add(g.source) });
   const sources = D.sources.filter(s=>ids.has(s.id));
   return `<section class="atlas-page" id="rapport-sources"><h2>Sources des données</h2>
     <p class="petit muted">Sources des indicateurs des thèmes retenus. Licence Ouverte 2.0 sauf mention contraire.</p>

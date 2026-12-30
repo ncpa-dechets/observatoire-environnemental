@@ -310,13 +310,21 @@ i.zero{background:#FBFAF7}
 .sankey:has(.n-s5:hover) .f-s5{stroke-opacity:.75}
 .sankey:has(.flux:hover) .flux:hover{stroke-opacity:.75}
 @media (prefers-reduced-motion:reduce){.sankey .flux{transition:none}}
+/* climat futur (02c-climat-futur.js) : un petit graphique par indicateur */
+.futur-grille{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 18px;margin-top:12px}
+@media (min-width:601px),print{.rapport-graphe .futur-grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.futur-case{display:flex;flex-direction:column;min-width:0;font-size:13.5px}
+.futur-case .graph{margin-top:auto;padding-top:4px}
+.futur .valeur{font-size:12.5px;font-weight:600;fill:var(--encre);paint-order:stroke;stroke:#fff;stroke-width:3px}
+#bloc-futur{scroll-margin-top:calc(var(--h-entete, 92px) + 12px)}
+.lien-futur{margin:10px 0 0}
 .bloc-large{grid-column:1/-1}
 .flux-reglages{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px}
 .flux-reglages label{cursor:pointer}
 .flux-reglages select{padding:3px 6px;border:1px solid var(--trait);border-radius:6px;background:var(--craie)}
-#bloc-flux details{margin-top:10px;font-size:13px}
-#bloc-flux summary{cursor:pointer;color:var(--maree);font-weight:600}
-#flux-table{overflow-x:auto;margin-top:6px}
+#bloc-flux details,#bloc-futur details{margin-top:10px;font-size:13px}
+#bloc-flux summary,#bloc-futur summary{cursor:pointer;color:var(--maree);font-weight:600}
+#flux-table,#futur-table{overflow-x:auto;margin-top:6px}
 .barre100{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
 .barre100 .fond{height:14px;background:#ECE9E2;border-radius:3px;position:relative;overflow:hidden}
 .barre100 .fond span{position:absolute;top:0;bottom:0;left:0;background:var(--vert-fonce);border-radius:3px}
@@ -582,7 +590,7 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .table-defile{max-height:none;overflow:visible}
   .graph svg{max-height:9cm}
   .graph svg.sankey{max-height:12cm}
-  .flux-reglages,#bloc-flux details{display:none}
+  .flux-reglages,#bloc-flux details,#bloc-futur details,.lien-futur{display:none}
   #fiche-contenu{break-inside:auto}
   .fiche-cote{position:static;max-height:none;overflow:visible;display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start;break-inside:avoid}
   .fiche-sommaire,.aide-carte{display:none!important}
@@ -730,6 +738,13 @@ body.presentation{overflow:hidden}
         Le transport routier compte le trafic des routes du territoire, A13 comprise. L'électricité est à part : son contenu fossile dépend du mix
         national. Inventaire ORECAN (Atmo Normandie), climat réel, valeurs arrondies au GWh : les plus petits flux sont peu précis.</p>
       <details><summary>Voir le tableau</summary><div id="flux-table"></div></details>
+    </div>
+    <div class="carte-bloc bloc-large" id="bloc-futur">
+      <h2 id="futur-titre">Climat futur</h2>
+      <p class="petit muted" style="margin:-4px 0 8px">Ce que les modèles prévoient pour NCPA en 2030, 2050 et 2100, face au climat récent.</p>
+      <div id="graph-futur"></div>
+      <p class="petit muted" style="margin:10px 0 0" id="futur-note"></p>
+      <details><summary>Voir le tableau</summary><div id="futur-table"></div></details>
     </div>
     <div class="carte-bloc">
       <div class="bloc-tete"><h2>Consommation d'électricité et de gaz</h2>

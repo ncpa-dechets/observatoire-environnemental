@@ -4,7 +4,7 @@ sols;Occupation du sol et artificialisation;OCS GE, consommation d'espaces natur
 eau;Eau;Qualité des rivières, des nappes et de l'eau du robinet, prélèvements, sécheresse;Eaux|Santé;oui
 littoral;Littoral et mer;Submersion marine, érosion du trait de côte (INEC), baignade;Risques|Climat|Santé;oui
 risques;Risques naturels et technologiques;CatNat, zones inondables, argiles, cavités, installations classées, sites pollués, radon;Risques|Santé;oui
-climat;Climat et adaptation;Observations Météo-France (température, chaleur, gel, pluie), projections DRIAS à venir;Climat;oui
+climat;Climat et adaptation;Observations Météo-France (température, chaleur, gel, pluie), projections 2030, 2050 et 2100 (Climadiag Commune);Climat;oui
 air;Qualité de l'air;Inventaire des émissions de polluants (Atmo Normandie);Air|Santé|Climat;oui
 energie;Énergie et gaz à effet de serre;Consommations d'électricité et de gaz, production renouvelable, émissions de GES, stocks et séquestration de carbone (ALDO);Climat|Air;oui
 mobilite;Mobilité;Vélo, bornes de recharge, covoiturage, transports collectifs;Climat|Air|Bruit;oui

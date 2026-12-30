@@ -71,6 +71,22 @@ def test_flux_energie(controle, tmp_path):
         assert code == 1 and re.search(rf"flux_energie\.csv ≠ .*{annee}", sortie)
 
 
+def test_climat_futur(controle, tmp_path):
+    """Projections publiées cohérentes ; une valeur hors de sa fourchette ou un horizon en moins bloque."""
+    x = commun.lire_csv(commun.PROCESSED / "climat_futur.csv")
+
+    def lancer(f):
+        f.to_csv(tmp_path / "climat_futur.csv", sep=commun.SEP, index=False, encoding="utf-8")
+        return controle()
+    code, sortie = lancer(x)
+    assert code == 0 and "climat_futur" not in sortie
+    faux = x.copy()
+    faux.loc[1, "valeur"] = str(float(faux.haut[1]) + 1)
+    for f in (faux, x.drop(index=1)):
+        code, sortie = lancer(f)
+        assert code == 1 and re.search(rf"climat_futur\.csv incohérent : {x.indicateur[1]} ", sortie)
+
+
 def test_donnees_publiees_passent(controle):
     code, sortie = controle()
     assert code == 0, sortie

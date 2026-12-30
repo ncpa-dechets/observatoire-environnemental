@@ -48,7 +48,7 @@ RAPPORT = SORTIES / "rapport_maj.md"
 RESULTAT = SORTIES / "derniere_maj.json"     # lu par la console locale
 MARGE_JOURS = 5            # un script mensuel lancé le 3 de chaque mois reste « échu » après un mois de février
 DELAI_SCRIPT_S = 40 * 60          # sous le délai du job (60 min) : un script bloqué laisse le temps d'enregistrer les autres
-SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "flux_energie.csv", "couches"]
+SAUVEGARDES = ["indicateurs.csv", "journal_sources.csv", "flux_energie.csv", "climat_futur.csv", "couches"]
 CLE = ["code_insee", "indicateur", "annee"]
 # Sources déposées à la main (pas de téléchargement) : sur un poste, un fichier plus récent que le dernier passage rend
 # le script « à faire ». Pas sur GitHub (variable CI) : un clonage donne à tous les fichiers la date du jour.

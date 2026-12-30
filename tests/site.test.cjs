@@ -1022,6 +1022,35 @@ test('flux d’énergie : totaux des indicateurs, dessin complet, réglages, rap
   assert.match(a.node('rapport-doc').innerHTML, /rapport-graphes"><div class="rapport-graphe large"><h3>Consommation d&#39;énergie finale/);
 });
 
+test('climat futur : projections de NCPA, à part des indicateurs observés', () => {
+  const a = app();
+  // tout ce qui est publié est dessiné, sans se mêler aux indicateurs (2100 y serait la dernière année connue)
+  assert.deepEqual(a.json('CLIMAT_FUTUR.map(i => i.id)').sort(), Object.keys(DATA.climatFutur).sort());
+  assert.equal(Object.keys(DATA.climatFutur).length, 5);
+  for(const [id, P] of Object.entries(DATA.climatFutur)){
+    assert.ok(!DATA.indicateurs[id], id);
+    assert.deepEqual(P.map(p => p[0]), ['1976-2005', '2030', '2050', '2100']);
+    const i = `CLIMAT_FUTUR.find(x => x.id === '${id}')`, svg = a.run(`svgFutur(${i})`);
+    assert.doesNotMatch(svg, /NaN|undefined|Infinity|null/);
+    assert.equal((svg.match(/<circle /g) || []).length, 4);
+    assert.equal((svg.match(/data-info=/g) || []).length, 4);
+    const [min, max] = a.json(`echelleFutur(${i}, futurDe('${id}'))`);
+    P.flatMap(p => p.slice(1)).filter(v => v != null).forEach(v => assert.ok(v >= min && v <= max, `${id} ${v}`));
+  }
+  a.run(`RENDU.synthese('', {})`);
+  assert.match(a.node('futur-titre').textContent, /^Climat futur : des étés plus chauds de \d,\d °C vers 2100$/);
+  assert.equal((a.node('graph-futur').innerHTML.match(/<svg class="futur"/g) || []).length, 5);
+  assert.match(a.node('futur-table').innerHTML, /Nuits chaudes par an[^]*\(\d+ à \d+\)/);
+  assert.match(a.node('synthese-tuiles').innerHTML, /data-cible="bloc-futur"/);
+  // rapport : graphique en tête du thème, source citée ; ni l'un ni l'autre dans un autre thème
+  a.run(`RENDU.rapport('', {themes: 'climat'})`);
+  assert.match(a.node('rapport-doc').innerHTML, /rapport-graphe large"><h3>Climat futur[^]*Climadiag Commune\), diffusion Ecolab/);
+  a.run(`RENDU.rapport('', {themes: 'energie'})`);
+  assert.doesNotMatch(a.node('rapport-doc').innerHTML, /Climadiag/);
+  a.run(`RENDU.sources()`);
+  assert.match(a.node('sources-table').innerHTML, /source-climadiag[^]*?<td class="n">5<\/td>/);
+});
+
 test('dépendance énergétique et bilan carbone : ORECAN et ALDO, NCPA seulement', () => {
   const a = app();
   const ids = ['part_conso_fossile', 'conso_fossile_gwh', 'taux_couverture_orecan', 'ges_energie_orecan_teqco2',

@@ -6,7 +6,7 @@ pour NCPA, et les restitue dans une page unique :
 
 - **Synthèse** (page d'accueil) : d'abord « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
   par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, flux d'énergie des énergies aux secteurs (diagramme de Sankey, année au choix, avec ou
-  sans l'industrie), électricité et gaz par secteur ou par énergie,
+  sans l'industrie), climat futur (projections 2030, 2050 et 2100 avec leur fourchette), électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
@@ -81,6 +81,7 @@ couches sont embarqués, seuls les fonds de carte demandent internet.
 | Littoral | sites de baignade et sites d'excellente qualité | Cerema (TACCT), d'après le ministère de la Santé |
 | Littoral | côte suivie, part en recul 1950–2020 et 2000–2020, linéaire en recul, recul le plus rapide, part fixée par des ouvrages | Cerema, indicateur national de l'érosion côtière (version 2026) |
 | Climat | température moyenne, écart à 1961–1990, jours chauds, jours de gel (Caen-Carpiquet, 1950–), pluie (Dozulé, 1968–) ; NCPA seulement | Météo-France, données mensuelles |
+| Climat futur | température en été, nuits chaudes, jours très chauds, jours de gel, jours de sol sec en été : référence 1976-2005 et projections 2030, 2050, 2100 ; NCPA seulement, hors des indicateurs | Météo-France (Climadiag Commune), diffusion Ecolab |
 | Air | émissions de NOx, PM10, PM2,5, NH3, COVNM, SO2 (inventaires 2005–2023) ; NCPA seulement | Atmo Normandie |
 | Littoral | part du territoire dans l'enveloppe des inondations potentielles par submersion marine | Géorisques (EAIP, BRGM, DGPR) |
 | Risques | reconnaissances CatNat (dont inondation), risques recensés, ICPE, CASIAS, radon, cavités souterraines, mouvements de terrain | Géorisques, API v1 |
@@ -147,6 +148,8 @@ data/
     journal_sources.csv        date de collecte, millésime, nombre de lignes par source
     flux_energie.csv           consommation d'énergie finale de NCPA, énergie × secteur (ORECAN) : annee;energie;secteur;valeur_gwh ;
                                lu par le diagramme de flux, à part des indicateurs (double emploi avec l'Agence ORE)
+    climat_futur.csv           projections climatiques de NCPA (Climadiag Commune) : indicateur;horizon;valeur;bas;haut ; à part des
+                               indicateurs observés (2100 y serait la dernière année connue), absent de la base consolidée
     avancement_actions.csv     avancement validé des actions : code;avancement;commentaire;mis_a_jour;service;date_validation
     couches/*.geojson          zonages découpés sur NCPA + 1 km, ICPE
   raw/           Téléchargements bruts horodatés — ignoré par Git
@@ -186,6 +189,7 @@ scripts/
   30_carhab.py                 habitats naturels et semi-naturels (CarHab)
   34_donnees_internes.py       données internes : lignes validées du classeur de suivi (valeurs, avancement des actions)
   35_irep.py                   rejets polluants et déchets des établissements industriels (IREP)
+  36_climat_futur.py           climat futur : projections 2030, 2050 et 2100 par EPCI (Météo-France, Climadiag Commune)
   donnees_internes.py          génère le classeur de suivi à remplir par les services (gabarit, reprise d'une campagne)
   maj.py                       mise à jour : scripts échus ou choisis, contrôles, site, tests, rapport
   console.py, console.html     console locale (navigateur) : suivi des sources, mise à jour, surveillance du dossier
@@ -286,6 +290,7 @@ python scripts/31_trame_verte_bleue.py   # ≈ 47 Mo la première fois (archives
 python scripts/32_especes_gbif.py        # ≈ 900 requêtes à l'API GBIF, ≈ 10 min
 python scripts/33_eclairage_nocturne.py  # lecture à distance du GeoPackage du Cerema, ≈ 1 min
 python scripts/35_irep.py                # ≈ 90 Mo la première fois (une archive par année), après 29_orecan.py
+python scripts/36_climat_futur.py
 python scripts/check_data.py
 python scripts/build_site.py             # → dist/index.html
 node --test tests/site.test.cjs          # Node.js 22+
@@ -543,6 +548,7 @@ Sur un serveur de l'EPCI, la même commande se planifie (Planificateur de tâche
 | Entreprises RGE | ADEME | Licence Ouverte 2.0 |
 | Horaires des transports en commun (GTFS) | Région Normandie, transport.data.gouv.fr | Licence Ouverte 2.0 |
 | Données climatologiques | Météo-France | Licence Ouverte 2.0 |
+| Projections climatiques (Climadiag Commune) | Météo-France, diffusion Ecolab | Licence Ouverte 2.0 |
 | Émissions de polluants atmosphériques | Atmo Normandie | ODbL |
 | Inventaire de GES territorialisé | CITEPA, ADEME | Licence Ouverte 2.0 |
 | Stocks et flux de carbone (ALDO) | ADEME, d'après CITEPA, GIS Sol, IGN | Licence Ouverte 2.0 |
