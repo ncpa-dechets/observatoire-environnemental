@@ -15,6 +15,24 @@ const PICTO = {
   commune: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/><path d="M4 7v14h11" opacity=".55"/>',
   pcaet: '<path d="M4 20c0-8 5-14 16-16-1 9-6 15-13 15"/><path d="M4 20c3-5 6-8 10-10"/>',
   sources: '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/>',
+  /* thèmes (accordéons de la page Indicateurs) */
+  climat: '<path d="M10 14V5a2 2 0 0 1 4 0v9a4 4 0 1 1-4 0Z"/><path d="M12 9v8M18 5h3M18 9h2"/>',
+  energie: '<path d="M13 2 5 14h6l-1 8 9-13h-6l0-7Z"/>',
+  eau: '<path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11Z"/><path d="M9 14a3 3 0 0 0 3 3"/>',
+  biodiversite: '<path d="M5 19C4 10 9 4 20 4c0 11-6 16-14 14"/><path d="M4 21c2-5 5-8 10-11"/>',
+  mobilite: '<circle cx="6" cy="16" r="4"/><circle cx="18" cy="16" r="4"/><path d="m6 16 4-8h5l3 8M10 8l4 8H6M8 8h3"/>',
+  sols: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+  littoral: '<path d="M2 9c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 19c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/>',
+  risques: '<path d="M12 4 2.5 20h19L12 4Z"/><path d="M12 10v5M12 17.5v.1"/>',
+  air: '<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>',
+  dechets: '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/>',
+  agriculture: '<path d="M12 21V9M12 13c-4 0-6-2-6-5 4 0 6 2 6 5ZM12 13c4 0 6-2 6-5-4 0-6 2-6 5ZM12 9c-2-2-2-4 0-6 2 2 2 4 0 6ZM5 21h14"/>',
+  nuisances: '<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+  habitat: '<path d="m3 11 9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>',
+  services: '<path d="M4 21V9l8-5 8 5v12M2 21h20M8 21v-8M12 21v-8M16 21v-8"/>',
+  tourisme: '<path d="M4 8h16v12H4zM9 8V4h6v4M9 12v4M15 12v4"/>',
+  patrimoine: '<path d="M5 21V9h3V6h2v3h4V6h2v3h3v12M3 21h18M10 21v-4a2 2 0 0 1 4 0v4"/>',
+  socle: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-4 2.5-6 6-6s6 2 6 6M16 5a3.5 3.5 0 0 1 0 6.5M17.5 14.5c2.5.8 3.5 2.7 3.5 5.5"/>',
 };
 const picto = id=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7"
   stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PICTO[id]}</svg>`;

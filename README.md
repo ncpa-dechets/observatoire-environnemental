@@ -19,8 +19,10 @@ pour NCPA, et les restitue dans une page unique :
   un clic sur une commune ouvre un tiroir d'analyse (valeur, rang, évolution, classement) ; exports PNG légendé et GeoJSON ;
 - **Indicateurs** : recherche en haut de page (accents et pluriels tolérés, mots courants reliés aux indicateurs :
   « canicule » trouve les jours chauds ; liste `SYNONYMES` à compléter dans `src/js/05b-recherche.js`), titres trouvés
-  d'abord ; tableau filtrable par thème, composante et action PCAET, détails (secteurs, destinations) repliés
-  sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
+  d'abord ; un accordéon par thème, fermé par défaut, les thèmes phares en tête (`THEMES_PHARES`, `src/js/06-indicateurs.js`),
+  « Tout déplier / Tout replier » ; filtres par thème, composante et action PCAET ; une recherche ou un filtre ouvre les thèmes
+  qui ont des résultats et masque les autres, un lien `?ind=…` ou `?theme=…` ouvre le bon ; détails (secteurs, destinations)
+  repliés sous leur indicateur ; évolution NCPA et classement des communes ; export CSV au format long ;
 - **Fiches et rapports** : un seul onglet pour les trois documents, choisis en haut de page (fiche d'une commune,
   atlas de plusieurs communes, rapport d'ensemble NCPA) ; chacun garde son adresse (`#commune/14117`, `#atlas`, `#rapport`) :
   - **Fiche commune** : profil de la commune parmi les 38, ses consommations par secteur et par destination,

@@ -1,8 +1,12 @@
 /* ==========================================================================
-   06. INDICATEURS : tableau filtrable, détail par commune et évolution, export long
+   06. INDICATEURS : un accordéon par thème, filtrable, détail par commune et évolution, export long
    ========================================================================== */
 /* ouverts : indicateurs parents dont les détails (secteurs, destinations) sont dépliés */
-const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:'', ouverts:new Set()};
+/* themes : accordéons ouverts ; cle : filtres du dernier affichage ; montrer : indicateur demandé par un lien */
+const FILTRE = {theme:'', comp:'', action:'', texte:'', sel:'', ouverts:new Set(), themes:new Set(), cle:'', montrer:''};
+/* thèmes mis en avant, en tête et dans cet ordre ; les autres suivent dans l'ordre du plan */
+const THEMES_PHARES = ['climat', 'energie', 'eau', 'biodiversite', 'mobilite', 'sols', 'littoral'];
+const ORDRE_THEMES = [...THEMES_PHARES, ...D.themes.map(t=>t.id).filter(t=>!THEMES_PHARES.includes(t))];
 
 /* indicateurs retenus par les listes et par la recherche (05b-recherche.js), les titres trouvés d'abord */
 function indicateursFiltres(trouves = rechercherIndicateurs(FILTRE.texte)){
@@ -46,22 +50,56 @@ function ligneIndicateur(i, nbEnfants, enfant){
       <td class="petit">${d.comp && !enfant ? `<span class="puce-comp">${esc(d.comp)}</span>` : ''}${d.act ? `<span class="code">${esc(d.act)}</span>` : ''}</td></tr>`;
 }
 
+/* accordéon d'un thème : ids, ses indicateurs retenus (détails compris) ; lignes, son tableau */
+function accordeonTheme(t, ids, lignes){
+  const n = ids.length, couleur = COULEUR_THEME[t];
+  return `<details class="repliable acc-theme${THEMES_PHARES.includes(t) ? ' acc-phare' : ''}" data-theme="${t}"${couleur ? ` style="--t:${couleur}"` : ''}${FILTRE.themes.has(t) ? ' open' : ''}>
+    <summary>${picto(t)}<h2>${esc(THEME[t].l)}</h2><span class="acc-compte">${n} indicateur${n > 1 ? 's' : ''}</span></summary>
+    <div class="acc-table"><table><thead><tr><th>Indicateur</th><th class="n">NCPA</th><th class="n">Année</th><th class="n">Min.</th><th class="n">Médiane</th><th class="n">Max.</th><th>Composante · action</th></tr></thead>
+      <tbody>${lignes}</tbody></table></div></details>`;
+}
+/* « Tout déplier », ou « Tout replier » quand tous les thèmes affichés sont ouverts */
+function boutonDeplier(affiches){
+  const b = $('ind-deplier');
+  b.hidden = !affiches.length;
+  b.textContent = affiches.every(t=>FILTRE.themes.has(t)) ? 'Tout replier' : 'Tout déplier';
+}
+
 function tableIndicateurs(){
   const trouves = rechercherIndicateurs(FILTRE.texte), ids = indicateursFiltres(trouves), dans = new Set(ids);
   const premiers = ids.filter(i=>!dans.has(IND[i].parent));
-  if(!dans.has(FILTRE.sel)) FILTRE.sel = premiers[0] || '';
+  const filtre = !!(FILTRE.theme || FILTRE.comp || FILTRE.action || trouves);
+  /* sans filtre ni lien, rien n'est choisi d'office : tous les thèmes restent fermés */
+  if(!dans.has(FILTRE.sel)) FILTRE.sel = filtre ? premiers[0] || '' : '';
   if(IND[FILTRE.sel]?.parent) FILTRE.ouverts.add(IND[FILTRE.sel].parent);
-  $('f-compte').textContent = `${ids.length} indicateur${ids.length > 1 ? 's' : ''}`;
+  /* une recherche classe les thèmes selon leur meilleur résultat, l'ordre des résultats étant gardé dans chacun */
+  const presents = [...new Set(premiers.map(i=>IND[i].t))];
+  const themes = trouves ? presents : ORDRE_THEMES.filter(t=>presents.includes(t));
+  /* un nouveau filtre ouvre les thèmes qui ont des résultats ; sans filtre, seul celui de l'indicateur choisi l'est */
+  const cle = [FILTRE.theme, FILTRE.comp, FILTRE.action, trouves ? FILTRE.texte : ''].join('|');
+  if(cle !== FILTRE.cle){ FILTRE.cle = cle; FILTRE.themes = new Set(filtre ? themes : FILTRE.sel ? [IND[FILTRE.sel].t] : []) }
+  if(dans.has(FILTRE.montrer)) FILTRE.themes.add(IND[FILTRE.montrer].t);
+  $('f-compte').textContent = `${ids.length} indicateur${ids.length > 1 ? 's' : ''}`
+    + (themes.length > 1 ? ` dans ${themes.length} thèmes` : '');
   /* un détail se range sous son parent ; il reste à plat si le filtre a écarté le parent */
-  let h = '', cour = '', palier = 0;
-  premiers.forEach(i=>{
-    const d = IND[i], fils = enfants(i).filter(x=>dans.has(x)), p = trouves?.get(i) || 0;
-    if(p !== palier){ palier = p; cour = ''; h += `<tr class="palier"><td colspan="7">${PALIERS[p]}</td></tr>` }
-    if(d.t !== cour){ cour = d.t; h += `<tr class="groupe"><td colspan="7">${esc(THEME[d.t].l)}</td></tr>` }
-    h += ligneIndicateur(i, fils.length, false);
-    if(FILTRE.ouverts.has(i)) fils.forEach(x=>{ h += ligneIndicateur(x, 0, true) });
-  });
-  $('t-ind-corps').innerHTML = h || aucunIndicateur(trouves);
+  const lignes = t=>{
+    let h = '', palier = 0;
+    premiers.filter(i=>IND[i].t === t).forEach(i=>{
+      const fils = enfants(i).filter(x=>dans.has(x)), p = trouves?.get(i) || 0;
+      if(p !== palier){ palier = p; h += `<tr class="palier"><td colspan="7">${PALIERS[p]}</td></tr>` }
+      h += ligneIndicateur(i, fils.length, false);
+      if(FILTRE.ouverts.has(i)) fils.forEach(x=>{ h += ligneIndicateur(x, 0, true) });
+    });
+    return h;
+  };
+  $('t-ind-corps').innerHTML = themes.map(t=>accordeonTheme(t, ids.filter(i=>IND[i].t === t), lignes(t))).join('')
+    || `<table><tbody>${aucunIndicateur(trouves)}</tbody></table>`;
+  boutonDeplier(themes);
+  $('t-ind-corps').querySelectorAll('.acc-theme').forEach(e=>e.addEventListener('toggle', ()=>{
+    if(!e.isConnected) return;                    /* événement tardif d'un affichage déjà remplacé */
+    e.open ? FILTRE.themes.add(e.dataset.theme) : FILTRE.themes.delete(e.dataset.theme);
+    boutonDeplier(themes);
+  }));
   const autres = trouves?.size ? synonymesUtilises(FILTRE.texte) : [];
   $('f-note').hidden = !autres.length;
   $('f-note').textContent = autres.length ? `Recherche étendue à : ${autres.join(', ')}.` : '';
@@ -72,18 +110,25 @@ function tableIndicateurs(){
   }));
   /* une ligne s'ouvre au clic, ou au clavier (Entrée, Espace) ; le focus reste sur la ligne après le rendu */
   const choisir = tr=>{ FILTRE.sel = tr.dataset.ind; memoriserFiltres(); tableIndicateurs();
-    const n = $('t-ind').querySelector(`tr.cliquable[data-ind="${tr.dataset.ind}"]`); if(n && n.focus) n.focus() };
-  $('t-ind').querySelectorAll('tr.cliquable').forEach(tr=>{
+    const n = $('t-ind-corps').querySelector(`tr.cliquable[data-ind="${tr.dataset.ind}"]`); if(n && n.focus) n.focus() };
+  $('t-ind-corps').querySelectorAll('tr.cliquable').forEach(tr=>{
     tr.addEventListener('click', ()=>choisir(tr));
     tr.addEventListener('keydown', e=>{ if(e.target === tr && (e.key === 'Enter' || e.key === ' ')){ e.preventDefault(); choisir(tr) } });
   });
-  $('t-ind').querySelectorAll('[data-deplier]').forEach(b=>b.addEventListener('click', e=>{
+  $('t-ind-corps').querySelectorAll('[data-deplier]').forEach(b=>b.addEventListener('click', e=>{
     e.stopPropagation();
     const i = b.dataset.deplier;
     FILTRE.ouverts.has(i) ? FILTRE.ouverts.delete(i) : FILTRE.ouverts.add(i);
     tableIndicateurs();
   }));
   detailIndicateur(FILTRE.sel);
+  if(dans.has(FILTRE.montrer)) amenerLigne(FILTRE.montrer);
+  FILTRE.montrer = '';
+}
+/* lien vers un indicateur : sa ligne est amenée dans le cadre de la liste, sans faire défiler la page */
+function amenerLigne(i){
+  const cadre = $('t-ind-corps'), tr = cadre.querySelector(`tr.cliquable[data-ind="${i}"]`);
+  if(tr) cadre.scrollTop += tr.getBoundingClientRect().top - cadre.getBoundingClientRect().top - cadre.clientHeight / 3;
 }
 /* rien à montrer : les listes écartent des résultats, ou le mot est inconnu */
 function aucunIndicateur(trouves){
@@ -123,7 +168,7 @@ function memoriserFiltres(){
 }
 
 RENDU.indicateurs = function(arg, p){
-  Object.assign(FILTRE, {theme:p.theme || '', comp:p.comp || '', action:p.action || '', texte:p.q || '', sel:p.ind || FILTRE.sel});
+  Object.assign(FILTRE, {theme:p.theme || '', comp:p.comp || '', action:p.action || '', texte:p.q || '', sel:p.ind || FILTRE.sel, montrer:p.ind || ''});
   optionsFiltres();
   if(!$('f-theme').dataset.pret){
     $('f-theme').dataset.pret = 1;
@@ -132,6 +177,10 @@ RENDU.indicateurs = function(arg, p){
     $('f-comp').addEventListener('change', e=>maj('comp', e.target.value));
     $('f-action').addEventListener('change', e=>maj('action', e.target.value));
     $('f-texte').addEventListener('input', e=>maj('texte', e.target.value));
+    $('ind-deplier').addEventListener('click', ()=>{
+      const blocs = [...$('t-ind-corps').querySelectorAll('.acc-theme')], ouvrir = blocs.some(e=>!e.open);
+      blocs.forEach(e=>{ e.open = ouvrir });      /* l'événement toggle met à jour l'état et le bouton */
+    });
     $('exp-csv').addEventListener('click', ()=>telecharger('observatoire_env_ncpa_indicateurs.csv',
       csv(lignesLongues(indicateursFiltres())), 'text/csv;charset=utf-8'));
   }

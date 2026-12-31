@@ -132,6 +132,27 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
   /* impression : les blocs s'ouvrent d'un coup (03-navigation.js) */
   body.impression .repliable::details-content{transition:none}
 }
+/* accordéons de la page Indicateurs (06-indicateurs.js) */
+#ind-deplier{align-self:flex-end;margin-left:auto}
+.acc-liste{background:var(--craie)}
+.acc-theme{border-left:4px solid transparent}
+.acc-theme+.acc-theme{border-top:1px solid var(--trait)}
+/* le nom du thème, puis l'en-tête du tableau, restent en haut du cadre pendant le défilement */
+.acc-theme>summary{min-height:44px;padding:8px 14px 8px 10px;border-radius:0;position:sticky;top:0;z-index:2;background:var(--craie)}
+.acc-table th{top:44px;z-index:1}
+.acc-phare .acc-table th{top:54px}
+.acc-theme>summary:hover{background:var(--sable)}
+.acc-theme>summary:focus-visible{outline-offset:-2px}
+.acc-theme>summary svg{flex:none;color:var(--t, var(--ardoise))}
+.acc-theme>summary h2{font-size:15px;font-weight:600;min-width:0}
+.acc-compte{margin-left:auto;font-size:12.5px;color:var(--ardoise);white-space:nowrap}
+/* thèmes mis en avant */
+.acc-theme.acc-phare{border-left-color:var(--t, var(--vert))}
+.acc-theme.acc-phare>summary{min-height:54px}
+.acc-theme.acc-phare>summary h2{font-size:17px}
+.acc-theme.acc-phare>summary svg{width:28px;height:28px}
+.acc-theme.acc-phare+.acc-theme:not(.acc-phare){border-top:3px solid var(--vert)}
+@media (max-width:620px){.acc-table{overflow-x:auto;-webkit-overflow-scrolling:touch}.acc-table th{position:static}.acc-table td:first-child{min-width:150px}}
 /* phrase d'intention, sous la recherche de la synthèse */
 .tete-lecture{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 32px;margin:0 0 22px}
 .intention{flex:1 1 420px;margin:0;max-width:860px;font-size:17px;line-height:1.5}
@@ -169,7 +190,6 @@ th{text-align:left;font-weight:600;font-size:12px;color:var(--ardoise);padding:7
   background:var(--vert-clair);position:sticky;top:0}
 td{padding:6px 8px;border-bottom:1px solid #EEEBE4;vertical-align:top}
 td.n,th.n{text-align:right;white-space:nowrap}
-tr.groupe td{background:#F4F3EE;font-weight:600;color:var(--vert-fonce);font-size:12.5px}
 tr.ncpa td{background:#FBF7F0;font-weight:600}
 tr.cliquable{cursor:pointer}
 tr.cliquable:hover td{background:#F7F7F2}
@@ -632,6 +652,10 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
   .page{display:none!important}.page.on{display:block!important}
   .carte-bloc,.tuile{box-shadow:none;break-inside:avoid}
   .table-defile{max-height:none;overflow:visible}
+  .acc-theme>summary,.acc-table th{position:static}
+  .acc-theme>summary{break-after:avoid}
+  .acc-table{overflow:visible}
+  .acc-table tr{break-inside:avoid}
   .graph svg{max-height:9cm}
   .graph svg.sankey{max-height:12cm}
   .flux-reglages,#bloc-flux details,#bloc-futur details,.lien-futur{display:none}
@@ -893,7 +917,7 @@ body.presentation{overflow:hidden}
     <div>
       <div class="eyebrow">Indicateurs</div>
       <h1>Tous les indicateurs</h1>
-      <p>Valeur NCPA de la dernière année disponible et dispersion entre les <span data-compte="communes">38</span> communes. Cliquer une ligne pour le détail par commune et l'évolution.</p>
+      <p>Valeur NCPA de la dernière année disponible et dispersion entre les <span data-compte="communes">38</span> communes. Ouvrir un thème, puis cliquer une ligne pour le détail par commune et l'évolution.</p>
     </div>
     <div class="droite"><button class="btn" id="exp-csv" type="button">Exporter la sélection (CSV, format long)</button></div>
   </div>
@@ -907,11 +931,10 @@ body.presentation{overflow:hidden}
     <label>Composante PCAET<select id="f-comp"></select></label>
     <label>Action PCAET<select id="f-action"></select></label>
     <span class="compte" id="f-compte" aria-live="polite"></span>
+    <button type="button" class="btn" id="ind-deplier">Tout déplier</button>
   </div>
   <div class="grille g-detail">
-    <div class="table-defile"><table id="t-ind"><thead><tr>
-      <th>Indicateur</th><th class="n">NCPA</th><th class="n">Année</th><th class="n">Min.</th><th class="n">Médiane</th><th class="n">Max.</th><th>Composante · action</th>
-    </tr></thead><tbody id="t-ind-corps"></tbody></table></div>
+    <div class="table-defile acc-liste" id="t-ind-corps"></div>
     <div class="carte-bloc" id="detail-ind"></div>
   </div>
 </section>

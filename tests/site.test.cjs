@@ -1446,6 +1446,74 @@ test('recherche : tableau par paliers, synonymes annoncés, issue quand rien ne 
   assert.doesNotMatch(corps(), /class="palier"/);
 });
 
+/* ---------- page Indicateurs : un accordéon par thème (06-indicateurs.js) ---------- */
+const accordeons = a => a.node('t-ind-corps').innerHTML.split('<details ').slice(1).map(h => ({theme: h.match(/data-theme="(\w+)"/)[1],
+  ouvert: / open>/.test(h), compte: +h.match(/class="acc-compte">(\d+) indicateur/)[1], icone: /<summary><svg [^]*?<(path|circle|rect)/.test(h),
+  ids: [...h.matchAll(/<tr class="cliquable[^"]*" data-ind="(\w+)"/g)].map(m => m[1])}));
+
+test('accordéons : tous les indicateurs répartis par thème, sans perte, fermés, thèmes phares en tête', () => {
+  const a = app(), tous = Object.keys(DATA.indicateurs);
+  a.run(`RENDU.indicateurs('', {})`);
+  const blocs = accordeons(a);
+  assert.ok(blocs.every(b => !b.ouvert && b.icone), 'fermés, avec une icône');
+  assert.deepEqual(blocs.map(b => b.theme).slice(0, 7), ['climat', 'energie', 'eau', 'biodiversite', 'mobilite', 'sols', 'littoral']);
+  assert.deepEqual(blocs.map(b => b.theme).sort(), [...new Set(tous.map(i => DATA.indicateurs[i].t))].sort());
+  assert.equal(blocs.reduce((s, b) => s + b.compte, 0), tous.length);
+  // sous-indicateurs dépliés : chaque indicateur figure une fois, dans son thème
+  a.run(`IDS.forEach(i => FILTRE.ouverts.add(i)); tableIndicateurs()`);
+  const deplies = accordeons(a);
+  assert.deepEqual(deplies.flatMap(b => b.ids).sort(), [...tous].sort());
+  deplies.forEach(b => { assert.equal(b.ids.length, b.compte, b.theme); b.ids.forEach(i => assert.equal(DATA.indicateurs[i].t, b.theme, i)) });
+  assert.match(a.node('detail-ind').innerHTML, /Choisir un indicateur/);
+  assert.equal(a.node('ind-deplier').textContent, 'Tout déplier');
+});
+
+test('accordéons : un lien ouvre le bon thème et affiche l\'indicateur', () => {
+  for(const ind of ['jours_chauds_25', 'conso_enaf_an_habitat_ha', 'part_natura2000']){           // le deuxième est un détail
+    const a = app(), t = DATA.indicateurs[ind].t;
+    a.run(`RENDU.indicateurs('', {ind: '${ind}'})`);
+    const blocs = accordeons(a);
+    assert.deepEqual(blocs.filter(b => b.ouvert).map(b => b.theme), [t], ind);
+    assert.ok(blocs.find(b => b.theme === t).ids.includes(ind), ind);
+    assert.ok(a.node('detail-ind').innerHTML.includes(a.run(`esc(IND['${ind}'].l)`)), ind);
+  }
+  const a = app();
+  a.run(`RENDU.indicateurs('', {theme: 'eau'})`);
+  assert.deepEqual(accordeons(a).map(b => [b.theme, b.ouvert]), [['eau', true]]);
+  // second lien sur la page déjà ouverte : son thème s'ouvre aussi
+  a.run(`RENDU.indicateurs('', {ind: 'jours_chauds_25'}); RENDU.indicateurs('', {ind: 'part_natura2000'})`);
+  assert.ok(accordeons(a).find(b => b.theme === 'biodiversite').ouvert);
+  a.run(`RENDU.indicateurs('', {ind: 'inconnu"]'})`);                                              // identifiant inconnu : ni erreur ni choix
+  assert.equal(a.run('FILTRE.sel'), '');
+});
+
+test('accordéons : une recherche ouvre les thèmes trouvés, masque les autres et garde la pertinence', () => {
+  const a = app();
+  for(const q of ['eau', 'climat', 'logements', 'carbone']){
+    a.run(`RENDU.indicateurs('', {q: '${q}'}); IDS.forEach(i => FILTRE.ouverts.add(i)); tableIndicateurs()`);
+    const blocs = accordeons(a), ordre = a.json('indicateursFiltres()');
+    assert.ok(blocs.length && blocs.every(b => b.ouvert), q);
+    assert.deepEqual(blocs.flatMap(b => b.ids).sort(), [...ordre].sort(), q);
+    assert.ok(blocs.length < 16, q);
+    // thèmes selon leur meilleur résultat, indicateurs par pertinence dans chaque thème
+    const palier = a.json(`Object.fromEntries(rechercherIndicateurs('${q}'))`), parents = b => b.ids.filter(i => !b.ids.includes(DATA.indicateurs[i].parent));
+    const croissant = xs => xs.every((x, k) => !k || xs[k - 1] <= x);
+    assert.ok(croissant(blocs.map(b => Math.min(...parents(b).map(i => palier[i])))), q);
+    blocs.forEach(b => {
+      assert.ok(croissant(parents(b).map(i => palier[i])), `${q} ${b.theme}`);
+      assert.deepEqual(parents(b), ordre.filter(i => parents(b).includes(i)), `${q} ${b.theme}`);
+    });
+  }
+  a.run(`RENDU.indicateurs('', {comp: D.composantes[0]})`);
+  assert.ok(accordeons(a).every(b => b.ouvert));
+  assert.equal(a.node('ind-deplier').textContent, 'Tout replier');
+  a.run(`FILTRE.sel = ''; RENDU.indicateurs('', {})`);
+  assert.ok(accordeons(a).every(b => !b.ouvert), 'filtre retiré : tout se referme');
+  a.run(`RENDU.indicateurs('', {q: 'xyzxyz'})`);
+  assert.equal(accordeons(a).length, 0);
+  assert.equal(a.node('ind-deplier').hidden, true);
+});
+
 /* ---------- accès rapide de la synthèse (05c-acces-rapide.js) ---------- */
 test('accès rapide : communes et indicateurs, chacun vers la bonne page', () => {
   const a = app(), s = q => a.json(`suggestionsAcces(${JSON.stringify(q)})`);
