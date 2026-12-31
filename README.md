@@ -47,13 +47,20 @@ pour NCPA, et les restitue dans une page unique :
 ODRÉ, Cerema, PCAET, EPCI) sont soulignés en pointillé à leur première occurrence dans chaque section ; survol, focus
 clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la ligne de la source dans « Sources et
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
-terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
+terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`), avec `toutPublic: true` s'il est trop courant pour être
+souligné ailleurs que dans la synthèse « Tout public » (NCPA, ha) ; `data-no-glossary` sur un élément l'en exclut.
 
 **L'essentiel en chiffres**, en tête de la synthèse : sept messages, chacun avec un chiffre, son millésime, son état, un
 constat, un graphique et une question à débattre. L'évolution depuis le début de la série (`variation()`, jamais l'écart
 avec l'année précédente) s'y ajoute quand la série la permet et que le message n'en donne pas déjà une. « Présenter » les projette un par écran (`#synthese?message=ges`),
 « Imprimer les messages » donne deux pages A4. Les anciens liens `#essentiel` mènent à la synthèse.
 Voir [Messages pour les élus](#messages-pour-les-élus).
+
+**Mode de lecture** de la synthèse (`src/js/04-synthese.js`) : « Tout public », par défaut, montre la phrase d'intention et les
+chiffres essentiels avec leur lien, sigles expliqués ; « Complet » montre toute la page (messages avec graphique et question,
+« Présenter », « Imprimer les messages », chiffres par thème, graphiques de synthèse). Adresse : `#synthese?mode=simple` ou
+`#synthese?mode=complet`. Priorité : l'adresse, puis le dernier choix fait avec la bascule (`localStorage`, clé
+`observatoire-ncpa.mode-lecture`), puis « Tout public ». Un lien partagé ne change pas la préférence de celui qui l'ouvre.
 
 **Guide de visite** : à chaque arrivée sur la page d'accueil, une fenêtre présente les pages du menu (une carte par page,
 qui y mène), un accès direct à la fiche d'une commune et trois astuces (lien par vue, sigles, millésimes). Une case

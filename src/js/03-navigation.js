@@ -55,7 +55,8 @@ function afficher(){
 }
 /* sigles du glossaire soulignés sur la page affichée (pas sur la carte plein écran) */
 function glossairePage(page){
-  if(page !== 'carte') applyGlossary($('p-' + page));
+  if(page === 'synthese' && MODE === 'simple') applyGlossary($('synthese-essentiel'), GLOSSAIRE);
+  else if(page !== 'carte') applyGlossary($('p-' + page));
 }
 /* défile jusqu'à un élément, lui donne le focus et le surligne un instant */
 function ciblerAncre(id){

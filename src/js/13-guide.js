@@ -24,7 +24,9 @@ function voletsGuide(){
   const n = {communes: CODES.length, indicateurs: IDS.length, sources: D.sources.length, actions: D.actions.length};
   return [
     {p: 'synthese', c: '#5E6B45', titre: 'Synthèse', accroche: 'Ce qu\'il faut retenir',
-      texte: `${ESSENTIEL.messages.length ? 'L\'essentiel en quelques messages pour les élus, à projeter ou à imprimer, puis les' : 'Les'} chiffres clés de NCPA thème par thème et les grands graphiques.`,
+      texte: ESSENTIEL.messages.length
+        ? 'L\'essentiel en quelques chiffres. En lecture « Complet » : les messages à projeter ou à imprimer, les chiffres clés par thème et les grands graphiques.'
+        : 'Les chiffres clés de NCPA thème par thème et les grands graphiques.',
       lien: 'Voir la synthèse'},
     {p: 'carte', c: '#2A6F7F', titre: 'Carte', accroche: 'Comparer les communes',
       texte: `Un indicateur dessiné sur les ${n.communes} communes, et des couches à superposer : zones naturelles, pistes cyclables, bornes de recharge… Un clic sur une commune ouvre son analyse.`,

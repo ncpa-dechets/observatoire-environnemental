@@ -9,6 +9,7 @@
      sourceAnchor  (facultatif) ligne du journal des sources : #source-<code_source de data/config/sources.csv>
      variants      (facultatif) autres graphies rattachées au même terme (Cerema pour CEREMA)
      caseSensitive (facultatif, vrai par défaut) faux : la casse est ignorée
+     toutPublic    (facultatif) souligné seulement dans la synthèse « Tout public » : trop courant ailleurs
    ========================================================================== */
 const GLOSSAIRE = [
   {term: 'ORECAN', fullName: 'Observatoire régional énergie climat air de Normandie',
@@ -42,7 +43,14 @@ const GLOSSAIRE = [
     definition: 'Feuille de route d\'une intercommunalité pour réduire ses émissions et ses consommations d\'énergie, développer les renouvelables, améliorer l\'air et s\'adapter au climat.'},
   {term: 'EPCI', fullName: 'Établissement public de coopération intercommunale',
     definition: 'Regroupement de communes qui exercent ensemble certaines compétences. Normandie-Cabourg-Pays d\'Auge (NCPA) est une communauté de communes, l\'une des formes d\'EPCI.'},
+  {term: 'GWh', fullName: 'Gigawattheure',
+    definition: 'Unité d\'énergie qui vaut un million de kilowattheures (kWh), l\'unité des factures d\'électricité et de gaz. Elle sert à additionner toutes les énergies d\'un territoire.'},
+  {term: 'ha', fullName: 'Hectare', toutPublic: true,
+    definition: 'Unité de surface qui vaut 10 000 m², soit un carré de 100 mètres de côté. Un kilomètre carré compte 100 hectares, un terrain de football un peu moins d\'un.'},
+  {term: 'NCPA', fullName: 'Normandie-Cabourg-Pays d\'Auge', toutPublic: true,
+    definition: 'Communauté de communes du Calvados. Sauf mention contraire, les chiffres de cette page portent sur l\'ensemble de son territoire.'},
 ];
+const GLOSSAIRE_COURANT = GLOSSAIRE.filter(e=>!e.toutPublic);
 
 /* ---------- détection (fonctions pures, testées en Node) ---------- */
 /* toutes les formes cherchées, les plus longues d'abord : « Agence ORE » passe avant un terme plus court */
@@ -84,13 +92,14 @@ const GLOSSAIRE_EXCLUS = 'svg, script, style, code, pre, button, a, input, texta
   + '.glossary-popover, [data-no-glossary]';
 /* bloc logique : un terme n'y est souligné qu'une fois ; c'est le plus large de ces éléments sous la racine */
 const GLOSSAIRE_BLOC = '[data-glossary-block], section, article, .grille, .carte-bloc, .theme-bloc, .titre-page, table, details';
-let glossaireReCache = null;
+const glossaireReCache = new Map();
 
 /* souligne la première occurrence de chaque terme par bloc ; idempotent (un terme déjà marqué dans un bloc ne l'est
    pas une seconde fois), on peut donc le rappeler après chaque rendu. Rend le nombre de termes marqués. */
-function applyGlossary(rootElement, dico = GLOSSAIRE){
+function applyGlossary(rootElement, dico = GLOSSAIRE_COURANT){
   if(!rootElement || typeof document === 'undefined' || !document.createTreeWalker || typeof NodeFilter === 'undefined') return 0;
-  const re = dico === GLOSSAIRE ? (glossaireReCache = glossaireReCache || glossaireRegex(dico)) : glossaireRegex(dico);
+  if(!glossaireReCache.has(dico)) glossaireReCache.set(dico, glossaireRegex(dico));
+  const re = glossaireReCache.get(dico);
   const walker = document.createTreeWalker(rootElement, NodeFilter.SHOW_TEXT, {acceptNode(n){
     const p = n.parentElement;
     re.lastIndex = 0;

@@ -131,9 +131,45 @@ function preparerFutur(){
   $('futur-table').innerHTML = tableFutur();
 }
 
+/* ---------- mode de lecture ----------
+   « Tout public » (simple) : la phrase d'intention, les chiffres essentiels et leurs liens ; « Complet » : toute la page.
+   Priorité : l'adresse (#synthese?mode=complet), puis le dernier choix du visiteur (localStorage), puis « Tout public ».
+   Seul un clic sur la bascule est mémorisé : un lien reçu ne change pas la préférence du visiteur. */
+const CLE_MODE = 'observatoire-ncpa.mode-lecture', MODES = ['simple', 'complet'];
+let MODE = MODES[0];
+let MODE_ADRESSE = '';        /* mode écrit dans l'adresse, à y laisser quand la présentation s'ouvre et se ferme */
+const modeValide = m=>MODES.includes(m) ? m : '';
+const modeMemorise = ()=>{ try { return modeValide(localStorage.getItem(CLE_MODE)) } catch(e){ return '' } };
+function lireMode(params = {}){
+  MODE_ADRESSE = modeValide(params.mode);
+  /* sans aucun message, la lecture simple serait vide */
+  MODE = ESSENTIEL.messages.length ? MODE_ADRESSE || modeMemorise() || MODES[0] : 'complet';
+}
+function choisirMode(mode){
+  try { localStorage.setItem(CLE_MODE, mode) } catch(e){ /* stockage refusé : le mode reste dans l'adresse */ }
+  memoriser('synthese', '', {mode});
+  RENDU.synthese('', {mode});
+}
+function preparerMode(){
+  $('mode-lecture').hidden = !ESSENTIEL.messages.length;
+  document.querySelectorAll('#mode-lecture button').forEach(b=>{
+    b.setAttribute('aria-pressed', String(b.dataset.mode === MODE));
+    if(!b.dataset.pret){ b.dataset.pret = 1; b.addEventListener('click', ()=>{ if(b.dataset.mode !== MODE) choisirMode(b.dataset.mode) }) }
+  });
+}
+
 RENDU.synthese = function(arg, params){
+  lireMode(params);
+  preparerMode();
   preparerAcces();
   rendreEssentiel(params);
+  $('synthese-chiffres').hidden = MODE === 'simple';
+  if(MODE === 'simple') ['synthese-tuiles', 'flux-table', 'futur-table', 'synthese-couverture'].forEach(id=>{ $(id).innerHTML = '' });
+  else rendreChiffres();
+};
+
+/* tuiles par thème, graphiques de synthèse et couverture : mode « Complet » seulement */
+function rendreChiffres(){
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
   const sommaire = `<nav class="sommaire-themes" aria-label="Aller au thème">${CHIFFRES_CLES.map(([t])=>
       `<button type="button" data-cible="theme-${t}"${teinte(t)}><i></i>${esc(THEME[t].l)}</button>`).join('')}
@@ -184,4 +220,4 @@ RENDU.synthese = function(arg, params){
     <p class="petit" style="margin:0">${avecInd} actions sur ${D.actions.length} ont déjà un indicateur dans l'observatoire ·
       ${p92} indicateur${p92 > 1 ? 's' : ''} sur ${D.p92.length} de la page 92 ${p92 > 1 ? 'sont suivis' : 'est suivi'}, dont certains approchés.
       <a href="#pcaet/actions">Voir le suivi</a>.</p>`;
-};
+}

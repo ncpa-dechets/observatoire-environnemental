@@ -378,7 +378,7 @@ test('graphiques : composants SVG', () => {
 
 test('pages : graphiques de la synthèse, de la fiche commune et des indicateurs', () => {
   const a = app();
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   ['graph-energie', 'graph-enaf', 'graph-biodiv'].forEach(id => assert.match(a.node(id).innerHTML, /<svg|class="barre100"/, id));
   assert.match(a.node('graph-energie').innerHTML, /<svg/);
   assert.match(a.node('graph-enaf').innerHTML, /<svg/);
@@ -979,7 +979,7 @@ test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et phot
   assert.deepEqual(a.json(`annees('ges_teqco2')`), [2016]);
   assert.equal(a.run(`communal('puissance_pv_kw')`), true);
   // synthèse : deux graphiques, axe des GES en kilotonnes
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('graph-ges').innerHTML, /<svg[\s\S]*kt éq\. CO₂/);
   assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
@@ -1006,7 +1006,7 @@ test('flux d’énergie : totaux des indicateurs, dessin complet, réglages, rap
     }
   }
   // synthèse : dernière année par défaut, constat en titre, tableau ; puis une autre année hors industrie
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('flux-titre').textContent, /^\d+ % de l'énergie consommée est fossile$/);
   assert.match(a.node('flux-sous-titre').textContent, new RegExp(`, ${ans.at(-1)} : `));
   assert.match(a.node('graph-flux').innerHTML, /class="legende"[^]*<svg class="sankey"/);
@@ -1037,7 +1037,7 @@ test('climat futur : projections de NCPA, à part des indicateurs observés', ()
     const [min, max] = a.json(`echelleFutur(${i}, futurDe('${id}'))`);
     P.flatMap(p => p.slice(1)).filter(v => v != null).forEach(v => assert.ok(v >= min && v <= max, `${id} ${v}`));
   }
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('futur-titre').textContent, /^Climat futur : des étés plus chauds de \d,\d °C vers 2100$/);
   assert.equal((a.node('graph-futur').innerHTML.match(/<svg class="futur"/g) || []).length, 5);
   assert.match(a.node('futur-table').innerHTML, /Nuits chaudes par an[^]*\(\d+ à \d+\)/);
@@ -1067,7 +1067,7 @@ test('dépendance énergétique et bilan carbone : ORECAN et ALDO, NCPA seulemen
   const y = a.run(`derniere('bilan_net_ges_teqco2')`);
   assert.ok(Math.abs(a.run(`val('ges_orecan_teqco2', NCPA, ${y}) - val('flux_carbone_tco2e', NCPA) - val('bilan_net_ges_teqco2', NCPA, ${y})`)) < 1);
   assert.ok(a.json(`annees('taux_compensation_carbone')`).every(x => x >= 2014));
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="part_conso_fossile"/);
 });
 
@@ -1204,6 +1204,87 @@ test('essentiel : chiffre, millésime, état, lien et évolution de chaque messa
   assert.ok(Object.values(DATA.statuts).some(x => Object.values(x).some(y => Object.values(y).includes(a.run('EN_COURS')))), 'libellé du statut');
 });
 
+/* navigateur minimal : adresse, historique et stockage, pour suivre le mode de lecture */
+function avecNavigateur(a, memoire = {}){
+  a.memoire = memoire;
+  a.run(`globalThis.location = {hash: ''}; globalThis.history = {replaceState(x, y, h){ location.hash = h }};`);
+  a.run('globalThis').localStorage = {getItem: k => memoire[k] ?? null, setItem: (k, v) => { memoire[k] = String(v) }};
+  a.run('graphiqueTrajectoire = () => {}');
+  a.ouvrir = h => { a.run(`location.hash = ${JSON.stringify(h)}; { const x = lireAdresse(); RENDU.synthese(x.arg, x.params) }`); return a.run('MODE') };
+  return a;
+}
+const CLE_MODE = 'observatoire-ncpa.mode-lecture';
+
+test('mode de lecture : l\'adresse, puis le choix mémorisé, puis « Tout public »', () => {
+  if(!ESSENTIEL.messages.length) return;
+  assert.equal(avecNavigateur(app()).ouvrir('#synthese'), 'simple');
+  const a = avecNavigateur(app(), {[CLE_MODE]: 'complet'});
+  assert.equal(a.ouvrir('#synthese'), 'complet');
+  assert.equal(a.ouvrir('#synthese?mode=simple'), 'simple');
+  assert.equal(a.memoire[CLE_MODE], 'complet');                 // un lien reçu ne change pas la préférence
+  assert.equal(a.ouvrir('#synthese?mode=inconnu'), 'complet');
+  assert.equal(a.ouvrir('#essentiel'), 'complet');              // ancienne adresse
+  a.run(`choisirMode('simple')`);
+  assert.equal(a.memoire[CLE_MODE], 'simple');
+  assert.equal(a.run('location.hash'), '#synthese?mode=simple');
+  assert.equal(avecNavigateur(app(), {[CLE_MODE]: 'autre'}).ouvrir('#synthese'), 'simple');
+  // stockage refusé : ni erreur, ni perte du mode choisi (il est dans l'adresse)
+  const b = avecNavigateur(app());
+  b.run('globalThis').localStorage = {getItem(){ throw new Error('refusé') }, setItem(){ throw new Error('refusé') }};
+  assert.equal(b.ouvrir('#synthese'), 'simple');
+  b.run(`choisirMode('complet')`);
+  assert.equal(b.run('MODE + location.hash'), 'complet#synthese?mode=complet');
+});
+
+test('mode de lecture : il survit à l\'ouverture et à la fermeture de la présentation', () => {
+  if(!ESSENTIEL.messages.length) return;
+  const id = ESSENTIEL.messages[0].id;
+  for(const mode of ['simple', 'complet']){
+    const a = avecNavigateur(app(), {[CLE_MODE]: mode === 'simple' ? 'complet' : 'simple'});   // mémoire contraire
+    assert.equal(a.ouvrir(`#synthese?message=${id}&mode=${mode}`), mode);
+    assert.equal(a.run('SCENE'), 0);
+    a.run('allerMessage(1)');
+    assert.match(a.run('location.hash'), new RegExp(`mode=${mode}`));
+    a.run('fermerPresentation()');
+    assert.equal(a.run('location.hash'), `#synthese?mode=${mode}`);
+    assert.equal(a.run('MODE'), mode);
+  }
+  // sans mode dans l'adresse, les liens déjà partagés gardent leur forme
+  const a = avecNavigateur(app(), {[CLE_MODE]: 'complet'});
+  a.ouvrir(`#essentiel?message=${id}`);
+  assert.equal(a.run('location.hash'), `#synthese?message=${id}`);
+  a.run('fermerPresentation()');
+  assert.equal(a.run('location.hash + MODE'), '#synthesecomplet');
+});
+
+test('mode « Tout public » : chiffres et liens seuls, ni tableau, ni tuile, ni graphique, ni débat', () => {
+  if(!ESSENTIEL.messages.length) return;
+  const a = avecNavigateur(app());
+  a.ouvrir('#synthese?mode=complet');                           // la page complète d'abord : rien ne doit en rester
+  assert.match(a.node('ess-liste').innerHTML, /À débattre/);
+  assert.match(a.node('flux-table').innerHTML + a.node('synthese-couverture').innerHTML, /<table/);
+  assert.equal(a.node('synthese-chiffres').hidden, false);
+  a.run(`choisirMode('simple')`);
+  const h = a.node('ess-liste').innerHTML;
+  assert.equal((h.match(/<article /g) || []).length, ESSENTIEL.messages.length);
+  assert.equal((h.match(/class="ess-chiffre"/g) || []).length, ESSENTIEL.messages.length);
+  assert.equal((h.match(/href="#indicateurs\?ind=/g) || []).length, ESSENTIEL.messages.length);
+  assert.doesNotMatch(h, /<table|<svg|class="graph"|À débattre|class="tuile"/);
+  assert.equal(a.node('synthese-chiffres').hidden, true);
+  for(const id of ['synthese-tuiles', 'flux-table', 'futur-table', 'synthese-couverture']) assert.equal(a.node(id).innerHTML, '', id);
+  // hors du bloc masqué, le gabarit de la synthèse n'a pas de tableau
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
+  assert.doesNotMatch(page.slice(0, page.indexOf('id="synthese-chiffres"')), /<table|<details/);
+});
+
+test('mode « Tout public » : les sigles des messages sont au glossaire', () => {
+  const a = app(), connus = a.json('glossaireFormes().map(f => f.forme)');
+  const sigles = new Set(ESSENTIEL.messages.flatMap(m => [m.titre, m.chiffre, m.texte, m.note]).join(' ').match(/(?<![\p{L}])(?:\p{Lu}[\p{Lu}\d]{1,}|[kMGT]Wh|ha)(?![\p{L}])/gu) || []);
+  assert.deepEqual([...sigles].filter(s => !connus.includes(s)), []);
+  // NCPA et ha, trop courants, ne sont soulignés que là
+  assert.deepEqual(a.json(`termesDans('NCPA : 12 ha, PCAET', GLOSSAIRE_COURANT).map(m => m.term)`), ['PCAET']);
+});
+
 test('synthèse : phrase d\'intention, huit blocs repliables, le premier ouvert', () => {
   const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
   const rang = s => { const i = page.indexOf(s); assert.ok(i > 0, s); return i };
@@ -1297,7 +1378,7 @@ test('synthèse : deux ou trois chiffres par thème, les autres repliés, aucun 
     assert.ok(phares[t].length >= 2 && phares[t].length <= 3, t);
     phares[t].forEach(i => { assert.ok(ids.includes(i), `${t} : ${i}`); assert.ok(DATA.indicateurs[i], i) });
   }
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   const h = a.node('synthese-tuiles').innerHTML, compte = s => (s.match(/class="tuile"/g) || []).length;
   assert.equal(compte(h), cles.flatMap(x => x[1]).filter(i => DATA.indicateurs[i]).length);
   assert.equal(compte(h.replace(/<details[^]*?<\/details>/g, '')), Object.values(phares).flat().length);

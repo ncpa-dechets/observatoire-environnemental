@@ -1,5 +1,7 @@
 /* ==========================================================================
    15. L'ESSENTIEL : les messages pour les élus, en tête de la synthèse (#synthese)
+   Le mode de lecture (MODE, 04-synthese.js) choisit la forme : « Tout public », le chiffre et son lien ; « Complet », avec le
+   graphique et la question à débattre. C'est la même liste.
    Les phrases et leurs chiffres arrivent prêts (DATA.essentiel, scripts/essentiel.py) ; un message que les données
    contredisent n'y est pas. Ce module affiche les messages et la présentation, un message par écran :
    #synthese?message=ges ouvre la présentation sur ce message. Graphiques : ceux du site (02-graphiques.js, 08-pcaet.js).
@@ -52,22 +54,31 @@ function repereMessage(m){
 }
 
 function htmlMessage(m, i){
+  const constat = `<p class="ess-constat"><b class="ess-chiffre">${typo(m.chiffre)}</b> ${typo(m.texte)}</p>
+      ${repereMessage(m)}`, lien = adresse('indicateurs', '', {ind: m.ind});
+  if(MODE === 'simple') return `<article class="carte-bloc ess-message" id="ess-${esc(m.id)}">
+    <div class="ess-texte">${etatEssentiel(m)}
+      <h2>${typo(m.titre)}</h2>
+      ${constat}
+      <p class="petit muted">${typo(m.note)}</p>
+      <p class="ess-lien no-print"><a href="${esc(lien)}">Voir le détail<span class="lecteur-ecran"> : ${typo(m.titre)}</span></a></p></div></article>`;
   return `<article class="carte-bloc ess-message" id="ess-${esc(m.id)}">
     <div class="ess-texte">${etatEssentiel(m)}
       <h2>${i + 1}. ${typo(m.titre)}</h2>
-      <p class="ess-constat"><b class="ess-chiffre">${typo(m.chiffre)}</b> ${typo(m.texte)}</p>
-      ${repereMessage(m)}
+      ${constat}
       <p class="ess-question"><b>À débattre :</b> ${typo(m.question)}</p>
-      <p class="petit muted">${typo(m.note)} <a class="no-print" href="${esc(adresse('indicateurs', '', {ind: m.ind}))}">Voir le détail et la source</a></p></div>
+      <p class="petit muted">${typo(m.note)} <a class="no-print" href="${esc(lien)}">Voir le détail et la source</a></p></div>
     <div class="ess-graphe"><div class="graph" data-ess="${esc(m.id)}"></div>
       ${legendeEssentiel(m) ? `<p class="petit muted">${typo(legendeEssentiel(m))}</p>` : ''}</div></article>`;
 }
 
 /* appelée par RENDU.synthese */
 function rendreEssentiel(params = {}){
-  const M = ESSENTIEL.messages, n = M.length;
+  const M = ESSENTIEL.messages, n = M.length, simple = MODE === 'simple';
   $('synthese-essentiel').hidden = !n;
-  $('ess-compte').textContent = `Normandie-Cabourg-Pays d'Auge en ${NOMBRES[n] || n} message${n > 1 ? 's' : ''}`;
+  $('ess-outils').hidden = simple;
+  $('ess-liste').className = simple ? 'ess-liste simple' : 'ess-liste';
+  $('ess-compte').textContent = `Normandie-Cabourg-Pays d'Auge en ${NOMBRES[n] || n} ${simple ? 'chiffre' : 'message'}${n > 1 ? 's' : ''}`;
   $('ess-presenter').onclick = ()=>{ ouvrirPresentation(M[0].id); pleinEcran() };
   $('ess-imprimer').onclick = imprimerMessages;
   $('ess-chiffres').onclick = ()=>$('synthese-chiffres').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -102,7 +113,7 @@ function rendreScene(){
   $('ess-rang').textContent = `${SCENE + 1} / ${M.length}`;
   $('ess-prec').disabled = SCENE === 0;
   $('ess-suiv').disabled = SCENE === M.length - 1;
-  memoriser('synthese', '', {message: m.id});
+  memoriser('synthese', '', {message: m.id, mode: MODE_ADRESSE});
   const titre = $('ess-scene-titre');
   if(titre?.focus) titre.focus({preventScroll: true});
 }
@@ -129,10 +140,12 @@ function fermerPresentation(revenir = true){
   HORS_SCENE.forEach(s=>{ const e = document.querySelector(s); if(e) e.inert = false });
   if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
   if(!revenir) return;
-  memoriser('synthese');
+  memoriser('synthese', '', {mode: MODE_ADRESSE});
   const e = $('ess-' + m.id);
   if(e?.scrollIntoView) e.scrollIntoView({block: 'center'});
-  if($('ess-presenter').focus) $('ess-presenter').focus({preventScroll: true});
+  /* « Présenter » n'est affiché qu'en mode Complet : sinon, le lien du message */
+  const cible = MODE === 'complet' ? $('ess-presenter') : e?.querySelector?.('.ess-lien a');
+  if(cible?.focus) cible.focus({preventScroll: true});
 }
 function pleinEcran(){
   const r = document.documentElement;
