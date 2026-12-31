@@ -67,17 +67,22 @@ function tuile(ind){
     <span class="meta">${metaInd(ind, a)}${badgeStatut(statut(ind, NCPA, a))}</span>
     <span class="vers" aria-hidden="true">${communal(ind) ? 'Carte' : 'Évolution'}</span></div>`;
 }
-/* courbe (NCPA par défaut) et variation depuis le début de la série (règles dans variation()) */
+/* courbe (NCPA par défaut) et variation depuis le début de la série */
 function evolution(ind, code = NCPA){
-  const c = courbe(ind, code), v = variation(ind, code);
-  if(!c || !v) return c;
+  const c = courbe(ind, code);
+  return c && c + texteEvolution(ind, code);
+}
+/* « +68 % depuis 2004–06 » (règles dans variation()) ; vide si la série ne permet pas de comparer */
+function texteEvolution(ind, code = NCPA){
+  const v = variation(ind, code);
+  if(!v) return '';
   const e = v.ecart, signe = e > 0 ? '+' : e < 0 ? '−' : '';
   const dec = v.unite === '' ? 0 : Math.abs(e) < 10 ? 1 : 0;
   const partiel = v.annees.some(a=>statut(ind, code, a));
   const titre = [v.k > 1 ? `Moyenne ${v.periodeFin} comparée à la moyenne ${v.periode} (${v.k} années publiées chacune)` : '',
     partiel ? `Une des années comparées a un statut particulier (${[...new Set(v.annees.map(a=>statut(ind, code, a)).filter(Boolean).map(s=>NOTE_STATUT[s] || s))].join(', ')}) : la variation est indicative` : '']
     .filter(Boolean).join('. ');
-  return c + `<span class="evol"${titre ? ` title="${esc(titre)}."` : ''}>`
+  return `<span class="evol"${titre ? ` title="${esc(titre)}."` : ''}>`
     + `${signe}${fmt(Math.abs(e), dec)}${v.unite ? ' ' + esc(v.unite) : ''} depuis ${v.periode}${partiel ? '*' : ''}</span>`;
 }
 /* électricité et gaz de NCPA : par secteur (défaut) ou par énergie */
@@ -88,10 +93,11 @@ function grapheEnergie(vue){
   document.querySelectorAll('#energie-vue button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.vue === (vue || 'secteur'))));
 }
 
-/* flux d'énergie : année et périmètre au choix, dessin refait quand la largeur change */
+/* flux d'énergie : année et périmètre au choix, dessin refait quand la largeur change, donc aussi à l'ouverture du bloc */
 let FLUX_LARGEUR = 0;
 function grapheFlux(){
   const a = +$('flux-annee').value || ANNEES_FLUX.at(-1), hors = !!$('flux-hors-industrie').checked;
+  FLUX_LARGEUR = $('graph-flux').clientWidth || 0;      /* 0 : bloc replié, à redessiner à l'ouverture */
   const F = fluxDe(a, hors), T = totalFlux(F);
   $('flux-titre').textContent = `${partFlux(totalFamille(F, 'fossile'), T)} de l'énergie consommée${hors ? ' hors industrie' : ''} est fossile`;
   $('flux-sous-titre').textContent = `Consommation d'énergie finale de NCPA${hors ? ', hors industrie' : ''}, ${a} : ${fmt(T)} GWh, des énergies aux secteurs.`;
@@ -110,7 +116,7 @@ function preparerFlux(){
     $('flux-hors-industrie').addEventListener('change', grapheFlux);
     if(typeof ResizeObserver !== 'undefined') new ResizeObserver(()=>{
       const l = $('graph-flux').clientWidth;
-      if(l && l !== FLUX_LARGEUR){ FLUX_LARGEUR = l; grapheFlux() }
+      if(l && l !== FLUX_LARGEUR) grapheFlux();
     }).observe($('graph-flux'));
   }
   grapheFlux();
@@ -125,9 +131,45 @@ function preparerFutur(){
   $('futur-table').innerHTML = tableFutur();
 }
 
+/* ---------- mode de lecture ----------
+   « Tout public » (simple) : la phrase d'intention, les chiffres essentiels et leurs liens ; « Complet » : toute la page.
+   Priorité : l'adresse (#synthese?mode=complet), puis le dernier choix du visiteur (localStorage), puis « Tout public ».
+   Seul un clic sur la bascule est mémorisé : un lien reçu ne change pas la préférence du visiteur. */
+const CLE_MODE = 'observatoire-ncpa.mode-lecture', MODES = ['simple', 'complet'];
+let MODE = MODES[0];
+let MODE_ADRESSE = '';        /* mode écrit dans l'adresse, à y laisser quand la présentation s'ouvre et se ferme */
+const modeValide = m=>MODES.includes(m) ? m : '';
+const modeMemorise = ()=>{ try { return modeValide(localStorage.getItem(CLE_MODE)) } catch(e){ return '' } };
+function lireMode(params = {}){
+  MODE_ADRESSE = modeValide(params.mode);
+  /* sans aucun message, la lecture simple serait vide */
+  MODE = ESSENTIEL.messages.length ? MODE_ADRESSE || modeMemorise() || MODES[0] : 'complet';
+}
+function choisirMode(mode){
+  try { localStorage.setItem(CLE_MODE, mode) } catch(e){ /* stockage refusé : le mode reste dans l'adresse */ }
+  memoriser('synthese', '', {mode});
+  RENDU.synthese('', {mode});
+}
+function preparerMode(){
+  $('mode-lecture').hidden = !ESSENTIEL.messages.length;
+  document.querySelectorAll('#mode-lecture button').forEach(b=>{
+    b.setAttribute('aria-pressed', String(b.dataset.mode === MODE));
+    if(!b.dataset.pret){ b.dataset.pret = 1; b.addEventListener('click', ()=>{ if(b.dataset.mode !== MODE) choisirMode(b.dataset.mode) }) }
+  });
+}
+
 RENDU.synthese = function(arg, params){
+  lireMode(params);
+  preparerMode();
   preparerAcces();
   rendreEssentiel(params);
+  $('synthese-chiffres').hidden = MODE === 'simple';
+  if(MODE === 'simple') ['synthese-tuiles', 'flux-table', 'futur-table', 'synthese-couverture'].forEach(id=>{ $(id).innerHTML = '' });
+  else rendreChiffres();
+};
+
+/* tuiles par thème, graphiques de synthèse et couverture : mode « Complet » seulement */
+function rendreChiffres(){
   const teinte = t=>COULEUR_THEME[t] ? ` style="--t:${COULEUR_THEME[t]}"` : '';
   const sommaire = `<nav class="sommaire-themes" aria-label="Aller au thème">${CHIFFRES_CLES.map(([t])=>
       `<button type="button" data-cible="theme-${t}"${teinte(t)}><i></i>${esc(THEME[t].l)}</button>`).join('')}
@@ -139,7 +181,10 @@ RENDU.synthese = function(arg, params){
       ${t === 'climat' && CLIMAT_FUTUR.length ? '<p class="lien-futur"><button type="button" class="btn" data-cible="bloc-futur">Voir le climat futur (2030, 2050, 2100)</button></p>' : ''}</div>`;
   }).join('');
   document.querySelectorAll('#synthese-tuiles button[data-cible]').forEach(b=>b.addEventListener('click', ()=>{
-    const c = $(b.dataset.cible); if(c) c.scrollIntoView({behavior: 'smooth', block: 'start'});
+    const c = $(b.dataset.cible);
+    if(!c) return;
+    if(c.tagName === 'DETAILS') c.open = true;           /* « Voir le climat futur » : bloc repliable */
+    c.scrollIntoView({behavior: 'smooth', block: 'start'});
   }));
   document.querySelectorAll('#synthese-tuiles .tuile').forEach(el=>{
     const i = el.dataset.ind, go = ()=>communal(i) ? aller('carte', '', {ind: i}) : aller('indicateurs', '', {ind: i});
@@ -167,7 +212,7 @@ RENDU.synthese = function(arg, params){
   const avecInd = D.actions.filter(a=>a.ind.some(i=>IND[i])).length;
   const p92 = D.p92.filter(p=>p.ind.some(i=>IND[i])).length;
   $('synthese-couverture').innerHTML = `
-    <h3 style="margin-top:0">Thèmes du plan (${D.themes.filter(t=>t.v0).length} sur ${D.themes.length} amorcés)</h3>
+    <h3 style="margin-top:0">Thèmes du plan (${D.themes.filter(t=>t.v0).length} sur ${D.themes.length} couverts)</h3>
     <div>${D.themes.map(t=>`<span class="puce-comp" style="${t.v0 ? '' : 'background:#fff;color:#6B706A;border-style:dashed'}" title="${esc(t.contenu)}">${t.v0 ? '✓ ' : ''}${esc(t.l)}</span>`).join('')}</div>
     <h3>Composantes environnementales du PCAET</h3>
     <table><tbody>${D.composantes.map(c=>`<tr><td>${esc(c)}</td><td class="n">${parComp[c] ? parComp[c] + ' indicateur' + (parComp[c] > 1 ? 's' : '') : '<span class="muted">à venir</span>'}</td></tr>`).join('')}</tbody></table>
@@ -175,4 +220,4 @@ RENDU.synthese = function(arg, params){
     <p class="petit" style="margin:0">${avecInd} actions sur ${D.actions.length} ont déjà un indicateur dans l'observatoire ·
       ${p92} indicateur${p92 > 1 ? 's' : ''} sur ${D.p92.length} de la page 92 ${p92 > 1 ? 'sont suivis' : 'est suivi'}, dont certains approchés.
       <a href="#pcaet/actions">Voir le suivi</a>.</p>`;
-};
+}

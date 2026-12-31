@@ -21,7 +21,7 @@ RENDU.sources = function(){
     <li><b>Exports</b> : CSV au format long (séparateur « ; », virgule décimale), GeoJSON de la couche communale avec l'indicateur affiché, PNG de la carte.</li></ul>`;
 
   $('vigilance').innerHTML = `<h2>Points de vigilance</h2>
-    <div class="alerte"><b>Esquisse v0.</b> ${D.sources.length} sources ; ${D.themes.filter(t=>t.v0).length} thèmes amorcés sur les ${D.themes.length} du plan (${D.themes.filter(t=>!t.v0).map(t=>esc(t.l)).join(', ') || 'aucun manquant'} à venir). Les statuts d'avancement du PCAET et les cibles ne sont pas encore renseignés.</div>
+    <div class="alerte"><b>Couverture partielle.</b> ${D.sources.length} sources ; ${D.themes.filter(t=>t.v0).length} thèmes couverts sur les ${D.themes.length} du plan (${D.themes.filter(t=>!t.v0).map(t=>esc(t.l)).join(', ') || 'aucun manquant'} à venir). ${avancementSaisi() ? '' : "L'avancement des actions du PCAET n'est pas encore renseigné. "}Les objectifs chiffrés sont provisoires, en attente du PCAET approuvé.</div>
     <ul class="serre petit">
     <li><b>Zonages ≠ protection.</b> Les ZNIEFF sont des inventaires de connaissance ; seules les APPB, réserves et terrains du Conservatoire du littoral relèvent ici d'une protection.</li>
     <li><b>CatNat</b> : mesure les événements reconnus depuis 1982, pas l'exposition actuelle au risque.</li>

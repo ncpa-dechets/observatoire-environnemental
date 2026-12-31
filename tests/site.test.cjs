@@ -120,7 +120,7 @@ test('données à télécharger : noms de fichiers identiques à ceux que publie
 });
 
 test('projet QGIS : mêmes noms et mêmes couleurs que la carte du site', () => {
-  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8').replace(/\r\n/g, '\n');
   const defs = app().json('Object.fromEntries(Object.entries(DEF_COUCHES).filter(([k]) => COUCHES[k]).map(([k, d]) => [k, {l: d.l, c: d.c, couleurs: d.couleurs || {}, libelles: d.libelles || {}}]))');
   for(const [k, d] of Object.entries(defs)){
     const bloc = py.match(new RegExp(`"couche_${k}": Couche\\(([\\s\\S]*?)\\),\\n    (?=    "|\\})`));
@@ -378,7 +378,7 @@ test('graphiques : composants SVG', () => {
 
 test('pages : graphiques de la synthèse, de la fiche commune et des indicateurs', () => {
   const a = app();
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   ['graph-energie', 'graph-enaf', 'graph-biodiv'].forEach(id => assert.match(a.node(id).innerHTML, /<svg|class="barre100"/, id));
   assert.match(a.node('graph-energie').innerHTML, /<svg/);
   assert.match(a.node('graph-enaf').innerHTML, /<svg/);
@@ -979,7 +979,7 @@ test('ORECAN : énergies hors ORE, chaleur renouvelable, historiques GES et phot
   assert.deepEqual(a.json(`annees('ges_teqco2')`), [2016]);
   assert.equal(a.run(`communal('puissance_pv_kw')`), true);
   // synthèse : deux graphiques, axe des GES en kilotonnes
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('graph-ges').innerHTML, /<svg[\s\S]*kt éq\. CO₂/);
   assert.match(a.node('graph-chaleur').innerHTML, /<svg[\s\S]*GWh/);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="conso_petrole_mwh"/);
@@ -1006,7 +1006,7 @@ test('flux d’énergie : totaux des indicateurs, dessin complet, réglages, rap
     }
   }
   // synthèse : dernière année par défaut, constat en titre, tableau ; puis une autre année hors industrie
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('flux-titre').textContent, /^\d+ % de l'énergie consommée est fossile$/);
   assert.match(a.node('flux-sous-titre').textContent, new RegExp(`, ${ans.at(-1)} : `));
   assert.match(a.node('graph-flux').innerHTML, /class="legende"[^]*<svg class="sankey"/);
@@ -1037,7 +1037,7 @@ test('climat futur : projections de NCPA, à part des indicateurs observés', ()
     const [min, max] = a.json(`echelleFutur(${i}, futurDe('${id}'))`);
     P.flatMap(p => p.slice(1)).filter(v => v != null).forEach(v => assert.ok(v >= min && v <= max, `${id} ${v}`));
   }
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('futur-titre').textContent, /^Climat futur : des étés plus chauds de \d,\d °C vers 2100$/);
   assert.equal((a.node('graph-futur').innerHTML.match(/<svg class="futur"/g) || []).length, 5);
   assert.match(a.node('futur-table').innerHTML, /Nuits chaudes par an[^]*\(\d+ à \d+\)/);
@@ -1067,7 +1067,7 @@ test('dépendance énergétique et bilan carbone : ORECAN et ALDO, NCPA seulemen
   const y = a.run(`derniere('bilan_net_ges_teqco2')`);
   assert.ok(Math.abs(a.run(`val('ges_orecan_teqco2', NCPA, ${y}) - val('flux_carbone_tco2e', NCPA) - val('bilan_net_ges_teqco2', NCPA, ${y})`)) < 1);
   assert.ok(a.json(`annees('taux_compensation_carbone')`).every(x => x >= 2014));
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   assert.match(a.node('synthese-tuiles').innerHTML, /data-ind="part_conso_fossile"/);
 });
 
@@ -1180,6 +1180,132 @@ test('essentiel : en tête de la synthèse, sans onglet à part, un article par 
   });
 });
 
+test('essentiel : chiffre, millésime, état, lien et évolution de chaque message, tirés des données', () => {
+  const a = app();
+  a.run('graphiqueTrajectoire = () => {}');
+  a.run(`RENDU.synthese('', {})`);
+  const articles = a.node('ess-liste').innerHTML.split('<article ').slice(1);
+  assert.equal(articles.length, ESSENTIEL.messages.length);
+  const texte = s => s.replace(/<[^>]*>/g, '').replace(/\s/g, ' ');
+  ESSENTIEL.messages.forEach((m, i) => {
+    const h = articles[i], v = a.json(`variation(${JSON.stringify(m.ind)})`), serie = DATA.valeurs[m.ind][DATA.ncpa];
+    assert.ok(texte(h.match(/class="ess-chiffre">(.*?)<\/b>/)[1]).includes(m.chiffre.replace(/\s/g, ' ')), m.id);
+    assert.match(h, /class="etat-traj etat-(ecart|ok|surveiller)"/, m.id);
+    const annee = h.match(/Données <b>(\d{4})<\/b>/)[1];
+    assert.ok(annee in serie && +annee >= DERNIERE(m.ind) - 1, `${m.id} : millésime ${annee}`);
+    const dit = /^[+−-]/.test(m.chiffre) || m.refs.length > 0;
+    const incomplet = v && v.annees.some(x => DATA.statuts[m.ind]?.[DATA.ncpa]?.[x]);
+    assert.equal(/class="evol"/.test(h), !!v && !dit && !incomplet, `${m.id} : évolution`);
+    if(/class="evol"/.test(h)) assert.ok(h.includes(`depuis ${v.periode}<`), `${m.id} : période de variation()`);
+  });
+  // année en cours encore à zéro : le millésime reste celui de la dernière année pleine
+  a.run(`D.valeurs.essai_eau = {[NCPA]: {2025: 3, 2026: 0}}; D.statuts.essai_eau = {[NCPA]: {2026: EN_COURS}}`);
+  assert.equal(a.run(`millesimeMessage({ind: 'essai_eau'})`), 2025);
+  assert.ok(Object.values(DATA.statuts).some(x => Object.values(x).some(y => Object.values(y).includes(a.run('EN_COURS')))), 'libellé du statut');
+});
+
+/* navigateur minimal : adresse, historique et stockage, pour suivre le mode de lecture */
+function avecNavigateur(a, memoire = {}){
+  a.memoire = memoire;
+  a.run(`globalThis.location = {hash: ''}; globalThis.history = {replaceState(x, y, h){ location.hash = h }};`);
+  a.run('globalThis').localStorage = {getItem: k => memoire[k] ?? null, setItem: (k, v) => { memoire[k] = String(v) }};
+  a.run('graphiqueTrajectoire = () => {}');
+  a.ouvrir = h => { a.run(`location.hash = ${JSON.stringify(h)}; { const x = lireAdresse(); RENDU.synthese(x.arg, x.params) }`); return a.run('MODE') };
+  return a;
+}
+const CLE_MODE = 'observatoire-ncpa.mode-lecture';
+
+test('mode de lecture : l\'adresse, puis le choix mémorisé, puis « Tout public »', () => {
+  if(!ESSENTIEL.messages.length) return;
+  assert.equal(avecNavigateur(app()).ouvrir('#synthese'), 'simple');
+  const a = avecNavigateur(app(), {[CLE_MODE]: 'complet'});
+  assert.equal(a.ouvrir('#synthese'), 'complet');
+  assert.equal(a.ouvrir('#synthese?mode=simple'), 'simple');
+  assert.equal(a.memoire[CLE_MODE], 'complet');                 // un lien reçu ne change pas la préférence
+  assert.equal(a.ouvrir('#synthese?mode=inconnu'), 'complet');
+  assert.equal(a.ouvrir('#essentiel'), 'complet');              // ancienne adresse
+  a.run(`choisirMode('simple')`);
+  assert.equal(a.memoire[CLE_MODE], 'simple');
+  assert.equal(a.run('location.hash'), '#synthese?mode=simple');
+  assert.equal(avecNavigateur(app(), {[CLE_MODE]: 'autre'}).ouvrir('#synthese'), 'simple');
+  // stockage refusé : ni erreur, ni perte du mode choisi (il est dans l'adresse)
+  const b = avecNavigateur(app());
+  b.run('globalThis').localStorage = {getItem(){ throw new Error('refusé') }, setItem(){ throw new Error('refusé') }};
+  assert.equal(b.ouvrir('#synthese'), 'simple');
+  b.run(`choisirMode('complet')`);
+  assert.equal(b.run('MODE + location.hash'), 'complet#synthese?mode=complet');
+});
+
+test('mode de lecture : il survit à l\'ouverture et à la fermeture de la présentation', () => {
+  if(!ESSENTIEL.messages.length) return;
+  const id = ESSENTIEL.messages[0].id;
+  for(const mode of ['simple', 'complet']){
+    const a = avecNavigateur(app(), {[CLE_MODE]: mode === 'simple' ? 'complet' : 'simple'});   // mémoire contraire
+    assert.equal(a.ouvrir(`#synthese?message=${id}&mode=${mode}`), mode);
+    assert.equal(a.run('SCENE'), 0);
+    a.run('allerMessage(1)');
+    assert.match(a.run('location.hash'), new RegExp(`mode=${mode}`));
+    a.run('fermerPresentation()');
+    assert.equal(a.run('location.hash'), `#synthese?mode=${mode}`);
+    assert.equal(a.run('MODE'), mode);
+  }
+  // sans mode dans l'adresse, les liens déjà partagés gardent leur forme
+  const a = avecNavigateur(app(), {[CLE_MODE]: 'complet'});
+  a.ouvrir(`#essentiel?message=${id}`);
+  assert.equal(a.run('location.hash'), `#synthese?message=${id}`);
+  a.run('fermerPresentation()');
+  assert.equal(a.run('location.hash + MODE'), '#synthesecomplet');
+});
+
+test('mode « Tout public » : chiffres et liens seuls, ni tableau, ni tuile, ni graphique, ni débat', () => {
+  if(!ESSENTIEL.messages.length) return;
+  const a = avecNavigateur(app());
+  a.ouvrir('#synthese?mode=complet');                           // la page complète d'abord : rien ne doit en rester
+  assert.match(a.node('ess-liste').innerHTML, /À débattre/);
+  assert.match(a.node('flux-table').innerHTML + a.node('synthese-couverture').innerHTML, /<table/);
+  assert.equal(a.node('synthese-chiffres').hidden, false);
+  a.run(`choisirMode('simple')`);
+  const h = a.node('ess-liste').innerHTML;
+  assert.equal((h.match(/<article /g) || []).length, ESSENTIEL.messages.length);
+  assert.equal((h.match(/class="ess-chiffre"/g) || []).length, ESSENTIEL.messages.length);
+  assert.equal((h.match(/href="#indicateurs\?ind=/g) || []).length, ESSENTIEL.messages.length);
+  assert.doesNotMatch(h, /<table|<svg|class="graph"|À débattre|class="tuile"/);
+  assert.equal(a.node('synthese-chiffres').hidden, true);
+  for(const id of ['synthese-tuiles', 'flux-table', 'futur-table', 'synthese-couverture']) assert.equal(a.node(id).innerHTML, '', id);
+  // hors du bloc masqué, le gabarit de la synthèse n'a pas de tableau
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
+  assert.doesNotMatch(page.slice(0, page.indexOf('id="synthese-chiffres"')), /<table|<details/);
+});
+
+test('mode « Tout public » : les sigles des messages sont au glossaire', () => {
+  const a = app(), connus = a.json('glossaireFormes().map(f => f.forme)');
+  const sigles = new Set(ESSENTIEL.messages.flatMap(m => [m.titre, m.chiffre, m.texte, m.note]).join(' ').match(/(?<![\p{L}])(?:\p{Lu}[\p{Lu}\d]{1,}|[kMGT]Wh|ha)(?![\p{L}])/gu) || []);
+  assert.deepEqual([...sigles].filter(s => !connus.includes(s)), []);
+  // NCPA et ha, trop courants, ne sont soulignés que là
+  assert.deepEqual(a.json(`termesDans('NCPA : 12 ha, PCAET', GLOSSAIRE_COURANT).map(m => m.term)`), ['PCAET']);
+});
+
+test('synthèse : phrase d\'intention, huit blocs repliables, le premier ouvert', () => {
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
+  const rang = s => { const i = page.indexOf(s); assert.ok(i > 0, s); return i };
+  assert.ok(rang('id="acces-champ"') < rang('class="intention"') && rang('class="intention"') < rang('id="synthese-essentiel"'));
+  const blocs = [...page.matchAll(/<details class="carte-bloc repliable[^"]*"[^>]*>/g)].map(m => m[0]);
+  assert.equal(blocs.length, 8);
+  assert.deepEqual(blocs.map(b => / open>/.test(b)), [true, ...Array(7).fill(false)]);
+  for(const id of ['graph-flux', 'graph-futur', 'graph-energie', 'graph-enaf', 'graph-ges', 'graph-chaleur', 'graph-biodiv', 'synthese-couverture']) rang(`id="${id}"`);
+  // aucun contrôle dans un titre cliquable
+  for(const [s] of page.matchAll(/<summary>[^]*?<\/summary>/g)) assert.doesNotMatch(s, /<(button|select|input|a) /);
+});
+
+test('plus aucune mention « esquisse » sur le site ni dans le README', () => {
+  assert.doesNotMatch(html.replace(/const (DATA|COUCHES|GEO_\w+) = .*;\n/g, ''), /esquisse|badge-v0/i);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'README.md'), 'utf8'), /esquisse/i);
+  // les réserves de méthode restent
+  const a = app();
+  a.run('RENDU.sources()');
+  assert.match(a.node('vigilance').innerHTML, /objectifs chiffrés sont provisoires/);
+});
+
 test('essentiel : chaque message a un graphique', () => {
   const a = app();
   ESSENTIEL.messages.forEach(m => {
@@ -1252,7 +1378,7 @@ test('synthèse : deux ou trois chiffres par thème, les autres repliés, aucun 
     assert.ok(phares[t].length >= 2 && phares[t].length <= 3, t);
     phares[t].forEach(i => { assert.ok(ids.includes(i), `${t} : ${i}`); assert.ok(DATA.indicateurs[i], i) });
   }
-  a.run(`RENDU.synthese('', {})`);
+  a.run(`RENDU.synthese('', {mode: 'complet'})`);
   const h = a.node('synthese-tuiles').innerHTML, compte = s => (s.match(/class="tuile"/g) || []).length;
   assert.equal(compte(h), cles.flatMap(x => x[1]).filter(i => DATA.indicateurs[i]).length);
   assert.equal(compte(h.replace(/<details[^]*?<\/details>/g, '')), Object.values(phares).flat().length);
@@ -1277,7 +1403,7 @@ test('carte : les pressions en brun, quel que soit le découpage, et les mêmes 
   for(const m of ['defaut', 'jenks', 'quantiles'])
     a.json(`classesInd('part_artif', undefined, '${m}')`).forEach(c => assert.ok(c.zero || P.includes(c.couleur), m));
   a.json(`classesInd('part_znieff1')`).forEach(c => assert.ok(c.zero || a.json('SEQ').includes(c.couleur)));
-  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8').replace(/\r\n/g, '\n');
   assert.deepEqual(JSON.parse(py.match(/^PRESSION = (\[.*\])/m)[1]), P);
 });
 
@@ -1318,6 +1444,74 @@ test('recherche : tableau par paliers, synonymes annoncés, issue quand rien ne 
   a.run(`RENDU.indicateurs('', {})`);
   assert.equal(a.node('f-note').hidden, true);
   assert.doesNotMatch(corps(), /class="palier"/);
+});
+
+/* ---------- page Indicateurs : un accordéon par thème (06-indicateurs.js) ---------- */
+const accordeons = a => a.node('t-ind-corps').innerHTML.split('<details ').slice(1).map(h => ({theme: h.match(/data-theme="(\w+)"/)[1],
+  ouvert: / open>/.test(h), compte: +h.match(/class="acc-compte">(\d+) indicateur/)[1], icone: /<summary><svg [^]*?<(path|circle|rect)/.test(h),
+  ids: [...h.matchAll(/<tr class="cliquable[^"]*" data-ind="(\w+)"/g)].map(m => m[1])}));
+
+test('accordéons : tous les indicateurs répartis par thème, sans perte, fermés, thèmes phares en tête', () => {
+  const a = app(), tous = Object.keys(DATA.indicateurs);
+  a.run(`RENDU.indicateurs('', {})`);
+  const blocs = accordeons(a);
+  assert.ok(blocs.every(b => !b.ouvert && b.icone), 'fermés, avec une icône');
+  assert.deepEqual(blocs.map(b => b.theme).slice(0, 7), ['climat', 'energie', 'eau', 'biodiversite', 'mobilite', 'sols', 'littoral']);
+  assert.deepEqual(blocs.map(b => b.theme).sort(), [...new Set(tous.map(i => DATA.indicateurs[i].t))].sort());
+  assert.equal(blocs.reduce((s, b) => s + b.compte, 0), tous.length);
+  // sous-indicateurs dépliés : chaque indicateur figure une fois, dans son thème
+  a.run(`IDS.forEach(i => FILTRE.ouverts.add(i)); tableIndicateurs()`);
+  const deplies = accordeons(a);
+  assert.deepEqual(deplies.flatMap(b => b.ids).sort(), [...tous].sort());
+  deplies.forEach(b => { assert.equal(b.ids.length, b.compte, b.theme); b.ids.forEach(i => assert.equal(DATA.indicateurs[i].t, b.theme, i)) });
+  assert.match(a.node('detail-ind').innerHTML, /Choisir un indicateur/);
+  assert.equal(a.node('ind-deplier').textContent, 'Tout déplier');
+});
+
+test('accordéons : un lien ouvre le bon thème et affiche l\'indicateur', () => {
+  for(const ind of ['jours_chauds_25', 'conso_enaf_an_habitat_ha', 'part_natura2000']){           // le deuxième est un détail
+    const a = app(), t = DATA.indicateurs[ind].t;
+    a.run(`RENDU.indicateurs('', {ind: '${ind}'})`);
+    const blocs = accordeons(a);
+    assert.deepEqual(blocs.filter(b => b.ouvert).map(b => b.theme), [t], ind);
+    assert.ok(blocs.find(b => b.theme === t).ids.includes(ind), ind);
+    assert.ok(a.node('detail-ind').innerHTML.includes(a.run(`esc(IND['${ind}'].l)`)), ind);
+  }
+  const a = app();
+  a.run(`RENDU.indicateurs('', {theme: 'eau'})`);
+  assert.deepEqual(accordeons(a).map(b => [b.theme, b.ouvert]), [['eau', true]]);
+  // second lien sur la page déjà ouverte : son thème s'ouvre aussi
+  a.run(`RENDU.indicateurs('', {ind: 'jours_chauds_25'}); RENDU.indicateurs('', {ind: 'part_natura2000'})`);
+  assert.ok(accordeons(a).find(b => b.theme === 'biodiversite').ouvert);
+  a.run(`RENDU.indicateurs('', {ind: 'inconnu"]'})`);                                              // identifiant inconnu : ni erreur ni choix
+  assert.equal(a.run('FILTRE.sel'), '');
+});
+
+test('accordéons : une recherche ouvre les thèmes trouvés, masque les autres et garde la pertinence', () => {
+  const a = app();
+  for(const q of ['eau', 'climat', 'logements', 'carbone']){
+    a.run(`RENDU.indicateurs('', {q: '${q}'}); IDS.forEach(i => FILTRE.ouverts.add(i)); tableIndicateurs()`);
+    const blocs = accordeons(a), ordre = a.json('indicateursFiltres()');
+    assert.ok(blocs.length && blocs.every(b => b.ouvert), q);
+    assert.deepEqual(blocs.flatMap(b => b.ids).sort(), [...ordre].sort(), q);
+    assert.ok(blocs.length < 16, q);
+    // thèmes selon leur meilleur résultat, indicateurs par pertinence dans chaque thème
+    const palier = a.json(`Object.fromEntries(rechercherIndicateurs('${q}'))`), parents = b => b.ids.filter(i => !b.ids.includes(DATA.indicateurs[i].parent));
+    const croissant = xs => xs.every((x, k) => !k || xs[k - 1] <= x);
+    assert.ok(croissant(blocs.map(b => Math.min(...parents(b).map(i => palier[i])))), q);
+    blocs.forEach(b => {
+      assert.ok(croissant(parents(b).map(i => palier[i])), `${q} ${b.theme}`);
+      assert.deepEqual(parents(b), ordre.filter(i => parents(b).includes(i)), `${q} ${b.theme}`);
+    });
+  }
+  a.run(`RENDU.indicateurs('', {comp: D.composantes[0]})`);
+  assert.ok(accordeons(a).every(b => b.ouvert));
+  assert.equal(a.node('ind-deplier').textContent, 'Tout replier');
+  a.run(`FILTRE.sel = ''; RENDU.indicateurs('', {})`);
+  assert.ok(accordeons(a).every(b => !b.ouvert), 'filtre retiré : tout se referme');
+  a.run(`RENDU.indicateurs('', {q: 'xyzxyz'})`);
+  assert.equal(accordeons(a).length, 0);
+  assert.equal(a.node('ind-deplier').hidden, true);
 });
 
 /* ---------- accès rapide de la synthèse (05c-acces-rapide.js) ---------- */
