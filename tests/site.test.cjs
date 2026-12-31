@@ -120,7 +120,7 @@ test('données à télécharger : noms de fichiers identiques à ceux que publie
 });
 
 test('projet QGIS : mêmes noms et mêmes couleurs que la carte du site', () => {
-  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8').replace(/\r\n/g, '\n');
   const defs = app().json('Object.fromEntries(Object.entries(DEF_COUCHES).filter(([k]) => COUCHES[k]).map(([k, d]) => [k, {l: d.l, c: d.c, couleurs: d.couleurs || {}, libelles: d.libelles || {}}]))');
   for(const [k, d] of Object.entries(defs)){
     const bloc = py.match(new RegExp(`"couche_${k}": Couche\\(([\\s\\S]*?)\\),\\n    (?=    "|\\})`));
@@ -1180,6 +1180,51 @@ test('essentiel : en tête de la synthèse, sans onglet à part, un article par 
   });
 });
 
+test('essentiel : chiffre, millésime, état, lien et évolution de chaque message, tirés des données', () => {
+  const a = app();
+  a.run('graphiqueTrajectoire = () => {}');
+  a.run(`RENDU.synthese('', {})`);
+  const articles = a.node('ess-liste').innerHTML.split('<article ').slice(1);
+  assert.equal(articles.length, ESSENTIEL.messages.length);
+  const texte = s => s.replace(/<[^>]*>/g, '').replace(/\s/g, ' ');
+  ESSENTIEL.messages.forEach((m, i) => {
+    const h = articles[i], v = a.json(`variation(${JSON.stringify(m.ind)})`), serie = DATA.valeurs[m.ind][DATA.ncpa];
+    assert.ok(texte(h.match(/class="ess-chiffre">(.*?)<\/b>/)[1]).includes(m.chiffre.replace(/\s/g, ' ')), m.id);
+    assert.match(h, /class="etat-traj etat-(ecart|ok|surveiller)"/, m.id);
+    const annee = h.match(/Données <b>(\d{4})<\/b>/)[1];
+    assert.ok(annee in serie && +annee >= DERNIERE(m.ind) - 1, `${m.id} : millésime ${annee}`);
+    const dit = /^[+−-]/.test(m.chiffre) || m.refs.length > 0;
+    const incomplet = v && v.annees.some(x => DATA.statuts[m.ind]?.[DATA.ncpa]?.[x]);
+    assert.equal(/class="evol"/.test(h), !!v && !dit && !incomplet, `${m.id} : évolution`);
+    if(/class="evol"/.test(h)) assert.ok(h.includes(`depuis ${v.periode}<`), `${m.id} : période de variation()`);
+  });
+  // année en cours encore à zéro : le millésime reste celui de la dernière année pleine
+  a.run(`D.valeurs.essai_eau = {[NCPA]: {2025: 3, 2026: 0}}; D.statuts.essai_eau = {[NCPA]: {2026: EN_COURS}}`);
+  assert.equal(a.run(`millesimeMessage({ind: 'essai_eau'})`), 2025);
+  assert.ok(Object.values(DATA.statuts).some(x => Object.values(x).some(y => Object.values(y).includes(a.run('EN_COURS')))), 'libellé du statut');
+});
+
+test('synthèse : phrase d\'intention, huit blocs repliables, le premier ouvert', () => {
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
+  const rang = s => { const i = page.indexOf(s); assert.ok(i > 0, s); return i };
+  assert.ok(rang('id="acces-champ"') < rang('class="intention"') && rang('class="intention"') < rang('id="synthese-essentiel"'));
+  const blocs = [...page.matchAll(/<details class="carte-bloc repliable[^"]*"[^>]*>/g)].map(m => m[0]);
+  assert.equal(blocs.length, 8);
+  assert.deepEqual(blocs.map(b => / open>/.test(b)), [true, ...Array(7).fill(false)]);
+  for(const id of ['graph-flux', 'graph-futur', 'graph-energie', 'graph-enaf', 'graph-ges', 'graph-chaleur', 'graph-biodiv', 'synthese-couverture']) rang(`id="${id}"`);
+  // aucun contrôle dans un titre cliquable
+  for(const [s] of page.matchAll(/<summary>[^]*?<\/summary>/g)) assert.doesNotMatch(s, /<(button|select|input|a) /);
+});
+
+test('plus aucune mention « esquisse » sur le site ni dans le README', () => {
+  assert.doesNotMatch(html.replace(/const (DATA|COUCHES|GEO_\w+) = .*;\n/g, ''), /esquisse|badge-v0/i);
+  assert.doesNotMatch(fs.readFileSync(path.join(root, 'README.md'), 'utf8'), /esquisse/i);
+  // les réserves de méthode restent
+  const a = app();
+  a.run('RENDU.sources()');
+  assert.match(a.node('vigilance').innerHTML, /objectifs chiffrés sont provisoires/);
+});
+
 test('essentiel : chaque message a un graphique', () => {
   const a = app();
   ESSENTIEL.messages.forEach(m => {
@@ -1277,7 +1322,7 @@ test('carte : les pressions en brun, quel que soit le découpage, et les mêmes 
   for(const m of ['defaut', 'jenks', 'quantiles'])
     a.json(`classesInd('part_artif', undefined, '${m}')`).forEach(c => assert.ok(c.zero || P.includes(c.couleur), m));
   a.json(`classesInd('part_znieff1')`).forEach(c => assert.ok(c.zero || a.json('SEQ').includes(c.couleur)));
-  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8');
+  const py = fs.readFileSync(path.join(root, 'scripts/projet_qgis.py'), 'utf8').replace(/\r\n/g, '\n');
   assert.deepEqual(JSON.parse(py.match(/^PRESSION = (\[.*\])/m)[1]), P);
 });
 

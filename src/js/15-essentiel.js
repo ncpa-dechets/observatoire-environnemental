@@ -34,11 +34,29 @@ function dessinerEssentiel(el, m){
 const etatEssentiel = m=>`<span class="etat-traj etat-${ETATS_ESSENTIEL[m.etat][0]}">${ETATS_ESSENTIEL[m.etat][1]}</span>`;
 const legendeEssentiel = m=>GRAPHES_ESSENTIEL[m.id] ? LEGENDES_ESSENTIEL[m.id] || '' : LEGENDE_TRAJ;
 
+/* millésime d'un message : dernière année publiée. L'année en cours ne compte qu'une fois touchée (restrictions d'eau),
+   comme dans essentiel.py : un mois de janvier sans arrêté n'est pas une année calme */
+const EN_COURS = 'année en cours';
+const millesimeMessage = m=>annees(m.ind).filter(a=>val(m.ind, NCPA, a) != null
+  && !(statut(m.ind, NCPA, a) === EN_COURS && !val(m.ind, NCPA, a))).at(-1);
+/* évolution depuis le début de la série, seulement si elle complète le message : pas quand il en donne déjà une (chiffre
+   signé, moyennes comparées), pour ne pas opposer deux calculs ; pas quand une des années comparées est incomplète */
+function evolutionMessage(m){
+  const v = variation(m.ind);
+  if(!v || m.refs.length || /^[+−-]/.test(m.chiffre) || v.annees.some(a=>statut(m.ind, NCPA, a))) return '';
+  return texteEvolution(m.ind).replace(/ pt (?=depuis)/, ' points ');
+}
+function repereMessage(m){
+  const a = millesimeMessage(m), e = evolutionMessage(m);
+  return `<p class="ess-repere">Données <b>${a}</b>${badgeStatut(statut(m.ind, NCPA, a))}${e ? ` · Évolution : ${e}` : ''}</p>`;
+}
+
 function htmlMessage(m, i){
   return `<article class="carte-bloc ess-message" id="ess-${esc(m.id)}">
     <div class="ess-texte">${etatEssentiel(m)}
       <h2>${i + 1}. ${typo(m.titre)}</h2>
       <p class="ess-constat"><b class="ess-chiffre">${typo(m.chiffre)}</b> ${typo(m.texte)}</p>
+      ${repereMessage(m)}
       <p class="ess-question"><b>À débattre :</b> ${typo(m.question)}</p>
       <p class="petit muted">${typo(m.note)} <a class="no-print" href="${esc(adresse('indicateurs', '', {ind: m.ind}))}">Voir le détail et la source</a></p></div>
     <div class="ess-graphe"><div class="graph" data-ess="${esc(m.id)}"></div>

@@ -97,8 +97,25 @@ function hauteurEntete(){
   const e = document.querySelector('.entete'), r = document.documentElement;
   if(e && r && r.style && e.offsetHeight) r.style.setProperty('--h-entete', e.offsetHeight + 'px');
 }
+/* impression : les blocs repliés de la page affichée s'impriment ouverts, puis retrouvent leur état */
+const REPLIABLES = '.page.on details.repliable:not([open]), .page.on details.theme-suite:not([open])';
+let OUVERTS_IMPRESSION = [];
+function deplierImpression(){
+  document.body.classList.toggle('impression', true);
+  const d = [...document.querySelectorAll(REPLIABLES)];
+  d.forEach(e=>{ e.open = true });
+  OUVERTS_IMPRESSION.push(...d);
+  if(d.some(e=>e.id === 'bloc-flux')) grapheFlux();
+}
+function replierImpression(){
+  OUVERTS_IMPRESSION.forEach(e=>{ e.open = false });
+  OUVERTS_IMPRESSION = [];
+  document.body.classList.toggle('impression', false);
+}
 function demarrer(){
   window.addEventListener('resize', hauteurEntete);
+  window.addEventListener('beforeprint', deplierImpression);
+  window.addEventListener('afterprint', replierImpression);
   infobullesSvg(document);
   glossaireInteractif(document, GLOSSAIRE, '');
   observerGlossaire();

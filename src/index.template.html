@@ -42,8 +42,6 @@ button,select,input{font:inherit}
 .marque{line-height:1.2}
 .marque b{display:block;font-size:16px;font-weight:600}
 .marque span{font-size:12px;color:var(--ardoise)}
-.badge-v0{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--vert-fonce);
-  background:var(--vert-clair);border:1px solid var(--vert);border-radius:20px;padding:2px 9px}
 .actions{margin-left:auto;display:flex;gap:6px}
 .actions button,.btn{font-size:12.5px;cursor:pointer;background:var(--craie);color:var(--ardoise);
   border:1px solid var(--trait);border-radius:6px;padding:5px 10px;white-space:nowrap}
@@ -110,6 +108,30 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .sommaire-themes button:hover{border-color:var(--t, var(--vert));background:var(--sable)}
 .sommaire-themes button:focus-visible{outline:2px solid var(--maree);outline-offset:1px}
 #synthese-graphes{scroll-margin-top:calc(var(--h-entete, 92px) + 12px)}
+/* blocs repliables : graphiques et couverture de la synthèse. L'ouverture est animée là où le navigateur sait le faire
+   (::details-content), immédiate ailleurs et si le visiteur a demandé moins d'animations */
+.repliables{align-items:start}
+.repliable>summary{cursor:pointer;display:flex;align-items:center;gap:10px;list-style:none;border-radius:6px}
+.repliable>summary::-webkit-details-marker{display:none}
+.repliable>summary::before{content:"";flex:none;width:8px;height:8px;margin:0 2px 0 3px;border-right:2px solid var(--maree);
+  border-bottom:2px solid var(--maree);transform:rotate(-45deg)}
+.repliable[open]>summary::before{transform:rotate(45deg)}
+.repliable>summary h2{margin:0}
+.repliable>summary:hover h2{color:var(--maree)}
+.repliable>summary:focus-visible{outline:2px solid var(--maree);outline-offset:4px}
+.repli-corps{padding-top:10px}
+.repli-note{margin:0 0 8px}
+.repli-corps>.bascule,.repli-corps>.flux-reglages{margin-bottom:8px}
+@media (prefers-reduced-motion:no-preference){
+  .repliable{interpolate-size:allow-keywords}
+  .repliable>summary::before{transition:transform .2s}
+  .repliable::details-content{height:0;overflow:clip;transition:height .22s ease-out,content-visibility .22s allow-discrete}
+  .repliable[open]::details-content{height:auto}
+  /* impression : les blocs s'ouvrent d'un coup (03-navigation.js) */
+  body.impression .repliable::details-content{transition:none}
+}
+/* phrase d'intention, sous la recherche de la synthèse */
+.intention{margin:0 0 22px;max-width:860px;font-size:17px;line-height:1.5}
 /* seconde partie de la synthèse, sous les messages */
 #synthese-chiffres{scroll-margin-top:calc(var(--h-entete, 92px) - 4px)}
 #synthese-essentiel:not([hidden]) + #synthese-chiffres{margin-top:40px;padding-top:26px;border-top:2px solid var(--vert)}
@@ -335,7 +357,7 @@ i.zero{background:#FBFAF7}
 .flux-reglages label{cursor:pointer}
 .flux-reglages select{padding:3px 6px;border:1px solid var(--trait);border-radius:6px;background:var(--craie)}
 #bloc-flux details,#bloc-futur details{margin-top:10px;font-size:13px}
-#bloc-flux summary,#bloc-futur summary{cursor:pointer;color:var(--maree);font-weight:600}
+#bloc-flux details>summary,#bloc-futur details>summary{cursor:pointer;color:var(--maree);font-weight:600}
 #flux-table,#futur-table{overflow-x:auto;margin-top:6px}
 .barre100{display:grid;grid-template-columns:120px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px;margin:6px 0}
 .barre100 .fond{height:14px;background:#ECE9E2;border-radius:3px;position:relative;overflow:hidden}
@@ -632,6 +654,8 @@ footer{max-width:1440px;margin:0 auto;padding:0 30px 30px;font-size:12px;color:v
 .ess-texte p{margin:0 0 8px}
 .ess-constat{font-size:15.5px}
 .ess-chiffre{display:block;font-size:32px;line-height:1.15;letter-spacing:-.02em;color:var(--maree)}
+.ess-repere{font-size:13px;color:var(--ardoise)}
+.ess-repere b{color:var(--encre);font-weight:600}
 .ess-question{border-left:3px solid var(--vert);padding-left:10px}
 .ess-graphe p{margin:6px 0 0}
 .ess-pied{display:none}                /* à l'impression seulement : date des données et adresse */
@@ -658,7 +682,9 @@ body.presentation{overflow:hidden}
   .ess-scene{display:none!important}
   /* « Imprimer » : les messages sur deux pages, puis les chiffres ; « Imprimer les messages » : les deux pages seules */
   #synthese-essentiel:not([hidden]) + #synthese-chiffres{break-before:page;margin-top:0;padding-top:0;border-top:0}
-  body.messages-seuls #synthese-chiffres{display:none}
+  body.messages-seuls #synthese-chiffres,body.messages-seuls .intention{display:none}
+  .intention{font-size:10pt;line-height:1.35;margin:0 0 6px;max-width:none}
+  .ess-repere{font-size:9pt}
   #synthese-essentiel{line-height:1.3}
   #synthese-essentiel .titre-page{margin-bottom:5px}
   #synthese-essentiel .titre-page h1{font-size:17pt}
@@ -689,7 +715,6 @@ body.presentation{overflow:hidden}
     <a class="logo" href="#" title="Retour à l'accueil"><img src="@@LOGO@@" alt="Normandie Cabourg Pays d'Auge, communauté de communes" width="122" height="44"></a>
     <span class="sep" aria-hidden="true"></span>
     <div class="marque"><b>Observatoire environnemental</b><span>Normandie-Cabourg-Pays d'Auge · <span data-compte="communes">38</span> communes · données ouvertes</span></div>
-    <span class="badge-v0" title="Première esquisse : sources ouvertes, structure du suivi PCAET">Esquisse v0</span>
     <div class="actions">
       <button id="ouvrir-guide" type="button" title="Présentation des pages de l'observatoire">Guide de visite</button>
       <button id="copier-lien" type="button">Copier le lien</button>
@@ -719,11 +744,13 @@ body.presentation{overflow:hidden}
       aria-expanded="false" aria-controls="acces-panneau" placeholder="Commune ou indicateur : Cabourg, eau potable, canicule…" autocomplete="off" spellcheck="false">
     <div class="acces-panneau" id="acces-panneau" hidden></div>
   </div>
+  <p class="intention">Cet observatoire rassemble les données publiques sur l'environnement des <span data-compte="communes">38</span> communes de
+    Normandie-Cabourg-Pays d'Auge. Il aide chacun à comprendre où en est le territoire, à suivre ce qui change et à situer sa commune.</p>
   <div id="synthese-essentiel">
     <div class="titre-page">
       <div>
         <div class="eyebrow">Synthèse</div>
-        <h1>L'essentiel</h1>
+        <h1>L'essentiel en chiffres</h1>
         <p id="ess-compte"></p>
       </div>
       <div class="droite">
@@ -739,64 +766,80 @@ body.presentation{overflow:hidden}
   <div class="titre-page">
     <div>
       <h2>L'environnement de NCPA en quelques chiffres</h2>
-      <p>Première esquisse de l'observatoire : <span data-compte="sources">43</span> sources ouvertes collectées automatiquement, rangées au format long et
-        rattachées aux composantes environnementales et aux actions du PCAET. Chaque valeur porte son millésime.</p>
+      <p><span data-compte="sources">43</span> sources de données ouvertes, collectées automatiquement et reliées au plan climat (PCAET).
+        Chaque valeur porte l'année à laquelle elle se rapporte.</p>
     </div>
   </div>
   <div id="synthese-tuiles"></div>
   <div class="theme-tete" id="synthese-graphes"><h2>Graphiques de synthèse</h2></div>
-  <div class="grille g2">
-    <div class="carte-bloc bloc-large" id="bloc-flux">
-      <div class="bloc-tete"><h2 id="flux-titre">Énergie consommée, des énergies aux secteurs</h2>
+  <div class="grille g2 repliables" id="synthese-blocs">
+    <details class="carte-bloc repliable bloc-large" id="bloc-flux" open>
+      <summary><h2 id="flux-titre">Énergie consommée, des énergies aux secteurs</h2></summary>
+      <div class="repli-corps">
         <div class="flux-reglages"><label>Année <select id="flux-annee"></select></label>
-          <label><input type="checkbox" id="flux-hors-industrie"> Hors industrie</label></div></div>
-      <p class="petit muted" style="margin:2px 0 8px" id="flux-sous-titre"></p>
-      <div id="graph-flux"></div>
-      <p class="petit muted" style="margin:10px 0 0"><span id="flux-note-industrie">La cimenterie de Ranville consomme l'essentiel de l'énergie fossile de l'industrie.</span>
-        Le transport routier compte le trafic des routes du territoire, A13 comprise. L'électricité est à part : son contenu fossile dépend du mix
-        national. Inventaire ORECAN (Atmo Normandie), climat réel, valeurs arrondies au GWh : les plus petits flux sont peu précis.</p>
-      <details><summary>Voir le tableau</summary><div id="flux-table"></div></details>
-    </div>
-    <div class="carte-bloc bloc-large" id="bloc-futur">
-      <h2 id="futur-titre">Climat futur</h2>
-      <p class="petit muted" style="margin:-4px 0 8px">Ce que les modèles prévoient pour NCPA en 2030, 2050 et 2100, face au climat récent.</p>
-      <div id="graph-futur"></div>
-      <p class="petit muted" style="margin:10px 0 0" id="futur-note"></p>
-      <details><summary>Voir le tableau</summary><div id="futur-table"></div></details>
-    </div>
-    <div class="carte-bloc">
-      <div class="bloc-tete"><h2>Consommation d'électricité et de gaz</h2>
+          <label><input type="checkbox" id="flux-hors-industrie"> Hors industrie</label></div>
+        <p class="petit muted repli-note" id="flux-sous-titre"></p>
+        <div id="graph-flux"></div>
+        <p class="petit muted" style="margin:10px 0 0"><span id="flux-note-industrie">La cimenterie de Ranville consomme l'essentiel de l'énergie fossile de l'industrie.</span>
+          Le transport routier compte le trafic des routes du territoire, A13 comprise. L'électricité est à part : son contenu fossile dépend du mix
+          national. Inventaire ORECAN (Atmo Normandie), climat réel, valeurs arrondies au GWh : les plus petits flux sont peu précis.</p>
+        <details><summary>Voir le tableau</summary><div id="flux-table"></div></details>
+      </div>
+    </details>
+    <details class="carte-bloc repliable bloc-large" id="bloc-futur">
+      <summary><h2 id="futur-titre">Climat futur</h2></summary>
+      <div class="repli-corps">
+        <p class="petit muted repli-note">Ce que les modèles prévoient pour NCPA en 2030, 2050 et 2100, face au climat récent.</p>
+        <div id="graph-futur"></div>
+        <p class="petit muted" style="margin:10px 0 0" id="futur-note"></p>
+        <details><summary>Voir le tableau</summary><div id="futur-table"></div></details>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Consommation d'électricité et de gaz</h2></summary>
+      <div class="repli-corps">
         <div class="bascule" role="group" aria-label="Décomposition" id="energie-vue">
-          <button type="button" data-vue="secteur" aria-pressed="true">par secteur</button><button type="button" data-vue="energie" aria-pressed="false">par énergie</button></div></div>
-      <p class="petit muted" style="margin:-4px 0 8px">Consommation annuelle de NCPA (Agence ORE), hors fioul, bois et carburants.</p>
-      <div class="graph" id="graph-energie"></div>
-    </div>
-    <div class="carte-bloc">
-      <h2>Consommation d'espaces naturels, agricoles et forestiers</h2>
-      <p class="petit muted" style="margin:-4px 0 8px">Hectares consommés chaque année sur NCPA, par destination (Cerema). Repères : moyenne
-        2011–2020 et moitié de cette moyenne, rythme visé par la trajectoire ZAN sur 2021–2030.</p>
-      <div class="graph" id="graph-enaf"></div>
-    </div>
-    <div class="carte-bloc">
-      <h2>Émissions de gaz à effet de serre par secteur</h2>
-      <p class="petit muted" style="margin:-4px 0 8px">Inventaire ORECAN de NCPA (Atmo Normandie), 2005–2023. Électricité imputée aux secteurs
-        qui la consomment, comme dans les PCAET : la répartition diffère de l'inventaire CITEPA 2016 des tuiles et de la carte.</p>
-      <div class="graph" id="graph-ges"></div>
-    </div>
-    <div class="carte-bloc">
-      <h2>Production de chaleur renouvelable</h2>
-      <p class="petit muted" style="margin:-4px 0 8px">Chaleur produite sur NCPA par filière (Biomasse Normandie, pour ORECAN), 2004–2024.
-        L'électricité renouvelable vient du registre ODRÉ.</p>
-      <div class="graph" id="graph-chaleur"></div>
-    </div>
-    <div class="carte-bloc">
-      <h2>Espaces naturels inventoriés et protégés</h2>
-      <div id="graph-biodiv"></div>
-    </div>
-    <div class="carte-bloc">
-      <h2>Ce que couvre l'esquisse</h2>
-      <div id="synthese-couverture"></div>
-    </div>
+          <button type="button" data-vue="secteur" aria-pressed="true">par secteur</button><button type="button" data-vue="energie" aria-pressed="false">par énergie</button></div>
+        <p class="petit muted repli-note">Consommation annuelle de NCPA (Agence ORE), hors fioul, bois et carburants.</p>
+        <div class="graph" id="graph-energie"></div>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Consommation d'espaces naturels, agricoles et forestiers</h2></summary>
+      <div class="repli-corps">
+        <p class="petit muted repli-note">Hectares consommés chaque année sur NCPA, par destination (Cerema). Repères : moyenne
+          2011–2020 et moitié de cette moyenne, rythme visé par la trajectoire ZAN sur 2021–2030.</p>
+        <div class="graph" id="graph-enaf"></div>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Émissions de gaz à effet de serre par secteur</h2></summary>
+      <div class="repli-corps">
+        <p class="petit muted repli-note">Inventaire ORECAN de NCPA (Atmo Normandie), 2005–2023. Électricité imputée aux secteurs
+          qui la consomment, comme dans les PCAET : la répartition diffère de l'inventaire CITEPA 2016 des tuiles et de la carte.</p>
+        <div class="graph" id="graph-ges"></div>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Production de chaleur renouvelable</h2></summary>
+      <div class="repli-corps">
+        <p class="petit muted repli-note">Chaleur produite sur NCPA par filière (Biomasse Normandie, pour ORECAN), 2004–2024.
+          L'électricité renouvelable vient du registre ODRÉ.</p>
+        <div class="graph" id="graph-chaleur"></div>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Espaces naturels inventoriés et protégés</h2></summary>
+      <div class="repli-corps">
+        <div id="graph-biodiv"></div>
+      </div>
+    </details>
+    <details class="carte-bloc repliable">
+      <summary><h2>Ce que couvre l'observatoire</h2></summary>
+      <div class="repli-corps">
+        <div id="synthese-couverture"></div>
+      </div>
+    </details>
   </div>
   </div>
 </section>

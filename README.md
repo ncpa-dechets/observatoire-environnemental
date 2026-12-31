@@ -1,14 +1,15 @@
 # Observatoire environnemental — Normandie-Cabourg-Pays d'Auge
 
-Première esquisse (v0) d'un observatoire environnemental des 38 communes de NCPA, adossé au PCAET.
+Observatoire environnemental des 38 communes de NCPA, adossé au PCAET.
 Il collecte des données ouvertes, les range au format long, calcule des indicateurs par commune et
 pour NCPA, et les restitue dans une page unique :
 
 - **Synthèse** (page d'accueil) : barre d'accès rapide vers une commune ou un indicateur (`src/js/05c-acces-rapide.js`,
-  mêmes synonymes que la page Indicateurs), puis « L'essentiel », les messages pour les élus, puis deux ou trois chiffres
+  mêmes synonymes que la page Indicateurs), phrase d'intention, puis « L'essentiel en chiffres », puis deux ou trois chiffres
   par thème (`CHIFFRES_PHARES`, `src/js/04-synthese.js`), les autres sous « Voir tout le thème », avec leur courbe d'évolution, flux d'énergie des énergies aux secteurs (diagramme de Sankey, année au choix, avec ou
   sans l'industrie), climat futur (projections 2030, 2050 et 2100 avec leur fourchette), électricité et gaz par secteur ou par énergie,
   consommation d'espaces par destination face à la trajectoire ZAN, parts du territoire protégées, couverture du plan ;
+  ces graphiques sont dans des blocs repliables (le premier ouvert), imprimés ouverts ;
 - **Carte** (plein écran) : un thème puis un indicateur, dessiné selon sa nature (relatif en aplats, absolu en cercles
   proportionnels) ; couches regroupées par thème : zonages du patrimoine naturel et zones humides, installations
   classées, aménagements cyclables, stations de recharge, lieux de covoiturage, arrêts de transport en commun,
@@ -48,8 +49,9 @@ clavier ou tap ouvrent une infobulle (nom complet, définition, lien vers la lig
 méthode », `#sources?ancre=source-<code>`). Rien à l'impression ; l'infobulle suit dans les exports HTML. Ajouter un
 terme : une entrée dans `GLOSSAIRE` (`src/js/01d-glossaire.js`) ; `data-no-glossary` sur un élément l'en exclut.
 
-**L'essentiel**, en tête de la synthèse : sept messages pour les élus, chacun avec un constat,
-un chiffre, un graphique et une question à débattre. « Présenter » les projette un par écran (`#synthese?message=ges`),
+**L'essentiel en chiffres**, en tête de la synthèse : sept messages, chacun avec un chiffre, son millésime, son état, un
+constat, un graphique et une question à débattre. L'évolution depuis le début de la série (`variation()`, jamais l'écart
+avec l'année précédente) s'y ajoute quand la série la permet et que le message n'en donne pas déjà une. « Présenter » les projette un par écran (`#synthese?message=ges`),
 « Imprimer les messages » donne deux pages A4. Les anciens liens `#essentiel` mènent à la synthèse.
 Voir [Messages pour les élus](#messages-pour-les-élus).
 
@@ -66,7 +68,7 @@ l'emporte.
 Le site est un **fichier HTML unique et autonome** (`dist/index.html`, ≈ 3,5 Mo) : MapLibre, données et
 couches sont embarqués, seuls les fonds de carte demandent internet.
 
-## Couverture de la v0
+## Données couvertes
 
 | Thème | Indicateurs | Source |
 |---|---|---|
