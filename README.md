@@ -61,7 +61,8 @@ Voir [Messages pour les élus](#messages-pour-les-élus).
 **Mode de lecture** de la synthèse (`src/js/04-synthese.js`) : « Tout public », par défaut, montre la phrase d'intention et les
 chiffres essentiels avec leur lien, sigles expliqués ; « Complet » montre toute la page (messages avec graphique et question,
 « Présenter », « Imprimer les messages », chiffres par thème, graphiques de synthèse). Adresse : `#synthese?mode=simple` ou
-`#synthese?mode=complet`. Priorité : l'adresse, puis le dernier choix fait avec la bascule (`localStorage`, clé
+`#synthese?mode=complet`. Le choix se fait dans le sélecteur sous la phrase d'intention, ou avec « Voir la synthèse complète » en
+bas de « Tout public ». Priorité : l'adresse, puis le dernier choix du visiteur (`localStorage`, clé
 `observatoire-ncpa.mode-lecture`), puis « Tout public ». Un lien partagé ne change pas la préférence de celui qui l'ouvre.
 
 **Guide de visite** : à chaque arrivée sur la page d'accueil, une fenêtre présente les pages du menu (une carte par page,

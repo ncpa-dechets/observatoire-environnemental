@@ -1277,6 +1277,25 @@ test('mode « Tout public » : chiffres et liens seuls, ni tableau, ni tuile, ni
   assert.doesNotMatch(page.slice(0, page.indexOf('id="synthese-chiffres"')), /<table|<details/);
 });
 
+test('mode de lecture : sélecteur expliqué sous l\'intention, lien vers « Complet » en bas de « Tout public »', () => {
+  const page = html.match(/<section class="page on" id="p-synthese">[^]*?<\/section>/)[0];
+  const choix = page.match(/<div class="mode-lecture no-print"[^]*?<\/div>\s*<\/div>/)[0];
+  const boutons = [...choix.matchAll(/<button[^]*?<\/button>/g)].map(m => m[0]);
+  assert.deepEqual(boutons.map(b => b.match(/data-mode="(\w+)"/)[1]), ['simple', 'complet']);
+  for(const b of boutons) assert.match(b, /<b>[^<]+<\/b>\s*<small>[^<]{15,}<\/small>/);   // description lisible sans survol
+  assert.ok(page.indexOf('class="intention"') < page.indexOf('id="mode-lecture"'));
+  assert.ok(page.indexOf('id="mode-lecture"') < page.indexOf('id="synthese-essentiel"'));
+  assert.ok(page.indexOf('id="ess-liste"') < page.indexOf('id="ess-suite"'));
+  if(!ESSENTIEL.messages.length) return;
+  const a = avecNavigateur(app());
+  a.ouvrir('#synthese');
+  assert.equal(a.node('ess-suite').hidden, false);
+  a.node('ess-complet').onclick();
+  assert.equal(a.run('MODE + location.hash'), 'complet#synthese?mode=complet');
+  assert.equal(a.memoire[CLE_MODE], 'complet');
+  assert.equal(a.node('ess-suite').hidden, true);
+});
+
 test('mode « Tout public » : les sigles des messages sont au glossaire', () => {
   const a = app(), connus = a.json('glossaireFormes().map(f => f.forme)');
   const sigles = new Set(ESSENTIEL.messages.flatMap(m => [m.titre, m.chiffre, m.texte, m.note]).join(' ').match(/(?<![\p{L}])(?:\p{Lu}[\p{Lu}\d]{1,}|[kMGT]Wh|ha)(?![\p{L}])/gu) || []);
