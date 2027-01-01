@@ -154,15 +154,31 @@ main{max-width:1440px;margin:0 auto;padding:22px 30px 60px}
 .acc-theme.acc-phare+.acc-theme:not(.acc-phare){border-top:3px solid var(--vert)}
 @media (max-width:620px){.acc-table{overflow-x:auto;-webkit-overflow-scrolling:touch}.acc-table th{position:static}.acc-table td:first-child{min-width:150px}}
 /* phrase d'intention, sous la recherche de la synthèse */
-.tete-lecture{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px 32px;margin:0 0 22px}
-.intention{flex:1 1 420px;margin:0;max-width:860px;font-size:17px;line-height:1.5}
-.mode-lecture{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--ardoise)}
-.mode-lecture[hidden]{display:none}
-.mode-lecture .bascule{width:max-content}
-.mode-lecture .bascule button{font-size:14px;padding:7px 16px}
+.tete-lecture{margin:0 0 26px}
+.intention{margin:0;max-width:860px;font-size:17px;line-height:1.5}
+/* mode de lecture : deux choix expliqués, sur toute la largeur ; l'actif en vert foncé, pastille pleine */
+.mode-lecture{margin-top:16px}
+.mode-lecture[hidden],.ess-suite[hidden]{display:none}
+#mode-titre{display:block;margin-bottom:6px;font-size:14px;font-weight:600}
+.choix-mode{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;background:var(--craie);border:1px solid var(--vert);border-radius:11px}
+.choix-mode button{display:grid;grid-template-columns:18px minmax(0,1fr);gap:0 12px;align-items:center;padding:10px 16px;text-align:left;
+  cursor:pointer;border:0;border-radius:7px;background:none;color:var(--encre)}
+.choix-mode button::before{content:"";grid-row:1 / 3;width:18px;height:18px;border-radius:50%;border:2px solid var(--ardoise)}
+.choix-mode b{font-size:17px;font-weight:600;line-height:1.3}
+.choix-mode small{font-size:13.5px;line-height:1.35;color:var(--ardoise)}
+.choix-mode button:hover{background:var(--vert-clair)}
+.choix-mode button:focus-visible{outline:3px solid var(--maree);outline-offset:1px}
+.choix-mode button[aria-pressed="true"]{background:var(--vert-fonce);color:#fff;cursor:default}
+.choix-mode button[aria-pressed="true"] small{color:#fff}
+.choix-mode button[aria-pressed="true"]::before{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 3px var(--vert-fonce)}
+/* en bas de « Tout public » : la suite */
+.ess-suite{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin-top:22px;padding:18px;
+  background:var(--vert-clair);border-radius:11px}
+.ess-suite p{margin:0;font-size:15.5px}
+.ess-suite .btn{font-size:15px;font-weight:600;padding:10px 18px;background:var(--vert-fonce);border-color:var(--vert-fonce);color:#fff}
+.ess-suite .btn:hover{background:#4A5536;border-color:#4A5536;color:#fff}
 .bascule button:focus-visible{outline:2px solid var(--maree);outline-offset:-2px}
-@media (max-width:620px){.intention{flex-basis:100%;font-size:16px}.mode-lecture{width:100%}.mode-lecture .bascule{width:100%}
-  .mode-lecture .bascule button{flex:1;padding:10px 12px}}
+@media (max-width:620px){.intention{font-size:16px}.choix-mode{grid-template-columns:minmax(0,1fr)}.choix-mode button{padding:9px 12px}}
 /* seconde partie de la synthèse, sous les messages */
 #synthese-chiffres{scroll-margin-top:calc(var(--h-entete, 92px) - 4px)}
 #synthese-essentiel:not([hidden]) + #synthese-chiffres{margin-top:40px;padding-top:26px;border-top:2px solid var(--vert)}
@@ -791,9 +807,12 @@ body.presentation{overflow:hidden}
     Normandie-Cabourg-Pays d'Auge. Il aide chacun à comprendre où en est le territoire, à suivre ce qui change et à situer sa commune.</p>
   <div class="mode-lecture no-print" id="mode-lecture">
     <span id="mode-titre">Mode de lecture</span>
-    <div class="bascule" role="group" aria-labelledby="mode-titre"><button type="button" data-mode="simple" aria-pressed="true"
-      title="Les chiffres essentiels, expliqués simplement">Tout public</button><button type="button" data-mode="complet" aria-pressed="false"
-      title="Les messages avec leurs graphiques, les chiffres par thème et les graphiques de synthèse">Complet</button></div>
+    <div class="choix-mode" role="group" aria-labelledby="mode-titre">
+      <button type="button" data-mode="simple" aria-pressed="true"><b>Tout public</b>
+        <small>Les chiffres essentiels, expliqués simplement</small></button>
+      <button type="button" data-mode="complet" aria-pressed="false"><b>Complet</b>
+        <small>Avec les graphiques, les chiffres par thème et la version à projeter</small></button>
+    </div>
   </div>
   </div>
   <div id="synthese-essentiel">
@@ -810,6 +829,10 @@ body.presentation{overflow:hidden}
       </div>
     </div>
     <div class="ess-liste" id="ess-liste"></div>
+    <div class="ess-suite no-print" id="ess-suite">
+      <p>Pour aller plus loin : les graphiques et les chiffres par thème.</p>
+      <button type="button" class="btn" id="ess-complet">Voir la synthèse complète</button>
+    </div>
     <p class="petit muted ess-pied" id="ess-pied"></p>
   </div>
   <div id="synthese-chiffres">

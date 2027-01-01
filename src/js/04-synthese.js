@@ -134,7 +134,7 @@ function preparerFutur(){
 /* ---------- mode de lecture ----------
    « Tout public » (simple) : la phrase d'intention, les chiffres essentiels et leurs liens ; « Complet » : toute la page.
    Priorité : l'adresse (#synthese?mode=complet), puis le dernier choix du visiteur (localStorage), puis « Tout public ».
-   Seul un clic sur la bascule est mémorisé : un lien reçu ne change pas la préférence du visiteur. */
+   Seul un clic (sélecteur, ou « Voir la synthèse complète ») est mémorisé : un lien reçu ne change pas la préférence du visiteur. */
 const CLE_MODE = 'observatoire-ncpa.mode-lecture', MODES = ['simple', 'complet'];
 let MODE = MODES[0];
 let MODE_ADRESSE = '';        /* mode écrit dans l'adresse, à y laisser quand la présentation s'ouvre et se ferme */
@@ -149,6 +149,13 @@ function choisirMode(mode){
   try { localStorage.setItem(CLE_MODE, mode) } catch(e){ /* stockage refusé : le mode reste dans l'adresse */ }
   memoriser('synthese', '', {mode});
   RENDU.synthese('', {mode});
+}
+/* bouton en bas de « Tout public » : la page complète, reprise en haut, sur le sélecteur qui permet de revenir */
+function lireComplet(){
+  choisirMode('complet');
+  const b = document.querySelector('#mode-lecture [data-mode="complet"]');
+  if(b?.focus) b.focus({preventScroll: true});
+  if(typeof scrollTo === 'function') scrollTo(0, 0);
 }
 function preparerMode(){
   $('mode-lecture').hidden = !ESSENTIEL.messages.length;

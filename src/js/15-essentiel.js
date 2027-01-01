@@ -77,6 +77,8 @@ function rendreEssentiel(params = {}){
   const M = ESSENTIEL.messages, n = M.length, simple = MODE === 'simple';
   $('synthese-essentiel').hidden = !n;
   $('ess-outils').hidden = simple;
+  $('ess-suite').hidden = !simple;
+  $('ess-complet').onclick = lireComplet;
   $('ess-liste').className = simple ? 'ess-liste simple' : 'ess-liste';
   $('ess-compte').textContent = `Normandie-Cabourg-Pays d'Auge en ${NOMBRES[n] || n} ${simple ? 'chiffre' : 'message'}${n > 1 ? 's' : ''}`;
   $('ess-presenter').onclick = ()=>{ ouvrirPresentation(M[0].id); pleinEcran() };
